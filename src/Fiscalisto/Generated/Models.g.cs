@@ -765,6 +765,12 @@ public sealed partial class AnnualReturn
     public AnnualReturnLimit78b? Limit78b { get; set; }
 
     /// <summary>
+    /// El límite de intereses del artículo 28, fracción XXXII, estimado con sus libros; null si sus intereses a cargo no pasan de $20 millones.
+    /// </summary>
+    [JsonPropertyName("interest_limit")]
+    public AnnualReturnInterestLimit? InterestLimit { get; set; }
+
+    /// <summary>
     /// La PTU pagada en el ejercicio (artículo 9).
     /// </summary>
     [JsonPropertyName("ptu_paid")]
@@ -1095,6 +1101,54 @@ public sealed partial class AnnualReturnCarryForwardPendingDeductionsItem
     /// </summary>
     [JsonPropertyName("updated_to")]
     public string UpdatedTo { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;AnnualReturnInterestLimit&lt;/c&gt;.
+/// </summary>
+public sealed partial class AnnualReturnInterestLimit
+{
+    /// <summary>
+    /// La parte de la utilidad fiscal ajustada que pueden llegar a ser los intereses netos: 0.3, o 0.2 desde 2027.
+    /// </summary>
+    [JsonPropertyName("rate")]
+    public decimal Rate { get; set; }
+
+    /// <summary>
+    /// Los intereses a cargo de sus libros (cuentas 701.04 a 701.09).
+    /// </summary>
+    [JsonPropertyName("interest_expense")]
+    public decimal InterestExpense { get; set; }
+
+    /// <summary>
+    /// Los intereses a favor de sus libros (cuentas 702.04 a 702.09).
+    /// </summary>
+    [JsonPropertyName("interest_income")]
+    public decimal InterestIncome { get; set; }
+
+    /// <summary>
+    /// La utilidad fiscal ajustada: la utilidad fiscal (menos la pérdida) más los intereses a cargo y la deducción de inversiones.
+    /// </summary>
+    [JsonPropertyName("adjusted_tax_profit")]
+    public decimal AdjustedTaxProfit { get; set; }
+
+    /// <summary>
+    /// Los intereses a cargo menos los a favor y los $20 millones.
+    /// </summary>
+    [JsonPropertyName("net_interest")]
+    public decimal NetInterest { get; set; }
+
+    /// <summary>
+    /// Los intereses netos que sí se deducen.
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public decimal Limit { get; set; }
+
+    /// <summary>
+    /// Lo que no sería deducible: estimado, para capturarlo como partida (el grupo comparte los $20 millones).
+    /// </summary>
+    [JsonPropertyName("not_deductible")]
+    public decimal NotDeductible { get; set; }
 }
 
 /// <summary>
@@ -2031,6 +2085,48 @@ public sealed partial class ApplyAdvanceParams
     public string? CartaPorteExemption { get; set; }
 
     /// <summary>
+    /// Complemento Notarios Públicos 1.0 (enajenación o adquisición de bienes inmuebles).
+    /// </summary>
+    [JsonPropertyName("notarios")]
+    public InvoiceCreateNotarios? Notarios { get; set; }
+
+    /// <summary>
+    /// Complemento Aerolíneas 1.0 (TUA y otros cargos de transporte aéreo).
+    /// </summary>
+    [JsonPropertyName("aerolineas")]
+    public InvoiceCreateAerolineas? Aerolineas { get; set; }
+
+    /// <summary>
+    /// Complemento Compra-Venta de Divisas 1.0 (centros cambiarios y casas de cambio).
+    /// </summary>
+    [JsonPropertyName("divisas")]
+    public InvoiceCreateDivisas? Divisas { get; set; }
+
+    /// <summary>
+    /// Complemento Detallista 1.3.1 (sector retail, esquema AMC 8.1).
+    /// </summary>
+    [JsonPropertyName("detallista")]
+    public InvoiceCreateDetallista? Detallista { get; set; }
+
+    /// <summary>
+    /// Complemento Obras de Arte y Antigüedades 1.0.
+    /// </summary>
+    [JsonPropertyName("obras_arte")]
+    public InvoiceCreateObrasArte? ObrasArte { get; set; }
+
+    /// <summary>
+    /// Complemento Pago en Especie 1.0 (donación de obras de artistas plásticos).
+    /// </summary>
+    [JsonPropertyName("pago_en_especie")]
+    public InvoiceCreatePagoEnEspecie? PagoEnEspecie { get; set; }
+
+    /// <summary>
+    /// Complemento Servicios Parciales de Construcción 1.0 (inmuebles destinados a casa habitación).
+    /// </summary>
+    [JsonPropertyName("servicio_parcial")]
+    public InvoiceCreateServicioParcial? ServicioParcial { get; set; }
+
+    /// <summary>
     /// Complemento INE (procesos electorales).
     /// </summary>
     [JsonPropertyName("ine")]
@@ -2101,6 +2197,12 @@ public sealed partial class ApplyAdvanceParams
     public bool? PaidLater { get; set; }
 
     /// <summary>
+    /// Solo con PPD: el día en que vence esta factura (AAAA-MM-DD), no antes de su fecha, en lugar de su fecha más los días de crédito del cliente. Es solo de esta factura: no cambia los días de crédito del cliente. Sin él, vence según esos días.
+    /// </summary>
+    [JsonPropertyName("due_date")]
+    public string? DueDate { get; set; }
+
+    /// <summary>
     /// Moneda, clave ISO 4217 de c_Moneda (MXN, USD, EUR…). Por omisión MXN.
     /// </summary>
     [JsonPropertyName("currency")]
@@ -2119,7 +2221,7 @@ public sealed partial class ApplyAdvanceParams
     public string? Notes { get; set; }
 
     /// <summary>
-    /// Condiciones de pago (CondicionesDePago), hasta 1,000 caracteres sin «|»: «Crédito a 30 días», «50 % anticipo». Van en el XML y en el PDF; solo en ingresos y egresos. No cambian cuándo vence (due_date usa los días de crédito del cliente).
+    /// Condiciones de pago (CondicionesDePago), hasta 1,000 caracteres sin «|»: «Crédito a 30 días», «50 % anticipo». Van en el XML y en el PDF; solo en ingresos y egresos. No cambian cuándo vence (due_date).
     /// </summary>
     [JsonPropertyName("payment_terms")]
     public string? PaymentTerms { get; set; }
@@ -2187,7 +2289,7 @@ public sealed partial class ApplyAdvanceParams
     public Dictionary<string, string>? Metadata { get; set; }
 
     /// <summary>
-    /// Solo en POST /v1/invoices. true: la guarda como borrador (status draft) sin timbrar ni usar timbres, con las mismas revisiones que al timbrar (un error responde invoice_invalid; los avisos vienen en warnings). Se cambia con POST /v1/invoices/{id}, se timbra con POST /v1/invoices/{id}/stamp y se borra con DELETE /v1/invoices/{id}; también aparece en Por facturar de Fiscalisto. Idempotency-Key es opcional: con ella, repetir la solicitud devuelve el mismo borrador. En las demás rutas que reciben una factura no cambia nada.
+    /// Solo en POST /v1/invoices. true: la guarda como borrador (status draft) sin timbrar ni usar timbres, con las mismas revisiones que al timbrar (un error responde invoice_invalid; los avisos vienen en warnings). Se cambia con POST /v1/invoices/{id}, se timbra con POST /v1/invoices/{id}/stamp y se borra con DELETE /v1/invoices/{id}; también aparece en Pendientes de Fiscalisto. Idempotency-Key es opcional: con ella, repetir la solicitud devuelve el mismo borrador. En las demás rutas que reciben una factura no cambia nada.
     /// </summary>
     [JsonPropertyName("draft")]
     public bool? Draft { get; set; }
@@ -12139,6 +12241,48 @@ public sealed partial class CreateInvoiceBatchParamsInvoicesItem
     public string? CartaPorteExemption { get; set; }
 
     /// <summary>
+    /// Complemento Notarios Públicos 1.0 (enajenación o adquisición de bienes inmuebles).
+    /// </summary>
+    [JsonPropertyName("notarios")]
+    public InvoiceCreateNotarios? Notarios { get; set; }
+
+    /// <summary>
+    /// Complemento Aerolíneas 1.0 (TUA y otros cargos de transporte aéreo).
+    /// </summary>
+    [JsonPropertyName("aerolineas")]
+    public InvoiceCreateAerolineas? Aerolineas { get; set; }
+
+    /// <summary>
+    /// Complemento Compra-Venta de Divisas 1.0 (centros cambiarios y casas de cambio).
+    /// </summary>
+    [JsonPropertyName("divisas")]
+    public InvoiceCreateDivisas? Divisas { get; set; }
+
+    /// <summary>
+    /// Complemento Detallista 1.3.1 (sector retail, esquema AMC 8.1).
+    /// </summary>
+    [JsonPropertyName("detallista")]
+    public InvoiceCreateDetallista? Detallista { get; set; }
+
+    /// <summary>
+    /// Complemento Obras de Arte y Antigüedades 1.0.
+    /// </summary>
+    [JsonPropertyName("obras_arte")]
+    public InvoiceCreateObrasArte? ObrasArte { get; set; }
+
+    /// <summary>
+    /// Complemento Pago en Especie 1.0 (donación de obras de artistas plásticos).
+    /// </summary>
+    [JsonPropertyName("pago_en_especie")]
+    public InvoiceCreatePagoEnEspecie? PagoEnEspecie { get; set; }
+
+    /// <summary>
+    /// Complemento Servicios Parciales de Construcción 1.0 (inmuebles destinados a casa habitación).
+    /// </summary>
+    [JsonPropertyName("servicio_parcial")]
+    public InvoiceCreateServicioParcial? ServicioParcial { get; set; }
+
+    /// <summary>
     /// Complemento INE (procesos electorales).
     /// </summary>
     [JsonPropertyName("ine")]
@@ -12209,6 +12353,12 @@ public sealed partial class CreateInvoiceBatchParamsInvoicesItem
     public bool? PaidLater { get; set; }
 
     /// <summary>
+    /// Solo con PPD: el día en que vence esta factura (AAAA-MM-DD), no antes de su fecha, en lugar de su fecha más los días de crédito del cliente. Es solo de esta factura: no cambia los días de crédito del cliente. Sin él, vence según esos días.
+    /// </summary>
+    [JsonPropertyName("due_date")]
+    public string? DueDate { get; set; }
+
+    /// <summary>
     /// Moneda, clave ISO 4217 de c_Moneda (MXN, USD, EUR…). Por omisión MXN.
     /// </summary>
     [JsonPropertyName("currency")]
@@ -12227,7 +12377,7 @@ public sealed partial class CreateInvoiceBatchParamsInvoicesItem
     public string? Notes { get; set; }
 
     /// <summary>
-    /// Condiciones de pago (CondicionesDePago), hasta 1,000 caracteres sin «|»: «Crédito a 30 días», «50 % anticipo». Van en el XML y en el PDF; solo en ingresos y egresos. No cambian cuándo vence (due_date usa los días de crédito del cliente).
+    /// Condiciones de pago (CondicionesDePago), hasta 1,000 caracteres sin «|»: «Crédito a 30 días», «50 % anticipo». Van en el XML y en el PDF; solo en ingresos y egresos. No cambian cuándo vence (due_date).
     /// </summary>
     [JsonPropertyName("payment_terms")]
     public string? PaymentTerms { get; set; }
@@ -12295,7 +12445,7 @@ public sealed partial class CreateInvoiceBatchParamsInvoicesItem
     public Dictionary<string, string>? Metadata { get; set; }
 
     /// <summary>
-    /// Solo en POST /v1/invoices. true: la guarda como borrador (status draft) sin timbrar ni usar timbres, con las mismas revisiones que al timbrar (un error responde invoice_invalid; los avisos vienen en warnings). Se cambia con POST /v1/invoices/{id}, se timbra con POST /v1/invoices/{id}/stamp y se borra con DELETE /v1/invoices/{id}; también aparece en Por facturar de Fiscalisto. Idempotency-Key es opcional: con ella, repetir la solicitud devuelve el mismo borrador. En las demás rutas que reciben una factura no cambia nada.
+    /// Solo en POST /v1/invoices. true: la guarda como borrador (status draft) sin timbrar ni usar timbres, con las mismas revisiones que al timbrar (un error responde invoice_invalid; los avisos vienen en warnings). Se cambia con POST /v1/invoices/{id}, se timbra con POST /v1/invoices/{id}/stamp y se borra con DELETE /v1/invoices/{id}; también aparece en Pendientes de Fiscalisto. Idempotency-Key es opcional: con ella, repetir la solicitud devuelve el mismo borrador. En las demás rutas que reciben una factura no cambia nada.
     /// </summary>
     [JsonPropertyName("draft")]
     public bool? Draft { get; set; }
@@ -13217,9 +13367,9 @@ public sealed partial class CreatePayrollBankFileParams
     public required string PaymentDate { get; set; }
 
     /// <summary>
-    /// El formato del banco: bbva (Net Cash), banamex (BancaNet, layout D), banorte (Banorte en su Empresa), santander (Enlace, solo cuentas Santander) o spei (CSV para cualquier banco). Por omisión, el del banco de account.
+    /// El formato del banco: bbva (Net Cash), banamex (BancaNet, layout D), banorte (Banorte en su Empresa), santander (Enlace, solo cuentas Santander), hsbc (HSBCnet), scotiabank (ScotiaWeb), inbursa (Inbursa en la Red), banbajio (BajíoNet), afirme (AfirmeNet) o spei (CSV para cualquier banco). Por omisión, el del banco de account.
     /// <br/>
-    /// Valores: bbva, banamex, banorte, santander, spei.
+    /// Valores: bbva, banamex, banorte, santander, hsbc, scotiabank, inbursa, banbajio, afirme, spei.
     /// </summary>
     [JsonPropertyName("layout")]
     public string? Layout { get; set; }
@@ -13865,6 +14015,178 @@ public sealed partial class CreatePayrollVacancyParams
     /// </summary>
     [JsonPropertyName("state")]
     public string? State { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Emitir una tarjeta de regalo recargable».
+/// </summary>
+public sealed partial class CreatePosGiftCardParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Por omisión, su único emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Saldo inicial en pesos MXN.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public required decimal Amount { get; set; }
+
+    /// <summary>
+    /// Clave SAT de forma de pago del cobro (por omisión `01`).
+    /// </summary>
+    [JsonPropertyName("method")]
+    public string? Method { get; set; }
+
+    /// <summary>
+    /// Nombre opcional del titular de la tarjeta.
+    /// </summary>
+    [JsonPropertyName("customer_name")]
+    public string? CustomerName { get; set; }
+
+    /// <summary>
+    /// Correo opcional del titular.
+    /// </summary>
+    [JsonPropertyName("customer_email")]
+    public string? CustomerEmail { get; set; }
+
+    /// <summary>
+    /// Teléfono opcional del titular.
+    /// </summary>
+    [JsonPropertyName("customer_phone")]
+    public string? CustomerPhone { get; set; }
+
+    /// <summary>
+    /// Nota opcional de emisión.
+    /// </summary>
+    [JsonPropertyName("note")]
+    public string? Note { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Enviar comanda a la pantalla de cocina o barra (KDS)».
+/// </summary>
+public sealed partial class CreatePosKdsOrderParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Por omisión, su único emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Nombre de la mesa, barra o pedido (ej. «Mesa 4»).
+    /// </summary>
+    [JsonPropertyName("label")]
+    public required string Label { get; set; }
+
+    /// <summary>
+    /// Estación destino: `all` (clasifica cada platillo), `cocina` o `barra`.
+    /// <br/>
+    /// Valores: all, cocina, barra.
+    /// </summary>
+    [JsonPropertyName("station")]
+    public string? Station { get; set; }
+
+    /// <summary>
+    /// Prioridad en pantalla: `normal` o `rush` (urgente).
+    /// <br/>
+    /// Valores: normal, rush.
+    /// </summary>
+    [JsonPropertyName("priority")]
+    public string? Priority { get; set; }
+
+    /// <summary>
+    /// Nombre opcional de la caja que envía la comanda.
+    /// </summary>
+    [JsonPropertyName("register_name")]
+    public string? RegisterName { get; set; }
+
+    /// <summary>
+    /// Nota general para cocina o barra.
+    /// </summary>
+    [JsonPropertyName("note")]
+    public string? Note { get; set; }
+
+    /// <summary>
+    /// Artículos incluidos en la comanda.
+    /// </summary>
+    [JsonPropertyName("items")]
+    public required List<CreatePosKdsOrderParamsItemsItem> Items { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CreatePosKdsOrderParamsItemsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CreatePosKdsOrderParamsItemsItem
+{
+    /// <summary>
+    /// Descripción del platillo o bebida.
+    /// </summary>
+    [JsonPropertyName("description")]
+    public required string Description { get; set; }
+
+    /// <summary>
+    /// Cantidad solicitada.
+    /// </summary>
+    [JsonPropertyName("quantity")]
+    public required decimal Quantity { get; set; }
+
+    /// <summary>
+    /// Categoría opcional para rutear cocina/barra.
+    /// </summary>
+    [JsonPropertyName("category")]
+    public string? Category { get; set; }
+
+    /// <summary>
+    /// Modificador o nota del platillo.
+    /// </summary>
+    [JsonPropertyName("note")]
+    public string? Note { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Inscribir un cliente al programa de lealtad».
+/// </summary>
+public sealed partial class CreatePosLoyaltyAccountParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Por omisión, su único emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Nombre completo del cliente frecuente.
+    /// </summary>
+    [JsonPropertyName("customer_name")]
+    public required string CustomerName { get; set; }
+
+    /// <summary>
+    /// Correo electrónico del cliente.
+    /// </summary>
+    [JsonPropertyName("customer_email")]
+    public string? CustomerEmail { get; set; }
+
+    /// <summary>
+    /// Teléfono del cliente (mínimo 7 dígitos).
+    /// </summary>
+    [JsonPropertyName("customer_phone")]
+    public string? CustomerPhone { get; set; }
+
+    /// <summary>
+    /// RFC opcional del cliente.
+    /// </summary>
+    [JsonPropertyName("customer_tax_id")]
+    public string? CustomerTaxId { get; set; }
+
+    /// <summary>
+    /// Puntos de bienvenida iniciales (por omisión 0).
+    /// </summary>
+    [JsonPropertyName("initial_points")]
+    public long? InitialPoints { get; set; }
 }
 
 /// <summary>
@@ -14835,9 +15157,9 @@ public sealed partial class CreateRecurringInvoiceParams
     public bool? SendEmail { get; set; }
 
     /// <summary>
-    /// Si quedaron periodos sin timbrar (sin timbres, en pausa con su fecha pasada): all los timbra todos, cada uno con su mes; latest solo el más reciente. Por omisión all.
+    /// Si quedaron periodos sin timbrar (sin timbres, el plan vencido): all los timbra todos, cada uno con su mes; latest solo el más reciente; review deja los atrasados como borrador en Recurrentes › Por revisar y timbra solo el más reciente. Pausarla no los acumula. Por omisión all.
     /// <br/>
-    /// Valores: all, latest.
+    /// Valores: all, latest, review.
     /// </summary>
     [JsonPropertyName("catch_up")]
     public string? CatchUp { get; set; }
@@ -14913,6 +15235,48 @@ public sealed partial class CreateRecurringInvoiceParamsInvoice
     public string? CartaPorteExemption { get; set; }
 
     /// <summary>
+    /// Complemento Notarios Públicos 1.0 (enajenación o adquisición de bienes inmuebles).
+    /// </summary>
+    [JsonPropertyName("notarios")]
+    public InvoiceCreateNotarios? Notarios { get; set; }
+
+    /// <summary>
+    /// Complemento Aerolíneas 1.0 (TUA y otros cargos de transporte aéreo).
+    /// </summary>
+    [JsonPropertyName("aerolineas")]
+    public InvoiceCreateAerolineas? Aerolineas { get; set; }
+
+    /// <summary>
+    /// Complemento Compra-Venta de Divisas 1.0 (centros cambiarios y casas de cambio).
+    /// </summary>
+    [JsonPropertyName("divisas")]
+    public InvoiceCreateDivisas? Divisas { get; set; }
+
+    /// <summary>
+    /// Complemento Detallista 1.3.1 (sector retail, esquema AMC 8.1).
+    /// </summary>
+    [JsonPropertyName("detallista")]
+    public InvoiceCreateDetallista? Detallista { get; set; }
+
+    /// <summary>
+    /// Complemento Obras de Arte y Antigüedades 1.0.
+    /// </summary>
+    [JsonPropertyName("obras_arte")]
+    public InvoiceCreateObrasArte? ObrasArte { get; set; }
+
+    /// <summary>
+    /// Complemento Pago en Especie 1.0 (donación de obras de artistas plásticos).
+    /// </summary>
+    [JsonPropertyName("pago_en_especie")]
+    public InvoiceCreatePagoEnEspecie? PagoEnEspecie { get; set; }
+
+    /// <summary>
+    /// Complemento Servicios Parciales de Construcción 1.0 (inmuebles destinados a casa habitación).
+    /// </summary>
+    [JsonPropertyName("servicio_parcial")]
+    public InvoiceCreateServicioParcial? ServicioParcial { get; set; }
+
+    /// <summary>
     /// Complemento INE (procesos electorales).
     /// </summary>
     [JsonPropertyName("ine")]
@@ -14983,6 +15347,12 @@ public sealed partial class CreateRecurringInvoiceParamsInvoice
     public bool? PaidLater { get; set; }
 
     /// <summary>
+    /// Solo con PPD: el día en que vence esta factura (AAAA-MM-DD), no antes de su fecha, en lugar de su fecha más los días de crédito del cliente. Es solo de esta factura: no cambia los días de crédito del cliente. Sin él, vence según esos días.
+    /// </summary>
+    [JsonPropertyName("due_date")]
+    public string? DueDate { get; set; }
+
+    /// <summary>
     /// Moneda, clave ISO 4217 de c_Moneda (MXN, USD, EUR…). Por omisión MXN.
     /// </summary>
     [JsonPropertyName("currency")]
@@ -15001,7 +15371,7 @@ public sealed partial class CreateRecurringInvoiceParamsInvoice
     public string? Notes { get; set; }
 
     /// <summary>
-    /// Condiciones de pago (CondicionesDePago), hasta 1,000 caracteres sin «|»: «Crédito a 30 días», «50 % anticipo». Van en el XML y en el PDF; solo en ingresos y egresos. No cambian cuándo vence (due_date usa los días de crédito del cliente).
+    /// Condiciones de pago (CondicionesDePago), hasta 1,000 caracteres sin «|»: «Crédito a 30 días», «50 % anticipo». Van en el XML y en el PDF; solo en ingresos y egresos. No cambian cuándo vence (due_date).
     /// </summary>
     [JsonPropertyName("payment_terms")]
     public string? PaymentTerms { get; set; }
@@ -15069,7 +15439,7 @@ public sealed partial class CreateRecurringInvoiceParamsInvoice
     public Dictionary<string, string>? Metadata { get; set; }
 
     /// <summary>
-    /// Solo en POST /v1/invoices. true: la guarda como borrador (status draft) sin timbrar ni usar timbres, con las mismas revisiones que al timbrar (un error responde invoice_invalid; los avisos vienen en warnings). Se cambia con POST /v1/invoices/{id}, se timbra con POST /v1/invoices/{id}/stamp y se borra con DELETE /v1/invoices/{id}; también aparece en Por facturar de Fiscalisto. Idempotency-Key es opcional: con ella, repetir la solicitud devuelve el mismo borrador. En las demás rutas que reciben una factura no cambia nada.
+    /// Solo en POST /v1/invoices. true: la guarda como borrador (status draft) sin timbrar ni usar timbres, con las mismas revisiones que al timbrar (un error responde invoice_invalid; los avisos vienen en warnings). Se cambia con POST /v1/invoices/{id}, se timbra con POST /v1/invoices/{id}/stamp y se borra con DELETE /v1/invoices/{id}; también aparece en Pendientes de Fiscalisto. Idempotency-Key es opcional: con ella, repetir la solicitud devuelve el mismo borrador. En las demás rutas que reciben una factura no cambia nada.
     /// </summary>
     [JsonPropertyName("draft")]
     public bool? Draft { get; set; }
@@ -19557,7 +19927,7 @@ public sealed partial class Customer
     public long? QuoteValidDays { get; set; }
 
     /// <summary>
-    /// Condiciones de pago (CondicionesDePago), hasta 1,000 caracteres sin «|»: «Crédito a 30 días», «50 % anticipo». Van en el XML y en el PDF; solo en ingresos y egresos. No cambian cuándo vence (due_date usa los días de crédito del cliente).
+    /// Condiciones de pago (CondicionesDePago), hasta 1,000 caracteres sin «|»: «Crédito a 30 días», «50 % anticipo». Van en el XML y en el PDF; solo en ingresos y egresos. No cambian cuándo vence (due_date).
     /// </summary>
     [JsonPropertyName("payment_terms")]
     public string? PaymentTerms { get; set; }
@@ -24689,7 +25059,7 @@ public sealed partial class FinancialRatiosRatiosItem
     public string Name { get; set; } = default!;
 
     /// <summary>
-    /// Su valor (null cuando no hay con qué dividir).
+    /// Su valor (null si el denominador es cero, o si la razón necesita activo o capital positivo y no lo hay).
     /// </summary>
     [JsonPropertyName("value")]
     public decimal? Value { get; set; }
@@ -25955,7 +26325,7 @@ public sealed partial class GeneralLedgerAccountsItemMovementsItem
     /// <summary>
     /// Tipo de comprobante (TipoDeComprobante): I ingreso, E egreso, P pago, T traslado, N nómina.
     /// <br/>
-    /// Valores: invoice, payment_received, payment_made, payroll, employee_expenses, depreciation, manual, asset_disposal, bank_identification, foreign_supplier_operations, prepaid_amortization.
+    /// Valores: invoice, payment_received, payment_made, payroll, employee_expenses, depreciation, manual, asset_disposal, bank_identification, foreign_supplier_operations, prepaid_amortization, pos_shift_close.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type { get; set; } = default!;
@@ -26967,6 +27337,32 @@ public sealed partial class GetPayrollTaxParams
     /// </summary>
     [JsonPropertyName("month")]
     public required string Month { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Consultar reporte operativo de Punto de venta».
+/// </summary>
+public sealed partial class GetPosReportParams
+{
+    /// <summary>
+    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Periodo a consultar: `today`, `7d`, `30d` o `month`. Por omisión `today`.
+    /// <br/>
+    /// Valores: today, 7d, 30d, month.
+    /// </summary>
+    [JsonPropertyName("period")]
+    public string? Period { get; set; }
+
+    /// <summary>
+    /// Limitar el reporte a una sola caja registradora.
+    /// </summary>
+    [JsonPropertyName("register_id")]
+    public string? RegisterId { get; set; }
 }
 
 /// <summary>
@@ -28423,7 +28819,7 @@ public sealed partial class Invoice
     public string? PaymentMethod { get; set; }
 
     /// <summary>
-    /// Condiciones de pago (CondicionesDePago), hasta 1,000 caracteres sin «|»: «Crédito a 30 días», «50 % anticipo». Van en el XML y en el PDF; solo en ingresos y egresos. No cambian cuándo vence (due_date usa los días de crédito del cliente).
+    /// Condiciones de pago (CondicionesDePago), hasta 1,000 caracteres sin «|»: «Crédito a 30 días», «50 % anticipo». Van en el XML y en el PDF; solo en ingresos y egresos. No cambian cuándo vence (due_date).
     /// </summary>
     [JsonPropertyName("payment_terms")]
     public string? PaymentTerms { get; set; }
@@ -28503,7 +28899,7 @@ public sealed partial class Invoice
     public string? PaidOn { get; set; }
 
     /// <summary>
-    /// Mientras falta cobrarla (unpaid o partial): el día en que vence (AAAA-MM-DD), su fecha más los días de crédito de la ficha del cliente (o de su grupo de clientes) o, sin ellos, los de la empresa (30 si no los cambió); una PUE con paid_later, el último día de su mes. Son los días que usan Cuentas por cobrar y los recordatorios de cobranza. null si ya se pagó o no aplica.
+    /// Mientras falta cobrarla (unpaid o partial): el día en que vence (AAAA-MM-DD): el que se le dio al crearla (due_date, solo PPD) o su fecha más los días de crédito de la ficha del cliente (o de su grupo de clientes) o, sin ellos, los de la empresa (30 si no los cambió); una PUE con paid_later, el último día de su mes. Son los días que usan Cuentas por cobrar y los recordatorios de cobranza. En un borrador, el due_date que se le dio, o null. null si ya se pagó o no aplica.
     /// </summary>
     [JsonPropertyName("due_date")]
     public string? DueDate { get; set; }
@@ -29043,6 +29439,48 @@ public sealed partial class InvoiceCreate
     public string? CartaPorteExemption { get; set; }
 
     /// <summary>
+    /// Complemento Notarios Públicos 1.0 (enajenación o adquisición de bienes inmuebles).
+    /// </summary>
+    [JsonPropertyName("notarios")]
+    public InvoiceCreateNotarios? Notarios { get; set; }
+
+    /// <summary>
+    /// Complemento Aerolíneas 1.0 (TUA y otros cargos de transporte aéreo).
+    /// </summary>
+    [JsonPropertyName("aerolineas")]
+    public InvoiceCreateAerolineas? Aerolineas { get; set; }
+
+    /// <summary>
+    /// Complemento Compra-Venta de Divisas 1.0 (centros cambiarios y casas de cambio).
+    /// </summary>
+    [JsonPropertyName("divisas")]
+    public InvoiceCreateDivisas? Divisas { get; set; }
+
+    /// <summary>
+    /// Complemento Detallista 1.3.1 (sector retail, esquema AMC 8.1).
+    /// </summary>
+    [JsonPropertyName("detallista")]
+    public InvoiceCreateDetallista? Detallista { get; set; }
+
+    /// <summary>
+    /// Complemento Obras de Arte y Antigüedades 1.0.
+    /// </summary>
+    [JsonPropertyName("obras_arte")]
+    public InvoiceCreateObrasArte? ObrasArte { get; set; }
+
+    /// <summary>
+    /// Complemento Pago en Especie 1.0 (donación de obras de artistas plásticos).
+    /// </summary>
+    [JsonPropertyName("pago_en_especie")]
+    public InvoiceCreatePagoEnEspecie? PagoEnEspecie { get; set; }
+
+    /// <summary>
+    /// Complemento Servicios Parciales de Construcción 1.0 (inmuebles destinados a casa habitación).
+    /// </summary>
+    [JsonPropertyName("servicio_parcial")]
+    public InvoiceCreateServicioParcial? ServicioParcial { get; set; }
+
+    /// <summary>
     /// Complemento INE (procesos electorales).
     /// </summary>
     [JsonPropertyName("ine")]
@@ -29113,6 +29551,12 @@ public sealed partial class InvoiceCreate
     public bool? PaidLater { get; set; }
 
     /// <summary>
+    /// Solo con PPD: el día en que vence esta factura (AAAA-MM-DD), no antes de su fecha, en lugar de su fecha más los días de crédito del cliente. Es solo de esta factura: no cambia los días de crédito del cliente. Sin él, vence según esos días.
+    /// </summary>
+    [JsonPropertyName("due_date")]
+    public string? DueDate { get; set; }
+
+    /// <summary>
     /// Moneda, clave ISO 4217 de c_Moneda (MXN, USD, EUR…). Por omisión MXN.
     /// </summary>
     [JsonPropertyName("currency")]
@@ -29131,7 +29575,7 @@ public sealed partial class InvoiceCreate
     public string? Notes { get; set; }
 
     /// <summary>
-    /// Condiciones de pago (CondicionesDePago), hasta 1,000 caracteres sin «|»: «Crédito a 30 días», «50 % anticipo». Van en el XML y en el PDF; solo en ingresos y egresos. No cambian cuándo vence (due_date usa los días de crédito del cliente).
+    /// Condiciones de pago (CondicionesDePago), hasta 1,000 caracteres sin «|»: «Crédito a 30 días», «50 % anticipo». Van en el XML y en el PDF; solo en ingresos y egresos. No cambian cuándo vence (due_date).
     /// </summary>
     [JsonPropertyName("payment_terms")]
     public string? PaymentTerms { get; set; }
@@ -29199,7 +29643,7 @@ public sealed partial class InvoiceCreate
     public Dictionary<string, string>? Metadata { get; set; }
 
     /// <summary>
-    /// Solo en POST /v1/invoices. true: la guarda como borrador (status draft) sin timbrar ni usar timbres, con las mismas revisiones que al timbrar (un error responde invoice_invalid; los avisos vienen en warnings). Se cambia con POST /v1/invoices/{id}, se timbra con POST /v1/invoices/{id}/stamp y se borra con DELETE /v1/invoices/{id}; también aparece en Por facturar de Fiscalisto. Idempotency-Key es opcional: con ella, repetir la solicitud devuelve el mismo borrador. En las demás rutas que reciben una factura no cambia nada.
+    /// Solo en POST /v1/invoices. true: la guarda como borrador (status draft) sin timbrar ni usar timbres, con las mismas revisiones que al timbrar (un error responde invoice_invalid; los avisos vienen en warnings). Se cambia con POST /v1/invoices/{id}, se timbra con POST /v1/invoices/{id}/stamp y se borra con DELETE /v1/invoices/{id}; también aparece en Pendientes de Fiscalisto. Idempotency-Key es opcional: con ella, repetir la solicitud devuelve el mismo borrador. En las demás rutas que reciben una factura no cambia nada.
     /// </summary>
     [JsonPropertyName("draft")]
     public bool? Draft { get; set; }
@@ -29219,7 +29663,7 @@ public sealed partial class InvoiceCreateAddenda
     /// <summary>
     /// &lt;c&gt;type&lt;/c&gt;.
     /// <br/>
-    /// Valores: walmart, soriana, liverpool, homedepot, chedraui, generic.
+    /// Valores: walmart, soriana, liverpool, homedepot, chedraui, femsa, coppel, autozone, bimbo, mabe, pemex, cfe, generic.
     /// </summary>
     [JsonPropertyName("type")]
     public required string Type { get; set; }
@@ -29235,6 +29679,42 @@ public sealed partial class InvoiceCreateAddenda
     /// </summary>
     [JsonPropertyName("customer")]
     public Dictionary<string, string>? Customer { get; set; }
+}
+
+/// <summary>
+/// Complemento Aerolíneas 1.0 (TUA y otros cargos de transporte aéreo).
+/// </summary>
+public sealed partial class InvoiceCreateAerolineas
+{
+    /// <summary>
+    /// Tarifa de Uso de Aeropuerto (TUA).
+    /// </summary>
+    [JsonPropertyName("tua")]
+    public required decimal Tua { get; set; }
+
+    /// <summary>
+    /// Otros cargos de la aerolínea (OtrosCargos / Cargo).
+    /// </summary>
+    [JsonPropertyName("other_charges")]
+    public List<InvoiceCreateAerolineasOtherChargesItem>? OtherCharges { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;InvoiceCreateAerolineasOtherChargesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class InvoiceCreateAerolineasOtherChargesItem
+{
+    /// <summary>
+    /// Clave de la retención (CveRetenc), c_CveRetenc: 01 servicios profesionales, 05 arrendamiento, 14 dividendos, 16 intereses, 18 pagos al extranjero… Las claves 06, 14 a 24 llevan su complemento, como lo pide el catálogo del SAT (share_sale con 06 y 19, dividends con 14, distributable_remainder con 15, interest, trust_lease, foreign_payment, prize, trust, retirement_plan, mortgage_interest, financial_derivatives); 01, 02, 04 y 05 llevan foreign_payment cuando el receptor es extranjero; la 26 (plataformas tecnológicas) lleva platform, y sus totals y taxes se calculan de las operaciones. 27 y 28 no se pueden emitir aquí.
+    /// </summary>
+    [JsonPropertyName("code")]
+    public required string Code { get; set; }
+
+    /// <summary>
+    /// Importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public required decimal Amount { get; set; }
 }
 
 /// <summary>
@@ -31170,6 +31650,106 @@ public sealed partial class InvoiceCreateCustomerForeign
 }
 
 /// <summary>
+/// Complemento Detallista 1.3.1 (sector retail, esquema AMC 8.1).
+/// </summary>
+public sealed partial class InvoiceCreateDetallista
+{
+    /// <summary>
+    /// Estado del documento Detallista (documentStatus): ORIGINAL, COPY, REEMPLAZA o DELETE.
+    /// <br/>
+    /// Valores: ORIGINAL, COPY, REEMPLAZA, DELETE.
+    /// </summary>
+    [JsonPropertyName("document_status")]
+    public string? DocumentStatus { get; set; }
+
+    /// <summary>
+    /// Número de orden de compra (orderIdentification / referenceIdentification ON).
+    /// </summary>
+    [JsonPropertyName("order_number")]
+    public required string OrderNumber { get; set; }
+
+    /// <summary>
+    /// Fecha de la orden de compra (ReferenceDate), AAAA-MM-DD.
+    /// </summary>
+    [JsonPropertyName("order_date")]
+    public string? OrderDate { get; set; }
+
+    /// <summary>
+    /// Folio de recepción o entrega (DeliveryNote / referenceIdentification).
+    /// </summary>
+    [JsonPropertyName("delivery_note")]
+    public string? DeliveryNote { get; set; }
+
+    /// <summary>
+    /// Fecha de recepción o entrega (DeliveryNote / ReferenceDate), AAAA-MM-DD.
+    /// </summary>
+    [JsonPropertyName("delivery_date")]
+    public string? DeliveryDate { get; set; }
+
+    /// <summary>
+    /// GLN del comprador (buyer / gln), 13 dígitos GS1.
+    /// </summary>
+    [JsonPropertyName("buyer_gln")]
+    public required string BuyerGln { get; set; }
+
+    /// <summary>
+    /// Departamento o contacto del comprador (buyer / contactInformation).
+    /// </summary>
+    [JsonPropertyName("buyer_contact")]
+    public string? BuyerContact { get; set; }
+
+    /// <summary>
+    /// GLN del proveedor (seller / gln), 13 dígitos GS1.
+    /// </summary>
+    [JsonPropertyName("seller_gln")]
+    public required string SellerGln { get; set; }
+
+    /// <summary>
+    /// Número de proveedor asignado por el comprador (alternatePartyIdentification).
+    /// </summary>
+    [JsonPropertyName("seller_id")]
+    public required string SellerId { get; set; }
+
+    /// <summary>
+    /// GLN del lugar de entrega (shipTo / gln), 13 dígitos GS1.
+    /// </summary>
+    [JsonPropertyName("ship_to_gln")]
+    public string? ShipToGln { get; set; }
+
+    /// <summary>
+    /// Nombre del lugar de entrega (shipTo / nameAndAddress / name).
+    /// </summary>
+    [JsonPropertyName("ship_to_name")]
+    public string? ShipToName { get; set; }
+
+    /// <summary>
+    /// Plazo de pago en días (paymentTerms).
+    /// </summary>
+    [JsonPropertyName("payment_days")]
+    public long? PaymentDays { get; set; }
+
+    /// <summary>
+    /// Códigos de barras GTIN (8 a 14 dígitos) por concepto, en el orden de items.
+    /// </summary>
+    [JsonPropertyName("line_gtins")]
+    public List<string>? LineGtins { get; set; }
+}
+
+/// <summary>
+/// Complemento Compra-Venta de Divisas 1.0 (centros cambiarios y casas de cambio).
+/// </summary>
+public sealed partial class InvoiceCreateDivisas
+{
+    /// <summary>
+    /// Tipo de operación cambiaria (tipoOperacion): compra o venta.
+    /// <br/>
+    /// Valores: compra, venta.
+    /// </summary>
+    [JsonPropertyName("operation_type")]
+    public required string OperationType { get; set; }
+}
+
+/// <summary>
 /// Complemento de donatarias: un recibo de donativo. El emisor debe ser donataria (tax_system 603) con su oficio en donation_authorization (POST /v1/issuers/{id}).
 /// </summary>
 public sealed partial class InvoiceCreateDonation
@@ -31670,6 +32250,404 @@ public sealed partial class InvoiceCreateLocalTaxesItem
 }
 
 /// <summary>
+/// Complemento Notarios Públicos 1.0 (enajenación o adquisición de bienes inmuebles).
+/// </summary>
+public sealed partial class InvoiceCreateNotarios
+{
+    /// <summary>
+    /// Inmuebles objeto de la operación (DescInmuebles).
+    /// </summary>
+    [JsonPropertyName("properties")]
+    public required List<InvoiceCreateNotariosPropertiesItem> Properties { get; set; }
+
+    /// <summary>
+    /// Datos de la operación notarial (DatosOperacion).
+    /// </summary>
+    [JsonPropertyName("operation")]
+    public required InvoiceCreateNotariosOperation Operation { get; set; }
+
+    /// <summary>
+    /// Datos del notario público (DatosNotario).
+    /// </summary>
+    [JsonPropertyName("notary")]
+    public required InvoiceCreateNotariosNotary Notary { get; set; }
+
+    /// <summary>
+    /// Datos del enajenante o copropietarios enajenantes (DatosEnajenante).
+    /// </summary>
+    [JsonPropertyName("seller")]
+    public required InvoiceCreateNotariosSeller Seller { get; set; }
+
+    /// <summary>
+    /// Datos del adquirente o copropietarios adquirentes (DatosAdquiriente).
+    /// </summary>
+    [JsonPropertyName("buyer")]
+    public required InvoiceCreateNotariosBuyer Buyer { get; set; }
+}
+
+/// <summary>
+/// Datos del adquirente o copropietarios adquirentes (DatosAdquiriente).
+/// </summary>
+public sealed partial class InvoiceCreateNotariosBuyer
+{
+    /// <summary>
+    /// true si hay copropiedad o sociedad conyugal (CoproSocConyugalE).
+    /// </summary>
+    [JsonPropertyName("co_ownership")]
+    public required bool CoOwnership { get; set; }
+
+    /// <summary>
+    /// Personas que intervienen como enajenantes o adquirentes.
+    /// </summary>
+    [JsonPropertyName("parties")]
+    public required List<InvoiceCreateNotariosBuyerPartiesItem> Parties { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;InvoiceCreateNotariosBuyerPartiesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class InvoiceCreateNotariosBuyerPartiesItem
+{
+    /// <summary>
+    /// Nombre.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public required string Name { get; set; }
+
+    /// <summary>
+    /// Apellido paterno (ApellidoPaterno).
+    /// </summary>
+    [JsonPropertyName("paternal_surname")]
+    public string? PaternalSurname { get; set; }
+
+    /// <summary>
+    /// Apellido materno (ApellidoMaterno).
+    /// </summary>
+    [JsonPropertyName("maternal_surname")]
+    public string? MaternalSurname { get; set; }
+
+    /// <summary>
+    /// RFC (Rfc), 12 caracteres una persona moral y 13 una física.
+    /// </summary>
+    [JsonPropertyName("tax_id")]
+    public required string TaxId { get; set; }
+
+    /// <summary>
+    /// CURP, 18 caracteres.
+    /// </summary>
+    [JsonPropertyName("curp")]
+    public string? Curp { get; set; }
+
+    /// <summary>
+    /// Porcentaje de participación en copropiedad o sociedad conyugal (Porcentaje).
+    /// </summary>
+    [JsonPropertyName("percentage")]
+    public decimal? Percentage { get; set; }
+}
+
+/// <summary>
+/// Datos del notario público (DatosNotario).
+/// </summary>
+public sealed partial class InvoiceCreateNotariosNotary
+{
+    /// <summary>
+    /// CURP, 18 caracteres.
+    /// </summary>
+    [JsonPropertyName("curp")]
+    public required string Curp { get; set; }
+
+    /// <summary>
+    /// Número de notaría (NumNotaria).
+    /// </summary>
+    [JsonPropertyName("notary_number")]
+    public required long NotaryNumber { get; set; }
+
+    /// <summary>
+    /// Entidad federativa donde trabaja (ClaveEntFed): JAL, CMX, NLE…
+    /// </summary>
+    [JsonPropertyName("state")]
+    public required string State { get; set; }
+
+    /// <summary>
+    /// Adscripción del notario (Adscripcion).
+    /// </summary>
+    [JsonPropertyName("adscription")]
+    public string? Adscription { get; set; }
+}
+
+/// <summary>
+/// Datos de la operación notarial (DatosOperacion).
+/// </summary>
+public sealed partial class InvoiceCreateNotariosOperation
+{
+    /// <summary>
+    /// Número de instrumento notarial (NumInstrumentoNotarial).
+    /// </summary>
+    [JsonPropertyName("instrument_number")]
+    public required long InstrumentNumber { get; set; }
+
+    /// <summary>
+    /// Fecha de emisión (Fecha), hora de la Ciudad de México.
+    /// </summary>
+    [JsonPropertyName("date")]
+    public required string Date { get; set; }
+
+    /// <summary>
+    /// Importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public required decimal Amount { get; set; }
+
+    /// <summary>
+    /// Suma de los importes antes de impuestos y descuentos (SubTotal).
+    /// </summary>
+    [JsonPropertyName("subtotal")]
+    public required decimal Subtotal { get; set; }
+
+    /// <summary>
+    /// IVA trasladado en la operación inmobiliaria (IVA), importe en pesos.
+    /// </summary>
+    [JsonPropertyName("iva")]
+    public required decimal Iva { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;InvoiceCreateNotariosPropertiesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class InvoiceCreateNotariosPropertiesItem
+{
+    /// <summary>
+    /// Tipo de inmueble (TipoInmueble): 01 terreno, 02 terreno comercial, 03 construcción habitacional, 04 comercial, 05 otro.
+    /// <br/>
+    /// Valores: 01, 02, 03, 04, 05.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public required string Type { get; set; }
+
+    /// <summary>
+    /// Calle (Calle).
+    /// </summary>
+    [JsonPropertyName("street")]
+    public required string Street { get; set; }
+
+    /// <summary>
+    /// Número exterior (NumeroExterior).
+    /// </summary>
+    [JsonPropertyName("exterior")]
+    public string? Exterior { get; set; }
+
+    /// <summary>
+    /// Número interior (NumeroInterior).
+    /// </summary>
+    [JsonPropertyName("interior")]
+    public string? Interior { get; set; }
+
+    /// <summary>
+    /// Colonia (Colonia), en el extranjero como texto.
+    /// </summary>
+    [JsonPropertyName("colony")]
+    public string? Colony { get; set; }
+
+    /// <summary>
+    /// Localidad (Localidad), en el extranjero como texto.
+    /// </summary>
+    [JsonPropertyName("locality")]
+    public string? Locality { get; set; }
+
+    /// <summary>
+    /// Referencia de ubicación del inmueble (Referencia).
+    /// </summary>
+    [JsonPropertyName("reference")]
+    public string? Reference { get; set; }
+
+    /// <summary>
+    /// Municipio (Municipio), en el extranjero como texto.
+    /// </summary>
+    [JsonPropertyName("municipality")]
+    public required string Municipality { get; set; }
+
+    /// <summary>
+    /// Entidad federativa donde trabaja (ClaveEntFed): JAL, CMX, NLE…
+    /// </summary>
+    [JsonPropertyName("state")]
+    public required string State { get; set; }
+
+    /// <summary>
+    /// Clave de país del inmueble (Pais), 3 letras de c_Pais (por omisión MEX).
+    /// </summary>
+    [JsonPropertyName("country")]
+    public string? Country { get; set; }
+
+    /// <summary>
+    /// Código postal del domicilio fiscal, 5 dígitos, como en la constancia de situación fiscal. El de un emisor es el lugar de expedición (LugarExpedicion) de sus comprobantes.
+    /// </summary>
+    [JsonPropertyName("zip")]
+    public required string Zip { get; set; }
+}
+
+/// <summary>
+/// Datos del enajenante o copropietarios enajenantes (DatosEnajenante).
+/// </summary>
+public sealed partial class InvoiceCreateNotariosSeller
+{
+    /// <summary>
+    /// true si hay copropiedad o sociedad conyugal (CoproSocConyugalE).
+    /// </summary>
+    [JsonPropertyName("co_ownership")]
+    public required bool CoOwnership { get; set; }
+
+    /// <summary>
+    /// Personas que intervienen como enajenantes o adquirentes.
+    /// </summary>
+    [JsonPropertyName("parties")]
+    public required List<InvoiceCreateNotariosSellerPartiesItem> Parties { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;InvoiceCreateNotariosSellerPartiesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class InvoiceCreateNotariosSellerPartiesItem
+{
+    /// <summary>
+    /// Nombre.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public required string Name { get; set; }
+
+    /// <summary>
+    /// Apellido paterno (ApellidoPaterno).
+    /// </summary>
+    [JsonPropertyName("paternal_surname")]
+    public string? PaternalSurname { get; set; }
+
+    /// <summary>
+    /// Apellido materno (ApellidoMaterno).
+    /// </summary>
+    [JsonPropertyName("maternal_surname")]
+    public string? MaternalSurname { get; set; }
+
+    /// <summary>
+    /// RFC (Rfc), 12 caracteres una persona moral y 13 una física.
+    /// </summary>
+    [JsonPropertyName("tax_id")]
+    public required string TaxId { get; set; }
+
+    /// <summary>
+    /// CURP, 18 caracteres.
+    /// </summary>
+    [JsonPropertyName("curp")]
+    public string? Curp { get; set; }
+
+    /// <summary>
+    /// Porcentaje de participación en copropiedad o sociedad conyugal (Porcentaje).
+    /// </summary>
+    [JsonPropertyName("percentage")]
+    public decimal? Percentage { get; set; }
+}
+
+/// <summary>
+/// Complemento Obras de Arte y Antigüedades 1.0.
+/// </summary>
+public sealed partial class InvoiceCreateObrasArte
+{
+    /// <summary>
+    /// Tipo de bien (TipoBien): 01 pintura, 02 grabado, 03 escultura, 04 otros.
+    /// <br/>
+    /// Valores: 01, 02, 03, 04.
+    /// </summary>
+    [JsonPropertyName("asset_type")]
+    public required string AssetType { get; set; }
+
+    /// <summary>
+    /// Descripción cuando TipoBien es 04 otros (OtrosTipoBien).
+    /// </summary>
+    [JsonPropertyName("other_asset_type")]
+    public string? OtherAssetType { get; set; }
+
+    /// <summary>
+    /// Título adquirido (TituloAdquirido): 01 compra, 02 herencia, 03 legado, 04 donación, 05 otros.
+    /// <br/>
+    /// Valores: 01, 02, 03, 04, 05.
+    /// </summary>
+    [JsonPropertyName("title_acquired")]
+    public required string TitleAcquired { get; set; }
+
+    /// <summary>
+    /// Descripción cuando TituloAdquirido es 05 otros (OtrosTituloAdquirido).
+    /// </summary>
+    [JsonPropertyName("other_title_acquired")]
+    public string? OtherTitleAcquired { get; set; }
+
+    /// <summary>
+    /// Suma de los importes antes de impuestos y descuentos (SubTotal).
+    /// </summary>
+    [JsonPropertyName("subtotal")]
+    public decimal? Subtotal { get; set; }
+
+    /// <summary>
+    /// IVA trasladado en la enajenación de la obra de arte (IVA), importe en pesos.
+    /// </summary>
+    [JsonPropertyName("iva")]
+    public decimal? Iva { get; set; }
+
+    /// <summary>
+    /// Fecha de adquisición de la obra (FechaAdquisicion), AAAA-MM-DD.
+    /// </summary>
+    [JsonPropertyName("acquisition_date")]
+    public required string AcquisitionDate { get; set; }
+
+    /// <summary>
+    /// Características de la obra o pieza (CaracterísticasDeObraoPieza): 01 original a 07 sin fecha.
+    /// <br/>
+    /// Valores: 01, 02, 03, 04, 05, 06, 07.
+    /// </summary>
+    [JsonPropertyName("characteristics")]
+    public required string Characteristics { get; set; }
+}
+
+/// <summary>
+/// Complemento Pago en Especie 1.0 (donación de obras de artistas plásticos).
+/// </summary>
+public sealed partial class InvoiceCreatePagoEnEspecie
+{
+    /// <summary>
+    /// Clave de inscripción al Padrón de Artistas Plásticos (CvePIC).
+    /// </summary>
+    [JsonPropertyName("cve_pic")]
+    public required string CvePic { get; set; }
+
+    /// <summary>
+    /// Folio de solicitud de donación (FolioSolDon), formato PE-00-00000.
+    /// </summary>
+    [JsonPropertyName("folio_sol_don")]
+    public required string FolioSolDon { get; set; }
+
+    /// <summary>
+    /// Nombre de la pieza de arte (PzaArtNombre).
+    /// </summary>
+    [JsonPropertyName("art_piece_name")]
+    public required string ArtPieceName { get; set; }
+
+    /// <summary>
+    /// Técnica de producción de la pieza (PzaArtTecn).
+    /// </summary>
+    [JsonPropertyName("art_piece_technique")]
+    public required string ArtPieceTechnique { get; set; }
+
+    /// <summary>
+    /// Año de producción de la pieza (PzaArtAProd), 4 dígitos.
+    /// </summary>
+    [JsonPropertyName("art_piece_year")]
+    public required string ArtPieceYear { get; set; }
+
+    /// <summary>
+    /// Dimensiones de la pieza (PzaArtDim).
+    /// </summary>
+    [JsonPropertyName("art_piece_dimensions")]
+    public required string ArtPieceDimensions { get; set; }
+}
+
+/// <summary>
 /// CFDI relacionados (CfdiRelacionados): tipo de relación de c_TipoRelacion y los UUID.
 /// </summary>
 public sealed partial class InvoiceCreateRelated
@@ -31685,6 +32663,84 @@ public sealed partial class InvoiceCreateRelated
     /// </summary>
     [JsonPropertyName("uuids")]
     public required List<string> Uuids { get; set; }
+}
+
+/// <summary>
+/// Complemento Servicios Parciales de Construcción 1.0 (inmuebles destinados a casa habitación).
+/// </summary>
+public sealed partial class InvoiceCreateServicioParcial
+{
+    /// <summary>
+    /// Número de permiso, licencia o autorización de construcción (NumPerLicoAut).
+    /// </summary>
+    [JsonPropertyName("permit_number")]
+    public required string PermitNumber { get; set; }
+
+    /// <summary>
+    /// Domicilio del inmueble en construcción (Inmueble).
+    /// </summary>
+    [JsonPropertyName("property")]
+    public required InvoiceCreateServicioParcialProperty Property { get; set; }
+}
+
+/// <summary>
+/// Domicilio del inmueble en construcción (Inmueble).
+/// </summary>
+public sealed partial class InvoiceCreateServicioParcialProperty
+{
+    /// <summary>
+    /// Calle (Calle).
+    /// </summary>
+    [JsonPropertyName("street")]
+    public required string Street { get; set; }
+
+    /// <summary>
+    /// Número exterior (NumeroExterior).
+    /// </summary>
+    [JsonPropertyName("exterior")]
+    public string? Exterior { get; set; }
+
+    /// <summary>
+    /// Número interior (NumeroInterior).
+    /// </summary>
+    [JsonPropertyName("interior")]
+    public string? Interior { get; set; }
+
+    /// <summary>
+    /// Colonia (Colonia), en el extranjero como texto.
+    /// </summary>
+    [JsonPropertyName("colony")]
+    public string? Colony { get; set; }
+
+    /// <summary>
+    /// Localidad (Localidad), en el extranjero como texto.
+    /// </summary>
+    [JsonPropertyName("locality")]
+    public string? Locality { get; set; }
+
+    /// <summary>
+    /// Referencia de ubicación del inmueble (Referencia).
+    /// </summary>
+    [JsonPropertyName("reference")]
+    public string? Reference { get; set; }
+
+    /// <summary>
+    /// Municipio (Municipio), en el extranjero como texto.
+    /// </summary>
+    [JsonPropertyName("municipality")]
+    public required string Municipality { get; set; }
+
+    /// <summary>
+    /// Entidad federativa donde trabaja (ClaveEntFed): JAL, CMX, NLE…
+    /// </summary>
+    [JsonPropertyName("state")]
+    public required string State { get; set; }
+
+    /// <summary>
+    /// Código postal del domicilio fiscal, 5 dígitos, como en la constancia de situación fiscal. El de un emisor es el lugar de expedición (LugarExpedicion) de sus comprobantes.
+    /// </summary>
+    [JsonPropertyName("zip")]
+    public required string Zip { get; set; }
 }
 
 /// <summary>
@@ -33358,7 +34414,7 @@ public sealed partial class IssuerBranding
     public string? PdfStyle { get; set; }
 
     /// <summary>
-    /// Color del PDF (#RRGGBB); null: el de Fiscalisto (#5B48EE).
+    /// Color del PDF (#RRGGBB); null: el de Fiscalisto (#0B7C77).
     /// </summary>
     [JsonPropertyName("pdf_color")]
     public string? PdfColor { get; set; }
@@ -33668,7 +34724,7 @@ public sealed partial class JournalEntry
     /// <summary>
     /// De qué es: invoice (un CFDI de ingreso o egreso), payment_received o payment_made (un pago de un complemento), payroll (un recibo de nómina), employee_expenses (un anticipo, reembolso, devolución o comprobación de viáticos, contra 107.01 «Funcionarios y empleados»), depreciation (la depreciación del mes de los activos fijos), manual (una póliza capturada a mano, o la reversión de una provisión) o asset_disposal (la venta o baja de un activo fijo).
     /// <br/>
-    /// Valores: invoice, payment_received, payment_made, payroll, employee_expenses, depreciation, manual, asset_disposal, bank_identification, foreign_supplier_operations, prepaid_amortization.
+    /// Valores: invoice, payment_received, payment_made, payroll, employee_expenses, depreciation, manual, asset_disposal, bank_identification, foreign_supplier_operations, prepaid_amortization, pos_shift_close.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type { get; set; } = default!;
@@ -36093,6 +37149,220 @@ public sealed partial class ListPortalSuppliersParams
 }
 
 /// <summary>
+/// Los campos de «Listar tarjetas de regalo y monederos».
+/// </summary>
+public sealed partial class ListPosGiftCardsParams
+{
+    /// <summary>
+    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Filtrar por tipo: `gift_card`, `store_credit` o `all`. Por omisión `gift_card`.
+    /// <br/>
+    /// Valores: gift_card, store_credit, all.
+    /// </summary>
+    [JsonPropertyName("kind")]
+    public string? Kind { get; set; }
+
+    /// <summary>
+    /// Cuántos registros devolver, de 1 a 100. Por omisión 25.
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public long? Limit { get; set; }
+
+    /// <summary>
+    /// Creados desde, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gte]")]
+    public string? CreatedGte { get; set; }
+
+    /// <summary>
+    /// Creados después de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gt]")]
+    public string? CreatedGt { get; set; }
+
+    /// <summary>
+    /// Creados hasta, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lte]")]
+    public string? CreatedLte { get; set; }
+
+    /// <summary>
+    /// Creados antes de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lt]")]
+    public string? CreatedLt { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Listar comandas activas en cocina y barra (KDS)».
+/// </summary>
+public sealed partial class ListPosKdsOrdersParams
+{
+    /// <summary>
+    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Estación: `all`, `cocina` o `barra`. Por omisión `all`.
+    /// <br/>
+    /// Valores: all, cocina, barra.
+    /// </summary>
+    [JsonPropertyName("station")]
+    public string? Station { get; set; }
+
+    /// <summary>
+    /// Si es `true`, incluye comandas entregadas recientemente.
+    /// </summary>
+    [JsonPropertyName("include_bumped")]
+    public bool? IncludeBumped { get; set; }
+
+    /// <summary>
+    /// Cuántos registros devolver, de 1 a 100. Por omisión 25.
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public long? Limit { get; set; }
+
+    /// <summary>
+    /// Creados desde, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gte]")]
+    public string? CreatedGte { get; set; }
+
+    /// <summary>
+    /// Creados después de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gt]")]
+    public string? CreatedGt { get; set; }
+
+    /// <summary>
+    /// Creados hasta, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lte]")]
+    public string? CreatedLte { get; set; }
+
+    /// <summary>
+    /// Creados antes de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lt]")]
+    public string? CreatedLt { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Listar cuentas de puntos de lealtad».
+/// </summary>
+public sealed partial class ListPosLoyaltyAccountsParams
+{
+    /// <summary>
+    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Buscar por código `LY-…`, nombre, correo, teléfono o RFC.
+    /// </summary>
+    [JsonPropertyName("search")]
+    public string? Search { get; set; }
+
+    /// <summary>
+    /// Cuántos registros devolver, de 1 a 100. Por omisión 25.
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public long? Limit { get; set; }
+
+    /// <summary>
+    /// Creados desde, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gte]")]
+    public string? CreatedGte { get; set; }
+
+    /// <summary>
+    /// Creados después de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gt]")]
+    public string? CreatedGt { get; set; }
+
+    /// <summary>
+    /// Creados hasta, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lte]")]
+    public string? CreatedLte { get; set; }
+
+    /// <summary>
+    /// Creados antes de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lt]")]
+    public string? CreatedLt { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Listar cajas de Punto de venta».
+/// </summary>
+public sealed partial class ListPosRegistersParams
+{
+    /// <summary>
+    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Cuántos registros devolver, de 1 a 100. Por omisión 25.
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public long? Limit { get; set; }
+
+    /// <summary>
+    /// Creados desde, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gte]")]
+    public string? CreatedGte { get; set; }
+
+    /// <summary>
+    /// Creados después de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gt]")]
+    public string? CreatedGt { get; set; }
+
+    /// <summary>
+    /// Creados hasta, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lte]")]
+    public string? CreatedLte { get; set; }
+
+    /// <summary>
+    /// Creados antes de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lt]")]
+    public string? CreatedLt { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Listar turnos y cortes de caja».
+/// </summary>
+public sealed partial class ListPosSessionsParams
+{
+    /// <summary>
+    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Cuántos turnos devolver, de 1 a 100. Por omisión 25.
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public long? Limit { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Listar listas de precios».
 /// </summary>
 public sealed partial class ListPriceListsParams
@@ -37534,7 +38804,7 @@ public sealed partial class ListSettingChangesParams
     public string? Issuer { get; set; }
 
     /// <summary>
-    /// Solo los de este ajuste, por ejemplo cobranza.dias-credito.
+    /// Solo los de este ajuste, por ejemplo cobranza.dias-credito; recurring_invoice.rin_… para todos los de una factura recurrente, o recurring_invoice.rin_….mode para uno.
     /// </summary>
     [JsonPropertyName("setting")]
     public string? Setting { get; set; }
@@ -40986,7 +42256,7 @@ public sealed partial class PayrollBankFile
     public StringOr<Issuer> Issuer { get; set; } = default!;
 
     /// <summary>
-    /// El formato del banco: bbva, banamex, banorte, santander o spei (CSV).
+    /// El formato del banco: bbva, banamex, banorte, santander, hsbc, scotiabank, inbursa, banbajio, afirme o spei (CSV).
     /// <br/>
     /// Valores: bbva, banamex, banorte, santander, spei.
     /// </summary>
@@ -43781,6 +45051,836 @@ public sealed partial class PortalSupplierScorePartsItem
 }
 
 /// <summary>
+/// Una tarjeta de regalo recargable (GC-…) o monedero electrónico.
+/// </summary>
+public sealed partial class PosGiftCard
+{
+    /// <summary>
+    /// Identificador de la tarjeta de regalo.
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// Tipo de objeto (`pos_gift_card`).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción, false en pruebas.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor (iss_…) dueño de la tarjeta.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public StringOr<Issuer> Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// Código canjeable (`GC-XXXXXX` o `SC-XXXXXX`).
+    /// </summary>
+    [JsonPropertyName("code")]
+    public string Code { get; set; } = default!;
+
+    /// <summary>
+    /// Tipo (`gift_card` o `store_credit`).
+    /// <br/>
+    /// Valores: gift_card, store_credit.
+    /// </summary>
+    [JsonPropertyName("kind")]
+    public string Kind { get; set; } = default!;
+
+    /// <summary>
+    /// Estado actual de la tarjeta.
+    /// <br/>
+    /// Valores: active, redeemed, expired, cancelled.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+
+    /// <summary>
+    /// Nombre del titular.
+    /// </summary>
+    [JsonPropertyName("customer_name")]
+    public string? CustomerName { get; set; }
+
+    /// <summary>
+    /// Correo del titular.
+    /// </summary>
+    [JsonPropertyName("customer_email")]
+    public string? CustomerEmail { get; set; }
+
+    /// <summary>
+    /// Teléfono del titular.
+    /// </summary>
+    [JsonPropertyName("customer_phone")]
+    public string? CustomerPhone { get; set; }
+
+    /// <summary>
+    /// Monto inicial al emitirla.
+    /// </summary>
+    [JsonPropertyName("initial_amount")]
+    public decimal InitialAmount { get; set; }
+
+    /// <summary>
+    /// Saldo disponible actual en MXN.
+    /// </summary>
+    [JsonPropertyName("balance")]
+    public decimal Balance { get; set; }
+
+    /// <summary>
+    /// Fecha de vigencia (si aplica).
+    /// </summary>
+    [JsonPropertyName("expires_at")]
+    public string? ExpiresAt { get; set; }
+
+    /// <summary>
+    /// Historial inmutable de emisiones, recargas y canjes.
+    /// </summary>
+    [JsonPropertyName("transactions")]
+    public List<PosGiftCardTransactionsItem> Transactions { get; set; } = default!;
+
+    /// <summary>
+    /// Fecha de emisión de la tarjeta.
+    /// </summary>
+    [JsonPropertyName("created_at")]
+    public string CreatedAt { get; set; } = default!;
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class PosGiftCardList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<PosGiftCard> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;PosGiftCardTransactionsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class PosGiftCardTransactionsItem
+{
+    /// <summary>
+    /// Identificador del movimiento.
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// Tipo de movimiento.
+    /// <br/>
+    /// Valores: issue, reload, redeem, refund.
+    /// </summary>
+    [JsonPropertyName("kind")]
+    public string Kind { get; set; } = default!;
+
+    /// <summary>
+    /// Monto del movimiento en MXN.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// Saldo restante tras el movimiento.
+    /// </summary>
+    [JsonPropertyName("balance_after")]
+    public decimal BalanceAfter { get; set; }
+
+    /// <summary>
+    /// Clave SAT de forma de pago.
+    /// </summary>
+    [JsonPropertyName("method")]
+    public string? Method { get; set; }
+
+    /// <summary>
+    /// Nota del movimiento.
+    /// </summary>
+    [JsonPropertyName("note")]
+    public string? Note { get; set; }
+
+    /// <summary>
+    /// Fecha y hora del movimiento.
+    /// </summary>
+    [JsonPropertyName("at")]
+    public string At { get; set; } = default!;
+}
+
+/// <summary>
+/// Una comanda activa o entregada en la pantalla de cocina y barra (KDS).
+/// </summary>
+public sealed partial class PosKdsOrder
+{
+    /// <summary>
+    /// Identificador de la comanda en pantalla.
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// Tipo de objeto (`pos_kds_order`).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción, false en pruebas.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor (iss_…) dueño de la comanda.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public StringOr<Issuer> Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// Folio consecutivo diario de la comanda.
+    /// </summary>
+    [JsonPropertyName("order_number")]
+    public long OrderNumber { get; set; }
+
+    /// <summary>
+    /// Nombre de la mesa, barra o pedido.
+    /// </summary>
+    [JsonPropertyName("label")]
+    public string Label { get; set; } = default!;
+
+    /// <summary>
+    /// Estación asignada.
+    /// <br/>
+    /// Valores: all, cocina, barra.
+    /// </summary>
+    [JsonPropertyName("station")]
+    public string Station { get; set; } = default!;
+
+    /// <summary>
+    /// Estado actual en pantalla.
+    /// <br/>
+    /// Valores: pending, preparing, ready, bumped, cancelled.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+
+    /// <summary>
+    /// Prioridad (`normal` o `rush`).
+    /// <br/>
+    /// Valores: normal, rush.
+    /// </summary>
+    [JsonPropertyName("priority")]
+    public string Priority { get; set; } = default!;
+
+    /// <summary>
+    /// Caja que envió la comanda.
+    /// </summary>
+    [JsonPropertyName("register_name")]
+    public string? RegisterName { get; set; }
+
+    /// <summary>
+    /// Nota general de la comanda.
+    /// </summary>
+    [JsonPropertyName("note")]
+    public string? Note { get; set; }
+
+    /// <summary>
+    /// Artículos de la comanda.
+    /// </summary>
+    [JsonPropertyName("items")]
+    public List<PosKdsOrderItemsItem> Items { get; set; } = default!;
+
+    /// <summary>
+    /// Hora en que pasó a preparación.
+    /// </summary>
+    [JsonPropertyName("started_at")]
+    public string? StartedAt { get; set; }
+
+    /// <summary>
+    /// Hora en que quedó lista.
+    /// </summary>
+    [JsonPropertyName("ready_at")]
+    public string? ReadyAt { get; set; }
+
+    /// <summary>
+    /// Hora en que se entregó y retiró.
+    /// </summary>
+    [JsonPropertyName("bumped_at")]
+    public string? BumpedAt { get; set; }
+
+    /// <summary>
+    /// Hora de recepción en pantalla.
+    /// </summary>
+    [JsonPropertyName("created_at")]
+    public string CreatedAt { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;PosKdsOrderItemsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class PosKdsOrderItemsItem
+{
+    /// <summary>
+    /// Nombre del platillo o bebida.
+    /// </summary>
+    [JsonPropertyName("description")]
+    public string Description { get; set; } = default!;
+
+    /// <summary>
+    /// Cantidad solicitada.
+    /// </summary>
+    [JsonPropertyName("quantity")]
+    public decimal Quantity { get; set; }
+
+    /// <summary>
+    /// Estación del artículo.
+    /// <br/>
+    /// Valores: cocina, barra.
+    /// </summary>
+    [JsonPropertyName("station")]
+    public string Station { get; set; } = default!;
+
+    /// <summary>
+    /// Nota o modificador.
+    /// </summary>
+    [JsonPropertyName("note")]
+    public string? Note { get; set; }
+
+    /// <summary>
+    /// Si ya fue marcado como preparado.
+    /// </summary>
+    [JsonPropertyName("done")]
+    public bool Done { get; set; }
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class PosKdsOrderList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<PosKdsOrder> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
+}
+
+/// <summary>
+/// Cuenta de puntos de lealtad de un cliente frecuente en Punto de venta.
+/// </summary>
+public sealed partial class PosLoyaltyAccount
+{
+    /// <summary>
+    /// Identificador de la cuenta de lealtad.
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// Tipo de objeto (`pos_loyalty_account`).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción, false en pruebas.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor (iss_…) dueño del programa.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public StringOr<Issuer> Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// Código de cliente frecuente (`LY-XXXXXX`).
+    /// </summary>
+    [JsonPropertyName("code")]
+    public string Code { get; set; } = default!;
+
+    /// <summary>
+    /// Nombre del cliente.
+    /// </summary>
+    [JsonPropertyName("customer_name")]
+    public string CustomerName { get; set; } = default!;
+
+    /// <summary>
+    /// Correo del cliente.
+    /// </summary>
+    [JsonPropertyName("customer_email")]
+    public string? CustomerEmail { get; set; }
+
+    /// <summary>
+    /// Teléfono del cliente.
+    /// </summary>
+    [JsonPropertyName("customer_phone")]
+    public string? CustomerPhone { get; set; }
+
+    /// <summary>
+    /// RFC del cliente.
+    /// </summary>
+    [JsonPropertyName("customer_tax_id")]
+    public string? CustomerTaxId { get; set; }
+
+    /// <summary>
+    /// Saldo actual de puntos disponibles.
+    /// </summary>
+    [JsonPropertyName("points_balance")]
+    public long PointsBalance { get; set; }
+
+    /// <summary>
+    /// Total histórico de puntos acumulados.
+    /// </summary>
+    [JsonPropertyName("lifetime_earned")]
+    public long LifetimeEarned { get; set; }
+
+    /// <summary>
+    /// Total histórico de puntos canjeados.
+    /// </summary>
+    [JsonPropertyName("lifetime_redeemed")]
+    public long LifetimeRedeemed { get; set; }
+
+    /// <summary>
+    /// Número de compras acumuladas.
+    /// </summary>
+    [JsonPropertyName("visits")]
+    public long Visits { get; set; }
+
+    /// <summary>
+    /// Fecha de la última compra con puntos.
+    /// </summary>
+    [JsonPropertyName("last_visit_at")]
+    public string? LastVisitAt { get; set; }
+
+    /// <summary>
+    /// Estado de la cuenta.
+    /// <br/>
+    /// Valores: active, suspended.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+
+    /// <summary>
+    /// Fecha de inscripción al programa.
+    /// </summary>
+    [JsonPropertyName("created_at")]
+    public string CreatedAt { get; set; } = default!;
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class PosLoyaltyAccountList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<PosLoyaltyAccount> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
+}
+
+/// <summary>
+/// Una caja registradora configurada en Punto de venta.
+/// </summary>
+public sealed partial class PosRegister
+{
+    /// <summary>
+    /// Identificador único de la caja.
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// Tipo de objeto (`pos_register`).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción, false en pruebas.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor (iss_…) dueño de la caja.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public StringOr<Issuer> Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// Nombre visible de la caja.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+
+    /// <summary>
+    /// Giro preconfigurado (retail, restaurant, etc.).
+    /// </summary>
+    [JsonPropertyName("preset")]
+    public string Preset { get; set; } = default!;
+
+    /// <summary>
+    /// Modo de corte (`open`, `blind_reveal`, `blind_strict`).
+    /// </summary>
+    [JsonPropertyName("close_mode")]
+    public string CloseMode { get; set; } = default!;
+
+    /// <summary>
+    /// Si envía comandas a la pantalla de cocina (KDS).
+    /// </summary>
+    [JsonPropertyName("kds_enabled")]
+    public bool KdsEnabled { get; set; }
+
+    /// <summary>
+    /// Si acumula y canjea puntos de lealtad.
+    /// </summary>
+    [JsonPropertyName("loyalty_enabled")]
+    public bool LoyaltyEnabled { get; set; }
+
+    /// <summary>
+    /// Si la caja está activa para abrir turnos.
+    /// </summary>
+    [JsonPropertyName("active")]
+    public bool Active { get; set; }
+
+    /// <summary>
+    /// Fecha de creación de la caja.
+    /// </summary>
+    [JsonPropertyName("created_at")]
+    public string CreatedAt { get; set; } = default!;
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class PosRegisterList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<PosRegister> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
+}
+
+/// <summary>
+/// Resumen de ventas y control operativo de Punto de venta.
+/// </summary>
+public sealed partial class PosReport
+{
+    /// <summary>
+    /// Tipo de objeto (`pos_report`).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción, false en pruebas.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor (iss_…) consultado.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public StringOr<Issuer> Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// Periodo consultado.
+    /// <br/>
+    /// Valores: today, 7d, 30d, month.
+    /// </summary>
+    [JsonPropertyName("period")]
+    public string Period { get; set; } = default!;
+
+    /// <summary>
+    /// Fecha inicial del reporte (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("from_date")]
+    public string FromDate { get; set; } = default!;
+
+    /// <summary>
+    /// Fecha final del reporte (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("to_date")]
+    public string ToDate { get; set; } = default!;
+
+    /// <summary>
+    /// Ventas brutas del periodo.
+    /// </summary>
+    [JsonPropertyName("gross_sales")]
+    public decimal GrossSales { get; set; }
+
+    /// <summary>
+    /// Ventas netas después de devoluciones.
+    /// </summary>
+    [JsonPropertyName("net_sales")]
+    public decimal NetSales { get; set; }
+
+    /// <summary>
+    /// Monto total devuelto en el periodo.
+    /// </summary>
+    [JsonPropertyName("returns_total")]
+    public decimal ReturnsTotal { get; set; }
+
+    /// <summary>
+    /// Monto total otorgado en descuentos.
+    /// </summary>
+    [JsonPropertyName("discounts_total")]
+    public decimal DiscountsTotal { get; set; }
+
+    /// <summary>
+    /// Propinas registradas en el periodo.
+    /// </summary>
+    [JsonPropertyName("tips_total")]
+    public decimal TipsTotal { get; set; }
+
+    /// <summary>
+    /// Número de tickets emitidos.
+    /// </summary>
+    [JsonPropertyName("ticket_count")]
+    public long TicketCount { get; set; }
+
+    /// <summary>
+    /// Ticket promedio del periodo.
+    /// </summary>
+    [JsonPropertyName("average_ticket")]
+    public decimal AverageTicket { get; set; }
+
+    /// <summary>
+    /// Suma absoluta de diferencias de caja.
+    /// </summary>
+    [JsonPropertyName("cash_variance_abs")]
+    public decimal CashVarianceAbs { get; set; }
+
+    /// <summary>
+    /// Tickets cancelados en el periodo.
+    /// </summary>
+    [JsonPropertyName("void_count")]
+    public long VoidCount { get; set; }
+
+    /// <summary>
+    /// Alertas operativas o antifraude activas.
+    /// </summary>
+    [JsonPropertyName("alert_count")]
+    public long AlertCount { get; set; }
+}
+
+/// <summary>
+/// Un turno de caja con su apertura, ventas y resultado de Corte Z.
+/// </summary>
+public sealed partial class PosSession
+{
+    /// <summary>
+    /// Identificador del turno o corte de caja.
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// Tipo de objeto (`pos_session`).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción, false en pruebas.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor (iss_…) dueño del turno.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public StringOr<Issuer> Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// Identificador de la caja asociada.
+    /// </summary>
+    [JsonPropertyName("register_id")]
+    public string? RegisterId { get; set; }
+
+    /// <summary>
+    /// Nombre de la caja del turno.
+    /// </summary>
+    [JsonPropertyName("register_name")]
+    public string RegisterName { get; set; } = default!;
+
+    /// <summary>
+    /// Estado del turno (`open` o `closed`).
+    /// <br/>
+    /// Valores: open, closed.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+
+    /// <summary>
+    /// Modo de cierre del turno.
+    /// </summary>
+    [JsonPropertyName("close_mode")]
+    public string CloseMode { get; set; } = default!;
+
+    /// <summary>
+    /// Fondo inicial en efectivo al abrir el turno.
+    /// </summary>
+    [JsonPropertyName("opening_cash")]
+    public decimal OpeningCash { get; set; }
+
+    /// <summary>
+    /// Efectivo esperado al cierre.
+    /// </summary>
+    [JsonPropertyName("expected_cash")]
+    public decimal? ExpectedCash { get; set; }
+
+    /// <summary>
+    /// Efectivo contado en el arqueo final.
+    /// </summary>
+    [JsonPropertyName("counted_cash")]
+    public decimal? CountedCash { get; set; }
+
+    /// <summary>
+    /// Diferencia de caja (sobrante o faltante).
+    /// </summary>
+    [JsonPropertyName("cash_difference")]
+    public decimal? CashDifference { get; set; }
+
+    /// <summary>
+    /// Cantidad de tickets vendidos en el turno.
+    /// </summary>
+    [JsonPropertyName("ticket_count")]
+    public long TicketCount { get; set; }
+
+    /// <summary>
+    /// Ventas brutas acumuladas en el turno.
+    /// </summary>
+    [JsonPropertyName("gross_sales")]
+    public decimal GrossSales { get; set; }
+
+    /// <summary>
+    /// Fecha y hora de apertura del turno.
+    /// </summary>
+    [JsonPropertyName("opened_at")]
+    public string OpenedAt { get; set; } = default!;
+
+    /// <summary>
+    /// Fecha y hora de cierre (null si sigue abierto).
+    /// </summary>
+    [JsonPropertyName("closed_at")]
+    public string? ClosedAt { get; set; }
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class PosSessionList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<PosSession> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
+}
+
+/// <summary>
 /// Los campos de «Registrar un movimiento de banco».
 /// </summary>
 public sealed partial class PostBankMovementParams
@@ -45866,9 +47966,9 @@ public sealed partial class RecurringInvoice
     public bool SendEmail { get; set; }
 
     /// <summary>
-    /// Si quedaron periodos sin timbrar: all los timbra todos, latest solo el más reciente.
+    /// Si quedaron periodos sin timbrar: all los timbra todos, latest solo el más reciente, review deja los atrasados en Por revisar y timbra solo el más reciente.
     /// <br/>
-    /// Valores: all, latest.
+    /// Valores: all, latest, review.
     /// </summary>
     [JsonPropertyName("catch_up")]
     public string CatchUp { get; set; } = default!;
@@ -46108,6 +48208,36 @@ public sealed partial class RejectVacationRequestParams
     /// </summary>
     [JsonPropertyName("note")]
     public required string Note { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Recargar saldo a una tarjeta de regalo».
+/// </summary>
+public sealed partial class ReloadPosGiftCardParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Por omisión, su único emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Monto a recargar en pesos MXN.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public required decimal Amount { get; set; }
+
+    /// <summary>
+    /// Clave SAT de forma de pago de la recarga.
+    /// </summary>
+    [JsonPropertyName("method")]
+    public string? Method { get; set; }
+
+    /// <summary>
+    /// Nota opcional de la recarga.
+    /// </summary>
+    [JsonPropertyName("note")]
+    public string? Note { get; set; }
 }
 
 /// <summary>
@@ -54304,10 +56434,10 @@ public sealed partial class SettingChange
     public bool Livemode { get; set; }
 
     /// <summary>
-    /// El ajuste que cambió, por su id (cobranza.dias-credito, horarios.vigencia-cotizaciones…).
+    /// El ajuste que cambió, por su id (cobranza.dias-credito, horarios.vigencia-cotizaciones…; el de una factura recurrente, recurring_invoice.rin_….mode).
     /// </summary>
     [JsonPropertyName("setting")]
-    public string Setting { get; set; } = default!;
+    public StringOr<RecurringInvoice> Setting { get; set; } = default!;
 
     /// <summary>
     /// Nombre.
@@ -59524,6 +61654,48 @@ public sealed partial class UpdateInvoiceParams
     public string? CartaPorteExemption { get; set; }
 
     /// <summary>
+    /// Complemento Notarios Públicos 1.0 (enajenación o adquisición de bienes inmuebles).
+    /// </summary>
+    [JsonPropertyName("notarios")]
+    public UpdateInvoiceParamsNotarios? Notarios { get; set; }
+
+    /// <summary>
+    /// Complemento Aerolíneas 1.0 (TUA y otros cargos de transporte aéreo).
+    /// </summary>
+    [JsonPropertyName("aerolineas")]
+    public UpdateInvoiceParamsAerolineas? Aerolineas { get; set; }
+
+    /// <summary>
+    /// Complemento Compra-Venta de Divisas 1.0 (centros cambiarios y casas de cambio).
+    /// </summary>
+    [JsonPropertyName("divisas")]
+    public UpdateInvoiceParamsDivisas? Divisas { get; set; }
+
+    /// <summary>
+    /// Complemento Detallista 1.3.1 (sector retail, esquema AMC 8.1).
+    /// </summary>
+    [JsonPropertyName("detallista")]
+    public UpdateInvoiceParamsDetallista? Detallista { get; set; }
+
+    /// <summary>
+    /// Complemento Obras de Arte y Antigüedades 1.0.
+    /// </summary>
+    [JsonPropertyName("obras_arte")]
+    public UpdateInvoiceParamsObrasArte? ObrasArte { get; set; }
+
+    /// <summary>
+    /// Complemento Pago en Especie 1.0 (donación de obras de artistas plásticos).
+    /// </summary>
+    [JsonPropertyName("pago_en_especie")]
+    public UpdateInvoiceParamsPagoEnEspecie? PagoEnEspecie { get; set; }
+
+    /// <summary>
+    /// Complemento Servicios Parciales de Construcción 1.0 (inmuebles destinados a casa habitación).
+    /// </summary>
+    [JsonPropertyName("servicio_parcial")]
+    public UpdateInvoiceParamsServicioParcial? ServicioParcial { get; set; }
+
+    /// <summary>
     /// Complemento INE (procesos electorales).
     /// </summary>
     [JsonPropertyName("ine")]
@@ -59594,6 +61766,12 @@ public sealed partial class UpdateInvoiceParams
     public bool? PaidLater { get; set; }
 
     /// <summary>
+    /// Solo con PPD: el día en que vence esta factura (AAAA-MM-DD), no antes de su fecha, en lugar de su fecha más los días de crédito del cliente. Es solo de esta factura: no cambia los días de crédito del cliente. Sin él, vence según esos días.
+    /// </summary>
+    [JsonPropertyName("due_date")]
+    public string? DueDate { get; set; }
+
+    /// <summary>
     /// Moneda, clave ISO 4217 de c_Moneda (MXN, USD, EUR…). Por omisión MXN.
     /// </summary>
     [JsonPropertyName("currency")]
@@ -59612,7 +61790,7 @@ public sealed partial class UpdateInvoiceParams
     public string? Notes { get; set; }
 
     /// <summary>
-    /// Condiciones de pago (CondicionesDePago), hasta 1,000 caracteres sin «|»: «Crédito a 30 días», «50 % anticipo». Van en el XML y en el PDF; solo en ingresos y egresos. No cambian cuándo vence (due_date usa los días de crédito del cliente).
+    /// Condiciones de pago (CondicionesDePago), hasta 1,000 caracteres sin «|»: «Crédito a 30 días», «50 % anticipo». Van en el XML y en el PDF; solo en ingresos y egresos. No cambian cuándo vence (due_date).
     /// </summary>
     [JsonPropertyName("payment_terms")]
     public string? PaymentTerms { get; set; }
@@ -59680,7 +61858,7 @@ public sealed partial class UpdateInvoiceParams
     public Dictionary<string, string>? Metadata { get; set; }
 
     /// <summary>
-    /// Solo en POST /v1/invoices. true: la guarda como borrador (status draft) sin timbrar ni usar timbres, con las mismas revisiones que al timbrar (un error responde invoice_invalid; los avisos vienen en warnings). Se cambia con POST /v1/invoices/{id}, se timbra con POST /v1/invoices/{id}/stamp y se borra con DELETE /v1/invoices/{id}; también aparece en Por facturar de Fiscalisto. Idempotency-Key es opcional: con ella, repetir la solicitud devuelve el mismo borrador. En las demás rutas que reciben una factura no cambia nada.
+    /// Solo en POST /v1/invoices. true: la guarda como borrador (status draft) sin timbrar ni usar timbres, con las mismas revisiones que al timbrar (un error responde invoice_invalid; los avisos vienen en warnings). Se cambia con POST /v1/invoices/{id}, se timbra con POST /v1/invoices/{id}/stamp y se borra con DELETE /v1/invoices/{id}; también aparece en Pendientes de Fiscalisto. Idempotency-Key es opcional: con ella, repetir la solicitud devuelve el mismo borrador. En las demás rutas que reciben una factura no cambia nada.
     /// </summary>
     [JsonPropertyName("draft")]
     public bool? Draft { get; set; }
@@ -59700,7 +61878,7 @@ public sealed partial class UpdateInvoiceParamsAddenda
     /// <summary>
     /// &lt;c&gt;type&lt;/c&gt;.
     /// <br/>
-    /// Valores: walmart, soriana, liverpool, homedepot, chedraui, generic.
+    /// Valores: walmart, soriana, liverpool, homedepot, chedraui, femsa, coppel, autozone, bimbo, mabe, pemex, cfe, generic.
     /// </summary>
     [JsonPropertyName("type")]
     public required string Type { get; set; }
@@ -59716,6 +61894,42 @@ public sealed partial class UpdateInvoiceParamsAddenda
     /// </summary>
     [JsonPropertyName("customer")]
     public Dictionary<string, string>? Customer { get; set; }
+}
+
+/// <summary>
+/// Complemento Aerolíneas 1.0 (TUA y otros cargos de transporte aéreo).
+/// </summary>
+public sealed partial class UpdateInvoiceParamsAerolineas
+{
+    /// <summary>
+    /// Tarifa de Uso de Aeropuerto (TUA).
+    /// </summary>
+    [JsonPropertyName("tua")]
+    public required decimal Tua { get; set; }
+
+    /// <summary>
+    /// Otros cargos de la aerolínea (OtrosCargos / Cargo).
+    /// </summary>
+    [JsonPropertyName("other_charges")]
+    public List<UpdateInvoiceParamsAerolineasOtherChargesItem>? OtherCharges { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;UpdateInvoiceParamsAerolineasOtherChargesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class UpdateInvoiceParamsAerolineasOtherChargesItem
+{
+    /// <summary>
+    /// Clave de la retención (CveRetenc), c_CveRetenc: 01 servicios profesionales, 05 arrendamiento, 14 dividendos, 16 intereses, 18 pagos al extranjero… Las claves 06, 14 a 24 llevan su complemento, como lo pide el catálogo del SAT (share_sale con 06 y 19, dividends con 14, distributable_remainder con 15, interest, trust_lease, foreign_payment, prize, trust, retirement_plan, mortgage_interest, financial_derivatives); 01, 02, 04 y 05 llevan foreign_payment cuando el receptor es extranjero; la 26 (plataformas tecnológicas) lleva platform, y sus totals y taxes se calculan de las operaciones. 27 y 28 no se pueden emitir aquí.
+    /// </summary>
+    [JsonPropertyName("code")]
+    public required string Code { get; set; }
+
+    /// <summary>
+    /// Importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public required decimal Amount { get; set; }
 }
 
 /// <summary>
@@ -61651,6 +63865,106 @@ public sealed partial class UpdateInvoiceParamsCustomerForeign
 }
 
 /// <summary>
+/// Complemento Detallista 1.3.1 (sector retail, esquema AMC 8.1).
+/// </summary>
+public sealed partial class UpdateInvoiceParamsDetallista
+{
+    /// <summary>
+    /// Estado del documento Detallista (documentStatus): ORIGINAL, COPY, REEMPLAZA o DELETE.
+    /// <br/>
+    /// Valores: ORIGINAL, COPY, REEMPLAZA, DELETE.
+    /// </summary>
+    [JsonPropertyName("document_status")]
+    public string? DocumentStatus { get; set; }
+
+    /// <summary>
+    /// Número de orden de compra (orderIdentification / referenceIdentification ON).
+    /// </summary>
+    [JsonPropertyName("order_number")]
+    public required string OrderNumber { get; set; }
+
+    /// <summary>
+    /// Fecha de la orden de compra (ReferenceDate), AAAA-MM-DD.
+    /// </summary>
+    [JsonPropertyName("order_date")]
+    public string? OrderDate { get; set; }
+
+    /// <summary>
+    /// Folio de recepción o entrega (DeliveryNote / referenceIdentification).
+    /// </summary>
+    [JsonPropertyName("delivery_note")]
+    public string? DeliveryNote { get; set; }
+
+    /// <summary>
+    /// Fecha de recepción o entrega (DeliveryNote / ReferenceDate), AAAA-MM-DD.
+    /// </summary>
+    [JsonPropertyName("delivery_date")]
+    public string? DeliveryDate { get; set; }
+
+    /// <summary>
+    /// GLN del comprador (buyer / gln), 13 dígitos GS1.
+    /// </summary>
+    [JsonPropertyName("buyer_gln")]
+    public required string BuyerGln { get; set; }
+
+    /// <summary>
+    /// Departamento o contacto del comprador (buyer / contactInformation).
+    /// </summary>
+    [JsonPropertyName("buyer_contact")]
+    public string? BuyerContact { get; set; }
+
+    /// <summary>
+    /// GLN del proveedor (seller / gln), 13 dígitos GS1.
+    /// </summary>
+    [JsonPropertyName("seller_gln")]
+    public required string SellerGln { get; set; }
+
+    /// <summary>
+    /// Número de proveedor asignado por el comprador (alternatePartyIdentification).
+    /// </summary>
+    [JsonPropertyName("seller_id")]
+    public required string SellerId { get; set; }
+
+    /// <summary>
+    /// GLN del lugar de entrega (shipTo / gln), 13 dígitos GS1.
+    /// </summary>
+    [JsonPropertyName("ship_to_gln")]
+    public string? ShipToGln { get; set; }
+
+    /// <summary>
+    /// Nombre del lugar de entrega (shipTo / nameAndAddress / name).
+    /// </summary>
+    [JsonPropertyName("ship_to_name")]
+    public string? ShipToName { get; set; }
+
+    /// <summary>
+    /// Plazo de pago en días (paymentTerms).
+    /// </summary>
+    [JsonPropertyName("payment_days")]
+    public long? PaymentDays { get; set; }
+
+    /// <summary>
+    /// Códigos de barras GTIN (8 a 14 dígitos) por concepto, en el orden de items.
+    /// </summary>
+    [JsonPropertyName("line_gtins")]
+    public List<string>? LineGtins { get; set; }
+}
+
+/// <summary>
+/// Complemento Compra-Venta de Divisas 1.0 (centros cambiarios y casas de cambio).
+/// </summary>
+public sealed partial class UpdateInvoiceParamsDivisas
+{
+    /// <summary>
+    /// Tipo de operación cambiaria (tipoOperacion): compra o venta.
+    /// <br/>
+    /// Valores: compra, venta.
+    /// </summary>
+    [JsonPropertyName("operation_type")]
+    public required string OperationType { get; set; }
+}
+
+/// <summary>
 /// Complemento de donatarias: un recibo de donativo. El emisor debe ser donataria (tax_system 603) con su oficio en donation_authorization (POST /v1/issuers/{id}).
 /// </summary>
 public sealed partial class UpdateInvoiceParamsDonation
@@ -62151,6 +64465,404 @@ public sealed partial class UpdateInvoiceParamsLocalTaxesItem
 }
 
 /// <summary>
+/// Complemento Notarios Públicos 1.0 (enajenación o adquisición de bienes inmuebles).
+/// </summary>
+public sealed partial class UpdateInvoiceParamsNotarios
+{
+    /// <summary>
+    /// Inmuebles objeto de la operación (DescInmuebles).
+    /// </summary>
+    [JsonPropertyName("properties")]
+    public required List<UpdateInvoiceParamsNotariosPropertiesItem> Properties { get; set; }
+
+    /// <summary>
+    /// Datos de la operación notarial (DatosOperacion).
+    /// </summary>
+    [JsonPropertyName("operation")]
+    public required UpdateInvoiceParamsNotariosOperation Operation { get; set; }
+
+    /// <summary>
+    /// Datos del notario público (DatosNotario).
+    /// </summary>
+    [JsonPropertyName("notary")]
+    public required UpdateInvoiceParamsNotariosNotary Notary { get; set; }
+
+    /// <summary>
+    /// Datos del enajenante o copropietarios enajenantes (DatosEnajenante).
+    /// </summary>
+    [JsonPropertyName("seller")]
+    public required UpdateInvoiceParamsNotariosSeller Seller { get; set; }
+
+    /// <summary>
+    /// Datos del adquirente o copropietarios adquirentes (DatosAdquiriente).
+    /// </summary>
+    [JsonPropertyName("buyer")]
+    public required UpdateInvoiceParamsNotariosBuyer Buyer { get; set; }
+}
+
+/// <summary>
+/// Datos del adquirente o copropietarios adquirentes (DatosAdquiriente).
+/// </summary>
+public sealed partial class UpdateInvoiceParamsNotariosBuyer
+{
+    /// <summary>
+    /// true si hay copropiedad o sociedad conyugal (CoproSocConyugalE).
+    /// </summary>
+    [JsonPropertyName("co_ownership")]
+    public required bool CoOwnership { get; set; }
+
+    /// <summary>
+    /// Personas que intervienen como enajenantes o adquirentes.
+    /// </summary>
+    [JsonPropertyName("parties")]
+    public required List<UpdateInvoiceParamsNotariosBuyerPartiesItem> Parties { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;UpdateInvoiceParamsNotariosBuyerPartiesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class UpdateInvoiceParamsNotariosBuyerPartiesItem
+{
+    /// <summary>
+    /// Nombre.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public required string Name { get; set; }
+
+    /// <summary>
+    /// Apellido paterno (ApellidoPaterno).
+    /// </summary>
+    [JsonPropertyName("paternal_surname")]
+    public string? PaternalSurname { get; set; }
+
+    /// <summary>
+    /// Apellido materno (ApellidoMaterno).
+    /// </summary>
+    [JsonPropertyName("maternal_surname")]
+    public string? MaternalSurname { get; set; }
+
+    /// <summary>
+    /// RFC (Rfc), 12 caracteres una persona moral y 13 una física.
+    /// </summary>
+    [JsonPropertyName("tax_id")]
+    public required string TaxId { get; set; }
+
+    /// <summary>
+    /// CURP, 18 caracteres.
+    /// </summary>
+    [JsonPropertyName("curp")]
+    public string? Curp { get; set; }
+
+    /// <summary>
+    /// Porcentaje de participación en copropiedad o sociedad conyugal (Porcentaje).
+    /// </summary>
+    [JsonPropertyName("percentage")]
+    public decimal? Percentage { get; set; }
+}
+
+/// <summary>
+/// Datos del notario público (DatosNotario).
+/// </summary>
+public sealed partial class UpdateInvoiceParamsNotariosNotary
+{
+    /// <summary>
+    /// CURP, 18 caracteres.
+    /// </summary>
+    [JsonPropertyName("curp")]
+    public required string Curp { get; set; }
+
+    /// <summary>
+    /// Número de notaría (NumNotaria).
+    /// </summary>
+    [JsonPropertyName("notary_number")]
+    public required long NotaryNumber { get; set; }
+
+    /// <summary>
+    /// Entidad federativa donde trabaja (ClaveEntFed): JAL, CMX, NLE…
+    /// </summary>
+    [JsonPropertyName("state")]
+    public required string State { get; set; }
+
+    /// <summary>
+    /// Adscripción del notario (Adscripcion).
+    /// </summary>
+    [JsonPropertyName("adscription")]
+    public string? Adscription { get; set; }
+}
+
+/// <summary>
+/// Datos de la operación notarial (DatosOperacion).
+/// </summary>
+public sealed partial class UpdateInvoiceParamsNotariosOperation
+{
+    /// <summary>
+    /// Número de instrumento notarial (NumInstrumentoNotarial).
+    /// </summary>
+    [JsonPropertyName("instrument_number")]
+    public required long InstrumentNumber { get; set; }
+
+    /// <summary>
+    /// Fecha de emisión (Fecha), hora de la Ciudad de México.
+    /// </summary>
+    [JsonPropertyName("date")]
+    public required string Date { get; set; }
+
+    /// <summary>
+    /// Importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public required decimal Amount { get; set; }
+
+    /// <summary>
+    /// Suma de los importes antes de impuestos y descuentos (SubTotal).
+    /// </summary>
+    [JsonPropertyName("subtotal")]
+    public required decimal Subtotal { get; set; }
+
+    /// <summary>
+    /// IVA trasladado en la operación inmobiliaria (IVA), importe en pesos.
+    /// </summary>
+    [JsonPropertyName("iva")]
+    public required decimal Iva { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;UpdateInvoiceParamsNotariosPropertiesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class UpdateInvoiceParamsNotariosPropertiesItem
+{
+    /// <summary>
+    /// Tipo de inmueble (TipoInmueble): 01 terreno, 02 terreno comercial, 03 construcción habitacional, 04 comercial, 05 otro.
+    /// <br/>
+    /// Valores: 01, 02, 03, 04, 05.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public required string Type { get; set; }
+
+    /// <summary>
+    /// Calle (Calle).
+    /// </summary>
+    [JsonPropertyName("street")]
+    public required string Street { get; set; }
+
+    /// <summary>
+    /// Número exterior (NumeroExterior).
+    /// </summary>
+    [JsonPropertyName("exterior")]
+    public string? Exterior { get; set; }
+
+    /// <summary>
+    /// Número interior (NumeroInterior).
+    /// </summary>
+    [JsonPropertyName("interior")]
+    public string? Interior { get; set; }
+
+    /// <summary>
+    /// Colonia (Colonia), en el extranjero como texto.
+    /// </summary>
+    [JsonPropertyName("colony")]
+    public string? Colony { get; set; }
+
+    /// <summary>
+    /// Localidad (Localidad), en el extranjero como texto.
+    /// </summary>
+    [JsonPropertyName("locality")]
+    public string? Locality { get; set; }
+
+    /// <summary>
+    /// Referencia de ubicación del inmueble (Referencia).
+    /// </summary>
+    [JsonPropertyName("reference")]
+    public string? Reference { get; set; }
+
+    /// <summary>
+    /// Municipio (Municipio), en el extranjero como texto.
+    /// </summary>
+    [JsonPropertyName("municipality")]
+    public required string Municipality { get; set; }
+
+    /// <summary>
+    /// Entidad federativa donde trabaja (ClaveEntFed): JAL, CMX, NLE…
+    /// </summary>
+    [JsonPropertyName("state")]
+    public required string State { get; set; }
+
+    /// <summary>
+    /// Clave de país del inmueble (Pais), 3 letras de c_Pais (por omisión MEX).
+    /// </summary>
+    [JsonPropertyName("country")]
+    public string? Country { get; set; }
+
+    /// <summary>
+    /// Código postal del domicilio fiscal, 5 dígitos, como en la constancia de situación fiscal. El de un emisor es el lugar de expedición (LugarExpedicion) de sus comprobantes.
+    /// </summary>
+    [JsonPropertyName("zip")]
+    public required string Zip { get; set; }
+}
+
+/// <summary>
+/// Datos del enajenante o copropietarios enajenantes (DatosEnajenante).
+/// </summary>
+public sealed partial class UpdateInvoiceParamsNotariosSeller
+{
+    /// <summary>
+    /// true si hay copropiedad o sociedad conyugal (CoproSocConyugalE).
+    /// </summary>
+    [JsonPropertyName("co_ownership")]
+    public required bool CoOwnership { get; set; }
+
+    /// <summary>
+    /// Personas que intervienen como enajenantes o adquirentes.
+    /// </summary>
+    [JsonPropertyName("parties")]
+    public required List<UpdateInvoiceParamsNotariosSellerPartiesItem> Parties { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;UpdateInvoiceParamsNotariosSellerPartiesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class UpdateInvoiceParamsNotariosSellerPartiesItem
+{
+    /// <summary>
+    /// Nombre.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public required string Name { get; set; }
+
+    /// <summary>
+    /// Apellido paterno (ApellidoPaterno).
+    /// </summary>
+    [JsonPropertyName("paternal_surname")]
+    public string? PaternalSurname { get; set; }
+
+    /// <summary>
+    /// Apellido materno (ApellidoMaterno).
+    /// </summary>
+    [JsonPropertyName("maternal_surname")]
+    public string? MaternalSurname { get; set; }
+
+    /// <summary>
+    /// RFC (Rfc), 12 caracteres una persona moral y 13 una física.
+    /// </summary>
+    [JsonPropertyName("tax_id")]
+    public required string TaxId { get; set; }
+
+    /// <summary>
+    /// CURP, 18 caracteres.
+    /// </summary>
+    [JsonPropertyName("curp")]
+    public string? Curp { get; set; }
+
+    /// <summary>
+    /// Porcentaje de participación en copropiedad o sociedad conyugal (Porcentaje).
+    /// </summary>
+    [JsonPropertyName("percentage")]
+    public decimal? Percentage { get; set; }
+}
+
+/// <summary>
+/// Complemento Obras de Arte y Antigüedades 1.0.
+/// </summary>
+public sealed partial class UpdateInvoiceParamsObrasArte
+{
+    /// <summary>
+    /// Tipo de bien (TipoBien): 01 pintura, 02 grabado, 03 escultura, 04 otros.
+    /// <br/>
+    /// Valores: 01, 02, 03, 04.
+    /// </summary>
+    [JsonPropertyName("asset_type")]
+    public required string AssetType { get; set; }
+
+    /// <summary>
+    /// Descripción cuando TipoBien es 04 otros (OtrosTipoBien).
+    /// </summary>
+    [JsonPropertyName("other_asset_type")]
+    public string? OtherAssetType { get; set; }
+
+    /// <summary>
+    /// Título adquirido (TituloAdquirido): 01 compra, 02 herencia, 03 legado, 04 donación, 05 otros.
+    /// <br/>
+    /// Valores: 01, 02, 03, 04, 05.
+    /// </summary>
+    [JsonPropertyName("title_acquired")]
+    public required string TitleAcquired { get; set; }
+
+    /// <summary>
+    /// Descripción cuando TituloAdquirido es 05 otros (OtrosTituloAdquirido).
+    /// </summary>
+    [JsonPropertyName("other_title_acquired")]
+    public string? OtherTitleAcquired { get; set; }
+
+    /// <summary>
+    /// Suma de los importes antes de impuestos y descuentos (SubTotal).
+    /// </summary>
+    [JsonPropertyName("subtotal")]
+    public decimal? Subtotal { get; set; }
+
+    /// <summary>
+    /// IVA trasladado en la enajenación de la obra de arte (IVA), importe en pesos.
+    /// </summary>
+    [JsonPropertyName("iva")]
+    public decimal? Iva { get; set; }
+
+    /// <summary>
+    /// Fecha de adquisición de la obra (FechaAdquisicion), AAAA-MM-DD.
+    /// </summary>
+    [JsonPropertyName("acquisition_date")]
+    public required string AcquisitionDate { get; set; }
+
+    /// <summary>
+    /// Características de la obra o pieza (CaracterísticasDeObraoPieza): 01 original a 07 sin fecha.
+    /// <br/>
+    /// Valores: 01, 02, 03, 04, 05, 06, 07.
+    /// </summary>
+    [JsonPropertyName("characteristics")]
+    public required string Characteristics { get; set; }
+}
+
+/// <summary>
+/// Complemento Pago en Especie 1.0 (donación de obras de artistas plásticos).
+/// </summary>
+public sealed partial class UpdateInvoiceParamsPagoEnEspecie
+{
+    /// <summary>
+    /// Clave de inscripción al Padrón de Artistas Plásticos (CvePIC).
+    /// </summary>
+    [JsonPropertyName("cve_pic")]
+    public required string CvePic { get; set; }
+
+    /// <summary>
+    /// Folio de solicitud de donación (FolioSolDon), formato PE-00-00000.
+    /// </summary>
+    [JsonPropertyName("folio_sol_don")]
+    public required string FolioSolDon { get; set; }
+
+    /// <summary>
+    /// Nombre de la pieza de arte (PzaArtNombre).
+    /// </summary>
+    [JsonPropertyName("art_piece_name")]
+    public required string ArtPieceName { get; set; }
+
+    /// <summary>
+    /// Técnica de producción de la pieza (PzaArtTecn).
+    /// </summary>
+    [JsonPropertyName("art_piece_technique")]
+    public required string ArtPieceTechnique { get; set; }
+
+    /// <summary>
+    /// Año de producción de la pieza (PzaArtAProd), 4 dígitos.
+    /// </summary>
+    [JsonPropertyName("art_piece_year")]
+    public required string ArtPieceYear { get; set; }
+
+    /// <summary>
+    /// Dimensiones de la pieza (PzaArtDim).
+    /// </summary>
+    [JsonPropertyName("art_piece_dimensions")]
+    public required string ArtPieceDimensions { get; set; }
+}
+
+/// <summary>
 /// CFDI relacionados (CfdiRelacionados): tipo de relación de c_TipoRelacion y los UUID.
 /// </summary>
 public sealed partial class UpdateInvoiceParamsRelated
@@ -62166,6 +64878,84 @@ public sealed partial class UpdateInvoiceParamsRelated
     /// </summary>
     [JsonPropertyName("uuids")]
     public required List<string> Uuids { get; set; }
+}
+
+/// <summary>
+/// Complemento Servicios Parciales de Construcción 1.0 (inmuebles destinados a casa habitación).
+/// </summary>
+public sealed partial class UpdateInvoiceParamsServicioParcial
+{
+    /// <summary>
+    /// Número de permiso, licencia o autorización de construcción (NumPerLicoAut).
+    /// </summary>
+    [JsonPropertyName("permit_number")]
+    public required string PermitNumber { get; set; }
+
+    /// <summary>
+    /// Domicilio del inmueble en construcción (Inmueble).
+    /// </summary>
+    [JsonPropertyName("property")]
+    public required UpdateInvoiceParamsServicioParcialProperty Property { get; set; }
+}
+
+/// <summary>
+/// Domicilio del inmueble en construcción (Inmueble).
+/// </summary>
+public sealed partial class UpdateInvoiceParamsServicioParcialProperty
+{
+    /// <summary>
+    /// Calle (Calle).
+    /// </summary>
+    [JsonPropertyName("street")]
+    public required string Street { get; set; }
+
+    /// <summary>
+    /// Número exterior (NumeroExterior).
+    /// </summary>
+    [JsonPropertyName("exterior")]
+    public string? Exterior { get; set; }
+
+    /// <summary>
+    /// Número interior (NumeroInterior).
+    /// </summary>
+    [JsonPropertyName("interior")]
+    public string? Interior { get; set; }
+
+    /// <summary>
+    /// Colonia (Colonia), en el extranjero como texto.
+    /// </summary>
+    [JsonPropertyName("colony")]
+    public string? Colony { get; set; }
+
+    /// <summary>
+    /// Localidad (Localidad), en el extranjero como texto.
+    /// </summary>
+    [JsonPropertyName("locality")]
+    public string? Locality { get; set; }
+
+    /// <summary>
+    /// Referencia de ubicación del inmueble (Referencia).
+    /// </summary>
+    [JsonPropertyName("reference")]
+    public string? Reference { get; set; }
+
+    /// <summary>
+    /// Municipio (Municipio), en el extranjero como texto.
+    /// </summary>
+    [JsonPropertyName("municipality")]
+    public required string Municipality { get; set; }
+
+    /// <summary>
+    /// Entidad federativa donde trabaja (ClaveEntFed): JAL, CMX, NLE…
+    /// </summary>
+    [JsonPropertyName("state")]
+    public required string State { get; set; }
+
+    /// <summary>
+    /// Código postal del domicilio fiscal, 5 dígitos, como en la constancia de situación fiscal. El de un emisor es el lugar de expedición (LugarExpedicion) de sus comprobantes.
+    /// </summary>
+    [JsonPropertyName("zip")]
+    public required string Zip { get; set; }
 }
 
 /// <summary>
@@ -62188,7 +64978,7 @@ public sealed partial class UpdateIssuerBrandingParams
     public string? PdfStyle { get; set; }
 
     /// <summary>
-    /// Color del PDF, como #2563EB. null: el de Fiscalisto (#5B48EE).
+    /// Color del PDF, como #2563EB. null: el de Fiscalisto (#0B7C77).
     /// </summary>
     [JsonPropertyName("pdf_color")]
     public string? PdfColor { get; set; }
@@ -62718,6 +65508,40 @@ public sealed partial class UpdatePayrollVacancyParams
     /// </summary>
     [JsonPropertyName("state")]
     public string? State { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Actualizar estado o prioridad de una comanda KDS».
+/// </summary>
+public sealed partial class UpdatePosKdsOrderParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Por omisión, su único emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Nuevo estado de la comanda en pantalla.
+    /// <br/>
+    /// Valores: pending, preparing, ready, bumped, cancelled.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string? Status { get; set; }
+
+    /// <summary>
+    /// Cambiar prioridad (`normal` o `rush`).
+    /// <br/>
+    /// Valores: normal, rush.
+    /// </summary>
+    [JsonPropertyName("priority")]
+    public string? Priority { get; set; }
+
+    /// <summary>
+    /// Índice del artículo (base 0) a marcar o desmarcar como listo.
+    /// </summary>
+    [JsonPropertyName("toggle_item_index")]
+    public long? ToggleItemIndex { get; set; }
 }
 
 /// <summary>
@@ -63628,9 +66452,9 @@ public sealed partial class UpdateRecurringInvoiceParams
     public bool? SendEmail { get; set; }
 
     /// <summary>
-    /// Si quedaron periodos sin timbrar: all los timbra todos, cada uno con su mes; latest solo el más reciente.
+    /// Si quedaron periodos sin timbrar: all los timbra todos, cada uno con su mes; latest solo el más reciente; review deja los atrasados en Por revisar y timbra solo el más reciente.
     /// <br/>
-    /// Valores: all, latest.
+    /// Valores: all, latest, review.
     /// </summary>
     [JsonPropertyName("catch_up")]
     public string? CatchUp { get; set; }
@@ -63712,6 +66536,48 @@ public sealed partial class UpdateRecurringInvoiceParamsInvoice
     public string? CartaPorteExemption { get; set; }
 
     /// <summary>
+    /// Complemento Notarios Públicos 1.0 (enajenación o adquisición de bienes inmuebles).
+    /// </summary>
+    [JsonPropertyName("notarios")]
+    public InvoiceCreateNotarios? Notarios { get; set; }
+
+    /// <summary>
+    /// Complemento Aerolíneas 1.0 (TUA y otros cargos de transporte aéreo).
+    /// </summary>
+    [JsonPropertyName("aerolineas")]
+    public InvoiceCreateAerolineas? Aerolineas { get; set; }
+
+    /// <summary>
+    /// Complemento Compra-Venta de Divisas 1.0 (centros cambiarios y casas de cambio).
+    /// </summary>
+    [JsonPropertyName("divisas")]
+    public InvoiceCreateDivisas? Divisas { get; set; }
+
+    /// <summary>
+    /// Complemento Detallista 1.3.1 (sector retail, esquema AMC 8.1).
+    /// </summary>
+    [JsonPropertyName("detallista")]
+    public InvoiceCreateDetallista? Detallista { get; set; }
+
+    /// <summary>
+    /// Complemento Obras de Arte y Antigüedades 1.0.
+    /// </summary>
+    [JsonPropertyName("obras_arte")]
+    public InvoiceCreateObrasArte? ObrasArte { get; set; }
+
+    /// <summary>
+    /// Complemento Pago en Especie 1.0 (donación de obras de artistas plásticos).
+    /// </summary>
+    [JsonPropertyName("pago_en_especie")]
+    public InvoiceCreatePagoEnEspecie? PagoEnEspecie { get; set; }
+
+    /// <summary>
+    /// Complemento Servicios Parciales de Construcción 1.0 (inmuebles destinados a casa habitación).
+    /// </summary>
+    [JsonPropertyName("servicio_parcial")]
+    public InvoiceCreateServicioParcial? ServicioParcial { get; set; }
+
+    /// <summary>
     /// Complemento INE (procesos electorales).
     /// </summary>
     [JsonPropertyName("ine")]
@@ -63782,6 +66648,12 @@ public sealed partial class UpdateRecurringInvoiceParamsInvoice
     public bool? PaidLater { get; set; }
 
     /// <summary>
+    /// Solo con PPD: el día en que vence esta factura (AAAA-MM-DD), no antes de su fecha, en lugar de su fecha más los días de crédito del cliente. Es solo de esta factura: no cambia los días de crédito del cliente. Sin él, vence según esos días.
+    /// </summary>
+    [JsonPropertyName("due_date")]
+    public string? DueDate { get; set; }
+
+    /// <summary>
     /// Moneda, clave ISO 4217 de c_Moneda (MXN, USD, EUR…). Por omisión MXN.
     /// </summary>
     [JsonPropertyName("currency")]
@@ -63800,7 +66672,7 @@ public sealed partial class UpdateRecurringInvoiceParamsInvoice
     public string? Notes { get; set; }
 
     /// <summary>
-    /// Condiciones de pago (CondicionesDePago), hasta 1,000 caracteres sin «|»: «Crédito a 30 días», «50 % anticipo». Van en el XML y en el PDF; solo en ingresos y egresos. No cambian cuándo vence (due_date usa los días de crédito del cliente).
+    /// Condiciones de pago (CondicionesDePago), hasta 1,000 caracteres sin «|»: «Crédito a 30 días», «50 % anticipo». Van en el XML y en el PDF; solo en ingresos y egresos. No cambian cuándo vence (due_date).
     /// </summary>
     [JsonPropertyName("payment_terms")]
     public string? PaymentTerms { get; set; }
@@ -63868,7 +66740,7 @@ public sealed partial class UpdateRecurringInvoiceParamsInvoice
     public Dictionary<string, string>? Metadata { get; set; }
 
     /// <summary>
-    /// Solo en POST /v1/invoices. true: la guarda como borrador (status draft) sin timbrar ni usar timbres, con las mismas revisiones que al timbrar (un error responde invoice_invalid; los avisos vienen en warnings). Se cambia con POST /v1/invoices/{id}, se timbra con POST /v1/invoices/{id}/stamp y se borra con DELETE /v1/invoices/{id}; también aparece en Por facturar de Fiscalisto. Idempotency-Key es opcional: con ella, repetir la solicitud devuelve el mismo borrador. En las demás rutas que reciben una factura no cambia nada.
+    /// Solo en POST /v1/invoices. true: la guarda como borrador (status draft) sin timbrar ni usar timbres, con las mismas revisiones que al timbrar (un error responde invoice_invalid; los avisos vienen en warnings). Se cambia con POST /v1/invoices/{id}, se timbra con POST /v1/invoices/{id}/stamp y se borra con DELETE /v1/invoices/{id}; también aparece en Pendientes de Fiscalisto. Idempotency-Key es opcional: con ella, repetir la solicitud devuelve el mismo borrador. En las demás rutas que reciben una factura no cambia nada.
     /// </summary>
     [JsonPropertyName("draft")]
     public bool? Draft { get; set; }

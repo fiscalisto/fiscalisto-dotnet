@@ -505,6 +505,11 @@ public sealed partial class FiscalistoClient
     /// <summary>Autofactura.</summary>
     public TicketsResource Tickets => _tickets ??= new TicketsResource(this);
 
+    private PosResource? _pos;
+
+    /// <summary>Punto de venta.</summary>
+    public PosResource Pos => _pos ??= new PosResource(this);
+
     private AccountingResource? _accounting;
 
     /// <summary>Contabilidad.</summary>
@@ -1264,7 +1269,7 @@ public sealed class SettingChangesResource
     /// Listar los cambios a los ajustes
     /// </summary>
     /// <remarks>
-    /// Como Ajustes › Cambios en la app: cada ajuste de la empresa que alguien cambió (por ahora la cobranza automática y los horarios), de qué a qué, quién, por dónde y cuándo, del más reciente al más antiguo. Valen para toda la empresa: cualquiera de sus emisores lee los mismos.
+    /// Como Ajustes › Cambios en la app: cada ajuste de la empresa que alguien cambió (la cobranza automática, los horarios, cuándo se piden aprobaciones, los pasos de aprobación de cada flujo, el flujo de compras y cada factura recurrente), de qué a qué, quién, por dónde y cuándo, del más reciente al más antiguo. Valen para toda la empresa: cualquiera de sus emisores lee los mismos.
     /// <br/>
     /// <c>GET /v1/setting_changes</c>
     /// <br/>
@@ -2814,7 +2819,7 @@ public sealed class PayrollBankFilesResource
     /// Archivo para pagar la nómina en el banco
     /// </summary>
     /// <remarks>
-    /// El archivo de dispersión que paga el neto de cada empleado desde el portal de su banco: BBVA (Net Cash), Banamex (BancaNet, layout D), Banorte (Banorte en su Empresa), Santander (Enlace) o un CSV de SPEI para cualquier banco. Toma los recibos de nómina timbrados (y no cancelados) con esa fecha de pago, los suma por empleado y le paga a la CLABE de su ficha (clabe en el empleado): a la misma institución por cuenta, a otra por SPEI. No cobra ni mueve dinero: usted lo sube al banco y lo autoriza ahí. Quien no se puede pagar (sin CLABE, otro banco en Santander) va en excluded con su razón. Suba el primero como prueba: cada portal lo valida antes de cargar nada.
+    /// El archivo de dispersión que paga el neto de cada empleado desde el portal de su banco: BBVA (Net Cash), Banamex (BancaNet, layout D), Banorte (Banorte en su Empresa), Santander (Enlace), HSBC (HSBCnet), Scotiabank (ScotiaWeb), Inbursa (Inbursa en la Red), BanBajío (BajíoNet), Afirme (AfirmeNet) o un CSV de SPEI para cualquier banco. Toma los recibos de nómina timbrados (y no cancelados) con esa fecha de pago, los suma por empleado y le paga a la CLABE de su ficha (clabe en el empleado): a la misma institución por cuenta, a otra por SPEI. No cobra ni mueve dinero: usted lo sube al banco y lo autoriza ahí. Quien no se puede pagar (sin CLABE, otro banco en Santander) va en excluded con su razón. Suba el primero como prueba: cada portal lo valida antes de cargar nada.
     /// <br/>
     /// <c>POST /v1/payroll_bank_files</c>
     /// <br/>
@@ -7837,6 +7842,170 @@ public sealed class TicketsResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<Ticket> CancelAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<Ticket>("DELETE", $"/v1/tickets/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+}
+
+/// <summary>
+/// Punto de venta: <c>fiscalisto.Pos</c>.
+/// </summary>
+public sealed class PosResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal PosResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Listar cajas de Punto de venta
+    /// </summary>
+    /// <remarks>
+    /// Las cajas registradoras configuradas del emisor, con su giro, modo de corte y banderas de KDS y lealtad.
+    /// <br/>
+    /// <c>GET /v1/pos/registers</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/punto-de-venta/list-pos-registers"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PosRegisterList> ListRegistersAsync(ListPosRegistersParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PosRegisterList>("GET", "/v1/pos/registers", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Listar turnos y cortes de caja
+    /// </summary>
+    /// <remarks>
+    /// Los turnos abiertos y cerrados de las cajas del emisor, con ventas brutas, fondo inicial y diferencias de Corte Z.
+    /// <br/>
+    /// <c>GET /v1/pos/sessions</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/punto-de-venta/list-pos-sessions"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PosSessionList> ListSessionsAsync(ListPosSessionsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PosSessionList>("GET", "/v1/pos/sessions", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Consultar reporte operativo de Punto de venta
+    /// </summary>
+    /// <remarks>
+    /// Resumen de ventas brutas, ventas netas, devoluciones, descuentos, propinas, ticket promedio y alertas antifraude del periodo.
+    /// <br/>
+    /// <c>GET /v1/pos/reports</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/punto-de-venta/get-pos-report"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PosReport> GetReportAsync(GetPosReportParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PosReport>("GET", "/v1/pos/reports", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Listar comandas activas en cocina y barra (KDS)
+    /// </summary>
+    /// <remarks>
+    /// Las comandas pendientes, en preparación o listas en la pantalla de cocina y barra (KDS), filtrables por estación.
+    /// <br/>
+    /// <c>GET /v1/pos/kds</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/punto-de-venta/list-pos-kds-orders"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PosKdsOrderList> ListKdsOrdersAsync(ListPosKdsOrdersParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PosKdsOrderList>("GET", "/v1/pos/kds", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Enviar comanda a la pantalla de cocina o barra (KDS)
+    /// </summary>
+    /// <remarks>
+    /// Crea una nueva comanda en el tablero KDS y clasifica automáticamente cada platillo entre cocina y barra.
+    /// <br/>
+    /// <c>POST /v1/pos/kds</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/punto-de-venta/create-pos-kds-order"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PosKdsOrder> CreateKdsOrderAsync(CreatePosKdsOrderParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PosKdsOrder>("POST", "/v1/pos/kds", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Actualizar estado o prioridad de una comanda KDS
+    /// </summary>
+    /// <remarks>
+    /// Cambia el estado de la comanda (`pending`, `preparing`, `ready`, `bumped`, `cancelled`), su prioridad o marca un artículo individual.
+    /// <br/>
+    /// <c>POST /v1/pos/kds/{id}/status</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/punto-de-venta/update-pos-kds-order"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PosKdsOrder> UpdateKdsOrderAsync(string id, UpdatePosKdsOrderParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PosKdsOrder>("POST", $"/v1/pos/kds/{Uri.EscapeDataString(id)}/status", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Listar tarjetas de regalo y monederos
+    /// </summary>
+    /// <remarks>
+    /// Devuelve las tarjetas de regalo recargables (`GC-…`) o monederos de tienda (`SC-…`) del emisor con su saldo e historial.
+    /// <br/>
+    /// <c>GET /v1/pos/gift_cards</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/punto-de-venta/list-pos-gift-cards"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PosGiftCardList> ListGiftCardsAsync(ListPosGiftCardsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PosGiftCardList>("GET", "/v1/pos/gift_cards", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Emitir una tarjeta de regalo recargable
+    /// </summary>
+    /// <remarks>
+    /// Genera una tarjeta de regalo recargable (`GC-XXXXXX`) con saldo inicial e historial inmutable de movimientos.
+    /// <br/>
+    /// <c>POST /v1/pos/gift_cards</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/punto-de-venta/create-pos-gift-card"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PosGiftCard> CreateGiftCardAsync(CreatePosGiftCardParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PosGiftCard>("POST", "/v1/pos/gift_cards", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Recargar saldo a una tarjeta de regalo
+    /// </summary>
+    /// <remarks>
+    /// Suma saldo de forma atómica a una tarjeta de regalo existente (`GC-XXXXXX`) y registra la recarga en su historial.
+    /// <br/>
+    /// <c>POST /v1/pos/gift_cards/{code}/reload</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/punto-de-venta/reload-pos-gift-card"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PosGiftCard> ReloadGiftCardAsync(string code, ReloadPosGiftCardParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PosGiftCard>("POST", $"/v1/pos/gift_cards/{Uri.EscapeDataString(code)}/reload", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Listar cuentas de puntos de lealtad
+    /// </summary>
+    /// <remarks>
+    /// Consulta los clientes frecuentes inscritos al programa de puntos de Punto de venta (`LY-XXXXXX`).
+    /// <br/>
+    /// <c>GET /v1/pos/loyalty</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/punto-de-venta/list-pos-loyalty-accounts"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PosLoyaltyAccountList> ListLoyaltyAccountsAsync(ListPosLoyaltyAccountsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PosLoyaltyAccountList>("GET", "/v1/pos/loyalty", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Inscribir un cliente al programa de lealtad
+    /// </summary>
+    /// <remarks>
+    /// Registra una cuenta de puntos de lealtad (`LY-XXXXXX`) de forma idempotente por correo, teléfono o RFC.
+    /// <br/>
+    /// <c>POST /v1/pos/loyalty</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/punto-de-venta/create-pos-loyalty-account"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PosLoyaltyAccount> CreateLoyaltyAccountAsync(CreatePosLoyaltyAccountParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PosLoyaltyAccount>("POST", "/v1/pos/loyalty", @params, null, options, true, cancellationToken);
 }
 
 /// <summary>
