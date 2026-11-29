@@ -22567,7 +22567,7 @@ public sealed partial class Event
     public string Object { get; set; } = default!;
 
     /// <summary>
-    /// Qué pasó: invoice.stamped, invoice.failed, invoice.canceled, invoice.cancellation_pending, invoice.cancellation_rejected, invoice.cancellation_failed, invoice.paid, invoice.partially_paid, retention.stamped, retention.failed, retention.canceled, invoice_batch.completed, payroll_batch.completed, customer.created, customer.updated, customer.deleted, product.created, product.updated, product.deleted, customer_data_request.completed, sat_download.completed, sat_download.failed, sat_declaration.created, sat_declaration.updated, sat_refresh.completed, sat_refresh.failed, ticket.invoiced, ticket.included_in_global, recurring_invoice.failed, quote.viewed, quote.accepted, quote.changes_requested, quote.rejected, quote.withdrawn, sales_order.confirmed, sales_order.customer_confirmed, sales_order.delivered, sales_order.paid, sales_order.canceled, supplier_invoice.received, supplier_invoice.approved, supplier_invoice.rejected, supplier_invoice.scheduled, supplier_invoice.paid, portal_supplier.approved, payout.approved, payout.paid, payout.partially_paid, payout.failed, payout.canceled, payout_transfer.succeeded, payout_transfer.failed, payout_transfer.returned, issuer.ready, balance.low, usage.high, test_clock.ready o rule.matched.
+    /// Qué pasó: invoice.stamped, invoice.failed, invoice.canceled, invoice.cancellation_pending, invoice.cancellation_rejected, invoice.cancellation_failed, invoice.paid, invoice.partially_paid, retention.stamped, retention.failed, retention.canceled, invoice_batch.completed, payroll_batch.completed, customer.created, customer.updated, customer.deleted, product.created, product.updated, product.deleted, customer_data_request.completed, sat_download.completed, sat_download.failed, sat_declaration.created, sat_declaration.updated, sat_refresh.completed, sat_refresh.failed, ticket.invoiced, ticket.included_in_global, pos.shift_closed, recurring_invoice.failed, quote.viewed, quote.accepted, quote.changes_requested, quote.rejected, quote.withdrawn, sales_order.confirmed, sales_order.customer_confirmed, sales_order.delivered, sales_order.paid, sales_order.canceled, supplier_invoice.received, supplier_invoice.approved, supplier_invoice.rejected, supplier_invoice.scheduled, supplier_invoice.paid, portal_supplier.approved, payout.approved, payout.paid, payout.partially_paid, payout.failed, payout.canceled, payout_transfer.succeeded, payout_transfer.failed, payout_transfer.returned, issuer.ready, balance.low, usage.high, test_clock.ready o rule.matched.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type { get; set; } = default!;
@@ -35908,7 +35908,7 @@ public sealed partial class ListEventsParams
     /// <summary>
     /// Solo de este tipo (invoice.stamped), o todos los de un recurso con un comodín (invoice.*).
     /// <br/>
-    /// Valores: invoice.stamped, invoice.failed, invoice.canceled, invoice.cancellation_pending, invoice.cancellation_rejected, invoice.cancellation_failed, invoice.paid, invoice.partially_paid, invoice.email_bounced, invoice.email_complained, invoice.draft_created, invoice.draft_updated, invoice.draft_deleted, retention.stamped, retention.failed, retention.canceled, invoice_batch.completed, payroll_batch.completed, customer.created, customer.updated, customer.deleted, product.created, product.updated, product.deleted, customer_data_request.completed, sat_download.completed, sat_download.failed, sat_declaration.created, sat_declaration.updated, sat_refresh.completed, sat_refresh.failed, ticket.invoiced, ticket.included_in_global, recurring_invoice.failed, quote.viewed, quote.accepted, quote.changes_requested, quote.rejected, quote.withdrawn, sales_order.confirmed, sales_order.customer_confirmed, sales_order.delivered, sales_order.paid, sales_order.canceled, supplier_invoice.received, supplier_invoice.approved, supplier_invoice.rejected, supplier_invoice.scheduled, supplier_invoice.paid, portal_supplier.approved, payout.approved, payout.paid, payout.partially_paid, payout.failed, payout.canceled, payout_transfer.succeeded, payout_transfer.failed, payout_transfer.returned, issuer.ready, balance.low, usage.high, test_clock.ready, rule.matched, invoice.*, invoice_batch.*, payroll_batch.*, recurring_invoice.*, quote.*, sales_order.*, supplier_invoice.*, portal_supplier.*, payout.*, payout_transfer.*, ticket.*, retention.*, customer.*, product.*, customer_data_request.*, sat_download.*, sat_declaration.*, sat_refresh.*, issuer.*, balance.*, usage.*, test_clock.*, rule.*.
+    /// Valores: invoice.stamped, invoice.failed, invoice.canceled, invoice.cancellation_pending, invoice.cancellation_rejected, invoice.cancellation_failed, invoice.paid, invoice.partially_paid, invoice.email_bounced, invoice.email_complained, invoice.draft_created, invoice.draft_updated, invoice.draft_deleted, retention.stamped, retention.failed, retention.canceled, invoice_batch.completed, payroll_batch.completed, customer.created, customer.updated, customer.deleted, product.created, product.updated, product.deleted, customer_data_request.completed, sat_download.completed, sat_download.failed, sat_declaration.created, sat_declaration.updated, sat_refresh.completed, sat_refresh.failed, pos.shift_closed, ticket.invoiced, ticket.included_in_global, recurring_invoice.failed, quote.viewed, quote.accepted, quote.changes_requested, quote.rejected, quote.withdrawn, sales_order.confirmed, sales_order.customer_confirmed, sales_order.delivered, sales_order.paid, sales_order.canceled, supplier_invoice.received, supplier_invoice.approved, supplier_invoice.rejected, supplier_invoice.scheduled, supplier_invoice.paid, portal_supplier.approved, payout.approved, payout.paid, payout.partially_paid, payout.failed, payout.canceled, payout_transfer.succeeded, payout_transfer.failed, payout_transfer.returned, issuer.ready, balance.low, usage.high, test_clock.ready, rule.matched, invoice.*, invoice_batch.*, payroll_batch.*, recurring_invoice.*, quote.*, sales_order.*, supplier_invoice.*, portal_supplier.*, payout.*, payout_transfer.*, pos.*, ticket.*, retention.*, customer.*, product.*, customer_data_request.*, sat_download.*, sat_declaration.*, sat_refresh.*, issuer.*, balance.*, usage.*, test_clock.*, rule.*.
     /// </summary>
     [JsonPropertyName("type")]
     public string? Type { get; set; }
@@ -45048,6 +45048,168 @@ public sealed partial class PortalSupplierScorePartsItem
     /// </summary>
     [JsonPropertyName("total")]
     public long Total { get; set; }
+}
+
+/// <summary>
+/// El resumen del Corte Z guardado al cerrar el turno de caja.
+/// </summary>
+public sealed partial class PosClosedShift
+{
+    /// <summary>
+    /// Identificador del turno o corte de caja.
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// Tipo de objeto (`pos_session`).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción, false en pruebas.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor (iss_…) dueño del turno.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public StringOr<Issuer> Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// Identificador de la caja asociada.
+    /// </summary>
+    [JsonPropertyName("register_id")]
+    public string? RegisterId { get; set; }
+
+    /// <summary>
+    /// Nombre de la caja del turno.
+    /// </summary>
+    [JsonPropertyName("register_name")]
+    public string RegisterName { get; set; } = default!;
+
+    /// <summary>
+    /// Estado del objeto.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+
+    /// <summary>
+    /// Modo de cierre del turno.
+    /// </summary>
+    [JsonPropertyName("close_mode")]
+    public string CloseMode { get; set; } = default!;
+
+    /// <summary>
+    /// Fondo inicial en efectivo al abrir el turno.
+    /// </summary>
+    [JsonPropertyName("opening_cash")]
+    public decimal OpeningCash { get; set; }
+
+    /// <summary>
+    /// Efectivo esperado al cierre.
+    /// </summary>
+    [JsonPropertyName("expected_cash")]
+    public decimal ExpectedCash { get; set; }
+
+    /// <summary>
+    /// Efectivo contado en el arqueo final.
+    /// </summary>
+    [JsonPropertyName("counted_cash")]
+    public decimal CountedCash { get; set; }
+
+    /// <summary>
+    /// Diferencia de caja (sobrante o faltante).
+    /// </summary>
+    [JsonPropertyName("cash_difference")]
+    public decimal CashDifference { get; set; }
+
+    /// <summary>
+    /// Cantidad de tickets vendidos en el turno.
+    /// </summary>
+    [JsonPropertyName("ticket_count")]
+    public long TicketCount { get; set; }
+
+    /// <summary>
+    /// Ventas brutas acumuladas en el turno.
+    /// </summary>
+    [JsonPropertyName("gross_sales")]
+    public decimal GrossSales { get; set; }
+
+    /// <summary>
+    /// Fecha y hora de apertura del turno.
+    /// </summary>
+    [JsonPropertyName("opened_at")]
+    public string OpenedAt { get; set; } = default!;
+
+    /// <summary>
+    /// Fecha y hora de cierre del turno.
+    /// </summary>
+    [JsonPropertyName("closed_at")]
+    public string ClosedAt { get; set; } = default!;
+
+    /// <summary>
+    /// Identificador de la sucursal, null para Matriz.
+    /// </summary>
+    [JsonPropertyName("branch_id")]
+    public long? BranchId { get; set; }
+
+    /// <summary>
+    /// Nombre de la sucursal al cerrar.
+    /// </summary>
+    [JsonPropertyName("branch_name")]
+    public string? BranchName { get; set; }
+
+    /// <summary>
+    /// Cajero con PIN que abrió el turno.
+    /// </summary>
+    [JsonPropertyName("opened_by_cashier_id")]
+    public string? OpenedByCashierId { get; set; }
+
+    /// <summary>
+    /// Cajero con PIN que cerró el turno.
+    /// </summary>
+    [JsonPropertyName("closed_by_cashier_id")]
+    public string? ClosedByCashierId { get; set; }
+
+    /// <summary>
+    /// Usuario que cerró el turno.
+    /// </summary>
+    [JsonPropertyName("closed_by_user_id")]
+    public string? ClosedByUserId { get; set; }
+
+    /// <summary>
+    /// Totales del Corte Z por forma de pago, en MXN.
+    /// </summary>
+    [JsonPropertyName("payment_totals")]
+    public List<PosClosedShiftPaymentTotalsItem> PaymentTotals { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;PosClosedShiftPaymentTotalsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class PosClosedShiftPaymentTotalsItem
+{
+    /// <summary>
+    /// Código de forma de pago del punto de venta.
+    /// </summary>
+    [JsonPropertyName("method")]
+    public string Method { get; set; } = default!;
+
+    /// <summary>
+    /// Tickets que usaron esta forma de pago.
+    /// </summary>
+    [JsonPropertyName("ticket_count")]
+    public long TicketCount { get; set; }
+
+    /// <summary>
+    /// Total cobrado con esta forma de pago.
+    /// </summary>
+    [JsonPropertyName("total")]
+    public decimal Total { get; set; }
 }
 
 /// <summary>
@@ -58526,7 +58688,7 @@ public sealed partial class TestWebhookEndpointParams
     /// <summary>
     /// El evento a mandar. Por omisión invoice.stamped.
     /// <br/>
-    /// Valores: invoice.stamped, invoice.failed, invoice.canceled, invoice.cancellation_pending, invoice.cancellation_rejected, invoice.cancellation_failed, invoice.paid, invoice.partially_paid, invoice.email_bounced, invoice.email_complained, invoice.draft_created, invoice.draft_updated, invoice.draft_deleted, retention.stamped, retention.failed, retention.canceled, invoice_batch.completed, payroll_batch.completed, customer.created, customer.updated, customer.deleted, product.created, product.updated, product.deleted, customer_data_request.completed, sat_download.completed, sat_download.failed, sat_declaration.created, sat_declaration.updated, sat_refresh.completed, sat_refresh.failed, ticket.invoiced, ticket.included_in_global, recurring_invoice.failed, quote.viewed, quote.accepted, quote.changes_requested, quote.rejected, quote.withdrawn, sales_order.confirmed, sales_order.customer_confirmed, sales_order.delivered, sales_order.paid, sales_order.canceled, supplier_invoice.received, supplier_invoice.approved, supplier_invoice.rejected, supplier_invoice.scheduled, supplier_invoice.paid, portal_supplier.approved, payout.approved, payout.paid, payout.partially_paid, payout.failed, payout.canceled, payout_transfer.succeeded, payout_transfer.failed, payout_transfer.returned, issuer.ready, balance.low, usage.high, test_clock.ready, rule.matched.
+    /// Valores: invoice.stamped, invoice.failed, invoice.canceled, invoice.cancellation_pending, invoice.cancellation_rejected, invoice.cancellation_failed, invoice.paid, invoice.partially_paid, invoice.email_bounced, invoice.email_complained, invoice.draft_created, invoice.draft_updated, invoice.draft_deleted, retention.stamped, retention.failed, retention.canceled, invoice_batch.completed, payroll_batch.completed, customer.created, customer.updated, customer.deleted, product.created, product.updated, product.deleted, customer_data_request.completed, sat_download.completed, sat_download.failed, sat_declaration.created, sat_declaration.updated, sat_refresh.completed, sat_refresh.failed, pos.shift_closed, ticket.invoiced, ticket.included_in_global, recurring_invoice.failed, quote.viewed, quote.accepted, quote.changes_requested, quote.rejected, quote.withdrawn, sales_order.confirmed, sales_order.customer_confirmed, sales_order.delivered, sales_order.paid, sales_order.canceled, supplier_invoice.received, supplier_invoice.approved, supplier_invoice.rejected, supplier_invoice.scheduled, supplier_invoice.paid, portal_supplier.approved, payout.approved, payout.paid, payout.partially_paid, payout.failed, payout.canceled, payout_transfer.succeeded, payout_transfer.failed, payout_transfer.returned, issuer.ready, balance.low, usage.high, test_clock.ready, rule.matched.
     /// </summary>
     [JsonPropertyName("type")]
     public string? Type { get; set; }
