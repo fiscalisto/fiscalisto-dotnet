@@ -23058,7 +23058,7 @@ public sealed partial class CreateStoreConnectionParams
     /// Cómo se vuelve ticket cada pedido.
     /// </summary>
     [JsonPropertyName("settings")]
-    public CreateStoreConnectionParamsSettings? Settings { get; set; }
+    public required CreateStoreConnectionParamsSettings Settings { get; set; }
 }
 
 /// <summary>
@@ -23070,7 +23070,7 @@ public sealed partial class CreateStoreConnectionParamsSettings
     /// c_ClaveProdServ de lo que vende (8 dígitos).
     /// </summary>
     [JsonPropertyName("product_key")]
-    public string? ProductKey { get; set; }
+    public required string ProductKey { get; set; }
 
     /// <summary>
     /// c_ClaveUnidad. Por omisión, la de la clave del producto.
@@ -60758,7 +60758,7 @@ public sealed partial class ReportImssMovementsParams
     public string? Issuer { get; set; }
 
     /// <summary>
-    /// Los movimientos (imv_…) que el IMSS ya recibió, hasta 1,000.
+    /// Los movimientos (imv_…) que el IMSS ya recibió, hasta 1,000. Mande movements, rejected o ambos.
     /// </summary>
     [JsonPropertyName("movements")]
     public List<string>? Movements { get; set; }
@@ -72390,7 +72390,7 @@ public sealed partial class TaxDeadlinesDeadlinesItem
     public string Title { get; set; } = default!;
 
     /// <summary>
-    /// Su fecha límite.
+    /// Su fecha límite. Un pago que cae en viernes o día inhábil pasa al siguiente día hábil (CFF 12).
     /// </summary>
     [JsonPropertyName("due_on")]
     public string DueOn { get; set; } = default!;
