@@ -48,6 +48,18 @@ public static class ErrorCode
     /// <summary>No existe esa versión de la API (en Fiscalisto-Version o api_version). El mensaje dice cuáles hay; vea Versiones.</summary>
     public const string ApiVersionInvalid = "api_version_invalid";
 
+    /// <summary>Timbrar la factura aprobada pide confirmar un aviso (posible duplicado, cliente en la lista 69-B…). warnings trae cada uno con su key: si está de acuerdo, repita la solicitud con esas claves en acknowledged. No se aprobó ni timbró nada.</summary>
+    public const string ApprovalNeedsConfirmation = "approval_needs_confirmation";
+
+    /// <summary>Esta llave no puede resolver el paso de aprobación que espera (una factura, una cancelación o una factura de proveedor): el paso nombra a personas que lo aprueban en la app, o ya aprobó otro paso y la empresa pide que cada paso lo apruebe alguien distinto. message dice cuál.</summary>
+    public const string ApprovalNotAllowed = "approval_not_allowed";
+
+    /// <summary>La solicitud de aprobación ya no espera: se aprobó, se rechazó, se retiró o el borrador cambió. GET /v1/approval_requests/{id} dice cómo quedó.</summary>
+    public const string ApprovalNotPending = "approval_not_pending";
+
+    /// <summary>La factura necesita la aprobación de un administrador (Equipo › Aprobaciones), así que no puede timbrarse sola: decídalo en la app o deje que se proponga (apply propose).</summary>
+    public const string ApprovalRequired = "approval_required";
+
     /// <summary>El activo fijo ya se vendió o se dio de baja: deshaga esa baja con DELETE /v1/accounting/fixed_assets/{id}/disposal si fue un error.</summary>
     public const string AssetAlreadyDisposed = "asset_already_disposed";
 
@@ -75,6 +87,9 @@ public static class ErrorCode
     /// <summary>Una factura del lote no pasa la revisión; param dice cuál (invoices.3.items.0.unit_price). Ninguna del lote se timbró.</summary>
     public const string BatchInvalid = "batch_invalid";
 
+    /// <summary>El lote se está timbrando todavía, o no le quedan facturas fallidas ni borradores por timbrar. message dice cuál.</summary>
+    public const string BatchNotRetryable = "batch_not_retryable";
+
     /// <summary>El cuerpo pasa de 10 MB. Divida el trabajo en varios lotes.</summary>
     public const string BodyTooLarge = "body_too_large";
 
@@ -87,8 +102,14 @@ public static class ErrorCode
     /// <summary>Mezcló las dos formas de emitir un recibo de nómina: POST /v1/payroll_receipts calcula el recibo con los datos del empleado (emp_…); POST /v1/payroll_receipts/external timbra los importes que calculó su sistema. Use el endpoint que corresponde.</summary>
     public const string CalculationModeAmbiguous = "calculation_mode_ambiguous";
 
+    /// <summary>No se pudo responder la solicitud de cancelación: falta el CSD (o la e.firma, si otro PAC timbró el CFDI) del RFC receptor en Fiscalisto, el SAT no la tiene lista todavía o no aceptó la respuesta. message dice cuál y qué hacer. No se respondió nada.</summary>
+    public const string CancellationAnswerFailed = "cancellation_answer_failed";
+
     /// <summary>El SAT no aceptó la solicitud de cancelación; message dice por qué.</summary>
     public const string CancellationFailed = "cancellation_failed";
+
+    /// <summary>La solicitud de cancelación ya no espera respuesta: se respondió (aquí, en la app o en el portal del SAT), venció o el proveedor la retiró. GET /v1/cancellation_requests/{id} dice cómo quedó.</summary>
+    public const string CancellationRequestNotPending = "cancellation_request_not_pending";
 
     /// <summary>El SAT todavía no registra el comprobante: tarda unos minutos después de timbrarlo (en pruebas, hasta 5). No se canceló ni costó nada: repita la misma solicitud después de Retry-After.</summary>
     public const string CancellationTooEarly = "cancellation_too_early";
@@ -101,6 +122,9 @@ public static class ErrorCode
 
     /// <summary>Suba primero el CSD del emisor; después firme el contrato con su e.firma.</summary>
     public const string CertificateRequired = "certificate_required";
+
+    /// <summary>La cobranza automática no se pudo guardar: los avisos, los correos de copia o respuesta o sus textos no son válidos. El mensaje dice cuál.</summary>
+    public const string CollectionInvalid = "collection_invalid";
 
     /// <summary>No se pudo conectar con la API (connection_error).</summary>
     public const string ConnectionFailed = "connection_failed";
@@ -186,6 +210,36 @@ public static class ErrorCode
     /// <summary>Esa Idempotency-Key ya se usó en las últimas 24 horas con otra solicitud (otra ruta u otro cuerpo). Use una nueva para cada operación distinta.</summary>
     public const string IdempotencyKeyReused = "idempotency_key_reused";
 
+    /// <summary>El IDSE del IMSS rechazó la e.firma configurada (certificado vencido, revocado o sin permisos en el portal del IMSS).</summary>
+    public const string IdseAuthFailed = "idse_auth_failed";
+
+    /// <summary>Ya hay un envío, prueba o revisión usando esta conexión o la misma e.firma ante el IDSE (409). Espere un minuto y reintente.</summary>
+    public const string IdseBusy = "idse_busy";
+
+    /// <summary>No se puede cambiar o desconectar el IDSE mientras hay una operación en curso o envíos esperando confirmación del IMSS (409).</summary>
+    public const string IdseConflict = "idse_conflict";
+
+    /// <summary>No se pudo guardar o usar la conexión con el IDSE (falta la e.firma del emisor, el representante legal no es persona física o el certificado está vencido). El mensaje dice por qué.</summary>
+    public const string IdseConnectionError = "idse_connection_error";
+
+    /// <summary>El emisor no tiene una conexión configurada con el IDSE. Conéctelo primero con POST /v1/issuers/{id}/idse.</summary>
+    public const string IdseNotConnected = "idse_not_connected";
+
+    /// <summary>La conexión con el IDSE tiene send_enabled: false (solo lectura). Actívelo con POST /v1/issuers/{id}/idse para enviar movimientos.</summary>
+    public const string IdseSendDisabled = "idse_send_disabled";
+
+    /// <summary>La conexión con el IDSE se probó o revisó hace poco. Espere los segundos que indica Retry-After antes de repetir.</summary>
+    public const string IdseTooSoon = "idse_too_soon";
+
+    /// <summary>El portal IDSE del IMSS no contestó o cortó la sesión (502). Los timbres de movimientos que no llegaron a enviarse se devuelven al saldo.</summary>
+    public const string IdseUnavailable = "idse_unavailable";
+
+    /// <summary>Ese ajuste por INPC ya se decidió (aceptado o con el precio mantenido) o ya no está por decidir. Vea los abiertos en GET /v1/inpc_adjustments.</summary>
+    public const string InpcAdjustmentDecided = "inpc_adjustment_decided";
+
+    /// <summary>La actualización por INPC no se pudo guardar o aplicar: el mes, el INPC base, el tope y el mínimo, o el factor no son válidos, o falta el INPC (mande factor). El mensaje dice cuál.</summary>
+    public const string InpcInvalid = "inpc_invalid";
+
     /// <summary>La cuenta no tiene timbres de producción: para timbrar, revisar RFC en las listas, consultar constancias, pedir descargas o traer declaraciones, opinión o buzón del SAT. Compre un paquete en Desarrolladores › Timbres y pagos. En pruebas nunca pasa. Para enterarse antes, escuche balance.low o active la recarga automática.</summary>
     public const string InsufficientBalance = "insufficient_balance";
 
@@ -216,11 +270,20 @@ public static class ErrorCode
     /// <summary>La factura ya está timbrada: no se edita con su cuerpo completo, no se borra (se cancela o se sustituye) y no hay nada que timbrar.</summary>
     public const string InvoiceNotDraft = "invoice_not_draft";
 
+    /// <summary>Solo se duplica una factura de ingreso timbrada con sus conceptos: los complementos de pago, las notas de crédito y los recibos de nómina no.</summary>
+    public const string InvoiceNotDuplicable = "invoice_not_duplicable";
+
     /// <summary>Solo una factura de ingreso PUE vigente se marca pagada o por cobrar; una PPD se paga con su complemento de pago (type P).</summary>
     public const string InvoiceNotMarkable = "invoice_not_markable";
 
+    /// <summary>La factura no está en cola: solo se reintenta o descarta una que espera al PAC (GET /v1/stamp_queue). Una que ya se timbró o se descartó no vuelve a la cola.</summary>
+    public const string InvoiceNotQueued = "invoice_not_queued";
+
     /// <summary>La acción es para facturas timbradas (enviar, cancelar, sustituir).</summary>
     public const string InvoiceNotStamped = "invoice_not_stamped";
+
+    /// <summary>La factura no está timbrada y vigente (es un borrador, se canceló o el PAC la rechazó): no se comparte ni se sustituye.</summary>
+    public const string InvoiceNotValid = "invoice_not_valid";
 
     /// <summary>El PAC o el SAT no la aceptaron. sat_code trae su código (CFDI40xxx), message qué corregir y doc_url su explicación en [Rechazos del SAT](/docs/api/rechazos-del-sat). La factura queda como rejected; no se usó ningún timbre.</summary>
     public const string InvoiceRejected = "invoice_rejected";
@@ -282,6 +345,24 @@ public static class ErrorCode
     /// <summary>En el plan Gratis, la API ya hizo sus solicitudes de producción de los últimos 30 días: 10,000 más 500 por cada timbre que usó. Con un plan de paga son 100,000 más 500 por timbre, y al pasarlas la API solo va más despacio (10 solicitudes cada 10 segundos, rate_limit). Use webhooks en vez de consultar seguido; para más, escriba a soporte@fiscalisto.com.</summary>
     public const string MonthlyAllowance = "monthly_allowance";
 
+    /// <summary>El movimiento del IMSS ya fue presentado y no puede enviarse de nuevo.</summary>
+    public const string MovementAlreadyReported = "movement_already_reported";
+
+    /// <summary>El movimiento ya pertenece a un envío al IDSE en curso; espere su lote o libere el envío si no llegó al IMSS.</summary>
+    public const string MovementAlreadySubmitted = "movement_already_submitted";
+
+    /// <summary>El movimiento tiene datos faltantes o inválidos que el IMSS rechazaría (NSS, CURP, salario o fecha). Corríjalo antes de enviarlo.</summary>
+    public const string MovementInvalid = "movement_invalid";
+
+    /// <summary>La serie o el folio no se pueden: la serie no cumple el patrón del SAT, el folio no es mayor que el último emitido en la serie, o la serie ya es la predeterminada de otro tipo. message dice cuál.</summary>
+    public const string NumberingInvalid = "numbering_invalid";
+
+    /// <summary>Las reglas o el cobro en línea no se pudieron guardar (un monto mínimo mayor que el máximo, una factura cancelada…). El mensaje dice qué.</summary>
+    public const string OnlinePaymentInvalid = "online_payment_invalid";
+
+    /// <summary>El organigrama no lo permite: el mensaje dice por qué (un jefe que le reporta a esa persona, un área dentro de sí misma, un nombre repetido).</summary>
+    public const string OrgChartInvalid = "org_chart_invalid";
+
     /// <summary>Un campo tiene un valor que no se acepta (formato, catálogo del SAT, rango). param dice cuál y message cómo corregirlo.</summary>
     public const string ParameterInvalid = "parameter_invalid";
 
@@ -327,6 +408,9 @@ public static class ErrorCode
     /// <summary>No se pudo dibujar el PDF de ese CFDI (su XML trae algo que el generador no lee). Descargue el XML: es el documento válido ante el SAT.</summary>
     public const string PdfUnavailable = "pdf_unavailable";
 
+    /// <summary>Ese pendiente no se esconde: se resuelve (timbrarlo, decidirlo o contestarle al cliente).</summary>
+    public const string PendingItemNotDismissible = "pending_item_not_dismissible";
+
     /// <summary>Ese mes de la contabilidad está cerrado: no se registra, corrige ni borra nada con fecha en él. Reábralo con POST /v1/accounting/closed_period si hay que corregirlo.</summary>
     public const string PeriodClosed = "period_closed";
 
@@ -365,6 +449,9 @@ public static class ErrorCode
 
     /// <summary>Ese emisor no presenta la declaración anual de persona moral del régimen general: es persona física, RESICO, no lucrativa o tiene otro régimen de ISR en Impuestos.</summary>
     public const string RegimeNotApplicable = "regime_not_applicable";
+
+    /// <summary>Ese recordatorio ya no está pendiente para mandarse por WhatsApp: ya se mandó, le pagaron o cambió la ficha del cliente. Vuelva a leer GET /v1/collection_reminders.</summary>
+    public const string ReminderNotPending = "reminder_not_pending";
 
     /// <summary>Otra solicitud con la misma Idempotency-Key sigue en proceso, otra solicitud está cambiando el mismo objeto (dos actualizaciones del mismo cliente a la vez esperan su turno hasta 15 segundos), u otro comprobante que se timbra a la vez no terminó en unos segundos (otro recibo de nómina del mismo empleado, otro pago de la misma factura) (409, con Retry-After). Repítala en un momento con la misma llave: contestará lo mismo.</summary>
     public const string RequestInProgress = "request_in_progress";

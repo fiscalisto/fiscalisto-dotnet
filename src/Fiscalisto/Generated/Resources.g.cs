@@ -70,6 +70,21 @@ public sealed partial class FiscalistoClient
     /// <summary>Cuentas por cobrar.</summary>
     public CustomersResource Customers => _customers ??= new CustomersResource(this);
 
+    private CollectionSettingsResource? _collectionSettings;
+
+    /// <summary>Cuentas por cobrar.</summary>
+    public CollectionSettingsResource CollectionSettings => _collectionSettings ??= new CollectionSettingsResource(this);
+
+    private CollectionRemindersResource? _collectionReminders;
+
+    /// <summary>Cuentas por cobrar.</summary>
+    public CollectionRemindersResource CollectionReminders => _collectionReminders ??= new CollectionRemindersResource(this);
+
+    private OnlinePaymentSettingsResource? _onlinePaymentSettings;
+
+    /// <summary>Cuentas por cobrar.</summary>
+    public OnlinePaymentSettingsResource OnlinePaymentSettings => _onlinePaymentSettings ??= new OnlinePaymentSettingsResource(this);
+
     private CashForecastResource? _cashForecast;
 
     /// <summary>Flujo de efectivo.</summary>
@@ -154,6 +169,26 @@ public sealed partial class FiscalistoClient
 
     /// <summary>Nómina.</summary>
     public ImssFilesResource ImssFiles => _imssFiles ??= new ImssFilesResource(this);
+
+    private IdseResource? _idse;
+
+    /// <summary>Nómina.</summary>
+    public IdseResource Idse => _idse ??= new IdseResource(this);
+
+    private IdseSubmissionsResource? _idseSubmissions;
+
+    /// <summary>Nómina.</summary>
+    public IdseSubmissionsResource IdseSubmissions => _idseSubmissions ??= new IdseSubmissionsResource(this);
+
+    private IdseLotesResource? _idseLotes;
+
+    /// <summary>Nómina.</summary>
+    public IdseLotesResource IdseLotes => _idseLotes ??= new IdseLotesResource(this);
+
+    private IdseEmisionesResource? _idseEmisiones;
+
+    /// <summary>Nómina.</summary>
+    public IdseEmisionesResource IdseEmisiones => _idseEmisiones ??= new IdseEmisionesResource(this);
 
     private EmployeeDeductionsResource? _employeeDeductions;
 
@@ -405,6 +440,96 @@ public sealed partial class FiscalistoClient
     /// <summary>Inventario.</summary>
     public ProductionOrdersResource ProductionOrders => _productionOrders ??= new ProductionOrdersResource(this);
 
+    private PurchaseOrdersResource? _purchaseOrders;
+
+    /// <summary>Órdenes de compra.</summary>
+    public PurchaseOrdersResource PurchaseOrders => _purchaseOrders ??= new PurchaseOrdersResource(this);
+
+    private DirectPurchasesResource? _directPurchases;
+
+    /// <summary>Órdenes de compra.</summary>
+    public DirectPurchasesResource DirectPurchases => _directPurchases ??= new DirectPurchasesResource(this);
+
+    private PurchaseOrderPaymentsResource? _purchaseOrderPayments;
+
+    /// <summary>Órdenes de compra.</summary>
+    public PurchaseOrderPaymentsResource PurchaseOrderPayments => _purchaseOrderPayments ??= new PurchaseOrderPaymentsResource(this);
+
+    private PurchaseApprovalStepsResource? _purchaseApprovalSteps;
+
+    /// <summary>Órdenes de compra.</summary>
+    public PurchaseApprovalStepsResource PurchaseApprovalSteps => _purchaseApprovalSteps ??= new PurchaseApprovalStepsResource(this);
+
+    private PurchaseProjectsResource? _purchaseProjects;
+
+    /// <summary>Órdenes de compra.</summary>
+    public PurchaseProjectsResource PurchaseProjects => _purchaseProjects ??= new PurchaseProjectsResource(this);
+
+    private PurchaseSchedulesResource? _purchaseSchedules;
+
+    /// <summary>Órdenes de compra.</summary>
+    public PurchaseSchedulesResource PurchaseSchedules => _purchaseSchedules ??= new PurchaseSchedulesResource(this);
+
+    private SupplierPortalSettingsResource? _supplierPortalSettings;
+
+    /// <summary>Portal de proveedores.</summary>
+    public SupplierPortalSettingsResource SupplierPortalSettings => _supplierPortalSettings ??= new SupplierPortalSettingsResource(this);
+
+    private SupplierPortalRequirementsResource? _supplierPortalRequirements;
+
+    /// <summary>Portal de proveedores.</summary>
+    public SupplierPortalRequirementsResource SupplierPortalRequirements => _supplierPortalRequirements ??= new SupplierPortalRequirementsResource(this);
+
+    private PortalSuppliersResource? _portalSuppliers;
+
+    /// <summary>Portal de proveedores.</summary>
+    public PortalSuppliersResource PortalSuppliers => _portalSuppliers ??= new PortalSuppliersResource(this);
+
+    private PaymentPlanTemplatesResource? _paymentPlanTemplates;
+
+    /// <summary>Órdenes de compra.</summary>
+    public PaymentPlanTemplatesResource PaymentPlanTemplates => _paymentPlanTemplates ??= new PaymentPlanTemplatesResource(this);
+
+    private RequisitionsResource? _requisitions;
+
+    /// <summary>Órdenes de compra.</summary>
+    public RequisitionsResource Requisitions => _requisitions ??= new RequisitionsResource(this);
+
+    private SupplierProductsResource? _supplierProducts;
+
+    /// <summary>Órdenes de compra.</summary>
+    public SupplierProductsResource SupplierProducts => _supplierProducts ??= new SupplierProductsResource(this);
+
+    private SupplierPriceRequestsResource? _supplierPriceRequests;
+
+    /// <summary>Órdenes de compra.</summary>
+    public SupplierPriceRequestsResource SupplierPriceRequests => _supplierPriceRequests ??= new SupplierPriceRequestsResource(this);
+
+    private StockTransfersResource? _stockTransfers;
+
+    /// <summary>Inventario.</summary>
+    public StockTransfersResource StockTransfers => _stockTransfers ??= new StockTransfersResource(this);
+
+    private StockCountsResource? _stockCounts;
+
+    /// <summary>Inventario.</summary>
+    public StockCountsResource StockCounts => _stockCounts ??= new StockCountsResource(this);
+
+    private InventorySettingsResource? _inventorySettings;
+
+    /// <summary>Inventario.</summary>
+    public InventorySettingsResource InventorySettings => _inventorySettings ??= new InventorySettingsResource(this);
+
+    private ReorderSuggestionsResource? _reorderSuggestions;
+
+    /// <summary>Inventario.</summary>
+    public ReorderSuggestionsResource ReorderSuggestions => _reorderSuggestions ??= new ReorderSuggestionsResource(this);
+
+    private InventoryReportResource? _inventoryReport;
+
+    /// <summary>Inventario.</summary>
+    public InventoryReportResource InventoryReport => _inventoryReport ??= new InventoryReportResource(this);
+
     private SatCatalogsResource? _satCatalogs;
 
     /// <summary>Catálogos del SAT.</summary>
@@ -440,6 +565,16 @@ public sealed partial class FiscalistoClient
     /// <summary>Equipo.</summary>
     public PermissionsResource Permissions => _permissions ??= new PermissionsResource(this);
 
+    private OrgChartResource? _orgChart;
+
+    /// <summary>Equipo.</summary>
+    public OrgChartResource OrgChart => _orgChart ??= new OrgChartResource(this);
+
+    private ApprovalPolicyResource? _approvalPolicy;
+
+    /// <summary>Equipo.</summary>
+    public ApprovalPolicyResource ApprovalPolicy => _approvalPolicy ??= new ApprovalPolicyResource(this);
+
     private ExportsResource? _exports;
 
     /// <summary>Exportaciones.</summary>
@@ -460,10 +595,20 @@ public sealed partial class FiscalistoClient
     /// <summary>Descargas del SAT.</summary>
     public SatRetentionsResource SatRetentions => _satRetentions ??= new SatRetentionsResource(this);
 
-    private PortalSuppliersResource? _portalSuppliers;
+    private StampQueueResource? _stampQueue;
 
-    /// <summary>Portal de proveedores.</summary>
-    public PortalSuppliersResource PortalSuppliers => _portalSuppliers ??= new PortalSuppliersResource(this);
+    /// <summary>Facturas.</summary>
+    public StampQueueResource StampQueue => _stampQueue ??= new StampQueueResource(this);
+
+    private ApprovalRequestsResource? _approvalRequests;
+
+    /// <summary>Facturas.</summary>
+    public ApprovalRequestsResource ApprovalRequests => _approvalRequests ??= new ApprovalRequestsResource(this);
+
+    private CancellationRequestsResource? _cancellationRequests;
+
+    /// <summary>Descargas del SAT.</summary>
+    public CancellationRequestsResource CancellationRequests => _cancellationRequests ??= new CancellationRequestsResource(this);
 
     private SupplierInvoicesResource? _supplierInvoices;
 
@@ -514,6 +659,11 @@ public sealed partial class FiscalistoClient
 
     /// <summary>Contabilidad.</summary>
     public AccountingResource Accounting => _accounting ??= new AccountingResource(this);
+
+    private VatRefundRequestsResource? _vatRefundRequests;
+
+    /// <summary>Contabilidad.</summary>
+    public VatRefundRequestsResource VatRefundRequests => _vatRefundRequests ??= new VatRefundRequestsResource(this);
 
     private ManualEntriesResource? _manualEntries;
 
@@ -649,6 +799,16 @@ public sealed partial class FiscalistoClient
 
     /// <summary>Facturas recurrentes.</summary>
     public RecurringInvoicesResource RecurringInvoices => _recurringInvoices ??= new RecurringInvoicesResource(this);
+
+    private InpcAdjustmentsResource? _inpcAdjustments;
+
+    /// <summary>Facturas recurrentes.</summary>
+    public InpcAdjustmentsResource InpcAdjustments => _inpcAdjustments ??= new InpcAdjustmentsResource(this);
+
+    private PendingItemsResource? _pendingItems;
+
+    /// <summary>Facturas.</summary>
+    public PendingItemsResource PendingItems => _pendingItems ??= new PendingItemsResource(this);
 
     private QuotesResource? _quotes;
 
@@ -1190,6 +1350,34 @@ public sealed class IssuersResource
         => _client.RequestAsync<SatRefresh>("POST", $"/v1/issuers/{Uri.EscapeDataString(id)}/sat_mailbox/refresh", null, null, options, true, cancellationToken);
 
     /// <summary>
+    /// Ver las series y folios de un emisor
+    /// </summary>
+    /// <remarks>
+    /// Como Ajustes › Series y folios: la serie predeterminada de cada tipo de CFDI y, de cada serie en uso, su tipo, su siguiente folio y el más alto ya emitido.
+    /// <br/>
+    /// <c>GET /v1/issuers/{id}/numbering</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/emisores/get-invoice-numbering"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<InvoiceNumbering> GetNumberingAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<InvoiceNumbering>("GET", $"/v1/issuers/{Uri.EscapeDataString(id)}/numbering", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Cambiar una serie y su folio
+    /// </summary>
+    /// <remarks>
+    /// El siguiente folio de una serie (mayor que el último emitido en ella; una serie nueva empieza ahí), el tipo de CFDI para el que es y si es la predeterminada de un tipo. Un valor que no se puede contesta 400 numbering_invalid con el motivo.
+    /// <br/>
+    /// <c>POST /v1/issuers/{id}/numbering</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/emisores/update-invoice-numbering"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<InvoiceNumbering> UpdateNumberingAsync(string id, UpdateInvoiceNumberingParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<InvoiceNumbering>("POST", $"/v1/issuers/{Uri.EscapeDataString(id)}/numbering", @params, null, options, true, cancellationToken);
+
+    /// <summary>
     /// Ver el portal de autofactura de un emisor
     /// </summary>
     /// <remarks>
@@ -1544,6 +1732,76 @@ public sealed class InvoicesResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<Invoice> MarkUnpaidAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<Invoice>("POST", $"/v1/invoices/{Uri.EscapeDataString(id)}/mark_unpaid", null, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Cambiar el cobro en línea de una factura
+    /// </summary>
+    /// <remarks>
+    /// Por encima de las reglas, para una factura de ingreso timbrada: auto (las reglas), allow, stripe, mercadopago u off (solo transferencia). En una empresa, lo hace la persona que creó la llave si puede timbrar o administra las cuentas; todo menos off pide empresa:cuentas.
+    /// <br/>
+    /// <c>POST /v1/invoices/{id}/online_payment</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cuentas-por-cobrar/set-invoice-online-payment"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<InvoiceOnlinePayment> SetOnlinePaymentAsync(string id, SetInvoiceOnlinePaymentParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<InvoiceOnlinePayment>("POST", $"/v1/invoices/{Uri.EscapeDataString(id)}/online_payment", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Crear un enlace para descargar una factura
+    /// </summary>
+    /// <remarks>
+    /// Como «Compartir» en la app: un enlace que abre cualquiera que lo tenga, sin llave, para descargar el PDF y el XML de una factura timbrada y vigente, hasta que vence (1 día por omisión, hasta 30). Una que no está vigente contesta 409 invoice_not_valid.
+    /// <br/>
+    /// <c>POST /v1/invoices/{id}/share_link</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/facturas/create-invoice-share-link"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<InvoiceShareLink> CreateShareLinkAsync(string id, CreateInvoiceShareLinkParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<InvoiceShareLink>("POST", $"/v1/invoices/{Uri.EscapeDataString(id)}/share_link", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Duplicar una factura en un borrador
+    /// </summary>
+    /// <remarks>
+    /// Como «Duplicar» en la app: un borrador nuevo (status draft) con el mismo cliente, conceptos y condiciones de pago que una factura de ingreso timbrada; nunca se timbra solo. Cámbielo con POST /v1/invoices/{id} y timbrelo con POST /v1/invoices/{id}/stamp. Con substitute: true es «Corregir (sustituir)»: al timbrarlo se cancela la original.
+    /// <br/>
+    /// <c>POST /v1/invoices/{id}/duplicate</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/facturas/duplicate-invoice"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Invoice> DuplicateAsync(string id, DuplicateInvoiceParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Invoice>("POST", $"/v1/invoices/{Uri.EscapeDataString(id)}/duplicate", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Reintentar ahora una factura en cola
+    /// </summary>
+    /// <remarks>
+    /// Como «Reintentar ahora»: la manda al PAC ya, en vez de esperar su siguiente intento. Contesta la factura: 200 si se timbró (o el PAC la rechazó), 202 si sigue en cola. Una que no está en cola contesta 409 invoice_not_queued.
+    /// <br/>
+    /// <c>POST /v1/invoices/{id}/retry_stamp</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/facturas/retry-queued-invoice"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Invoice> RetryStampAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Invoice>("POST", $"/v1/invoices/{Uri.EscapeDataString(id)}/retry_stamp", null, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Descartar una factura en cola
+    /// </summary>
+    /// <remarks>
+    /// Como «Descartar»: la saca de la cola y nunca se vuelve a mandar. Antes se revisa si el PAC ya la tiene: si la tiene, queda registrada como timbrada. Contesta 202 mientras el PAC confirma que no la timbró. Una que no está en cola contesta 409 invoice_not_queued.
+    /// <br/>
+    /// <c>POST /v1/invoices/{id}/discard</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/facturas/discard-queued-invoice"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Invoice> DiscardAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Invoice>("POST", $"/v1/invoices/{Uri.EscapeDataString(id)}/discard", null, null, options, true, cancellationToken);
 }
 
 /// <summary>
@@ -1598,6 +1856,34 @@ public sealed class CustomersResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<CustomerPaymentBehavior> PaymentBehaviorAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<CustomerPaymentBehavior>("GET", $"/v1/customers/{Uri.EscapeDataString(id)}/payment_behavior", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Ver la cobranza de un cliente
+    /// </summary>
+    /// <remarks>
+    /// Si la cobranza automática le recuerda lo que debe, si está en pausa, sus días de crédito y cómo puede pagar en línea, como en su ficha en Clientes.
+    /// <br/>
+    /// <c>GET /v1/customers/{id}/collection</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cuentas-por-cobrar/get-customer-collection"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<CustomerCollection> GetCollectionAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<CustomerCollection>("GET", $"/v1/customers/{Uri.EscapeDataString(id)}/collection", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Pausar o quitar los recordatorios de un cliente
+    /// </summary>
+    /// <remarks>
+    /// reminders off: nunca se le recuerda; paused_until: sin recordatorios hasta ese día; online_payments: su cobro en línea. Lo que no mande se queda como está. En una empresa, lo cambia la persona que creó la llave si puede editar clientes (clientes:editar); online_payments, solo quien administra las cuentas (empresa:cuentas) y trabaja con todos sus RFC.
+    /// <br/>
+    /// <c>POST /v1/customers/{id}/collection</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cuentas-por-cobrar/update-customer-collection"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<CustomerCollection> UpdateCollectionAsync(string id, UpdateCustomerCollectionParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<CustomerCollection>("POST", $"/v1/customers/{Uri.EscapeDataString(id)}/collection", @params, null, options, true, cancellationToken);
 
     /// <summary>
     /// Crear un cliente
@@ -1694,6 +1980,120 @@ public sealed class CustomersResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<Deleted> DeleteAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<Deleted>("DELETE", $"/v1/customers/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+}
+
+/// <summary>
+/// Cuentas por cobrar: <c>fiscalisto.CollectionSettings</c>.
+/// </summary>
+public sealed class CollectionSettingsResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal CollectionSettingsResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Ver la cobranza automática
+    /// </summary>
+    /// <remarks>
+    /// Como Ajustes › Cobranza automática en la app: si manda recordatorios de pago a sus clientes, sus días de crédito, los avisos (días antes o después del vencimiento) y las opciones del correo. Vale para toda la empresa: cualquiera de sus emisores lee la misma.
+    /// <br/>
+    /// <c>GET /v1/collection_settings</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cuentas-por-cobrar/get-collection-settings"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<CollectionSettings> GetAsync(GetCollectionSettingsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<CollectionSettings>("GET", "/v1/collection_settings", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Cambiar la cobranza automática
+    /// </summary>
+    /// <remarks>
+    /// Enciende o apaga los recordatorios y cambia sus días de crédito, avisos y opciones. Lo que no mande se queda como está. Es de toda la empresa: en una empresa, lo cambia la persona que creó la llave si puede enviar facturas (facturar:enviar) y trabaja con todos sus RFC, con una llave de todos sus emisores. Antes de encenderla, vea a quién le escribiría con GET /v1/collection_reminders.
+    /// <br/>
+    /// <c>POST /v1/collection_settings</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cuentas-por-cobrar/update-collection-settings"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<CollectionSettings> UpdateAsync(UpdateCollectionSettingsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<CollectionSettings>("POST", "/v1/collection_settings", @params, null, options, true, cancellationToken);
+}
+
+/// <summary>
+/// Cuentas por cobrar: <c>fiscalisto.CollectionReminders</c>.
+/// </summary>
+public sealed class CollectionRemindersResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal CollectionRemindersResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Listar recordatorios de cobro
+    /// </summary>
+    /// <remarks>
+    /// Con status upcoming (por omisión), como Próximos en la app: a quién le escribiría la cobranza automática en los próximos 14 días, con qué mensaje, qué facturas y cuánto, o por qué no le sale (reason); también con la cobranza apagada, para verlo antes de encenderla. Con not_sent, los que tocaban y no salieron, con por qué. Del RFC del emisor.
+    /// <br/>
+    /// <c>GET /v1/collection_reminders</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cuentas-por-cobrar/list-collection-reminders"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<CollectionReminderList> ListAsync(ListCollectionRemindersParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<CollectionReminderList>("GET", "/v1/collection_reminders", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Mandar un recordatorio por WhatsApp
+    /// </summary>
+    /// <remarks>
+    /// Como «Mandar por WhatsApp» en Próximos: el recordatorio de un cliente sin correo pero con WhatsApp (reason whatsapp en GET /v1/collection_reminders). Fiscalisto no lo envía: contesta el enlace de WhatsApp con el mensaje escrito para que usted lo mande, y queda registrado como enviado (no vuelve a salir). En una empresa, lo hace la persona que creó la llave si puede enviar facturas (facturar:enviar).
+    /// <br/>
+    /// <c>POST /v1/collection_reminders/whatsapp</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cuentas-por-cobrar/whatsapp-collection-reminder"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<CollectionWhatsapp> WhatsappAsync(WhatsappCollectionReminderParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<CollectionWhatsapp>("POST", "/v1/collection_reminders/whatsapp", @params, null, options, true, cancellationToken);
+}
+
+/// <summary>
+/// Cuentas por cobrar: <c>fiscalisto.OnlinePaymentSettings</c>.
+/// </summary>
+public sealed class OnlinePaymentSettingsResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal OnlinePaymentSettingsResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Ver los cobros en línea
+    /// </summary>
+    /// <remarks>
+    /// Como Ajustes › Cobros en línea en la app, del RFC del emisor: si tiene Stripe y Mercado Pago conectados y encendidos, y sus reglas (en qué canales, montos, monedas, métodos de pago, series y desde qué atraso aparece «Pagar en línea»). Conectar o encender un procesador se hace en la app.
+    /// <br/>
+    /// <c>GET /v1/online_payment_settings</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cuentas-por-cobrar/get-online-payment-settings"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<OnlinePaymentSettings> GetAsync(GetOnlinePaymentSettingsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<OnlinePaymentSettings>("GET", "/v1/online_payment_settings", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Cambiar las reglas de cobros en línea
+    /// </summary>
+    /// <remarks>
+    /// Cambia las reglas de «Pagar en línea» del RFC del emisor y si el PDF trae el enlace de pago. Solo lo que mande cambia. No conecta, enciende ni desconecta procesadores: eso pide la segunda verificación de la persona, en la app. En una empresa, lo hace la persona que creó la llave si administra las cuentas (empresa:cuentas) y trabaja con ese RFC.
+    /// <br/>
+    /// <c>POST /v1/online_payment_settings</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cuentas-por-cobrar/update-online-payment-settings"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<OnlinePaymentSettings> UpdateAsync(UpdateOnlinePaymentSettingsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<OnlinePaymentSettings>("POST", "/v1/online_payment_settings", @params, null, options, true, cancellationToken);
 }
 
 /// <summary>
@@ -2976,6 +3376,302 @@ public sealed class ImssFilesResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<ImssFiles> CreateAsync(CreateImssFilesParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<ImssFiles>("POST", "/v1/imss_files", @params, null, options, true, cancellationToken);
+}
+
+/// <summary>
+/// Nómina: <c>fiscalisto.Idse</c>.
+/// </summary>
+public sealed class IdseResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal IdseResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Ver la conexión con el IDSE de un emisor
+    /// </summary>
+    /// <remarks>
+    /// Estado de la conexión directa con el IDSE del IMSS: qué e.firma usa (propia o del representante legal), los registros patronales que devolvió el IDSE, si está habilitado el envío y la revisión automática, y el último error si falló. Si aún no se conecta devuelve connected: false.
+    /// <br/>
+    /// <c>GET /v1/issuers/{id}/idse</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/get-idse-connection"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<IdseConnection> GetConnectionAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<IdseConnection>("GET", $"/v1/issuers/{Uri.EscapeDataString(id)}/idse", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Conectar o actualizar el IDSE de un emisor
+    /// </summary>
+    /// <remarks>
+    /// Configura la conexión directa con el IDSE del IMSS para este emisor. Con signer: own usa la e.firma guardada del emisor (POST /v1/issuers/{id}/efirma con keep_for_downloads: true); con signer: representative guarda cifrada la e.firma de una persona física (representante legal). Con test: true prueba la conexión de inmediato y devuelve sus registros patronales. Gratis en pruebas y en producción.
+    /// <br/>
+    /// <c>POST /v1/issuers/{id}/idse</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/connect-idse"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<IdseConnection> ConnectAsync(string id, ConnectIdseParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<IdseConnection>("POST", $"/v1/issuers/{Uri.EscapeDataString(id)}/idse", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Desconectar el IDSE de un emisor
+    /// </summary>
+    /// <remarks>
+    /// Elimina la conexión con el IDSE y borra cualquier e.firma de representante legal guardada. Los lotes, constancias y emisiones ya descargados se conservan. Si hay envíos sin confirmar o movimientos esperando resultado de su lote, responde 409 hasta que se resuelvan o se liberen.
+    /// <br/>
+    /// <c>DELETE /v1/issuers/{id}/idse</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/disconnect-idse"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Deleted> DisconnectAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Deleted>("DELETE", $"/v1/issuers/{Uri.EscapeDataString(id)}/idse", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Probar la conexión con el IDSE
+    /// </summary>
+    /// <remarks>
+    /// Inicia sesión en el IDSE con la e.firma configurada, lee los registros patronales del patrón y actualiza status y employer_registrations. Gratis. En producción se puede probar como máximo una vez por minuto; en pruebas responde al instante.
+    /// <br/>
+    /// <c>POST /v1/issuers/{id}/idse/test</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/test-idse-connection"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<IdseConnection> TestConnectionAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<IdseConnection>("POST", $"/v1/issuers/{Uri.EscapeDataString(id)}/idse/test", null, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Revisar lotes y emisión del IDSE ahora
+    /// </summary>
+    /// <remarks>
+    /// Entra al IDSE ahora mismo para consultar lotes procesados (incluidos los enviados directo en el portal del IMSS), aplicar resultados a los movimientos, descargar constancias PDF/CSV y traer la emisión mensual (EMA) y bimestral (EBA) con confronta en vivo. En producción consume 1 timbre por revisión (se devuelve al instante si el IMSS falla o no responde) y tiene una espera mínima de 10 minutos entre revisiones manuales; los envíos hechos con POST /v1/idse_submissions se concilian solos en segundo plano sin otro timbre. En pruebas es gratis, genera al instante una emisión de ejemplo y emite idse_emision.ready.
+    /// <br/>
+    /// <c>POST /v1/issuers/{id}/idse/sync</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/sync-idse"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<IdseSync> SyncAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<IdseSync>("POST", $"/v1/issuers/{Uri.EscapeDataString(id)}/idse/sync", null, null, options, true, cancellationToken);
+}
+
+/// <summary>
+/// Nómina: <c>fiscalisto.IdseSubmissions</c>.
+/// </summary>
+public sealed class IdseSubmissionsResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal IdseSubmissionsResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Enviar movimientos directamente al IDSE
+    /// </summary>
+    /// <remarks>
+    /// Genera y firma con la e.firma conectada los archivos DISPMAG (uno por tipo: 08 altas/reingresos, 07 modificaciones de salario, 02 bajas) y los sube directamente al IDSE del IMSS. Consume 1 timbre por cada movimiento efectivamente enviado en producción; si el IDSE rechaza el archivo antes de asignar lote o falla el inicio de sesión, los timbres de los movimientos no enviados se devuelven al instante. Mande Idempotency-Key para reintentos seguros. En modo de pruebas es gratis, procesa el lote al instante, guarda constancias PDF/CSV y emite idse_lote.processed (use un NSS terminado en 99 o el texto RECHAZAR en el nombre para simular un rechazo del IMSS).
+    /// <br/>
+    /// <c>POST /v1/idse_submissions</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/create-idse-submission"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<IdseSubmissionBatch> CreateAsync(CreateIdseSubmissionParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<IdseSubmissionBatch>("POST", "/v1/idse_submissions", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Listar envíos al IDSE
+    /// </summary>
+    /// <remarks>
+    /// Los archivos DISPMAG enviados al IDSE desde la API o la app, del más reciente al más antiguo.
+    /// <br/>
+    /// <c>GET /v1/idse_submissions</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/list-idse-submissions"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Page<IdseSubmission>> ListAsync(ListIdseSubmissionsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAsync<IdseSubmission>("/v1/idse_submissions", @params, null, options, cancellationToken);
+
+    /// <summary>
+    /// Listar envíos al IDSE: todos, página por página, con await foreach.
+    /// </summary>
+    public IAsyncEnumerable<IdseSubmission> ListAutoPagingAsync(ListIdseSubmissionsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAllAsync<IdseSubmission>("/v1/idse_submissions", @params, options, cancellationToken);
+
+    /// <summary>
+    /// Ver un envío al IDSE
+    /// </summary>
+    /// <remarks>
+    /// Detalle de un envío al IDSE, sus movimientos incluidos, huella SHA-256, número de lote y enlace a su objeto lote (lote_id).
+    /// <br/>
+    /// <c>GET /v1/idse_submissions/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/get-idse-submission"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<IdseSubmission> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<IdseSubmission>("GET", $"/v1/idse_submissions/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Liberar un envío al IDSE sin confirmar
+    /// </summary>
+    /// <remarks>
+    /// Marca como no llegado al IMSS un envío en estado unconfirmed (o atascado más de 3 días sin procesarse) y devuelve sus movimientos a pendientes para poder corregirlos o enviarlos otra vez.
+    /// <br/>
+    /// <c>POST /v1/idse_submissions/{id}/release</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/release-idse-submission"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<IdseSubmissionRelease> ReleaseAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<IdseSubmissionRelease>("POST", $"/v1/idse_submissions/{Uri.EscapeDataString(id)}/release", null, null, options, true, cancellationToken);
+}
+
+/// <summary>
+/// Nómina: <c>fiscalisto.IdseLotes</c>.
+/// </summary>
+public sealed class IdseLotesResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal IdseLotesResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Listar lotes del IDSE
+    /// </summary>
+    /// <remarks>
+    /// Todos los lotes registrados en el IDSE del emisor —tanto los enviados por Fiscalisto como los subidos directo en el portal del IMSS—, con sus totales y resultado por movimiento.
+    /// <br/>
+    /// <c>GET /v1/idse_lotes</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/list-idse-lotes"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Page<IdseLote>> ListAsync(ListIdseLotesParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAsync<IdseLote>("/v1/idse_lotes", @params, null, options, cancellationToken);
+
+    /// <summary>
+    /// Listar lotes del IDSE: todos, página por página, con await foreach.
+    /// </summary>
+    public IAsyncEnumerable<IdseLote> ListAutoPagingAsync(ListIdseLotesParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAllAsync<IdseLote>("/v1/idse_lotes", @params, options, cancellationToken);
+
+    /// <summary>
+    /// Ver un lote del IDSE
+    /// </summary>
+    /// <remarks>
+    /// Un lote del IDSE con el resultado renglón por renglón (aceptado o rechazado con código y motivo del IMSS) y disponibilidad de sus constancias PDF y CSV.
+    /// <br/>
+    /// <c>GET /v1/idse_lotes/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/get-idse-lote"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<IdseLote> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<IdseLote>("GET", $"/v1/idse_lotes/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Descargar constancia PDF de un lote
+    /// </summary>
+    /// <remarks>
+    /// La constancia de presentación en PDF entregada por el IMSS cuando procesa el lote.
+    /// <br/>
+    /// <c>GET /v1/idse_lotes/{id}/pdf</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/get-idse-lote-pdf"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<byte[]> PdfAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestBytesAsync("GET", $"/v1/idse_lotes/{Uri.EscapeDataString(id)}/pdf", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Descargar constancia CSV de un lote
+    /// </summary>
+    /// <remarks>
+    /// La constancia de presentación en CSV entregada por el IMSS cuando procesa el lote.
+    /// <br/>
+    /// <c>GET /v1/idse_lotes/{id}/csv</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/get-idse-lote-csv"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<string> CsvAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestTextAsync("GET", $"/v1/idse_lotes/{Uri.EscapeDataString(id)}/csv", null, null, options, false, cancellationToken);
+}
+
+/// <summary>
+/// Nómina: <c>fiscalisto.IdseEmisiones</c>.
+/// </summary>
+public sealed class IdseEmisionesResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal IdseEmisionesResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Listar emisiones mensuales (EMA/EBA)
+    /// </summary>
+    /// <remarks>
+    /// Las emisiones descargadas del IDSE, agrupadas por periodo (AAAA-MM) y sumadas entre todos los registros patronales del emisor, con confronta en vivo contra los empleados actuales (incluyendo créditos Infonavit en bimestres con EBA).
+    /// <br/>
+    /// <c>GET /v1/idse_emisiones</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/list-idse-emisiones"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Page<IdseEmision>> ListAsync(ListIdseEmisionesParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAsync<IdseEmision>("/v1/idse_emisiones", @params, null, options, cancellationToken);
+
+    /// <summary>
+    /// Listar emisiones mensuales (EMA/EBA): todos, página por página, con await foreach.
+    /// </summary>
+    public IAsyncEnumerable<IdseEmision> ListAutoPagingAsync(ListIdseEmisionesParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAllAsync<IdseEmision>("/v1/idse_emisiones", @params, options, cancellationToken);
+
+    /// <summary>
+    /// Ver una emisión del IMSS con confronta
+    /// </summary>
+    /// <remarks>
+    /// Totales EMA y EBA, confronta trabajador por trabajador contra la nómina actual (altas o bajas faltantes, diferencias de SBC, días o créditos Infonavit) y lista de archivos descargables.
+    /// <br/>
+    /// <c>GET /v1/idse_emisiones/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/get-idse-emision"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<IdseEmision> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<IdseEmision>("GET", $"/v1/idse_emisiones/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Alinear registros patronales desde la emisión
+    /// </summary>
+    /// <remarks>
+    /// Asigna a cada empleado el registro patronal en el que la emisión guardada (EMA) lo lista, solo cuando aparece en uno solo; agrega a los registros patronales del emisor los que falten. Se salta a quien ya tiene ese registro, aparece en varios o tiene un movimiento IMSS posterior al periodo (un cambio o reingreso más reciente). No genera movimientos para el IDSE. Responde 400 si algún archivo de la emisión no se pudo leer (vuelva a descargarla con POST /v1/issuers/{id}/idse/sync) o si algún id de employees no es un empleado del emisor.
+    /// <br/>
+    /// <c>POST /v1/idse_emisiones/{id}/align_registrations</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/align-idse-emision-registrations"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<IdseEmisionAlignment> AlignRegistrationsAsync(string id, AlignIdseEmisionRegistrationsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<IdseEmisionAlignment>("POST", $"/v1/idse_emisiones/{Uri.EscapeDataString(id)}/align_registrations", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Descargar un archivo de una emisión (EMA/EBA)
+    /// </summary>
+    /// <remarks>
+    /// Descarga uno de los archivos originales de la emisión (PDF de EMA, PDF de EBA o Excel) por el nombre listado en registrations[].files[].name.
+    /// <br/>
+    /// <c>GET /v1/idse_emisiones/{id}/files/{name}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/get-idse-emision-file"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<string> FileAsync(string id, string name, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestTextAsync("GET", $"/v1/idse_emisiones/{Uri.EscapeDataString(id)}/files/{Uri.EscapeDataString(name)}", null, null, options, false, cancellationToken);
 }
 
 /// <summary>
@@ -4508,6 +5204,20 @@ public sealed class InvoiceBatchesResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<InvoiceBatch> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<InvoiceBatch>("GET", $"/v1/invoice_batches/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Timbrar lo que falta de un lote
+    /// </summary>
+    /// <remarks>
+    /// Como «Timbrar las que faltan» en Facturar en lote: vuelve a timbrar en segundo plano las facturas del lote que fallaron o quedaron como borrador (cada una manda invoice.stamped o invoice.failed). Contesta el lote, ya timbrando (status processing). Uno que se está timbrando o sin facturas por timbrar contesta 409 batch_not_retryable. En pruebas cuentan contra las del día, como al crearlo.
+    /// <br/>
+    /// <c>POST /v1/invoice_batches/{id}/retry</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/lotes/retry-invoice-batch"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<InvoiceBatch> RetryAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<InvoiceBatch>("POST", $"/v1/invoice_batches/{Uri.EscapeDataString(id)}/retry", null, null, options, true, cancellationToken);
 }
 
 /// <summary>
@@ -5512,6 +6222,104 @@ public sealed class AttendanceResource
         => _client.RequestAsync<AttendanceRotation>("POST", $"/v1/attendance/rotations/{Uri.EscapeDataString(id)}", @params, null, options, true, cancellationToken);
 
     /// <summary>
+    /// Ver las reglas de asistencia
+    /// </summary>
+    /// <remarks>
+    /// Como Asistencia › Horario y reglas: la tolerancia, la jornada de la empresa, cómo llegan las horas extra a la nómina, los días festivos propios y cuánto se aceptan las marcas sin conexión.
+    /// <br/>
+    /// <c>GET /v1/attendance/settings</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/asistencia/get-attendance-settings"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<AttendanceSettings> GetSettingsAsync(GetAttendanceSettingsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<AttendanceSettings>("GET", "/v1/attendance/settings", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Cambiar las reglas de asistencia
+    /// </summary>
+    /// <remarks>
+    /// Cambia solo lo que manda. Son de toda la empresa: una llave limitada a algunos emisores no las cambia (issuer_not_allowed). Un horario que la ley no permite: 400 attendance_invalid.
+    /// <br/>
+    /// <c>POST /v1/attendance/settings</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/asistencia/update-attendance-settings"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<AttendanceSettings> UpdateSettingsAsync(UpdateAttendanceSettingsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<AttendanceSettings>("POST", "/v1/attendance/settings", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Listar lugares de asistencia
+    /// </summary>
+    /// <remarks>
+    /// Los lugares donde se marca (una planta, una tienda), con su ubicación y radio, su checador y los archivados. Todos en una página.
+    /// <br/>
+    /// <c>GET /v1/attendance/sites</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/asistencia/list-attendance-sites"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<AttendanceSiteList> ListSitesAsync(ListAttendanceSitesParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<AttendanceSiteList>("GET", "/v1/attendance/sites", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Crear un lugar de asistencia
+    /// </summary>
+    /// <remarks>
+    /// Un lugar donde se marca: con latitude y longitude, las marcas por teléfono deben estar a menos de radius_m. Hasta 200.
+    /// <br/>
+    /// <c>POST /v1/attendance/sites</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/asistencia/create-attendance-site"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<AttendanceSite> CreateSiteAsync(CreateAttendanceSiteParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<AttendanceSite>("POST", "/v1/attendance/sites", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Actualizar un lugar de asistencia
+    /// </summary>
+    /// <remarks>
+    /// Cambia solo lo que manda; con archived: true lo archiva y su checador deja de funcionar.
+    /// <br/>
+    /// <c>POST /v1/attendance/sites/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/asistencia/update-attendance-site"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<AttendanceSite> UpdateSiteAsync(string id, UpdateAttendanceSiteParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<AttendanceSite>("POST", $"/v1/attendance/sites/{Uri.EscapeDataString(id)}", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Ver la asistencia de un empleado
+    /// </summary>
+    /// <remarks>
+    /// Dónde marca un empleado (emp_…), su horario (el propio o el de la empresa), su rol de turnos y si puede marcar desde casa.
+    /// <br/>
+    /// <c>GET /v1/attendance/people/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/asistencia/get-attendance-person"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<AttendancePerson> GetPersonAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<AttendancePerson>("GET", $"/v1/attendance/people/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Cambiar la asistencia de un empleado
+    /// </summary>
+    /// <remarks>
+    /// Su lugar, su horario propio (null: el de la empresa), su rol de turnos (desde un día) o home office; lo que no mande queda igual.
+    /// <br/>
+    /// <c>POST /v1/attendance/people/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/asistencia/update-attendance-person"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<AttendancePerson> UpdatePersonAsync(string id, UpdateAttendancePersonParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<AttendancePerson>("POST", $"/v1/attendance/people/{Uri.EscapeDataString(id)}", @params, null, options, true, cancellationToken);
+
+    /// <summary>
     /// Ver el calendario de turnos
     /// </summary>
     /// <remarks>
@@ -6432,6 +7240,20 @@ public sealed class WarehousesResource
         => _client.RequestAsync<WarehouseList>("GET", "/v1/warehouses", null, @params, options, false, cancellationToken);
 
     /// <summary>
+    /// Crear un almacén
+    /// </summary>
+    /// <remarks>
+    /// Otro almacén del emisor, de la Matriz o de una sucursal (una bodega, la tienda, consignación). En un emisor de la API, enciende «Varios almacenes por sucursal» (Inventario avanzado) si estaba apagado; en una empresa se enciende en Inventario › Configurar inventario (si no, 400 inventory_refused).
+    /// <br/>
+    /// <c>POST /v1/warehouses</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/inventario/create-warehouse"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Warehouse> CreateAsync(CreateWarehouseParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Warehouse>("POST", "/v1/warehouses", @params, null, options, true, cancellationToken);
+
+    /// <summary>
     /// Ver un almacén
     /// </summary>
     /// <remarks>
@@ -6444,6 +7266,20 @@ public sealed class WarehousesResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<Warehouse> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<Warehouse>("GET", $"/v1/warehouses/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Actualizar un almacén
+    /// </summary>
+    /// <remarks>
+    /// Cambia solo lo que manda: su nombre, clave, tipo, si es el de su sucursal, o lo archiva (vacío; su historial queda). Su emisor y su sucursal no cambian.
+    /// <br/>
+    /// <c>POST /v1/warehouses/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/inventario/update-warehouse"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Warehouse> UpdateAsync(string id, UpdateWarehouseParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Warehouse>("POST", $"/v1/warehouses/{Uri.EscapeDataString(id)}", @params, null, options, true, cancellationToken);
 
     /// <summary>
     /// Ver las existencias de un almacén
@@ -6566,6 +7402,48 @@ public sealed class StockAdjustmentsResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<StockAdjustment> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<StockAdjustment>("GET", $"/v1/stock_adjustments/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Aprobar un ajuste
+    /// </summary>
+    /// <remarks>
+    /// Un ajuste que espera aprobación (status pending, hecho en la app con «Aprobar ajustes» encendido) pasa su paso; con el último se aplica (status applied). La llave actúa como quien la creó, con su acceso en la empresa: debe poder aprobar ese paso, y no el ajuste que esa persona hizo (team_permission_denied, inventory_refused).
+    /// <br/>
+    /// <c>POST /v1/stock_adjustments/{id}/approve</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/inventario/approve-stock-adjustment"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<StockAdjustment> ApproveAsync(string id, ApproveStockAdjustmentParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<StockAdjustment>("POST", $"/v1/stock_adjustments/{Uri.EscapeDataString(id)}/approve", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Rechazar un ajuste
+    /// </summary>
+    /// <remarks>
+    /// Un ajuste que espera aprobación queda rechazado (status rejected): nada se mueve. La llave actúa como quien la creó, como al aprobar.
+    /// <br/>
+    /// <c>POST /v1/stock_adjustments/{id}/reject</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/inventario/reject-stock-adjustment"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<StockAdjustment> RejectAsync(string id, RejectStockAdjustmentParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<StockAdjustment>("POST", $"/v1/stock_adjustments/{Uri.EscapeDataString(id)}/reject", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Deshacer un ajuste
+    /// </summary>
+    /// <remarks>
+    /// Lo que movió un ajuste aplicado regresa (status reversed), como «Deshacer» en la app. Uno que no está aplicado: 400 inventory_refused.
+    /// <br/>
+    /// <c>POST /v1/stock_adjustments/{id}/reverse</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/inventario/reverse-stock-adjustment"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<StockAdjustment> ReverseAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<StockAdjustment>("POST", $"/v1/stock_adjustments/{Uri.EscapeDataString(id)}/reverse", null, null, options, true, cancellationToken);
 }
 
 /// <summary>
@@ -6581,7 +7459,7 @@ public sealed class ProductionOrdersResource
     /// Crear una orden de producción
     /// </summary>
     /// <remarks>
-    /// Una orden en borrador (status draft) para producir quantity de un producto con receta: sus components salen de la receta (la hoja de costo de Compras › Costos y márgenes) con su merma y rendimiento, y sus other_costs se escalan a la cantidad. Nada se mueve hasta iniciarla. Enciende Producción en el inventario si estaba apagada. Un producto sin receta: 400 inventory_refused.
+    /// Una orden en borrador (status draft) para producir quantity de un producto con receta: sus components salen de la receta (la hoja de costo de Compras › Costos y márgenes) con su merma y rendimiento, y sus other_costs se escalan a la cantidad. Nada se mueve hasta iniciarla. En un emisor de la API, enciende Producción en el inventario si estaba apagada; en una empresa se enciende en Inventario › Configurar inventario (si no, 400 inventory_refused). Un producto sin receta: 400 inventory_refused.
     /// <br/>
     /// <c>POST /v1/production_orders</c>
     /// <br/>
@@ -6666,6 +7544,1502 @@ public sealed class ProductionOrdersResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<ProductionOrder> CancelAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<ProductionOrder>("POST", $"/v1/production_orders/{Uri.EscapeDataString(id)}/cancel", null, null, options, true, cancellationToken);
+}
+
+/// <summary>
+/// Órdenes de compra: <c>fiscalisto.PurchaseOrders</c>.
+/// </summary>
+public sealed class PurchaseOrdersResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal PurchaseOrdersResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Enviar, cancelar o etiquetar varias
+    /// </summary>
+    /// <remarks>
+    /// Como elegir varias en la lista de la app: cada una va por su lado, y las que no se pueden (esperan aprobación, no tienen correo, ya llegó algo) vuelven en skipped con su motivo. Al cancelar con aviso, a cada proveedor le llega un solo correo con todas sus órdenes.
+    /// <br/>
+    /// <c>POST /v1/purchase_orders/bulk</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/bulk-purchase-orders"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseOrderBulkResult> BulkAsync(BulkPurchaseOrdersParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseOrderBulkResult>("POST", "/v1/purchase_orders/bulk", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Crear una orden de compra
+    /// </summary>
+    /// <remarks>
+    /// Una orden en borrador (status draft) para un proveedor (por su RFC), con lo que se le pide: cada producto de su catálogo con cantidad y precio antes de impuestos. Sin iva_rate ni IEPS, cada línea toma los de su producto; sin retenciones, las del proveedor. Si pasa del monto de las reglas de Configurar compras, o un precio sube más de lo permitido, necesita aprobación antes de enviarse (approval). En un emisor de la API, enciende Órdenes de compra si estaban apagadas; en una empresa se encienden en Compras › Configurar compras (si no, 400 inventory_refused). No la envía: POST /v1/purchase_orders/{id}/send.
+    /// <br/>
+    /// <c>POST /v1/purchase_orders</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/create-purchase-order"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseOrder> CreateAsync(CreatePurchaseOrderParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseOrder>("POST", "/v1/purchase_orders", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Listar órdenes de compra
+    /// </summary>
+    /// <remarks>
+    /// Las órdenes del emisor, las más recientes primero.
+    /// <br/>
+    /// <c>GET /v1/purchase_orders</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/list-purchase-orders"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Page<PurchaseOrder>> ListAsync(ListPurchaseOrdersParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAsync<PurchaseOrder>("/v1/purchase_orders", @params, null, options, cancellationToken);
+
+    /// <summary>
+    /// Listar órdenes de compra: todos, página por página, con await foreach.
+    /// </summary>
+    public IAsyncEnumerable<PurchaseOrder> ListAutoPagingAsync(ListPurchaseOrdersParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAllAsync<PurchaseOrder>("/v1/purchase_orders", @params, options, cancellationToken);
+
+    /// <summary>
+    /// Ver una orden de compra
+    /// </summary>
+    /// <remarks>
+    /// Una orden con sus líneas: lo pedido, lo que confirmó el proveedor, lo que llegó y lo que facturó.
+    /// <br/>
+    /// <c>GET /v1/purchase_orders/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/get-purchase-order"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseOrder> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseOrder>("GET", $"/v1/purchase_orders/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Cambiar una orden de compra
+    /// </summary>
+    /// <remarks>
+    /// Guarda una nueva versión, aunque ya se haya enviado o recibido en parte: lo que no mande se queda como está, y lines (si las manda) reemplaza todas sus líneas (cada producto conserva su línea y lo que llegó de ella). Si ya llegó o se facturó algo, el proveedor, el almacén y la moneda no cambian y ninguna línea baja de lo recibido. Si el total sube de lo aprobado o un precio sube, vuelve a pedir aprobación. Una ya enviada pide change_reason si la empresa lo exige, y el proveedor ve la versión anterior hasta reenviarla.
+    /// <br/>
+    /// <c>POST /v1/purchase_orders/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/update-purchase-order"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseOrder> UpdateAsync(string id, UpdatePurchaseOrderParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseOrder>("POST", $"/v1/purchase_orders/{Uri.EscapeDataString(id)}", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Pedir la aprobación
+    /// </summary>
+    /// <remarks>
+    /// La orden pasa a esperar aprobación (approval pending), con los pasos de Configurar compras › «Pasos de aprobación»: a quienes aprueban les llega el aviso. Una cerrada o cancelada: 400 inventory_refused.
+    /// <br/>
+    /// <c>POST /v1/purchase_orders/{id}/request_approval</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/request-purchase-order-approval"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseOrder> RequestApprovalAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseOrder>("POST", $"/v1/purchase_orders/{Uri.EscapeDataString(id)}/request_approval", null, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Aprobar una orden de compra
+    /// </summary>
+    /// <remarks>
+    /// Aprueba el paso que espera; con el último, approval queda approved y ya se puede enviar. Como en la app, nadie aprueba una orden que hizo o cambió (tampoco la llave que la hizo), y un paso que nombra personas lo aprueban ellas. Una que no espera aprobación: 400 inventory_refused.
+    /// <br/>
+    /// <c>POST /v1/purchase_orders/{id}/approve</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/approve-purchase-order"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseOrder> ApproveAsync(string id, ApprovePurchaseOrderParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseOrder>("POST", $"/v1/purchase_orders/{Uri.EscapeDataString(id)}/approve", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Rechazar una orden de compra
+    /// </summary>
+    /// <remarks>
+    /// La regresa a quien la hizo (approval rejected) con note, que es obligatoria. Para volver a pedirla, cámbiela y pida la aprobación otra vez.
+    /// <br/>
+    /// <c>POST /v1/purchase_orders/{id}/reject</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/reject-purchase-order"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseOrder> RejectAsync(string id, RejectPurchaseOrderParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseOrder>("POST", $"/v1/purchase_orders/{Uri.EscapeDataString(id)}/reject", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Enviar una orden de compra
+    /// </summary>
+    /// <remarks>
+    /// Manda al proveedor un correo con su PDF y un enlace donde la confirma o propone cambios (status sent). Por omisión, a su correo en la orden y a sus contactos que reciben órdenes. Una que espera aprobación: 400 inventory_refused. En pruebas solo se envía a las personas de su empresa.
+    /// <br/>
+    /// <c>POST /v1/purchase_orders/{id}/send</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/send-purchase-order"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseOrder> SendAsync(string id, SendPurchaseOrderParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseOrder>("POST", $"/v1/purchase_orders/{Uri.EscapeDataString(id)}/send", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Cerrar una orden de compra
+    /// </summary>
+    /// <remarks>
+    /// Lo que falta ya no llegará: se cierra con lo recibido (status closed), o se cancela si no llegó nada. Una sin nada pendiente: 400 inventory_refused.
+    /// <br/>
+    /// <c>POST /v1/purchase_orders/{id}/close</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/close-purchase-order"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseOrder> CloseAsync(string id, ClosePurchaseOrderParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseOrder>("POST", $"/v1/purchase_orders/{Uri.EscapeDataString(id)}/close", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Cancelar una orden de compra
+    /// </summary>
+    /// <remarks>
+    /// Una a la que no ha llegado nada (status canceled). Si ya se envió, pide reason cuando la empresa lo exige, y al proveedor se le avisa por correo según Configurar compras (con «Preguntar cada vez», solo con notify_supplier). Si ya llegó algo: use close.
+    /// <br/>
+    /// <c>POST /v1/purchase_orders/{id}/cancel</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/cancel-purchase-order"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseOrder> CancelAsync(string id, CancelPurchaseOrderParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseOrder>("POST", $"/v1/purchase_orders/{Uri.EscapeDataString(id)}/cancel", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Reabrir una orden de compra
+    /// </summary>
+    /// <remarks>
+    /// Una cerrada o cancelada vuelve a esperar lo que le falta (sent o partially_received), o a borrador si nunca se envió.
+    /// <br/>
+    /// <c>POST /v1/purchase_orders/{id}/reopen</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/reopen-purchase-order"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseOrder> ReopenAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseOrder>("POST", $"/v1/purchase_orders/{Uri.EscapeDataString(id)}/reopen", null, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Aceptar los cambios del proveedor
+    /// </summary>
+    /// <remarks>
+    /// Lo que el proveedor propuso en su página (supplier_response changes: cantidades, fechas, precios) se vuelve la orden.
+    /// <br/>
+    /// <c>POST /v1/purchase_orders/{id}/accept_changes</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/accept-purchase-order-changes"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseOrder> AcceptChangesAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseOrder>("POST", $"/v1/purchase_orders/{Uri.EscapeDataString(id)}/accept_changes", null, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Comentar una orden de compra
+    /// </summary>
+    /// <remarks>
+    /// Un comentario para su equipo en el historial de la orden (el proveedor no lo ve).
+    /// <br/>
+    /// <c>POST /v1/purchase_orders/{id}/comments</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/comment-purchase-order"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseOrderHistoryEntry> CommentAsync(string id, CommentPurchaseOrderParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseOrderHistoryEntry>("POST", $"/v1/purchase_orders/{Uri.EscapeDataString(id)}/comments", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Ver el historial de una orden de compra
+    /// </summary>
+    /// <remarks>
+    /// Todo lo que pasó con la orden y sus comentarios, lo más reciente primero.
+    /// <br/>
+    /// <c>GET /v1/purchase_orders/{id}/history</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/list-purchase-order-history"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Page<PurchaseOrderHistoryEntry>> HistoryAsync(string id, ListPurchaseOrderHistoryParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAsync<PurchaseOrderHistoryEntry>($"/v1/purchase_orders/{Uri.EscapeDataString(id)}/history", @params, null, options, cancellationToken);
+
+    /// <summary>
+    /// Ver el historial de una orden de compra: todos, página por página, con await foreach.
+    /// </summary>
+    public IAsyncEnumerable<PurchaseOrderHistoryEntry> HistoryAutoPagingAsync(string id, ListPurchaseOrderHistoryParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAllAsync<PurchaseOrderHistoryEntry>($"/v1/purchase_orders/{Uri.EscapeDataString(id)}/history", @params, options, cancellationToken);
+
+    /// <summary>
+    /// Recibir una orden de compra
+    /// </summary>
+    /// <remarks>
+    /// Lo que llegó de cada línea, sin su factura: entra al almacén de la orden a su precio (y su lote o series, si el producto los lleva), y la orden queda partially_received o received. Cuando llegue la factura del proveedor con las descargas del SAT o el buzón, se liga sola y se compara con la orden. Una que espera aprobación: 400 inventory_refused.
+    /// <br/>
+    /// <c>POST /v1/purchase_orders/{id}/receive</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/receive-purchase-order"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseOrder> ReceiveAsync(string id, ReceivePurchaseOrderParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseOrder>("POST", $"/v1/purchase_orders/{Uri.EscapeDataString(id)}/receive", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Ver el plan de pagos de una orden
+    /// </summary>
+    /// <remarks>
+    /// En cuántas partes factura el proveedor la orden y cuándo se paga cada una, con lo facturado de cada parte y los CFDI de la orden (y lo que les falta según el SAT). Sin plan, steps es []. Necesita el permiso de costos (inventario:costos).
+    /// <br/>
+    /// <c>GET /v1/purchase_orders/{id}/payment_plan</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/get-purchase-order-payment-plan"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseOrderPaymentPlan> GetPaymentPlanAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseOrderPaymentPlan>("GET", $"/v1/purchase_orders/{Uri.EscapeDataString(id)}/payment_plan", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Poner el plan de pagos de una orden
+    /// </summary>
+    /// <remarks>
+    /// Reemplaza el plan de pagos de la orden: steps (deben sumar el total, o terminar con share rest) o template (un plan listo o de la empresa). Un anticipo se paga antes de la entrega. Queda en el historial; for_supplier lo deja como el plan de sus próximas órdenes con ese proveedor.
+    /// <br/>
+    /// <c>POST /v1/purchase_orders/{id}/payment_plan</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/set-purchase-order-payment-plan"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseOrderPaymentPlan> SetPaymentPlanAsync(string id, SetPurchaseOrderPaymentPlanParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseOrderPaymentPlan>("POST", $"/v1/purchase_orders/{Uri.EscapeDataString(id)}/payment_plan", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Quitar el plan de pagos de una orden
+    /// </summary>
+    /// <remarks>
+    /// La orden se factura y se paga conforme llega (las fechas de pago del Portal de proveedores).
+    /// <br/>
+    /// <c>DELETE /v1/purchase_orders/{id}/payment_plan</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/delete-purchase-order-payment-plan"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseOrderPaymentPlan> DeletePaymentPlanAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseOrderPaymentPlan>("DELETE", $"/v1/purchase_orders/{Uri.EscapeDataString(id)}/payment_plan", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Listar los CFDI de una orden
+    /// </summary>
+    /// <remarks>
+    /// Las facturas recibidas de la orden: las de sus recepciones, las del Portal de proveedores, las que encontró Fiscalisto (anticipos, aplicaciones, servicios con el folio de la orden) y las vinculadas a mano, con sus notas de crédito y aplicaciones.
+    /// <br/>
+    /// <c>GET /v1/purchase_orders/{id}/invoices</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/list-purchase-order-invoices"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseOrderInvoiceList> ListInvoicesAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseOrderInvoiceList>("GET", $"/v1/purchase_orders/{Uri.EscapeDataString(id)}/invoices", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Vincular una factura a una orden
+    /// </summary>
+    /// <remarks>
+    /// Como «Vincular factura»: una factura recibida del proveedor de la orden a su RFC que no llegó por su recepción ni por el portal (un CFDI de anticipo, una aplicación, la de un servicio). Una que ya es de otra orden, 400 inventory_refused. Contesta los CFDI de la orden.
+    /// <br/>
+    /// <c>POST /v1/purchase_orders/{id}/invoices</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/link-purchase-order-invoice"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseOrderInvoiceList> LinkInvoiceAsync(string id, LinkPurchaseOrderInvoiceParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseOrderInvoiceList>("POST", $"/v1/purchase_orders/{Uri.EscapeDataString(id)}/invoices", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Desvincular una factura de una orden
+    /// </summary>
+    /// <remarks>
+    /// Solo las vinculadas (a mano o por Fiscalisto): las de una recepción o del portal se quitan desde ahí (400 inventory_refused). Contesta los CFDI de la orden.
+    /// <br/>
+    /// <c>DELETE /v1/purchase_orders/{id}/invoices/{uuid}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/unlink-purchase-order-invoice"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseOrderInvoiceList> UnlinkInvoiceAsync(string id, string uuid, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseOrderInvoiceList>("DELETE", $"/v1/purchase_orders/{Uri.EscapeDataString(id)}/invoices/{Uri.EscapeDataString(uuid)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Listar las facturas que se pueden vincular
+    /// </summary>
+    /// <remarks>
+    /// Las facturas recibidas del proveedor de la orden (I o E, desde 90 días antes de la orden) que aún no son suyas; other_purchase_order dice si ya son de otra.
+    /// <br/>
+    /// <c>GET /v1/purchase_orders/{id}/linkable_invoices</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/list-purchase-order-linkable-invoices"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseOrderLinkableInvoiceList> ListLinkableInvoicesAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseOrderLinkableInvoiceList>("GET", $"/v1/purchase_orders/{Uri.EscapeDataString(id)}/linkable_invoices", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Listar las diferencias con el proveedor
+    /// </summary>
+    /// <remarks>
+    /// Las diferencias abiertas de las facturas del proveedor con la orden (precio, cantidad, no recibido…): se retienen de su pago. Se resuelven en la factura: POST /v1/supplier_invoices/{id}/accept_differences, o con su nota de crédito.
+    /// <br/>
+    /// <c>GET /v1/purchase_orders/{id}/differences</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/list-purchase-order-differences"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseOrderDifferenceList> ListDifferencesAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseOrderDifferenceList>("GET", $"/v1/purchase_orders/{Uri.EscapeDataString(id)}/differences", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Ver a qué proyectos va una orden
+    /// </summary>
+    /// <remarks>
+    /// El proyecto de la orden, las partes de sus líneas que van a otros, y cuánto de ella es de cada uno.
+    /// <br/>
+    /// <c>GET /v1/purchase_orders/{id}/projects</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/get-purchase-order-projects"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseOrderProjects> GetProjectsAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseOrderProjects>("GET", $"/v1/purchase_orders/{Uri.EscapeDataString(id)}/projects", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Repartir una orden entre proyectos
+    /// </summary>
+    /// <remarks>
+    /// Reemplaza el reparto: project para toda la orden (o lo que lines no reparta; null ninguno) y lines para partes de líneas, cada una con su cantidad o lo que quede.
+    /// <br/>
+    /// <c>POST /v1/purchase_orders/{id}/projects</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/set-purchase-order-projects"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseOrderProjects> SetProjectsAsync(string id, SetPurchaseOrderProjectsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseOrderProjects>("POST", $"/v1/purchase_orders/{Uri.EscapeDataString(id)}/projects", @params, null, options, true, cancellationToken);
+}
+
+/// <summary>
+/// Órdenes de compra: <c>fiscalisto.DirectPurchases</c>.
+/// </summary>
+public sealed class DirectPurchasesResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal DirectPurchasesResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Registrar una compra
+    /// </summary>
+    /// <remarks>
+    /// Algo ya comprado y pagado (el mercado, una tienda, una nota a mano): una orden que nunca se envía (direct true), que llega completa ahora al precio pagado. Con no_invoice false espera su factura y se liga sola cuando llega; con true no es deducible y queda cerrada.
+    /// <br/>
+    /// <c>POST /v1/direct_purchases</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/create-direct-purchase"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseOrder> CreateAsync(CreateDirectPurchaseParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseOrder>("POST", "/v1/direct_purchases", @params, null, options, true, cancellationToken);
+}
+
+/// <summary>
+/// Órdenes de compra: <c>fiscalisto.PurchaseOrderPayments</c>.
+/// </summary>
+public sealed class PurchaseOrderPaymentsResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal PurchaseOrderPaymentsResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Registrar un pago de una orden
+    /// </summary>
+    /// <remarks>
+    /// Un pago al proveedor contra la orden: los parciales se suman en amount_paid y payment_status. Solo en los estados de orden que Configurar compras › Pagos acepta, sin pasar de lo que falta (salvo que la empresa lo permita). No mueve dinero: para pagar por SPEI use Pagos a proveedores.
+    /// <br/>
+    /// <c>POST /v1/purchase_orders/{id}/payments</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/create-purchase-order-payment"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseOrderPayment> CreateAsync(string id, CreatePurchaseOrderPaymentParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseOrderPayment>("POST", $"/v1/purchase_orders/{Uri.EscapeDataString(id)}/payments", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Listar los pagos de una orden
+    /// </summary>
+    /// <remarks>
+    /// Todos los pagos registrados en la orden, también los anulados, el más reciente primero.
+    /// <br/>
+    /// <c>GET /v1/purchase_orders/{id}/payments</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/list-purchase-order-payments"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseOrderPaymentList> ListAsync(string id, ListPurchaseOrderPaymentsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseOrderPaymentList>("GET", $"/v1/purchase_orders/{Uri.EscapeDataString(id)}/payments", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Anular un pago de una orden
+    /// </summary>
+    /// <remarks>
+    /// Un pago registrado por error deja de contar (status voided) y se queda en el historial con su motivo.
+    /// <br/>
+    /// <c>POST /v1/purchase_orders/{id}/payments/{payment}/void</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/void-purchase-order-payment"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseOrderPayment> CancelAsync(string id, string payment, VoidPurchaseOrderPaymentParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseOrderPayment>("POST", $"/v1/purchase_orders/{Uri.EscapeDataString(id)}/payments/{Uri.EscapeDataString(payment)}/void", @params, null, options, true, cancellationToken);
+}
+
+/// <summary>
+/// Órdenes de compra: <c>fiscalisto.PurchaseApprovalSteps</c>.
+/// </summary>
+public sealed class PurchaseApprovalStepsResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal PurchaseApprovalStepsResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Ver los pasos de aprobación de compras
+    /// </summary>
+    /// <remarks>
+    /// Los «Pasos de aprobación» de las órdenes de compra de la empresa (Configurar compras): en qué orden y quién aprueba una orden antes de enviarla. Solo de una empresa (un emisor propio): un emisor de la API no tiene equipo (400 issuer_has_no_team).
+    /// <br/>
+    /// <c>GET /v1/purchase_approval_steps</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/get-purchase-approval-steps"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseApprovalSteps> GetAsync(GetPurchaseApprovalStepsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseApprovalSteps>("GET", "/v1/purchase_approval_steps", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Cambiar los pasos de aprobación de compras
+    /// </summary>
+    /// <remarks>
+    /// Reemplaza todos los pasos, como «Guardar» en Configurar compras: las órdenes que ya esperan conservan los suyos. Son de toda la empresa: necesita una llave de todos sus RFC y que quien creó la llave pueda configurar compras (inventario:configurar).
+    /// <br/>
+    /// <c>POST /v1/purchase_approval_steps</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/set-purchase-approval-steps"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseApprovalSteps> UpdateAsync(SetPurchaseApprovalStepsParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseApprovalSteps>("POST", "/v1/purchase_approval_steps", @params, null, options, true, cancellationToken);
+}
+
+/// <summary>
+/// Órdenes de compra: <c>fiscalisto.PurchaseProjects</c>.
+/// </summary>
+public sealed class PurchaseProjectsResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal PurchaseProjectsResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Listar los proyectos de compras
+    /// </summary>
+    /// <remarks>
+    /// Los proyectos de la empresa, los en curso primero, con lo pedido, en borrador y recibido de las órdenes de este emisor.
+    /// <br/>
+    /// <c>GET /v1/purchase_projects</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/list-purchase-projects"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseProjectList> ListAsync(ListPurchaseProjectsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseProjectList>("GET", "/v1/purchase_projects", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Crear un proyecto de compras
+    /// </summary>
+    /// <remarks>
+    /// Un proyecto nuevo (su nombre no se repite en la empresa), para repartirle órdenes con POST /v1/purchase_orders/{id}/projects.
+    /// <br/>
+    /// <c>POST /v1/purchase_projects</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/create-purchase-project"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseProject> CreateAsync(CreatePurchaseProjectParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseProject>("POST", "/v1/purchase_projects", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Ver un proyecto de compras
+    /// </summary>
+    /// <remarks>
+    /// Un proyecto con lo pedido, en borrador y recibido de las órdenes de este emisor.
+    /// <br/>
+    /// <c>GET /v1/purchase_projects/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/get-purchase-project"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseProject> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseProject>("GET", $"/v1/purchase_projects/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Cambiar un proyecto de compras
+    /// </summary>
+    /// <remarks>
+    /// Lo que mande cambia; lo demás se queda. status done o canceled lo cierra (sus órdenes siguen en él).
+    /// <br/>
+    /// <c>POST /v1/purchase_projects/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/update-purchase-project"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseProject> UpdateAsync(string id, UpdatePurchaseProjectParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseProject>("POST", $"/v1/purchase_projects/{Uri.EscapeDataString(id)}", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Borrar un proyecto de compras
+    /// </summary>
+    /// <remarks>
+    /// Como «Borrar proyecto»: sus órdenes se quedan como están, sin él.
+    /// <br/>
+    /// <c>DELETE /v1/purchase_projects/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/delete-purchase-project"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Deleted> DeleteAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Deleted>("DELETE", $"/v1/purchase_projects/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+}
+
+/// <summary>
+/// Órdenes de compra: <c>fiscalisto.PurchaseSchedules</c>.
+/// </summary>
+public sealed class PurchaseSchedulesResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal PurchaseSchedulesResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Listar las compras frecuentes
+    /// </summary>
+    /// <remarks>
+    /// Las compras frecuentes de los almacenes del emisor, la que sigue primero (las pausadas al final).
+    /// <br/>
+    /// <c>GET /v1/purchase_schedules</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/list-purchase-schedules"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseScheduleList> ListAsync(ListPurchaseSchedulesParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseScheduleList>("GET", "/v1/purchase_schedules", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Crear una compra frecuente
+    /// </summary>
+    /// <remarks>
+    /// Lo mismo al mismo proveedor en sus días: action remind avisa que toca pedir; draft hace la orden en borrador. Corre cada mañana a las 8 (hora de la Ciudad de México).
+    /// <br/>
+    /// <c>POST /v1/purchase_schedules</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/create-purchase-schedule"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseSchedule> CreateAsync(CreatePurchaseScheduleParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseSchedule>("POST", "/v1/purchase_schedules", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Ver una compra frecuente
+    /// </summary>
+    /// <remarks>
+    /// Una compra frecuente con su próxima fecha, la última orden que hizo y lo que costaría.
+    /// <br/>
+    /// <c>GET /v1/purchase_schedules/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/get-purchase-schedule"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseSchedule> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseSchedule>("GET", $"/v1/purchase_schedules/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Cambiar una compra frecuente
+    /// </summary>
+    /// <remarks>
+    /// Lo que mande cambia; lo demás se queda. paused true la pausa; false la vuelve a programar.
+    /// <br/>
+    /// <c>POST /v1/purchase_schedules/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/update-purchase-schedule"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseSchedule> UpdateAsync(string id, UpdatePurchaseScheduleParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseSchedule>("POST", $"/v1/purchase_schedules/{Uri.EscapeDataString(id)}", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Borrar una compra frecuente
+    /// </summary>
+    /// <remarks>
+    /// Deja de correr; las órdenes que ya hizo se quedan.
+    /// <br/>
+    /// <c>DELETE /v1/purchase_schedules/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/delete-purchase-schedule"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Deleted> DeleteAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Deleted>("DELETE", $"/v1/purchase_schedules/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Comenzar el pedido de una compra frecuente
+    /// </summary>
+    /// <remarks>
+    /// Como «Comenzar pedido»: hace ahora su orden en borrador, cada producto al último precio del proveedor, para cambiarla y enviarla.
+    /// <br/>
+    /// <c>POST /v1/purchase_schedules/{id}/start</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/start-purchase-schedule"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseOrder> StartAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseOrder>("POST", $"/v1/purchase_schedules/{Uri.EscapeDataString(id)}/start", null, null, options, true, cancellationToken);
+}
+
+/// <summary>
+/// Portal de proveedores: <c>fiscalisto.SupplierPortalSettings</c>.
+/// </summary>
+public sealed class SupplierPortalSettingsResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal SupplierPortalSettingsResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Ver la configuración del portal
+    /// </summary>
+    /// <remarks>
+    /// Si el portal del RFC del emisor está encendido, su mensaje, su correo de contacto y sus reglas (Requisitos y reglas).
+    /// <br/>
+    /// <c>GET /v1/supplier_portal_settings</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/portal-de-proveedores/get-supplier-portal-settings"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<SupplierPortalSettings> GetAsync(GetSupplierPortalSettingsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<SupplierPortalSettings>("GET", "/v1/supplier_portal_settings", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Cambiar la configuración del portal
+    /// </summary>
+    /// <remarks>
+    /// Enciende o pausa el portal, cambia su mensaje y sus reglas (solo las que mande; se revisan como en la app) o agrega un conjunto listo de requisitos. Pide que quien creó la llave pueda configurar el portal (proveedores:configurar).
+    /// <br/>
+    /// <c>POST /v1/supplier_portal_settings</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/portal-de-proveedores/update-supplier-portal-settings"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<SupplierPortalSettings> UpdateAsync(UpdateSupplierPortalSettingsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<SupplierPortalSettings>("POST", "/v1/supplier_portal_settings", @params, null, options, true, cancellationToken);
+}
+
+/// <summary>
+/// Portal de proveedores: <c>fiscalisto.SupplierPortalRequirements</c>.
+/// </summary>
+public sealed class SupplierPortalRequirementsResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal SupplierPortalRequirementsResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Listar los requisitos del portal
+    /// </summary>
+    /// <remarks>
+    /// Lo que el portal pide a los proveedores: documentos y datos, en su alta y con cada factura.
+    /// <br/>
+    /// <c>GET /v1/supplier_portal_requirements</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/portal-de-proveedores/list-supplier-portal-requirements"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<SupplierPortalRequirementList> ListAsync(ListSupplierPortalRequirementsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<SupplierPortalRequirementList>("GET", "/v1/supplier_portal_requirements", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Pedir algo nuevo en el portal
+    /// </summary>
+    /// <remarks>
+    /// Un documento (preset) o un dato (field_type) que se pide en el alta o con cada factura, a quién y cada cuánto vence.
+    /// <br/>
+    /// <c>POST /v1/supplier_portal_requirements</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/portal-de-proveedores/create-supplier-portal-requirement"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<SupplierPortalRequirement> CreateAsync(CreateSupplierPortalRequirementParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<SupplierPortalRequirement>("POST", "/v1/supplier_portal_requirements", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Cambiar un requisito del portal
+    /// </summary>
+    /// <remarks>
+    /// Lo que mande cambia; lo demás se queda.
+    /// <br/>
+    /// <c>POST /v1/supplier_portal_requirements/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/portal-de-proveedores/update-supplier-portal-requirement"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<SupplierPortalRequirement> UpdateAsync(string id, UpdateSupplierPortalRequirementParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<SupplierPortalRequirement>("POST", $"/v1/supplier_portal_requirements/{Uri.EscapeDataString(id)}", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Dejar de pedir un requisito
+    /// </summary>
+    /// <remarks>
+    /// Deja de pedirse a todos los proveedores; lo que ya subieron se queda.
+    /// <br/>
+    /// <c>DELETE /v1/supplier_portal_requirements/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/portal-de-proveedores/delete-supplier-portal-requirement"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Deleted> DeleteAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Deleted>("DELETE", $"/v1/supplier_portal_requirements/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+}
+
+/// <summary>
+/// Portal de proveedores: <c>fiscalisto.PortalSuppliers</c>.
+/// </summary>
+public sealed class PortalSuppliersResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal PortalSuppliersResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Ver lo que subió un proveedor
+    /// </summary>
+    /// <remarks>
+    /// Los requisitos del alta que le aplican al proveedor y lo que subió de cada uno, con su revisión.
+    /// <br/>
+    /// <c>GET /v1/portal_suppliers/{id}/requirements</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/portal-de-proveedores/list-portal-supplier-requirements"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PortalSupplierRequirementList> ListRequirementsAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PortalSupplierRequirementList>("GET", $"/v1/portal_suppliers/{Uri.EscapeDataString(id)}/requirements", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Aprobar lo que subió un proveedor
+    /// </summary>
+    /// <remarks>
+    /// Aprueba lo que subió para ese requisito (srq_…). Pide que quien creó la llave pueda revisar proveedores (proveedores:revisar). Contesta sus requisitos.
+    /// <br/>
+    /// <c>POST /v1/portal_suppliers/{id}/requirements/{requirement}/approve</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/portal-de-proveedores/approve-portal-supplier-requirement"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PortalSupplierRequirementList> ApproveRequirementAsync(string id, string requirement, ApprovePortalSupplierRequirementParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PortalSupplierRequirementList>("POST", $"/v1/portal_suppliers/{Uri.EscapeDataString(id)}/requirements/{Uri.EscapeDataString(requirement)}/approve", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Rechazar lo que subió un proveedor
+    /// </summary>
+    /// <remarks>
+    /// Lo rechaza con su motivo (note): al proveedor le llega por correo para subirlo de nuevo. En pruebas el correo solo va a la gente de su Cuenta API. Contesta sus requisitos.
+    /// <br/>
+    /// <c>POST /v1/portal_suppliers/{id}/requirements/{requirement}/reject</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/portal-de-proveedores/reject-portal-supplier-requirement"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PortalSupplierRequirementList> RejectRequirementAsync(string id, string requirement, RejectPortalSupplierRequirementParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PortalSupplierRequirementList>("POST", $"/v1/portal_suppliers/{Uri.EscapeDataString(id)}/requirements/{Uri.EscapeDataString(requirement)}/reject", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Listar proveedores del portal
+    /// </summary>
+    /// <remarks>
+    /// Los proveedores invitados o registrados en el Portal de proveedores del emisor, los más recientes primero: su alta, sus documentos, la cuenta a la que se le paga y su calificación.
+    /// <br/>
+    /// <c>GET /v1/portal_suppliers</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/portal-de-proveedores/list-portal-suppliers"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Page<PortalSupplier>> ListAsync(ListPortalSuppliersParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAsync<PortalSupplier>("/v1/portal_suppliers", @params, null, options, cancellationToken);
+
+    /// <summary>
+    /// Listar proveedores del portal: todos, página por página, con await foreach.
+    /// </summary>
+    public IAsyncEnumerable<PortalSupplier> ListAutoPagingAsync(ListPortalSuppliersParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAllAsync<PortalSupplier>("/v1/portal_suppliers", @params, options, cancellationToken);
+
+    /// <summary>
+    /// Invitar un proveedor al portal
+    /// </summary>
+    /// <remarks>
+    /// Como «Invitar proveedores» en la app: lo da de alta en el portal del emisor y, con send (por omisión), le manda la invitación a sus correos para que suba sus documentos y su cuenta. Uno que ya estaba contesta ese mismo proveedor (y le vuelve a mandar la invitación con send).
+    /// <br/>
+    /// <c>POST /v1/portal_suppliers</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/portal-de-proveedores/invite-portal-supplier"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PortalSupplier> InviteAsync(InvitePortalSupplierParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PortalSupplier>("POST", "/v1/portal_suppliers", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Ver un proveedor del portal
+    /// </summary>
+    /// <remarks>
+    /// Su alta, sus documentos, su cuenta bancaria y su calificación por partes.
+    /// <br/>
+    /// <c>GET /v1/portal_suppliers/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/portal-de-proveedores/get-portal-supplier"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PortalSupplier> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PortalSupplier>("GET", $"/v1/portal_suppliers/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Aprobar, rechazar o suspender un proveedor
+    /// </summary>
+    /// <remarks>
+    /// Su alta, como en la app: approve la aprueba si ya tiene todos sus documentos (un alta incompleta solo la aprueba en la app quien configura el portal); reject y suspend piden el motivo, que el proveedor ve; reactivate lo vuelve a activar. Llega portal_supplier.approved al aprobarlo.
+    /// <br/>
+    /// <c>POST /v1/portal_suppliers/{id}/decision</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/portal-de-proveedores/decide-portal-supplier"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PortalSupplier> DecideAsync(string id, DecidePortalSupplierParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PortalSupplier>("POST", $"/v1/portal_suppliers/{Uri.EscapeDataString(id)}/decision", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Rechazar la cuenta bancaria nueva de un proveedor
+    /// </summary>
+    /// <remarks>
+    /// No se le paga a la cuenta nueva que dio el proveedor; si tenía una aprobada, se le sigue pagando ahí. Se le avisa por correo. Aprobar una cuenta se hace en la app: deja salir dinero a ella, así que una persona confirma quién es.
+    /// <br/>
+    /// <c>POST /v1/portal_suppliers/{id}/reject_bank_account</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/portal-de-proveedores/reject-portal-supplier-bank-account"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PortalSupplier> RejectBankAccountAsync(string id, RejectPortalSupplierBankAccountParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PortalSupplier>("POST", $"/v1/portal_suppliers/{Uri.EscapeDataString(id)}/reject_bank_account", @params, null, options, true, cancellationToken);
+}
+
+/// <summary>
+/// Órdenes de compra: <c>fiscalisto.PaymentPlanTemplates</c>.
+/// </summary>
+public sealed class PaymentPlanTemplatesResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal PaymentPlanTemplatesResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Listar los planes de pago
+    /// </summary>
+    /// <remarks>
+    /// Los planes listos de Fiscalisto (built_in) y los de la empresa (Configurar compras › Planes de pago), para template en POST /v1/purchase_orders/{id}/payment_plan.
+    /// <br/>
+    /// <c>GET /v1/payment_plan_templates</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/list-payment-plan-templates"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PaymentPlanTemplateList> ListAsync(ListPaymentPlanTemplatesParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PaymentPlanTemplateList>("GET", "/v1/payment_plan_templates", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Guardar un plan de pagos de la empresa
+    /// </summary>
+    /// <remarks>
+    /// Agrega un plan a los de la empresa, o reemplaza el que tiene ese nombre. Son de toda la empresa: necesita una llave de todos sus RFC y, en una empresa, que quien creó la llave pueda configurar compras (inventario:configurar).
+    /// <br/>
+    /// <c>POST /v1/payment_plan_templates</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/save-payment-plan-template"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PaymentPlanTemplate> CreateAsync(SavePaymentPlanTemplateParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PaymentPlanTemplate>("POST", "/v1/payment_plan_templates", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Borrar un plan de pagos de la empresa
+    /// </summary>
+    /// <remarks>
+    /// Las órdenes que ya lo usan conservan sus pagos. Los planes listos no se borran.
+    /// <br/>
+    /// <c>DELETE /v1/payment_plan_templates/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/delete-payment-plan-template"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Deleted> DeleteAsync(string id, DeletePaymentPlanTemplateParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Deleted>("DELETE", $"/v1/payment_plan_templates/{Uri.EscapeDataString(id)}", null, @params, options, false, cancellationToken);
+}
+
+/// <summary>
+/// Órdenes de compra: <c>fiscalisto.Requisitions</c>.
+/// </summary>
+public sealed class RequisitionsResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal RequisitionsResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Hacer órdenes de compra de requisiciones
+    /// </summary>
+    /// <remarks>
+    /// Las líneas que esperan de esas requisiciones (todas, o solo lines con lo que Compras cambie) se agrupan por proveedor y almacén: cada grupo es una orden en borrador, cada producto al último precio de su proveedor. Un producto sin proveedor conocido ni supplier se queda fuera (skipped_lines) y su requisición sigue esperando.
+    /// <br/>
+    /// <c>POST /v1/requisitions/to_orders</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/create-orders-from-requisitions"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<RequisitionOrdersResult> ToOrdersAsync(CreateOrdersFromRequisitionsParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<RequisitionOrdersResult>("POST", "/v1/requisitions/to_orders", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Crear una requisición
+    /// </summary>
+    /// <remarks>
+    /// Lo que un almacén le pide a Compras: productos del catálogo y cuánto (status pending). A Compras le llega el aviso. Se vuelve órdenes de compra con POST /v1/requisitions/to_orders.
+    /// <br/>
+    /// <c>POST /v1/requisitions</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/create-requisition"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Requisition> CreateAsync(CreateRequisitionParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Requisition>("POST", "/v1/requisitions", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Listar requisiciones
+    /// </summary>
+    /// <remarks>
+    /// Las requisiciones del emisor, las más recientes primero.
+    /// <br/>
+    /// <c>GET /v1/requisitions</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/list-requisitions"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Page<Requisition>> ListAsync(ListRequisitionsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAsync<Requisition>("/v1/requisitions", @params, null, options, cancellationToken);
+
+    /// <summary>
+    /// Listar requisiciones: todos, página por página, con await foreach.
+    /// </summary>
+    public IAsyncEnumerable<Requisition> ListAutoPagingAsync(ListRequisitionsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAllAsync<Requisition>("/v1/requisitions", @params, options, cancellationToken);
+
+    /// <summary>
+    /// Ver una requisición
+    /// </summary>
+    /// <remarks>
+    /// Una requisición con sus líneas y la orden de compra a la que fue cada una.
+    /// <br/>
+    /// <c>GET /v1/requisitions/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/get-requisition"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Requisition> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Requisition>("GET", $"/v1/requisitions/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Cambiar una requisición
+    /// </summary>
+    /// <remarks>
+    /// Mientras espera (pending): lo que no mande se queda como está, y lines reemplaza todas sus líneas. Una ya atendida: 400 inventory_refused.
+    /// <br/>
+    /// <c>POST /v1/requisitions/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/update-requisition"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Requisition> UpdateAsync(string id, UpdateRequisitionParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Requisition>("POST", $"/v1/requisitions/{Uri.EscapeDataString(id)}", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Rechazar una requisición
+    /// </summary>
+    /// <remarks>
+    /// Compras no la atiende (status rejected), con su reason. Si parte ya fue a una orden, lo demás se descarta y queda ordered.
+    /// <br/>
+    /// <c>POST /v1/requisitions/{id}/reject</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/reject-requisition"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Requisition> RejectAsync(string id, RejectRequisitionParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Requisition>("POST", $"/v1/requisitions/{Uri.EscapeDataString(id)}/reject", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Cancelar una requisición
+    /// </summary>
+    /// <remarks>
+    /// Quien la pidió (la misma llave) ya no la necesita (status canceled). Compras la rechaza en vez de cancelarla.
+    /// <br/>
+    /// <c>POST /v1/requisitions/{id}/cancel</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/cancel-requisition"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Requisition> CancelAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Requisition>("POST", $"/v1/requisitions/{Uri.EscapeDataString(id)}/cancel", null, null, options, true, cancellationToken);
+}
+
+/// <summary>
+/// Órdenes de compra: <c>fiscalisto.SupplierProducts</c>.
+/// </summary>
+public sealed class SupplierProductsResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal SupplierProductsResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Listar productos de proveedores
+    /// </summary>
+    /// <remarks>
+    /// Lo que vende un proveedor (supplier) o quién vende un producto (product), con su último precio, el anterior y sus condiciones: el catálogo de donde las órdenes de compra toman sus precios. Se aprende de sus órdenes y facturas, o se escribe con POST /v1/supplier_products. El preferido primero.
+    /// <br/>
+    /// <c>GET /v1/supplier_products</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/list-supplier-products"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<SupplierProductList> ListAsync(ListSupplierProductsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<SupplierProductList>("GET", "/v1/supplier_products", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Guardar un producto de un proveedor
+    /// </summary>
+    /// <remarks>
+    /// Pone un producto en el catálogo de un proveedor, o cambia lo que mande: su código, precio (el anterior queda en previous_price), mínimo, días de entrega, descuento, IEPS o si es el preferido (solo uno por producto).
+    /// <br/>
+    /// <c>POST /v1/supplier_products</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/save-supplier-product"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<SupplierProduct> SaveAsync(SaveSupplierProductParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<SupplierProduct>("POST", "/v1/supplier_products", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Quitar un producto de un proveedor
+    /// </summary>
+    /// <remarks>
+    /// Lo quita de su catálogo; sus órdenes y facturas lo conservan.
+    /// <br/>
+    /// <c>POST /v1/supplier_products/remove</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/remove-supplier-product"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<DeletedSupplierProduct> RemoveAsync(RemoveSupplierProductParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<DeletedSupplierProduct>("POST", "/v1/supplier_products/remove", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Importar la lista de precios de un proveedor
+    /// </summary>
+    /// <remarks>
+    /// Como «Importar lista de precios» en su página: cada renglón se busca por su código del proveedor, su SKU o código de barras (code) o su descripción, y su precio queda en el catálogo. Lo que no se encuentra vuelve en unmatched, o se crea con create_products.
+    /// <br/>
+    /// <c>POST /v1/supplier_products/import</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/import-supplier-prices"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<SupplierPriceImport> ImportPricesAsync(ImportSupplierPricesParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<SupplierPriceImport>("POST", "/v1/supplier_products/import", @params, null, options, true, cancellationToken);
+}
+
+/// <summary>
+/// Órdenes de compra: <c>fiscalisto.SupplierPriceRequests</c>.
+/// </summary>
+public sealed class SupplierPriceRequestsResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal SupplierPriceRequestsResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Listar cambios de precio de proveedores
+    /// </summary>
+    /// <remarks>
+    /// Los precios nuevos que sus proveedores proponen en el Portal de proveedores, con el de antes y el de ahora de cada producto, los más recientes primero.
+    /// <br/>
+    /// <c>GET /v1/supplier_price_requests</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/list-supplier-price-requests"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<SupplierPriceRequestList> ListAsync(ListSupplierPriceRequestsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<SupplierPriceRequestList>("GET", "/v1/supplier_price_requests", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Ver un cambio de precio
+    /// </summary>
+    /// <remarks>
+    /// Una propuesta de precios de un proveedor, producto por producto.
+    /// <br/>
+    /// <c>GET /v1/supplier_price_requests/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/get-supplier-price-request"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<SupplierPriceRequest> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<SupplierPriceRequest>("GET", $"/v1/supplier_price_requests/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Decidir un cambio de precio
+    /// </summary>
+    /// <remarks>
+    /// Aprueba los productos de approve (sus precios entran al catálogo desde starts_on) y rechaza lo demás que espera en la propuesta; al proveedor le llega la respuesta con note. Una ya decidida: 400 inventory_refused.
+    /// <br/>
+    /// <c>POST /v1/supplier_price_requests/{id}/decide</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/decide-supplier-price-request"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<SupplierPriceRequest> DecideAsync(string id, DecideSupplierPriceRequestParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<SupplierPriceRequest>("POST", $"/v1/supplier_price_requests/{Uri.EscapeDataString(id)}/decide", @params, null, options, true, cancellationToken);
+}
+
+/// <summary>
+/// Inventario: <c>fiscalisto.StockTransfers</c>.
+/// </summary>
+public sealed class StockTransfersResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal StockTransfersResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Crear un traspaso
+    /// </summary>
+    /// <remarks>
+    /// Un traspaso de un almacén a otro del mismo emisor, en borrador (status draft) o mandado de una vez con send: true (status in_transit: sale del origen al costo del emisor). En un emisor de la API, enciende «Varios almacenes por sucursal» si estaba apagado; en una empresa se enciende en Inventario › Configurar inventario (si no, 400 inventory_refused). Entre RFC distintos no es un traspaso: 400 inventory_refused.
+    /// <br/>
+    /// <c>POST /v1/stock_transfers</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/inventario/create-stock-transfer"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<StockTransfer> CreateAsync(CreateStockTransferParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<StockTransfer>("POST", "/v1/stock_transfers", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Listar traspasos
+    /// </summary>
+    /// <remarks>
+    /// Los traspasos del emisor, los más recientes primero.
+    /// <br/>
+    /// <c>GET /v1/stock_transfers</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/inventario/list-stock-transfers"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Page<StockTransfer>> ListAsync(ListStockTransfersParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAsync<StockTransfer>("/v1/stock_transfers", @params, null, options, cancellationToken);
+
+    /// <summary>
+    /// Listar traspasos: todos, página por página, con await foreach.
+    /// </summary>
+    public IAsyncEnumerable<StockTransfer> ListAutoPagingAsync(ListStockTransfersParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAllAsync<StockTransfer>("/v1/stock_transfers", @params, options, cancellationToken);
+
+    /// <summary>
+    /// Ver un traspaso
+    /// </summary>
+    /// <remarks>
+    /// Un traspaso con sus líneas: lo que salió y lo que llegó.
+    /// <br/>
+    /// <c>GET /v1/stock_transfers/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/inventario/get-stock-transfer"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<StockTransfer> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<StockTransfer>("GET", $"/v1/stock_transfers/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Mandar un traspaso
+    /// </summary>
+    /// <remarks>
+    /// Lo de un borrador sale del almacén de origen (status in_transit), cada lote como se eligió. Uno ya mandado: 400 inventory_refused.
+    /// <br/>
+    /// <c>POST /v1/stock_transfers/{id}/send</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/inventario/send-stock-transfer"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<StockTransfer> SendAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<StockTransfer>("POST", $"/v1/stock_transfers/{Uri.EscapeDataString(id)}/send", null, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Recibir un traspaso
+    /// </summary>
+    /// <remarks>
+    /// Lo que viene en camino entra al almacén destino al costo con que salió (status received). Mande lines para lo que de verdad llegó de alguna; lo que falte se perdió en el camino.
+    /// <br/>
+    /// <c>POST /v1/stock_transfers/{id}/receive</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/inventario/receive-stock-transfer"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<StockTransfer> ReceiveAsync(string id, ReceiveStockTransferParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<StockTransfer>("POST", $"/v1/stock_transfers/{Uri.EscapeDataString(id)}/receive", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Cancelar un traspaso
+    /// </summary>
+    /// <remarks>
+    /// Un borrador, o uno en camino (lo que salió regresa al origen), queda cancelado (status canceled). Uno recibido: 400 inventory_refused.
+    /// <br/>
+    /// <c>POST /v1/stock_transfers/{id}/cancel</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/inventario/cancel-stock-transfer"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<StockTransfer> CancelAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<StockTransfer>("POST", $"/v1/stock_transfers/{Uri.EscapeDataString(id)}/cancel", null, null, options, true, cancellationToken);
+}
+
+/// <summary>
+/// Inventario: <c>fiscalisto.StockCounts</c>.
+/// </summary>
+public sealed class StockCountsResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal StockCountsResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Empezar un conteo físico
+    /// </summary>
+    /// <remarks>
+    /// Un conteo de un almacén (status open) con una línea por producto y lote de lo que el sistema espera ahí: todos los que llevan existencias, o los de products. En un emisor de la API, enciende «Conteos físicos» si estaba apagado; en una empresa se enciende en Inventario › Configurar inventario (si no, 400 inventory_refused). Otro conteo abierto de los mismos productos en ese almacén: 400 inventory_refused.
+    /// <br/>
+    /// <c>POST /v1/stock_counts</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/inventario/create-stock-count"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<StockCount> CreateAsync(CreateStockCountParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<StockCount>("POST", "/v1/stock_counts", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Listar conteos
+    /// </summary>
+    /// <remarks>
+    /// Los conteos del emisor, los más recientes primero.
+    /// <br/>
+    /// <c>GET /v1/stock_counts</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/inventario/list-stock-counts"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Page<StockCount>> ListAsync(ListStockCountsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAsync<StockCount>("/v1/stock_counts", @params, null, options, cancellationToken);
+
+    /// <summary>
+    /// Listar conteos: todos, página por página, con await foreach.
+    /// </summary>
+    public IAsyncEnumerable<StockCount> ListAutoPagingAsync(ListStockCountsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAllAsync<StockCount>("/v1/stock_counts", @params, options, cancellationToken);
+
+    /// <summary>
+    /// Ver un conteo
+    /// </summary>
+    /// <remarks>
+    /// Un conteo: cuántas líneas tiene, cuántas se contaron y su ajuste al aplicarlo.
+    /// <br/>
+    /// <c>GET /v1/stock_counts/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/inventario/get-stock-count"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<StockCount> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<StockCount>("GET", $"/v1/stock_counts/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Listar las líneas de un conteo
+    /// </summary>
+    /// <remarks>
+    /// Lo esperado y lo contado de cada producto y lote, en el orden en que se agregaron.
+    /// <br/>
+    /// <c>GET /v1/stock_counts/{id}/lines</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/inventario/list-stock-count-lines"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Page<StockCountLine>> ListLinesAsync(string id, ListStockCountLinesParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAsync<StockCountLine>($"/v1/stock_counts/{Uri.EscapeDataString(id)}/lines", @params, null, options, cancellationToken);
+
+    /// <summary>
+    /// Listar las líneas de un conteo: todos, página por página, con await foreach.
+    /// </summary>
+    public IAsyncEnumerable<StockCountLine> ListLinesAutoPagingAsync(string id, ListStockCountLinesParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAllAsync<StockCountLine>($"/v1/stock_counts/{Uri.EscapeDataString(id)}/lines", @params, options, cancellationToken);
+
+    /// <summary>
+    /// Registrar lo contado
+    /// </summary>
+    /// <remarks>
+    /// Lo que se contó de un producto (y lote): reemplaza lo anterior, o se suma con add: true. Un producto o lote que no se esperaba se agrega con lo esperado en 0. Un conteo cerrado: 400 inventory_refused.
+    /// <br/>
+    /// <c>POST /v1/stock_counts/{id}/lines</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/inventario/count-stock-count-line"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<StockCountLine> CountLineAsync(string id, CountStockCountLineParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<StockCountLine>("POST", $"/v1/stock_counts/{Uri.EscapeDataString(id)}/lines", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Aplicar un conteo
+    /// </summary>
+    /// <remarks>
+    /// Las diferencias entre lo contado y lo que hay ahora son un ajuste «Conteo físico» (reason count), que se aplica al momento (status applied, con su adjustment). Sin diferencias, se cierra sin ajuste.
+    /// <br/>
+    /// <c>POST /v1/stock_counts/{id}/apply</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/inventario/apply-stock-count"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<StockCount> ApplyAsync(string id, ApplyStockCountParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<StockCount>("POST", $"/v1/stock_counts/{Uri.EscapeDataString(id)}/apply", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Cancelar un conteo
+    /// </summary>
+    /// <remarks>
+    /// Un conteo abierto queda cancelado (status canceled): nada se ajusta.
+    /// <br/>
+    /// <c>POST /v1/stock_counts/{id}/cancel</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/inventario/cancel-stock-count"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<StockCount> CancelAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<StockCount>("POST", $"/v1/stock_counts/{Uri.EscapeDataString(id)}/cancel", null, null, options, true, cancellationToken);
+}
+
+/// <summary>
+/// Inventario: <c>fiscalisto.InventorySettings</c>.
+/// </summary>
+public sealed class InventorySettingsResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal InventorySettingsResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Ver la configuración del inventario
+    /// </summary>
+    /// <remarks>
+    /// Como Inventario › Configurar inventario: las funciones encendidas, qué pasa al facturar más de lo que hay, desde cuánto un ajuste espera aprobación, a quién se avisa del stock bajo y el método de valuación del emisor.
+    /// <br/>
+    /// <c>GET /v1/inventory_settings</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/inventario/get-inventory-settings"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<InventorySettings> GetAsync(GetInventorySettingsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<InventorySettings>("GET", "/v1/inventory_settings", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Cambiar la configuración del inventario
+    /// </summary>
+    /// <remarks>
+    /// Cambia solo lo que manda. Las funciones y reglas son de toda la empresa: una llave limitada a algunos emisores no las cambia (issuer_not_allowed). Encender una de Inventario avanzado sin ese plan: feature_not_in_plan. valuation_method es del emisor; con movimientos, la ley lo mantiene cinco ejercicios (400 inventory_refused). Los cambios quedan en Ajustes › Cambios.
+    /// <br/>
+    /// <c>POST /v1/inventory_settings</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/inventario/update-inventory-settings"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<InventorySettings> UpdateAsync(UpdateInventorySettingsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<InventorySettings>("POST", "/v1/inventory_settings", @params, null, options, true, cancellationToken);
+}
+
+/// <summary>
+/// Inventario: <c>fiscalisto.ReorderSuggestions</c>.
+/// </summary>
+public sealed class ReorderSuggestionsResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal ReorderSuggestionsResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Listar lo que hay que surtir
+    /// </summary>
+    /// <remarks>
+    /// Como «Por surtir»: los productos bajo su mínimo en cada almacén, sin contar lo que ya viene en órdenes de compra abiertas, con cuánto pedir y a qué proveedor. Hasta 500, en una página.
+    /// <br/>
+    /// <c>GET /v1/reorder_suggestions</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/inventario/list-reorder-suggestions"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<ReorderSuggestionList> ListAsync(ListReorderSuggestionsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<ReorderSuggestionList>("GET", "/v1/reorder_suggestions", null, @params, options, false, cancellationToken);
+}
+
+/// <summary>
+/// Inventario: <c>fiscalisto.InventoryReport</c>.
+/// </summary>
+public sealed class InventoryReportResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal InventoryReportResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Ver un reporte de inventario
+    /// </summary>
+    /// <remarks>
+    /// Como Inventario › Reportes: valuation (existencias y su valor al cierre de date, LISR art. 76), rotation (lo vendido, días de existencia y vueltas en days), slow_moving (lo que no salió en days), expiring (lotes que caducan en days) o abc (los productos por su costo de ventas en days: A el 80 %, B el 15 %, C el resto).
+    /// <br/>
+    /// <c>GET /v1/inventory_report</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/inventario/get-inventory-report"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<InventoryReport> GetAsync(GetInventoryReportParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<InventoryReport>("GET", "/v1/inventory_report", null, @params, options, false, cancellationToken);
 }
 
 /// <summary>
@@ -6960,6 +9334,124 @@ public sealed class PermissionsResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<PermissionList> ListAsync(RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<PermissionList>("GET", "/v1/permissions", null, null, options, false, cancellationToken);
+}
+
+/// <summary>
+/// Equipo: <c>fiscalisto.OrgChart</c>.
+/// </summary>
+public sealed class OrgChartResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal OrgChartResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Ver el organigrama
+    /// </summary>
+    /// <remarks>
+    /// Como Equipo › Organigrama: las áreas de la empresa y el jefe, el área y el puesto de cada persona, que los «Pasos de aprobación» usan (su jefe, quien encabeza su área). Pide que quien creó la llave pueda ver el equipo.
+    /// <br/>
+    /// <c>GET /v1/org_chart</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/equipo/get-org-chart"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<OrgChart> GetAsync(GetOrgChartParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<OrgChart>("GET", "/v1/org_chart", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Cambiar el lugar de una persona en el organigrama
+    /// </summary>
+    /// <remarks>
+    /// El jefe, el área o el puesto de un miembro (mem_…); lo que no mande queda igual. Un jefe que le reporta a esa persona: 400 org_chart_invalid. Pide que quien creó la llave pueda cambiar el acceso del equipo.
+    /// <br/>
+    /// <c>POST /v1/org_chart/people/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/equipo/update-org-chart-person"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<OrgChart> UpdatePersonAsync(string id, UpdateOrgChartPersonParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<OrgChart>("POST", $"/v1/org_chart/people/{Uri.EscapeDataString(id)}", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Crear un área
+    /// </summary>
+    /// <remarks>
+    /// Un área del organigrama, debajo de otra o hasta arriba, con quien la encabeza. Contesta el organigrama completo.
+    /// <br/>
+    /// <c>POST /v1/org_chart/areas</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/equipo/create-org-chart-area"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<OrgChart> CreateAreaAsync(CreateOrgChartAreaParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<OrgChart>("POST", "/v1/org_chart/areas", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Actualizar un área
+    /// </summary>
+    /// <remarks>
+    /// Su nombre, el área de arriba o quien la encabeza; lo que no mande queda igual. Un área dentro de sí misma: 400 org_chart_invalid.
+    /// <br/>
+    /// <c>POST /v1/org_chart/areas/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/equipo/update-org-chart-area"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<OrgChart> UpdateAreaAsync(string id, UpdateOrgChartAreaParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<OrgChart>("POST", $"/v1/org_chart/areas/{Uri.EscapeDataString(id)}", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Borrar un área
+    /// </summary>
+    /// <remarks>
+    /// Sus subáreas y su gente pasan al área de arriba (o a ninguna). Contesta el organigrama como queda.
+    /// <br/>
+    /// <c>DELETE /v1/org_chart/areas/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/equipo/delete-org-chart-area"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<OrgChart> DeleteAreaAsync(string id, DeleteOrgChartAreaParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<OrgChart>("DELETE", $"/v1/org_chart/areas/{Uri.EscapeDataString(id)}", null, @params, options, false, cancellationToken);
+}
+
+/// <summary>
+/// Equipo: <c>fiscalisto.ApprovalPolicy</c>.
+/// </summary>
+public sealed class ApprovalPolicyResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal ApprovalPolicyResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Ver las aprobaciones de facturas
+    /// </summary>
+    /// <remarks>
+    /// Como Aprobaciones › Facturas: si las facturas (de más de threshold) y las cancelaciones de quien no puede aprobar esperan a quien sí antes de timbrarse.
+    /// <br/>
+    /// <c>GET /v1/approval_policy</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/equipo/get-approval-policy"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<ApprovalPolicy> GetAsync(GetApprovalPolicyParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<ApprovalPolicy>("GET", "/v1/approval_policy", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Cambiar las aprobaciones de facturas
+    /// </summary>
+    /// <remarks>
+    /// Cambia solo lo que manda. Pide que quien creó la llave pueda cambiar los datos de la empresa y aprobar facturas; encenderlas, que el plan tenga Aprobaciones (feature_not_in_plan). Queda en Ajustes › Cambios.
+    /// <br/>
+    /// <c>POST /v1/approval_policy</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/equipo/update-approval-policy"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<ApprovalPolicy> UpdateAsync(UpdateApprovalPolicyParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<ApprovalPolicy>("POST", "/v1/approval_policy", @params, null, options, true, cancellationToken);
 }
 
 /// <summary>
@@ -7293,47 +9785,171 @@ public sealed class SatRetentionsResource
 }
 
 /// <summary>
-/// Portal de proveedores: <c>fiscalisto.PortalSuppliers</c>.
+/// Facturas: <c>fiscalisto.StampQueue</c>.
 /// </summary>
-public sealed class PortalSuppliersResource
+public sealed class StampQueueResource
 {
     private readonly FiscalistoClient _client;
 
-    internal PortalSuppliersResource(FiscalistoClient client) => _client = client;
+    internal StampQueueResource(FiscalistoClient client) => _client = client;
 
     /// <summary>
-    /// Listar proveedores del portal
+    /// Listar facturas en cola
     /// </summary>
     /// <remarks>
-    /// Los proveedores invitados o registrados en el Portal de proveedores del emisor, los más recientes primero: su alta, sus documentos, la cuenta a la que se le paga y su calificación.
+    /// Las facturas «En cola», las más recientes primero (hasta 100): se mandaron a timbrar mientras el PAC no respondía y Fiscalisto las reintenta solas; cada una sale también en GET /v1/invoices con status processing. Al timbrarse llega invoice.stamped.
     /// <br/>
-    /// <c>GET /v1/portal_suppliers</c>
+    /// <c>GET /v1/stamp_queue</c>
     /// <br/>
-    /// <see href="https://fiscalisto.com/docs/api/referencia/portal-de-proveedores/list-portal-suppliers"/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/facturas/list-stamp-queue"/>
     /// </remarks>
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
-    public Task<Page<PortalSupplier>> ListAsync(ListPortalSuppliersParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
-        => _client.ListAsync<PortalSupplier>("/v1/portal_suppliers", @params, null, options, cancellationToken);
+    public Task<QueuedInvoiceList> ListAsync(ListStampQueueParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<QueuedInvoiceList>("GET", "/v1/stamp_queue", null, @params, options, false, cancellationToken);
+}
+
+/// <summary>
+/// Facturas: <c>fiscalisto.ApprovalRequests</c>.
+/// </summary>
+public sealed class ApprovalRequestsResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal ApprovalRequestsResource(FiscalistoClient client) => _client = client;
 
     /// <summary>
-    /// Listar proveedores del portal: todos, página por página, con await foreach.
-    /// </summary>
-    public IAsyncEnumerable<PortalSupplier> ListAutoPagingAsync(ListPortalSuppliersParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
-        => _client.ListAllAsync<PortalSupplier>("/v1/portal_suppliers", @params, options, cancellationToken);
-
-    /// <summary>
-    /// Ver un proveedor del portal
+    /// Listar aprobaciones
     /// </summary>
     /// <remarks>
-    /// Su alta, sus documentos, su cuenta bancaria y su calificación por partes.
+    /// Las facturas y cancelaciones que los miembros pidieron aprobar en la app (Pendientes › Por aprobar), las más recientes primero; por omisión las que esperan (status pending). can_approve dice si esta llave puede resolver el paso que espera.
     /// <br/>
-    /// <c>GET /v1/portal_suppliers/{id}</c>
+    /// <c>GET /v1/approval_requests</c>
     /// <br/>
-    /// <see href="https://fiscalisto.com/docs/api/referencia/portal-de-proveedores/get-portal-supplier"/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/facturas/list-approval-requests"/>
     /// </remarks>
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
-    public Task<PortalSupplier> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
-        => _client.RequestAsync<PortalSupplier>("GET", $"/v1/portal_suppliers/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+    public Task<Page<ApprovalRequest>> ListAsync(ListApprovalRequestsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAsync<ApprovalRequest>("/v1/approval_requests", @params, null, options, cancellationToken);
+
+    /// <summary>
+    /// Listar aprobaciones: todos, página por página, con await foreach.
+    /// </summary>
+    public IAsyncEnumerable<ApprovalRequest> ListAutoPagingAsync(ListApprovalRequestsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAllAsync<ApprovalRequest>("/v1/approval_requests", @params, options, cancellationToken);
+
+    /// <summary>
+    /// Ver una aprobación
+    /// </summary>
+    /// <remarks>
+    /// Qué se pidió, quién, en qué paso va y si esta llave puede resolverla.
+    /// <br/>
+    /// <c>GET /v1/approval_requests/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/facturas/get-approval-request"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<ApprovalRequest> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<ApprovalRequest>("GET", $"/v1/approval_requests/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Aprobar
+    /// </summary>
+    /// <remarks>
+    /// Como «Aprobar y timbrar» o «Aprobar y cancelar» en la app. Con pasos de aprobación, aprueba el paso que espera y pasa al siguiente; el último timbra la factura (como la persona que la pidió) o manda la cancelación al SAT. La llave solo aprueba un paso que no nombra a nadie: uno con personas contesta 403 approval_not_allowed y lo aprueban ellas en la app. Si timbrar pide confirmar un aviso (posible duplicado, cliente en la lista 69-B), contesta 409 approval_needs_confirmation con warnings: repítala con sus claves en acknowledged. Si el PAC no contesta, 202: quedó aprobada y se timbra sola.
+    /// <br/>
+    /// <c>POST /v1/approval_requests/{id}/approve</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/facturas/approve-approval-request"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<ApprovalRequest> ApproveAsync(string id, ApproveApprovalRequestParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<ApprovalRequest>("POST", $"/v1/approval_requests/{Uri.EscapeDataString(id)}/approve", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Rechazar
+    /// </summary>
+    /// <remarks>
+    /// Como «Rechazar con comentario»: quien la pidió recibe el comentario y la factura vuelve a borrador para corregirla. Una cancelación rechazada no se hace. Con pasos de aprobación, rechaza quien puede aprobar el paso que espera.
+    /// <br/>
+    /// <c>POST /v1/approval_requests/{id}/reject</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/facturas/reject-approval-request"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<ApprovalRequest> RejectAsync(string id, RejectApprovalRequestParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<ApprovalRequest>("POST", $"/v1/approval_requests/{Uri.EscapeDataString(id)}/reject", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Retirar
+    /// </summary>
+    /// <remarks>
+    /// Como «Retirar solicitud»: deja de esperar aprobación y el borrador se puede editar otra vez (POST /v1/invoices/{id} también la retira).
+    /// <br/>
+    /// <c>POST /v1/approval_requests/{id}/withdraw</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/facturas/withdraw-approval-request"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<ApprovalRequest> WithdrawAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<ApprovalRequest>("POST", $"/v1/approval_requests/{Uri.EscapeDataString(id)}/withdraw", null, null, options, true, cancellationToken);
+}
+
+/// <summary>
+/// Descargas del SAT: <c>fiscalisto.CancellationRequests</c>.
+/// </summary>
+public sealed class CancellationRequestsResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal CancellationRequestsResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Listar solicitudes de cancelación recibidas
+    /// </summary>
+    /// <remarks>
+    /// Las facturas recibidas cuyo proveedor pidió cancelarlas y esperan su respuesta, las más recientes primero (las que la app muestra para «Responder»). Sin respuesta en 3 días hábiles, el SAT la da por aceptada: responda con POST /v1/cancellation_requests/{id}/answer.
+    /// <br/>
+    /// <c>GET /v1/cancellation_requests</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/descargas-del-sat/list-cancellation-requests"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Page<CancellationRequest>> ListAsync(ListCancellationRequestsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAsync<CancellationRequest>("/v1/cancellation_requests", @params, null, options, cancellationToken);
+
+    /// <summary>
+    /// Listar solicitudes de cancelación recibidas: todos, página por página, con await foreach.
+    /// </summary>
+    public IAsyncEnumerable<CancellationRequest> ListAutoPagingAsync(ListCancellationRequestsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAllAsync<CancellationRequest>("/v1/cancellation_requests", @params, options, cancellationToken);
+
+    /// <summary>
+    /// Ver una solicitud de cancelación recibida
+    /// </summary>
+    /// <remarks>
+    /// Con el id de la factura recibida (sat_…): su estado (pendiente, aceptada, rechazada o vencida) y hasta cuándo responder. Una factura que nunca tuvo solicitud responde 404.
+    /// <br/>
+    /// <c>GET /v1/cancellation_requests/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/descargas-del-sat/get-cancellation-request"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<CancellationRequest> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<CancellationRequest>("GET", $"/v1/cancellation_requests/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Aceptar o rechazar una solicitud de cancelación
+    /// </summary>
+    /// <remarks>
+    /// Como «Aceptar» o «Rechazar» en la app. Se firma con el CSD del RFC receptor guardado en Fiscalisto: sin él, 422 cancellation_answer_failed (súbalo en la app, en Credenciales). Un CFDI que timbró otro PAC se responde en el portal del SAT con la e.firma guardada: contesta 202 con answering mientras tanto y termina en uno o dos minutos. Aceptar cancela el CFDI y no se deshace. Una que ya no está pendiente responde 409 cancellation_request_not_pending.
+    /// <br/>
+    /// <c>POST /v1/cancellation_requests/{id}/answer</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/descargas-del-sat/answer-cancellation-request"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<CancellationRequest> AnswerAsync(string id, AnswerCancellationRequestParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<CancellationRequest>("POST", $"/v1/cancellation_requests/{Uri.EscapeDataString(id)}/answer", @params, null, options, true, cancellationToken);
 }
 
 /// <summary>
@@ -7406,6 +10022,132 @@ public sealed class SupplierInvoicesResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<SupplierInvoice> MarkPaidAsync(string id, MarkSupplierInvoicePaidParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<SupplierInvoice>("POST", $"/v1/supplier_invoices/{Uri.EscapeDataString(id)}/mark_paid", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Aprobar una factura de proveedor
+    /// </summary>
+    /// <remarks>
+    /// Como «Aprobar» en la app: le da su contrarecibo y la fecha en que vence su pago (o due_on), y llega supplier_invoice.approved. Con pasos de aprobación aprueba el paso que espera y pasa al siguiente; la llave solo aprueba un paso que no nombra a nadie (uno con personas contesta 403 approval_not_allowed y lo aprueban ellas en la app), nunca todos de una vez. Una que no se puede aprobar (rechazada, cancelada en el SAT) contesta 400 supplier_invoice_invalid.
+    /// <br/>
+    /// <c>POST /v1/supplier_invoices/{id}/approve</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/portal-de-proveedores/approve-supplier-invoice"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<SupplierInvoice> ApproveAsync(string id, ApproveSupplierInvoiceParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<SupplierInvoice>("POST", $"/v1/supplier_invoices/{Uri.EscapeDataString(id)}/approve", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Rechazar una factura de proveedor
+    /// </summary>
+    /// <remarks>
+    /// Como «Rechazar» en la app: el proveedor ve el motivo en su portal y le llega por correo; llega supplier_invoice.rejected.
+    /// <br/>
+    /// <c>POST /v1/supplier_invoices/{id}/reject</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/portal-de-proveedores/reject-supplier-invoice"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<SupplierInvoice> RejectAsync(string id, RejectSupplierInvoiceParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<SupplierInvoice>("POST", $"/v1/supplier_invoices/{Uri.EscapeDataString(id)}/reject", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Regresar una factura de proveedor a revisión
+    /// </summary>
+    /// <remarks>
+    /// Una aprobada, programada o rechazada vuelve a por revisar; una a medio aprobar regresa su último paso aprobado. Una pagada no se regresa.
+    /// <br/>
+    /// <c>POST /v1/supplier_invoices/{id}/reopen</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/portal-de-proveedores/reopen-supplier-invoice"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<SupplierInvoice> ReopenAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<SupplierInvoice>("POST", $"/v1/supplier_invoices/{Uri.EscapeDataString(id)}/reopen", null, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Escribirle al proveedor sobre una factura
+    /// </summary>
+    /// <remarks>
+    /// Un mensaje que le llega por correo y queda en el historial de la factura, como el que se escribe en la app.
+    /// <br/>
+    /// <c>POST /v1/supplier_invoices/{id}/messages</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/portal-de-proveedores/message-supplier-invoice"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<SupplierInvoice> MessageAsync(string id, MessageSupplierInvoiceParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<SupplierInvoice>("POST", $"/v1/supplier_invoices/{Uri.EscapeDataString(id)}/messages", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Responder un pronto pago
+    /// </summary>
+    /// <remarks>
+    /// El proveedor pidió cobrar antes con un descuento: accept true la programa ese día por lo que queda tras el descuento (payable); false la declina y sigue su fecha. Sin solicitud de pronto pago, 400 supplier_invoice_invalid.
+    /// <br/>
+    /// <c>POST /v1/supplier_invoices/{id}/early_payment</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/portal-de-proveedores/decide-supplier-invoice-early-payment"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<SupplierInvoice> DecideEarlyPaymentAsync(string id, DecideSupplierInvoiceEarlyPaymentParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<SupplierInvoice>("POST", $"/v1/supplier_invoices/{Uri.EscapeDataString(id)}/early_payment", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Aceptar las diferencias con la orden de compra
+    /// </summary>
+    /// <remarks>
+    /// Como «Aceptar diferencia» en cada línea que no coincide con su orden de compra (precio o cantidad), o solo en lines: se paga como viene facturada y la factura puede aprobarse. Sin diferencias abiertas, 400 supplier_invoice_invalid.
+    /// <br/>
+    /// <c>POST /v1/supplier_invoices/{id}/accept_differences</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/portal-de-proveedores/accept-supplier-invoice-differences"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<SupplierInvoice> AcceptDifferencesAsync(string id, AcceptSupplierInvoiceDifferencesParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<SupplierInvoice>("POST", $"/v1/supplier_invoices/{Uri.EscapeDataString(id)}/accept_differences", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Volver a retener las diferencias aceptadas
+    /// </summary>
+    /// <remarks>
+    /// Como «Deshacer» de «Aceptar diferencia»: esas líneas (o todas las aceptadas) se retienen de su pago otra vez. Sin diferencias aceptadas, 400 supplier_invoice_invalid.
+    /// <br/>
+    /// <c>POST /v1/supplier_invoices/{id}/reopen_differences</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/portal-de-proveedores/reopen-supplier-invoice-differences"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<SupplierInvoice> ReopenDifferencesAsync(string id, ReopenSupplierInvoiceDifferencesParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<SupplierInvoice>("POST", $"/v1/supplier_invoices/{Uri.EscapeDataString(id)}/reopen_differences", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Ver las diferencias con la orden de compra
+    /// </summary>
+    /// <remarks>
+    /// Cada línea de la factura contra su orden de compra y lo recibido: qué no coincide, cuánto se retiene y si ya se aceptó o la cubrió una nota de crédito.
+    /// <br/>
+    /// <c>GET /v1/supplier_invoices/{id}/differences</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/portal-de-proveedores/get-supplier-invoice-differences"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<SupplierInvoiceDifferences> GetDifferencesAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<SupplierInvoiceDifferences>("GET", $"/v1/supplier_invoices/{Uri.EscapeDataString(id)}/differences", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Ver el contrarecibo de una factura de proveedor
+    /// </summary>
+    /// <remarks>
+    /// Los datos del contrarecibo que la app imprime: su folio, el día en que se dio y cuándo vence el pago. Una sin contrarecibo todavía (sin aprobar) contesta 400 supplier_invoice_invalid.
+    /// <br/>
+    /// <c>GET /v1/supplier_invoices/{id}/contrarecibo</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/portal-de-proveedores/get-supplier-invoice-contrarecibo"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Contrarecibo> ContrareciboAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Contrarecibo>("GET", $"/v1/supplier_invoices/{Uri.EscapeDataString(id)}/contrarecibo", null, null, options, false, cancellationToken);
 }
 
 /// <summary>
@@ -7842,6 +10584,20 @@ public sealed class TicketsResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<Ticket> CancelAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<Ticket>("DELETE", $"/v1/tickets/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Facturar un ticket a un cliente
+    /// </summary>
+    /// <remarks>
+    /// Como «Facturar a un cliente» en la app: timbra la factura del ticket (o de lo que queda por facturar) con los datos fiscales que el cliente le mandó, como la haría el portal, también si ya pasó su plazo (mientras la factura global no lo haya tomado). En una empresa la llave factura como la persona que la creó: necesita sus permisos de tickets y de timbrar, y su límite de aprobación. Responde el ticket, con su factura en `invoice`.
+    /// <br/>
+    /// <c>POST /v1/tickets/{id}/invoice</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/autofactura/invoice-ticket"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Ticket> InvoiceAsync(string id, InvoiceTicketParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Ticket>("POST", $"/v1/tickets/{Uri.EscapeDataString(id)}/invoice", @params, null, options, true, cancellationToken);
 }
 
 /// <summary>
@@ -7871,7 +10627,7 @@ public sealed class PosResource
     /// Listar turnos y cortes de caja
     /// </summary>
     /// <remarks>
-    /// Los turnos abiertos y cerrados de las cajas del emisor, con ventas brutas, fondo inicial y diferencias de Corte Z.
+    /// Los turnos abiertos y cerrados de las cajas del emisor, con ventas brutas, fondo inicial y diferencias de Corte Z. En una empresa, como los ve en la caja la persona que creó la llave: pide su permiso «Ver tickets de autofactura», y en una caja con corte a ciegas, a quien no es supervisor no le muestra lo esperado ni la diferencia (`null`).
     /// <br/>
     /// <c>GET /v1/pos/sessions</c>
     /// <br/>
@@ -7880,6 +10636,76 @@ public sealed class PosResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<PosSessionList> ListSessionsAsync(ListPosSessionsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<PosSessionList>("GET", "/v1/pos/sessions", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Abrir un turno de caja
+    /// </summary>
+    /// <remarks>
+    /// Abre el turno de una caja con su fondo inicial, como «Abrir turno» en la caja. La llave cobra como la persona que la creó: necesita su permiso de Punto de venta y su RFC, y si esa persona es un cajero (Configurar caja › Cajeros y PIN), solo en sus cajas; una caja con PIN de cajero obligatorio solo la abre uno de sus cajeros. Queda marcado «vía API» en el corte.
+    /// <br/>
+    /// <c>POST /v1/pos/sessions</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/punto-de-venta/open-pos-session"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PosSession> OpenSessionAsync(OpenPosSessionParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PosSession>("POST", "/v1/pos/sessions", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Registrar un ingreso o retiro de efectivo
+    /// </summary>
+    /// <remarks>
+    /// Un fondo o ingreso (`in`) o un retiro o sangría (`out`) del cajón en un turno abierto. Cuenta en el efectivo esperado del corte.
+    /// <br/>
+    /// <c>POST /v1/pos/sessions/{id}/cash_movements</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/punto-de-venta/create-pos-cash-movement"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PosCashMovement> CreateCashMovementAsync(string id, CreatePosCashMovementParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PosCashMovement>("POST", $"/v1/pos/sessions/{Uri.EscapeDataString(id)}/cash_movements", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Cobrar una venta
+    /// </summary>
+    /// <remarks>
+    /// Cobra una venta en un turno abierto, como en la caja: los precios, promociones, impuestos y descuentos los calcula Fiscalisto con las reglas de la caja, descuenta existencias del almacén del turno y crea su ticket, que el cliente factura en el portal de autofactura o entra en la factura global. Un descuento o precio que la caja pide autorizar con PIN de supervisor solo lo da una llave de un administrador.
+    /// <br/>
+    /// <c>POST /v1/pos/sessions/{id}/sales</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/punto-de-venta/create-pos-sale"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PosSale> CreateSaleAsync(string id, CreatePosSaleParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PosSale>("POST", $"/v1/pos/sessions/{Uri.EscapeDataString(id)}/sales", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Registrar una devolución
+    /// </summary>
+    /// <remarks>
+    /// Devuelve renglones de una venta en un turno abierto y reembolsa, como «Devolución» en la caja: nunca más de lo que se pagó de esa forma. Si la venta ya se facturó, timbra la nota de crédito, y para eso la persona de la llave necesita el permiso de timbrar.
+    /// <br/>
+    /// <c>POST /v1/pos/sessions/{id}/returns</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/punto-de-venta/create-pos-return"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PosReturn> CreateReturnAsync(string id, CreatePosReturnParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PosReturn>("POST", $"/v1/pos/sessions/{Uri.EscapeDataString(id)}/returns", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Cerrar un turno (corte de caja)
+    /// </summary>
+    /// <remarks>
+    /// Cierra el turno con el efectivo contado y guarda su Corte Z. Con corte ciego, quien no es supervisor no ve el efectivo esperado ni la diferencia. Avisa con el webhook pos.shift_closed.
+    /// <br/>
+    /// <c>POST /v1/pos/sessions/{id}/close</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/punto-de-venta/close-pos-session"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PosSession> CloseSessionAsync(string id, ClosePosSessionParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PosSession>("POST", $"/v1/pos/sessions/{Uri.EscapeDataString(id)}/close", @params, null, options, true, cancellationToken);
 
     /// <summary>
     /// Consultar reporte operativo de Punto de venta
@@ -8164,6 +10990,48 @@ public sealed class AccountingResource
         => _client.RequestAsync<VatRefund>("GET", "/v1/accounting/vat_refund", null, @params, options, false, cancellationToken);
 
     /// <summary>
+    /// Ver el calendario fiscal
+    /// </summary>
+    /// <remarks>
+    /// Las obligaciones del RFC del emisor (pagos provisionales, DIOT, contabilidad electrónica, declaración anual…) de hace 60 días a 120 adelante, con su fecha límite, los días hábiles que faltan y si ya se presentó: según el SAT (declaraciones y envíos leídos con la e.firma) o marcada por una persona. Persona física: la pregunta de la regla 2.8.1.17 de cada año. Como Calendario fiscal en la app.
+    /// <br/>
+    /// <c>GET /v1/accounting/deadlines</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/get-tax-deadlines"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<TaxDeadlines> DeadlinesAsync(GetTaxDeadlinesParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<TaxDeadlines>("GET", "/v1/accounting/deadlines", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Marcar un paso del cierre o una obligación
+    /// </summary>
+    /// <remarks>
+    /// Marca como hecho (o desmarca) un paso del Cierre del mes o una obligación del calendario fiscal (su step en GET /v1/accounting/deadlines), como en la app. Es la palabra de quien lo marca: lo que el SAT muestra presentado cuenta aunque no se marque.
+    /// <br/>
+    /// <c>POST /v1/accounting/close_steps</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/set-close-step"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<CloseStep> SetCloseStepAsync(SetCloseStepParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<CloseStep>("POST", "/v1/accounting/close_steps", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Contestar si los ingresos de un año pasaron de $4 millones
+    /// </summary>
+    /// <remarks>
+    /// Persona física con actividad empresarial, arrendamiento o plataformas: si sus ingresos de income_year no pasaron de $4,000,000, no presenta la DIOT ni la contabilidad electrónica del año siguiente (regla 2.8.1.17 RMF). Cada año se contesta aparte; null borra la respuesta. Un emisor persona moral contesta parameter_invalid en issuer.
+    /// <br/>
+    /// <c>POST /v1/accounting/income_up_to_4m</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/set-income-up-to4m"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<IncomeUpTo4m> SetIncomeUpTo4mAsync(SetIncomeUpTo4mParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<IncomeUpTo4m>("POST", "/v1/accounting/income_up_to_4m", @params, null, options, true, cancellationToken);
+
+    /// <summary>
     /// Ver los CFDI de una cifra del cruce
     /// </summary>
     /// <remarks>
@@ -8206,6 +11074,34 @@ public sealed class AccountingResource
         => _client.RequestAsync<LedgerAccount>("POST", "/v1/accounting/accounts", @params, null, options, true, cancellationToken);
 
     /// <summary>
+    /// Cambiar una cuenta del catálogo
+    /// </summary>
+    /// <remarks>
+    /// Cambia el nombre, el número o el código agrupador de una cuenta, como «Editar» en Catálogo de cuentas; lo que no mande se queda igual. El catálogo es de toda la empresa (sus RFC lo comparten): una llave limitada a algunos emisores contesta issuer_not_allowed. Las pólizas, la balanza y la contabilidad electrónica usan el cambio desde ese momento y va a la bitácora.
+    /// <br/>
+    /// <c>POST /v1/accounting/accounts/{number}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/update-ledger-account"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<LedgerAccount> UpdateAccountAsync(string number, UpdateLedgerAccountParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<LedgerAccount>("POST", $"/v1/accounting/accounts/{Uri.EscapeDataString(number)}", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Borrar una cuenta del catálogo
+    /// </summary>
+    /// <remarks>
+    /// Borra una cuenta que se agregó al catálogo (las del catálogo base no se borran). Si la usa una póliza, los saldos iniciales, una factura o una regla, contesta parameter_invalid con dónde cambiarla antes. Como el cambio, necesita una llave de todos los emisores de la empresa.
+    /// <br/>
+    /// <c>DELETE /v1/accounting/accounts/{number}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/delete-ledger-account"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Deleted> DeleteAccountAsync(string number, DeleteLedgerAccountParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Deleted>("DELETE", $"/v1/accounting/accounts/{Uri.EscapeDataString(number)}", null, @params, options, false, cancellationToken);
+
+    /// <summary>
     /// Ver los estados financieros consolidados
     /// </summary>
     /// <remarks>
@@ -8232,6 +11128,20 @@ public sealed class AccountingResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<byte[]> ElectronicAccountingAsync(GetElectronicAccountingParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestBytesAsync("GET", "/v1/accounting/electronic_accounting", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Ver la contabilidad electrónica que recibió el SAT
+    /// </summary>
+    /// <remarks>
+    /// Los envíos de contabilidad electrónica que el SAT tiene del RFC del emisor en un año (catálogo, balanzas, pólizas y auxiliares), con su folio, cuándo los recibió y su estado, leídos con la e.firma guardada. Como Contabilidad electrónica › Enviada al SAT. Necesita el permiso «Ver descargas y cumplimiento».
+    /// <br/>
+    /// <c>GET /v1/accounting/electronic_accounting_receipts</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/get-electronic-accounting-receipts"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<ElectronicAccountingReceipts> ElectronicAccountingReceiptsAsync(GetElectronicAccountingReceiptsParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<ElectronicAccountingReceipts>("GET", "/v1/accounting/electronic_accounting_receipts", null, @params, options, false, cancellationToken);
 
     /// <summary>
     /// Descargar toda la contabilidad de un periodo
@@ -8302,6 +11212,86 @@ public sealed class AccountingResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<string> IepsCustomersFileAsync(GetIepsCustomersFileParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestTextAsync("GET", "/v1/accounting/ieps_customers/file", null, @params, options, false, cancellationToken);
+}
+
+/// <summary>
+/// Contabilidad: <c>fiscalisto.VatRefundRequests</c>.
+/// </summary>
+public sealed class VatRefundRequestsResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal VatRefundRequestsResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Listar las solicitudes de devolución de IVA
+    /// </summary>
+    /// <remarks>
+    /// El seguimiento de las solicitudes de devolución de IVA del emisor, el mes más reciente primero, con los plazos que calculamos: cuándo debe resolver el SAT, cuándo vence un requerimiento, si el SAT va tarde y hasta cuándo hay recurso de una negativa. Como Devolución de IVA en la app.
+    /// <br/>
+    /// <c>GET /v1/accounting/vat_refund_requests</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/list-vat-refund-requests"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<VatRefundRequestList> ListAsync(ListVatRefundRequestsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<VatRefundRequestList>("GET", "/v1/accounting/vat_refund_requests", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Registrar una solicitud de devolución de IVA
+    /// </summary>
+    /// <remarks>
+    /// Registra una solicitud que presentó (o prepara) en el SAT, como «Registrar solicitud» en Devolución de IVA. No presenta nada en el SAT: eso se hace en el FED con la e.firma. Una del mismo mes que siga en trámite contesta parameter_invalid en month; las fechas no pueden ser futuras.
+    /// <br/>
+    /// <c>POST /v1/accounting/vat_refund_requests</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/create-vat-refund-request"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<VatRefundRequest> CreateAsync(CreateVatRefundRequestParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<VatRefundRequest>("POST", "/v1/accounting/vat_refund_requests", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Ver una solicitud de devolución de IVA
+    /// </summary>
+    /// <remarks>
+    /// La solicitud (vtr_…) con sus plazos de hoy.
+    /// <br/>
+    /// <c>GET /v1/accounting/vat_refund_requests/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/get-vat-refund-request"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<VatRefundRequest> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<VatRefundRequest>("GET", $"/v1/accounting/vat_refund_requests/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Actualizar una solicitud de devolución de IVA
+    /// </summary>
+    /// <remarks>
+    /// Cambia lo que mande (un requerimiento, la resolución, el depósito); lo demás se queda igual. information_requests, si lo manda, reemplaza la lista.
+    /// <br/>
+    /// <c>POST /v1/accounting/vat_refund_requests/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/update-vat-refund-request"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<VatRefundRequest> UpdateAsync(string id, UpdateVatRefundRequestParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<VatRefundRequest>("POST", $"/v1/accounting/vat_refund_requests/{Uri.EscapeDataString(id)}", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Borrar una solicitud de devolución de IVA
+    /// </summary>
+    /// <remarks>
+    /// Borra su seguimiento. En el SAT no cambia nada.
+    /// <br/>
+    /// <c>DELETE /v1/accounting/vat_refund_requests/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/delete-vat-refund-request"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Deleted> DeleteAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Deleted>("DELETE", $"/v1/accounting/vat_refund_requests/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
 }
 
 /// <summary>
@@ -8388,6 +11378,62 @@ public sealed class ManualEntriesResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<Deleted> DeleteAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<Deleted>("DELETE", $"/v1/accounting/manual_entries/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Listar los archivos de una póliza a mano
+    /// </summary>
+    /// <remarks>
+    /// Los archivos guardados con la póliza (el estado de cuenta, un contrato, el cálculo de una provisión), el más nuevo primero, como «Archivos» en la póliza de la app.
+    /// <br/>
+    /// <c>GET /v1/accounting/manual_entries/{id}/files</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/list-manual-entry-files"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<ManualEntryFileList> ListFilesAsync(string id, ListManualEntryFilesParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<ManualEntryFileList>("GET", $"/v1/accounting/manual_entries/{Uri.EscapeDataString(id)}/files", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Guardar un archivo con una póliza a mano
+    /// </summary>
+    /// <remarks>
+    /// Guarda un archivo con la póliza: PDF, imagen, Word, Excel, CSV, XML o ZIP, hasta 20 por póliza. Se revisa que sea lo que dice su extensión y cuenta en el espacio de su plan; sin espacio, o con un tipo que no se acepta, contesta parameter_invalid en file.
+    /// <br/>
+    /// <c>POST /v1/accounting/manual_entries/{id}/files</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/upload-manual-entry-file"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<ManualEntryFile> UploadFileAsync(string id, UploadManualEntryFileParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<ManualEntryFile>("POST", $"/v1/accounting/manual_entries/{Uri.EscapeDataString(id)}/files", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Descargar un archivo de una póliza
+    /// </summary>
+    /// <remarks>
+    /// El archivo como se subió, siempre como descarga.
+    /// <br/>
+    /// <c>GET /v1/accounting/manual_entry_files/{id}/download</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/download-manual-entry-file"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<string> DownloadFileAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestTextAsync("GET", $"/v1/accounting/manual_entry_files/{Uri.EscapeDataString(id)}/download", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Borrar un archivo de una póliza
+    /// </summary>
+    /// <remarks>
+    /// Lo borra para siempre; la póliza no cambia.
+    /// <br/>
+    /// <c>DELETE /v1/accounting/manual_entry_files/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/delete-manual-entry-file"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Deleted> DeleteFileAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Deleted>("DELETE", $"/v1/accounting/manual_entry_files/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
 
     /// <summary>
     /// Importar pólizas de otro sistema
@@ -8728,6 +11774,20 @@ public sealed class ClosedPeriodResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<ClosedPeriod> SetAsync(SetClosedPeriodParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<ClosedPeriod>("POST", "/v1/accounting/closed_period", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Ver qué cambió en un mes cerrado
+    /// </summary>
+    /// <remarks>
+    /// Las cuentas cuyos cargos, abonos o saldo final ya no son los de cuando se cerró el mes, y los CFDI del mes que llegaron o se cancelaron después (lo que probablemente lo cambió), como avisa Cierre del mes. changed es false si el mes no está cerrado, se cerró antes de que se guardaran sus saldos o nada cambió.
+    /// <br/>
+    /// <c>GET /v1/accounting/closed_period/changes</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/get-closed-period-changes"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<ClosedPeriodChanges> ChangesAsync(GetClosedPeriodChangesParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<ClosedPeriodChanges>("GET", "/v1/accounting/closed_period/changes", null, @params, options, false, cancellationToken);
 }
 
 /// <summary>
@@ -9148,6 +12208,20 @@ public sealed class ConsolidationEliminationsResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<ConsolidationElimination> CreateAsync(CreateConsolidationEliminationParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<ConsolidationElimination>("POST", "/v1/accounting/consolidation_eliminations", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Copiar las eliminaciones del mes anterior
+    /// </summary>
+    /// <remarks>
+    /// Copia a month las eliminaciones del mes anterior, como «Copiar del mes anterior» en Consolidación; contesta la lista copiada. Un mes que ya tiene eliminaciones, o un mes anterior sin ellas, contesta parameter_invalid en month. Son de toda la empresa: una llave limitada a algunos emisores contesta issuer_not_allowed.
+    /// <br/>
+    /// <c>POST /v1/accounting/consolidation_eliminations/copy</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/copy-consolidation-eliminations"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<ConsolidationEliminationList> CopyAsync(CopyConsolidationEliminationsParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<ConsolidationEliminationList>("POST", "/v1/accounting/consolidation_eliminations/copy", @params, null, options, true, cancellationToken);
 
     /// <summary>
     /// Cambiar una eliminación de consolidación
@@ -9716,6 +12790,138 @@ public sealed class RecurringInvoicesResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<Invoice> RunAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<Invoice>("POST", $"/v1/recurring_invoices/{Uri.EscapeDataString(id)}/run", null, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Ver su actualización por INPC
+    /// </summary>
+    /// <remarks>
+    /// Si su precio sube cada año lo que subió el INPC (una renta, una iguala): en qué mes, desde qué INPC base, con qué tope y mínimo, y si se aplica solo o espera a que lo decida.
+    /// <br/>
+    /// <c>GET /v1/recurring_invoices/{id}/inpc</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/facturas-recurrentes/get-recurring-invoice-inpc"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<RecurringInvoiceInpc> GetInpcAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<RecurringInvoiceInpc>("GET", $"/v1/recurring_invoices/{Uri.EscapeDataString(id)}/inpc", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Actualizar con el INPC cada año
+    /// </summary>
+    /// <remarks>
+    /// Como «Actualizar con el INPC cada año» en la app: cada año, en month, su precio sube lo que subió el INPC desde base_period. La primera vez month y base_period son obligatorios; después, lo que no mande se queda como está. Con apply propose, el ajuste espera en GET /v1/inpc_adjustments. En una empresa, lo cambia la persona que creó la llave si puede cambiar precios (productos:editar); apply auto en una recurrente que se timbra sola pide además que esa persona pueda timbrarla sin aprobación.
+    /// <br/>
+    /// <c>POST /v1/recurring_invoices/{id}/inpc</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/facturas-recurrentes/update-recurring-invoice-inpc"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<RecurringInvoiceInpc> UpdateInpcAsync(string id, UpdateRecurringInvoiceInpcParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<RecurringInvoiceInpc>("POST", $"/v1/recurring_invoices/{Uri.EscapeDataString(id)}/inpc", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Dejar de actualizar con el INPC
+    /// </summary>
+    /// <remarks>
+    /// Su precio ya no sube con el INPC; un ajuste por decidir se va con ella. Contesta cómo queda (enabled false).
+    /// <br/>
+    /// <c>DELETE /v1/recurring_invoices/{id}/inpc</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/facturas-recurrentes/delete-recurring-invoice-inpc"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<RecurringInvoiceInpc> DeleteInpcAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<RecurringInvoiceInpc>("DELETE", $"/v1/recurring_invoices/{Uri.EscapeDataString(id)}/inpc", null, null, options, false, cancellationToken);
+}
+
+/// <summary>
+/// Facturas recurrentes: <c>fiscalisto.InpcAdjustments</c>.
+/// </summary>
+public sealed class InpcAdjustmentsResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal InpcAdjustmentsResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Listar ajustes por INPC por decidir
+    /// </summary>
+    /// <remarks>
+    /// Los ajustes anuales por INPC que esperan su decisión (también en Pendientes): de cuánto a cuánto sube cada recurrente y cómo se calculó; waiting_for_index si falta el INPC (acéptelo con factor).
+    /// <br/>
+    /// <c>GET /v1/inpc_adjustments</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/facturas-recurrentes/list-inpc-adjustments"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<InpcAdjustmentList> ListAsync(ListInpcAdjustmentsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<InpcAdjustmentList>("GET", "/v1/inpc_adjustments", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Aceptar un ajuste por INPC
+    /// </summary>
+    /// <remarks>
+    /// «Aceptar» (el del INPC) o «Cambiar…» (con factor o new_amount). La recurrente se repite con el precio nuevo y, si así está, se le escribe al cliente. En una empresa, lo hace la persona que creó la llave si puede cambiar precios (productos:editar) y, si la recurrente se timbra sola, puede timbrarla sin aprobación.
+    /// <br/>
+    /// <c>POST /v1/inpc_adjustments/{id}/accept</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/facturas-recurrentes/accept-inpc-adjustment"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<InpcAdjustment> AcceptAsync(string id, AcceptInpcAdjustmentParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<InpcAdjustment>("POST", $"/v1/inpc_adjustments/{Uri.EscapeDataString(id)}/accept", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Mantener el precio
+    /// </summary>
+    /// <remarks>
+    /// «Mantener el precio» este año: no cambia nada y el próximo ajuste parte de este mes.
+    /// <br/>
+    /// <c>POST /v1/inpc_adjustments/{id}/keep</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/facturas-recurrentes/keep-inpc-adjustment"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<InpcAdjustment> KeepAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<InpcAdjustment>("POST", $"/v1/inpc_adjustments/{Uri.EscapeDataString(id)}/keep", null, null, options, true, cancellationToken);
+}
+
+/// <summary>
+/// Facturas: <c>fiscalisto.PendingItems</c>.
+/// </summary>
+public sealed class PendingItemsResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal PendingItemsResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Listar pendientes
+    /// </summary>
+    /// <remarks>
+    /// Como Pendientes en la app: lo que ya pasó y necesita una factura o una decisión, con por qué y cuánto: borradores listos (se timbran con POST /v1/invoices/{id}/stamp), recurrentes que fallaron, cotizaciones aceptadas, facturas globales de tickets, ajustes por INPC, pagos y correcciones que pidieron sus clientes, y clientes que toca facturar. Del RFC del emisor.
+    /// <br/>
+    /// <c>GET /v1/pending_items</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/facturas/list-pending-items"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PendingItemList> ListAsync(ListPendingItemsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PendingItemList>("GET", "/v1/pending_items", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Esconder un pendiente
+    /// </summary>
+    /// <remarks>
+    /// Como «Este mes no» o «Todavía no»: lo esconde hasta el mes que entra o por 7 días, sin cambiar nada más. En una empresa, lo hace la persona que creó la llave si puede hacer borradores (facturar:borradores).
+    /// <br/>
+    /// <c>POST /v1/pending_items/{id}/dismiss</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/facturas/dismiss-pending-item"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PendingItem> DismissAsync(string id, DismissPendingItemParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PendingItem>("POST", $"/v1/pending_items/{Uri.EscapeDataString(id)}/dismiss", @params, null, options, true, cancellationToken);
 }
 
 /// <summary>
