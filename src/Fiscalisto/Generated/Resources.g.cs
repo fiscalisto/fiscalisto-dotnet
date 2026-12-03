@@ -3037,7 +3037,7 @@ public sealed class PayrollReceiptsResource
     /// Calcular un aguinaldo, PTU o finiquito sin timbrar
     /// </summary>
     /// <remarks>
-    /// El recibo extraordinario como se timbraría (lo que paga, su parte exenta, el ISR con los dos cálculos y el neto), sin timbrar ni usar timbres, con el confirmation_token que lo timbra tal cual.
+    /// El recibo extraordinario como se timbraría (lo que paga, su parte exenta, el ISR con los dos cálculos y el neto), sin timbrar ni usar timbres, con el confirmation_token que lo timbra tal cual. Con end_date simula el finiquito o la liquidación de un empleado sin baja registrada (cuánto costaría que se vaya): no lo da de baja, no deja movimiento en el IMSS y no se puede timbrar.
     /// <br/>
     /// <c>POST /v1/payroll_receipts/extraordinary/preview</c>
     /// <br/>
@@ -6073,7 +6073,7 @@ public sealed class AttendanceResource
     /// Ver la asistencia de un periodo
     /// </summary>
     /// <remarks>
-    /// El registro de jornada del emisor (LFT art. 132) del periodo, por empleado: minutos trabajados contra su horario, faltas, retardos, días sin salida, marcas con notas y horas extra dobles y triples por semana. Con employee, también cada día y cada marca (con sus correcciones). Hasta 92 días a la vez.
+    /// El registro de jornada del emisor (LFT art. 132) del periodo, por empleado: minutos trabajados contra su horario, faltas, retardos, días sin salida, marcas con notas y horas extra dobles y triples por semana. Con employee, también cada día y cada marca (con sus correcciones). Hasta 366 días (un año) a la vez.
     /// <br/>
     /// <c>GET /v1/attendance</c>
     /// <br/>
@@ -6225,7 +6225,7 @@ public sealed class AttendanceResource
     /// Ver las reglas de asistencia
     /// </summary>
     /// <remarks>
-    /// Como Asistencia › Horario y reglas: la tolerancia, la jornada de la empresa, cómo llegan las horas extra a la nómina, los días festivos propios y cuánto se aceptan las marcas sin conexión.
+    /// Como Asistencia › Horario y reglas y Reloj checador: la tolerancia, la jornada de la empresa, cómo llegan las horas extra a la nómina, los días festivos propios, cuánto se aceptan las marcas sin conexión, cómo se checa (formas, ubicación, foto), si solo funcionan checadores aprobados y la apariencia del checador.
     /// <br/>
     /// <c>GET /v1/attendance/settings</c>
     /// <br/>
@@ -6239,7 +6239,7 @@ public sealed class AttendanceResource
     /// Cambiar las reglas de asistencia
     /// </summary>
     /// <remarks>
-    /// Cambia solo lo que manda. Son de toda la empresa: una llave limitada a algunos emisores no las cambia (issuer_not_allowed). Un horario que la ley no permite: 400 attendance_invalid.
+    /// Cambia solo lo que manda. Son de toda la empresa: una llave limitada a algunos emisores no las cambia (issuer_not_allowed). Un horario que la ley no permite, o pedir foto sin aceptar antes el aviso de privacidad (photo_privacy_ack): 400 attendance_invalid.
     /// <br/>
     /// <c>POST /v1/attendance/settings</c>
     /// <br/>
@@ -6281,7 +6281,7 @@ public sealed class AttendanceResource
     /// Actualizar un lugar de asistencia
     /// </summary>
     /// <remarks>
-    /// Cambia solo lo que manda; con archived: true lo archiva y su checador deja de funcionar.
+    /// Cambia solo lo que manda; con archived: true lo archiva y su checador deja de funcionar. Sus reglas (methods, location_policy, photo_policy, offline_hours) son suyas; null vuelve a las de la empresa.
     /// <br/>
     /// <c>POST /v1/attendance/sites/{id}</c>
     /// <br/>
@@ -6309,7 +6309,7 @@ public sealed class AttendanceResource
     /// Cambiar la asistencia de un empleado
     /// </summary>
     /// <remarks>
-    /// Su lugar, su horario propio (null: el de la empresa), su rol de turnos (desde un día) o home office; lo que no mande queda igual.
+    /// Su lugar, su horario propio (null: el de la empresa), su rol de turnos (desde un día), home office, sus formas de checar y su foto al checar (null: las de su lugar); lo que no mande queda igual.
     /// <br/>
     /// <c>POST /v1/attendance/people/{id}</c>
     /// <br/>
@@ -6318,6 +6318,122 @@ public sealed class AttendanceResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<AttendancePerson> UpdatePersonAsync(string id, UpdateAttendancePersonParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<AttendancePerson>("POST", $"/v1/attendance/people/{Uri.EscapeDataString(id)}", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Listar los checadores
+    /// </summary>
+    /// <remarks>
+    /// Las tabletas de Reloj checador › Checadores (akc_…): las aprobadas, las que esperan aprobación (con el código que muestran) y las dadas de baja. Todas en una página.
+    /// <br/>
+    /// <c>GET /v1/attendance/kiosks</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/asistencia/list-attendance-kiosks"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<AttendanceKioskList> ListKiosksAsync(ListAttendanceKiosksParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<AttendanceKioskList>("GET", "/v1/attendance/kiosks", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Aprobar un checador
+    /// </summary>
+    /// <remarks>
+    /// Aprueba la tableta que muestra code al abrir el checador de un lugar (el código dura 30 minutos), con un nombre. Desde ahí acepta NIP y marcas sin conexión aunque «Solo checadores aprobados» esté activo.
+    /// <br/>
+    /// <c>POST /v1/attendance/kiosks/approve</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/asistencia/approve-attendance-kiosk"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<AttendanceKiosk> ApproveKioskAsync(ApproveAttendanceKioskParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<AttendanceKiosk>("POST", "/v1/attendance/kiosks/approve", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Cambiar o dar de baja un checador
+    /// </summary>
+    /// <remarks>
+    /// Le cambia el nombre, o con revoked: true lo da de baja (o rechaza uno que espera): deja de funcionar al momento y hay que aprobarlo de nuevo.
+    /// <br/>
+    /// <c>POST /v1/attendance/kiosks/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/asistencia/update-attendance-kiosk"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<AttendanceKiosk> UpdateKioskAsync(string id, UpdateAttendanceKioskParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<AttendanceKiosk>("POST", $"/v1/attendance/kiosks/{Uri.EscapeDataString(id)}", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Listar las marcas rechazadas
+    /// </summary>
+    /// <remarks>
+    /// Las marcas que el Reloj checador rechazó por sus reglas (forma de checar no permitida, fuera del radio, sin ubicación, sin foto, checador no aprobado), de la más nueva a la más vieja. Por omisión los últimos 30 días.
+    /// <br/>
+    /// <c>GET /v1/attendance/refusals</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/asistencia/list-attendance-refusals"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Page<AttendanceRefusal>> ListRefusalsAsync(ListAttendanceRefusalsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAsync<AttendanceRefusal>("/v1/attendance/refusals", @params, null, options, cancellationToken);
+
+    /// <summary>
+    /// Listar las marcas rechazadas: todos, página por página, con await foreach.
+    /// </summary>
+    public IAsyncEnumerable<AttendanceRefusal> ListRefusalsAutoPagingAsync(ListAttendanceRefusalsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAllAsync<AttendanceRefusal>("/v1/attendance/refusals", @params, options, cancellationToken);
+
+    /// <summary>
+    /// Listar el historial de cambios
+    /// </summary>
+    /// <remarks>
+    /// Cada cambio al registro y a sus reglas, del más nuevo al más viejo: marcas agregadas, cambiadas, quitadas o restauradas, notas de día (vacaciones, incapacidades…), horas extra autorizadas o rechazadas, correcciones pedidas por el empleado, semanas confirmadas y cambios de reglas, lugares, turnos y checadores, con quién, cuándo y por qué. Solo se lee: nadie lo puede cambiar ni borrar.
+    /// <br/>
+    /// <c>GET /v1/attendance/audit</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/asistencia/list-attendance-audit"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Page<AttendanceChange>> ListAuditAsync(ListAttendanceAuditParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAsync<AttendanceChange>("/v1/attendance/audit", @params, null, options, cancellationToken);
+
+    /// <summary>
+    /// Listar el historial de cambios: todos, página por página, con await foreach.
+    /// </summary>
+    public IAsyncEnumerable<AttendanceChange> ListAuditAutoPagingAsync(ListAttendanceAuditParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAllAsync<AttendanceChange>("/v1/attendance/audit", @params, options, cancellationToken);
+
+    /// <summary>
+    /// Listar las correcciones pedidas
+    /// </summary>
+    /// <remarks>
+    /// Las correcciones que los empleados pidieron desde su enlace (una marca que olvidaron o que hicieron mal, con su motivo), de la más nueva a la más vieja. Por omisión solo las que esperan respuesta.
+    /// <br/>
+    /// <c>GET /v1/attendance/requests</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/asistencia/list-attendance-requests"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Page<AttendanceRequest>> ListRequestsAsync(ListAttendanceRequestsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAsync<AttendanceRequest>("/v1/attendance/requests", @params, null, options, cancellationToken);
+
+    /// <summary>
+    /// Listar las correcciones pedidas: todos, página por página, con await foreach.
+    /// </summary>
+    public IAsyncEnumerable<AttendanceRequest> ListRequestsAutoPagingAsync(ListAttendanceRequestsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAllAsync<AttendanceRequest>("/v1/attendance/requests", @params, options, cancellationToken);
+
+    /// <summary>
+    /// Aprobar o rechazar una corrección
+    /// </summary>
+    /// <remarks>
+    /// Aprobada, se hace la marca que pidió el empleado (o se cambia la que estaba mal, que queda tachada) con su motivo; rechazada, no se hace nada y el empleado ve comment en su enlace. Las dos quedan en el historial y le llega un aviso al empleado. Una corrección se resuelve una sola vez.
+    /// <br/>
+    /// <c>POST /v1/attendance/requests/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/asistencia/resolve-attendance-request"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<AttendanceRequest> ResolveRequestAsync(string id, ResolveAttendanceRequestParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<AttendanceRequest>("POST", $"/v1/attendance/requests/{Uri.EscapeDataString(id)}", @params, null, options, true, cancellationToken);
 
     /// <summary>
     /// Ver el calendario de turnos
@@ -10641,7 +10757,7 @@ public sealed class PosResource
     /// Abrir un turno de caja
     /// </summary>
     /// <remarks>
-    /// Abre el turno de una caja con su fondo inicial, como «Abrir turno» en la caja. La llave cobra como la persona que la creó: necesita su permiso de Punto de venta y su RFC, y si esa persona es un cajero (Configurar caja › Cajeros y PIN), solo en sus cajas; una caja con PIN de cajero obligatorio solo la abre uno de sus cajeros. Queda marcado «vía API» en el corte.
+    /// Abre el turno de una caja con su fondo inicial, como «Abrir turno» en la caja. La llave cobra como la persona que la creó: necesita su permiso de Punto de venta y su RFC, y si esa persona es un cajero (Configurar caja › Cajeros y PIN), solo en sus cajas; una caja con PIN de cajero obligatorio solo la abre uno de sus cajeros. Su corte muestra quién lo abrió, marcado «vía API».
     /// <br/>
     /// <c>POST /v1/pos/sessions</c>
     /// <br/>
@@ -10697,7 +10813,7 @@ public sealed class PosResource
     /// Cerrar un turno (corte de caja)
     /// </summary>
     /// <remarks>
-    /// Cierra el turno con el efectivo contado y guarda su Corte Z. Con corte ciego, quien no es supervisor no ve el efectivo esperado ni la diferencia. Avisa con el webhook pos.shift_closed.
+    /// Cierra el turno con el efectivo contado y guarda su Corte Z. El corte y el Historial de cortes muestran quién lo cerró, marcado «vía API». Con corte ciego, quien no es supervisor no ve el efectivo esperado ni la diferencia. Avisa con el webhook pos.shift_closed.
     /// <br/>
     /// <c>POST /v1/pos/sessions/{id}/close</c>
     /// <br/>

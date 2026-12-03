@@ -2698,6 +2698,30 @@ public sealed partial class ApproveApprovalRequestParams
 }
 
 /// <summary>
+/// Los campos de «Aprobar un checador».
+/// </summary>
+public sealed partial class ApproveAttendanceKioskParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Los seis números que muestra la tableta al abrir el checador del lugar (duran 30 minutos).
+    /// </summary>
+    [JsonPropertyName("code")]
+    public required string Code { get; set; }
+
+    /// <summary>
+    /// Su nombre: «Tableta de la entrada». Por omisión «Checador N de &lt;lugar&gt;».
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Autorizar o rechazar horas extra».
 /// </summary>
 public sealed partial class ApproveAttendanceOvertimeParams
@@ -3078,6 +3102,266 @@ public sealed partial class AttendanceCalendarEmployeesItemDaysItemSegmentsItem
 }
 
 /// <summary>
+/// Una entrada del historial de cambios de Asistencia: quién cambió qué, cuándo y por qué. Nadie la puede cambiar ni borrar.
+/// </summary>
+public sealed partial class AttendanceChange
+{
+    /// <summary>
+    /// Identificador del objeto, con su prefijo (iss_, inv_, ret_, cus_, prd_, emp_, bat_, brn_, whs_, stm_, adj_, evt_, whe_).
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// Siempre attendance_change.
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Cuándo se hizo el cambio (UTC).
+    /// </summary>
+    [JsonPropertyName("at")]
+    public string At { get; set; } = default!;
+
+    /// <summary>
+    /// El empleado al que toca (emp_…), o null si es una regla de la empresa.
+    /// </summary>
+    [JsonPropertyName("employee")]
+    public StringOr<Employee>? Employee { get; set; }
+
+    /// <summary>
+    /// Su nombre, o null.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; set; }
+
+    /// <summary>
+    /// El día que toca, AAAA-MM-DD, o null.
+    /// </summary>
+    [JsonPropertyName("date")]
+    public string? Date { get; set; }
+
+    /// <summary>
+    /// El tipo de cambio: marks, days (notas de día), overtime, requests (correcciones pedidas), weeks (semanas confirmadas), rules o kiosks.
+    /// <br/>
+    /// Valores: marks, days, overtime, requests, weeks, rules, kiosks.
+    /// </summary>
+    [JsonPropertyName("kind")]
+    public string Kind { get; set; } = default!;
+
+    /// <summary>
+    /// Qué cambió.
+    /// <br/>
+    /// Valores: mark, day, overtime, settings, site, person, kiosk, week, request, shift.
+    /// </summary>
+    [JsonPropertyName("entity")]
+    public string Entity { get; set; } = default!;
+
+    /// <summary>
+    /// Qué se hizo (add, void, restore, set, clear, approve, reject, update…).
+    /// </summary>
+    [JsonPropertyName("action")]
+    public string Action { get; set; } = default!;
+
+    /// <summary>
+    /// El cambio en una frase, como en la app.
+    /// </summary>
+    [JsonPropertyName("text")]
+    public string Text { get; set; } = default!;
+
+    /// <summary>
+    /// Cómo estaba, o null.
+    /// </summary>
+    [JsonPropertyName("before")]
+    public Dictionary<string, JsonElement>? Before { get; set; }
+
+    /// <summary>
+    /// Cómo quedó, o null.
+    /// </summary>
+    [JsonPropertyName("after")]
+    public Dictionary<string, JsonElement>? After { get; set; }
+
+    /// <summary>
+    /// Por qué, o null.
+    /// </summary>
+    [JsonPropertyName("reason")]
+    public string? Reason { get; set; }
+
+    /// <summary>
+    /// Quién lo hizo (su nombre, o API), o null.
+    /// </summary>
+    [JsonPropertyName("by")]
+    public string? By { get; set; }
+
+    /// <summary>
+    /// Desde dónde: app, api, employee (desde su enlace) o system (automático).
+    /// <br/>
+    /// Valores: app, api, employee, system.
+    /// </summary>
+    [JsonPropertyName("source")]
+    public string Source { get; set; } = default!;
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class AttendanceChangeList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<AttendanceChange> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
+}
+
+/// <summary>
+/// Una tableta que pidió ser el checador de un lugar (Reloj checador › Checadores): espera con un código hasta que se aprueba, y se puede dar de baja.
+/// </summary>
+public sealed partial class AttendanceKiosk
+{
+    /// <summary>
+    /// Identificador del objeto, con su prefijo (iss_, inv_, ret_, cus_, prd_, emp_, bat_, brn_, whs_, stm_, adj_, evt_, whe_).
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// Siempre attendance_kiosk.
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Su lugar (ast_…).
+    /// </summary>
+    [JsonPropertyName("site")]
+    public string Site { get; set; } = default!;
+
+    /// <summary>
+    /// El nombre de su lugar.
+    /// </summary>
+    [JsonPropertyName("place")]
+    public string? Place { get; set; }
+
+    /// <summary>
+    /// Su nombre, o null si aún espera aprobación.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; set; }
+
+    /// <summary>
+    /// pending (espera aprobación con code), approved (funciona) o revoked (dado de baja).
+    /// <br/>
+    /// Valores: pending, approved, revoked.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+
+    /// <summary>
+    /// Los seis números que muestra mientras espera (duran 30 minutos), o null.
+    /// </summary>
+    [JsonPropertyName("code")]
+    public string? Code { get; set; }
+
+    /// <summary>
+    /// El navegador de la tableta, o null.
+    /// </summary>
+    [JsonPropertyName("user_agent")]
+    public string? UserAgent { get; set; }
+
+    /// <summary>
+    /// Cuándo pidió ser checador.
+    /// </summary>
+    [JsonPropertyName("requested_at")]
+    public string RequestedAt { get; set; } = default!;
+
+    /// <summary>
+    /// Cuándo se aprobó, o null.
+    /// </summary>
+    [JsonPropertyName("approved_at")]
+    public string? ApprovedAt { get; set; }
+
+    /// <summary>
+    /// Quién lo aprobó, o null.
+    /// </summary>
+    [JsonPropertyName("approved_by")]
+    public string? ApprovedBy { get; set; }
+
+    /// <summary>
+    /// Cuándo se dio de baja, o null.
+    /// </summary>
+    [JsonPropertyName("revoked_at")]
+    public string? RevokedAt { get; set; }
+
+    /// <summary>
+    /// La última vez que se usó, o null.
+    /// </summary>
+    [JsonPropertyName("last_seen_at")]
+    public string? LastSeenAt { get; set; }
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class AttendanceKioskList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<AttendanceKiosk> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
+}
+
+/// <summary>
 /// Una marca de entrada o salida de Asistencia (registro electrónico de jornada, LFT art. 132).
 /// </summary>
 public sealed partial class AttendanceMark
@@ -3153,7 +3437,7 @@ public sealed partial class AttendanceMark
     public decimal? DistanceM { get; set; }
 
     /// <summary>
-    /// Notas para revisar (la marca nunca se rechaza por ellas): no_location (no dio su ubicación), far (lejos del lugar), imprecise (ubicación imprecisa), remote (fuera de la sucursal), new_device (un celular nuevo), offline (se hizo sin conexión y llegó después; at es la hora en que se hizo, corregida por el reloj del celular), code_time (sin conexión, con un código del checador de otra hora).
+    /// Notas para revisar (la marca nunca se rechaza por ellas): no_location (no dio su ubicación), far (lejos del lugar), imprecise (ubicación imprecisa), remote (fuera de la sucursal), new_device (un celular nuevo), offline (se hizo sin conexión y llegó después; at es la hora en que se hizo, corregida por el reloj del celular), code_time (sin conexión, con un código del checador de otra hora), clock_skew (sin conexión, y el reloj del celular o la tableta estaba más de 5 minutos desfasado al enviarla: revise su hora), no_photo (la foto era opcional y no la tomó).
     /// </summary>
     [JsonPropertyName("flags")]
     public List<string> Flags { get; set; } = default!;
@@ -3193,6 +3477,24 @@ public sealed partial class AttendanceMark
     /// </summary>
     [JsonPropertyName("voided_at")]
     public string? VoidedAt { get; set; }
+
+    /// <summary>
+    /// true si tiene una foto tomada al checar que aún se guarda (se ve en la app; la API no la entrega).
+    /// </summary>
+    [JsonPropertyName("photo")]
+    public bool Photo { get; set; }
+
+    /// <summary>
+    /// Cuándo se tomó su foto (queda aunque la foto ya se haya borrado), o null.
+    /// </summary>
+    [JsonPropertyName("photo_taken_at")]
+    public string? PhotoTakenAt { get; set; }
+
+    /// <summary>
+    /// El checador aprobado (akc_…) en el que se hizo, o null.
+    /// </summary>
+    [JsonPropertyName("kiosk")]
+    public string? Kiosk { get; set; }
 }
 
 /// <summary>
@@ -3303,10 +3605,70 @@ public sealed partial class AttendancePerson
     public bool RemoteAllowed { get; set; }
 
     /// <summary>
+    /// Sus propias formas de checar, o null: las de su lugar.
+    /// </summary>
+    [JsonPropertyName("methods")]
+    public List<string>? Methods { get; set; }
+
+    /// <summary>
+    /// Su propia foto al checar, o null: la de su lugar.
+    /// <br/>
+    /// Valores: off, optional, required.
+    /// </summary>
+    [JsonPropertyName("photo_policy")]
+    public string? PhotoPolicy { get; set; }
+
+    /// <summary>
+    /// Las reglas que le aplican en su lugar.
+    /// </summary>
+    [JsonPropertyName("rules")]
+    public AttendancePersonRules Rules { get; set; } = default!;
+
+    /// <summary>
     /// true si ya tiene su enlace para marcar.
     /// </summary>
     [JsonPropertyName("has_link")]
     public bool HasLink { get; set; }
+}
+
+/// <summary>
+/// Las reglas que le aplican en su lugar.
+/// </summary>
+public sealed partial class AttendancePersonRules
+{
+    /// <summary>
+    /// Las formas de checar que aplican.
+    /// </summary>
+    [JsonPropertyName("methods")]
+    public List<string> Methods { get; set; } = default!;
+
+    /// <summary>
+    /// La regla de ubicación que aplica.
+    /// <br/>
+    /// Valores: off, flag, block.
+    /// </summary>
+    [JsonPropertyName("location_policy")]
+    public string LocationPolicy { get; set; } = default!;
+
+    /// <summary>
+    /// La foto al checar que aplica.
+    /// <br/>
+    /// Valores: off, optional, required.
+    /// </summary>
+    [JsonPropertyName("photo_policy")]
+    public string PhotoPolicy { get; set; } = default!;
+
+    /// <summary>
+    /// Horas que se acepta una marca sin conexión.
+    /// </summary>
+    [JsonPropertyName("offline_hours")]
+    public long OfflineHours { get; set; }
+
+    /// <summary>
+    /// true si puede marcar fuera de su lugar (su lugar lo permite y él también).
+    /// </summary>
+    [JsonPropertyName("remote")]
+    public bool Remote { get; set; }
 }
 
 /// <summary>
@@ -3361,6 +3723,142 @@ public sealed partial class AttendancePersonScheduleItemSegmentsItem
     /// </summary>
     [JsonPropertyName("end")]
     public string End { get; set; } = default!;
+}
+
+/// <summary>
+/// Una marca que el Reloj checador rechazó por sus reglas (Reloj checador › Marcas rechazadas): no cuenta, queda para revisar.
+/// </summary>
+public sealed partial class AttendanceRefusal
+{
+    /// <summary>
+    /// Identificador del objeto, con su prefijo (iss_, inv_, ret_, cus_, prd_, emp_, bat_, brn_, whs_, stm_, adj_, evt_, whe_).
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// Siempre attendance_refusal.
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Quién quiso marcar (emp_…), o null si no se supo.
+    /// </summary>
+    [JsonPropertyName("employee")]
+    public StringOr<Employee>? Employee { get; set; }
+
+    /// <summary>
+    /// Su nombre, o null.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; set; }
+
+    /// <summary>
+    /// Cuándo quiso marcar (UTC).
+    /// </summary>
+    [JsonPropertyName("at")]
+    public string At { get; set; } = default!;
+
+    /// <summary>
+    /// El día, AAAA-MM-DD en la hora del lugar.
+    /// </summary>
+    [JsonPropertyName("date")]
+    public string Date { get; set; } = default!;
+
+    /// <summary>
+    /// La hora en el lugar, HH:MM.
+    /// </summary>
+    [JsonPropertyName("time")]
+    public string Time { get; set; } = default!;
+
+    /// <summary>
+    /// El lugar (ast_…), o null.
+    /// </summary>
+    [JsonPropertyName("site")]
+    public string? Site { get; set; }
+
+    /// <summary>
+    /// El nombre del lugar, o null.
+    /// </summary>
+    [JsonPropertyName("place")]
+    public string? Place { get; set; }
+
+    /// <summary>
+    /// El checador aprobado (akc_…), o null.
+    /// </summary>
+    [JsonPropertyName("kiosk")]
+    public string? Kiosk { get; set; }
+
+    /// <summary>
+    /// Cómo quiso marcar.
+    /// <br/>
+    /// Valores: kiosk_qr, kiosk_pin, printed_qr, remote, manual, api.
+    /// </summary>
+    [JsonPropertyName("method")]
+    public string Method { get; set; } = default!;
+
+    /// <summary>
+    /// Por qué se rechazó: method (esa forma de checar no está permitida), far (fuera del radio), no_location (sin ubicación), photo (sin foto) o kiosk (checador no aprobado).
+    /// <br/>
+    /// Valores: method, far, no_location, photo, kiosk.
+    /// </summary>
+    [JsonPropertyName("reason")]
+    public string Reason { get; set; } = default!;
+
+    /// <summary>
+    /// Lo que vio la persona.
+    /// </summary>
+    [JsonPropertyName("message")]
+    public string Message { get; set; } = default!;
+
+    /// <summary>
+    /// A cuántos metros del lugar estaba, o null.
+    /// </summary>
+    [JsonPropertyName("distance_m")]
+    public decimal? DistanceM { get; set; }
+
+    /// <summary>
+    /// La precisión de su ubicación en metros, o null.
+    /// </summary>
+    [JsonPropertyName("accuracy_m")]
+    public decimal? AccuracyM { get; set; }
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class AttendanceRefusalList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<AttendanceRefusal> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
 }
 
 /// <summary>
@@ -3433,6 +3931,20 @@ public sealed partial class AttendanceReport
     public string DailyJornada { get; set; } = default!;
 
     /// <summary>
+    /// Cuántos retardos suman una falta, o null si la regla está apagada.
+    /// </summary>
+    [JsonPropertyName("lates_per_absence")]
+    public long? LatesPerAbsence { get; set; }
+
+    /// <summary>
+    /// Dónde se cuentan los retardos que suman una falta: period (el periodo pedido) o month (el mes de calendario, con sus días antes del periodo).
+    /// <br/>
+    /// Valores: period, month.
+    /// </summary>
+    [JsonPropertyName("lates_scope")]
+    public string LatesScope { get; set; } = default!;
+
+    /// <summary>
     /// Cada empleado del emisor en el periodo.
     /// </summary>
     [JsonPropertyName("employees")]
@@ -3493,6 +4005,12 @@ public sealed partial class AttendanceReportEmployeesItem
     public long DisabilityDays { get; set; }
 
     /// <summary>
+    /// Esos días por tipo de incapacidad del IMSS (01 a 04); los que no tienen tipo no aparecen.
+    /// </summary>
+    [JsonPropertyName("disability_by_type")]
+    public AttendanceReportEmployeesItemDisabilityByType DisabilityByType { get; set; } = default!;
+
+    /// <summary>
     /// Días con nota de vacaciones.
     /// </summary>
     [JsonPropertyName("vacation_days")]
@@ -3509,6 +4027,24 @@ public sealed partial class AttendanceReportEmployeesItem
     /// </summary>
     [JsonPropertyName("late_minutes")]
     public long LateMinutes { get; set; }
+
+    /// <summary>
+    /// Faltas por retardos: las que suman sus retardos con «Retardos que suman una falta» (lates_per_absence). Aparte de absences; la nómina las sugiere marcadas como de retardos.
+    /// </summary>
+    [JsonPropertyName("lates_absences")]
+    public long LatesAbsences { get; set; }
+
+    /// <summary>
+    /// Cuántos días salió antes de su hora (salida anticipada).
+    /// </summary>
+    [JsonPropertyName("early_leave_count")]
+    public long EarlyLeaveCount { get; set; }
+
+    /// <summary>
+    /// Minutos de salida anticipada en total. Se muestran; la nómina no los descuenta.
+    /// </summary>
+    [JsonPropertyName("early_leave_minutes")]
+    public long EarlyLeaveMinutes { get; set; }
 
     /// <summary>
     /// Días con una marca sin su pareja (sin salida).
@@ -3547,6 +4083,12 @@ public sealed partial class AttendanceReportEmployeesItem
     public long WeekExcessMinutes { get; set; }
 
     /// <summary>
+    /// Horas de guardia (24×24, 24×48) que pasan de la jornada ordinaria de la semana: un aviso, que se paga como horas extra solo con guardia_overtime.
+    /// </summary>
+    [JsonPropertyName("guardia_excess_minutes")]
+    public long GuardiaExcessMinutes { get; set; }
+
+    /// <summary>
     /// Minutos de más que nadie autorizó: quedan en el registro y no cuentan para la nómina.
     /// </summary>
     [JsonPropertyName("unapproved_overtime_minutes")]
@@ -3559,16 +4101,22 @@ public sealed partial class AttendanceReportEmployeesItem
     public long RejectedOvertimeMinutes { get; set; }
 
     /// <summary>
-    /// Días de descanso en que trabajó.
+    /// Días de descanso en que trabajó, uno por semana como máximo (LFT art. 69): salario doble cada uno (art. 73).
     /// </summary>
     [JsonPropertyName("rest_days_worked")]
     public long RestDaysWorked { get; set; }
 
     /// <summary>
-    /// Días festivos en que trabajó.
+    /// Días festivos en que trabajó: salario doble cada uno (art. 75). Un festivo que cae en su descanso cuenta aquí, una vez.
     /// </summary>
     [JsonPropertyName("holidays_worked")]
     public long HolidaysWorked { get; set; }
+
+    /// <summary>
+    /// Domingos en que trabajó: su prima dominical (LFT art. 71).
+    /// </summary>
+    [JsonPropertyName("sundays_worked")]
+    public long SundaysWorked { get; set; }
 
     /// <summary>
     /// Semanas que el empleado confirmó en su enlace.
@@ -3641,6 +4189,18 @@ public sealed partial class AttendanceReportEmployeesItemDaysItem
     public long LateMinutes { get; set; }
 
     /// <summary>
+    /// Minutos de salida anticipada: antes de la hora de salida, pasada la tolerancia de salida anticipada. Se muestran; la nómina no los descuenta.
+    /// </summary>
+    [JsonPropertyName("early_leave_minutes")]
+    public long EarlyLeaveMinutes { get; set; }
+
+    /// <summary>
+    /// Las marcas (atm_…) que cuentan a otra hora que la marcada, por el redondeo o porque llegar antes no cuenta como horas extra: marca → HH:MM que cuenta. La marca no cambia.
+    /// </summary>
+    [JsonPropertyName("counted")]
+    public Dictionary<string, string> Counted { get; set; } = default!;
+
+    /// <summary>
     /// Minutos de más ese día (horas extra).
     /// </summary>
     [JsonPropertyName("overtime_minutes")]
@@ -3665,6 +4225,12 @@ public sealed partial class AttendanceReportEmployeesItemDaysItem
     public long WeekExcessMinutes { get; set; }
 
     /// <summary>
+    /// De una guardia (24×24, 24×48), los minutos que pasan de la jornada ordinaria de la semana. Un aviso: cuentan como horas extra (y en week_excess_minutes) solo con guardia_overtime.
+    /// </summary>
+    [JsonPropertyName("guardia_excess_minutes")]
+    public long GuardiaExcessMinutes { get; set; }
+
+    /// <summary>
     /// La nota del día que puso la empresa, o null.
     /// <br/>
     /// Valores: vacaciones, incapacidad, permiso_con_goce, permiso_sin_goce, descanso, festivo, falta.
@@ -3673,10 +4239,32 @@ public sealed partial class AttendanceReportEmployeesItemDaysItem
     public string? Note { get; set; }
 
     /// <summary>
+    /// Con nota incapacidad, su tipo del IMSS (c_TipoIncapacidad): 01 riesgo de trabajo, 02 enfermedad general, 03 maternidad, 04 licencia por cuidados médicos de hijos con cáncer; o null.
+    /// <br/>
+    /// Valores: 01, 02, 03, 04.
+    /// </summary>
+    [JsonPropertyName("disability_type")]
+    public string? DisabilityType { get; set; }
+
+    /// <summary>
+    /// Con nota incapacidad, el folio del certificado del IMSS (2 letras y 6 números), o null.
+    /// </summary>
+    [JsonPropertyName("disability_folio")]
+    public string? DisabilityFolio { get; set; }
+
+    /// <summary>
     /// El nombre del día festivo, o null.
     /// </summary>
     [JsonPropertyName("holiday")]
     public string? Holiday { get; set; }
+
+    /// <summary>
+    /// descanso: trabajó su día de descanso de la semana (LFT art. 73); festivo: trabajó un día de descanso obligatorio (art. 75). Se pagan con salario doble y no son horas extra, salvo lo que pase de su jornada. null en un día normal.
+    /// <br/>
+    /// Valores: descanso, festivo.
+    /// </summary>
+    [JsonPropertyName("worked_on")]
+    public string? WorkedOn { get; set; }
 }
 
 /// <summary>
@@ -3740,6 +4328,36 @@ public sealed partial class AttendanceReportEmployeesItemDaysItemScheduledSegmen
 }
 
 /// <summary>
+/// Esos días por tipo de incapacidad del IMSS (01 a 04); los que no tienen tipo no aparecen.
+/// </summary>
+public sealed partial class AttendanceReportEmployeesItemDisabilityByType
+{
+    /// <summary>
+    /// Días de riesgo de trabajo.
+    /// </summary>
+    [JsonPropertyName("01")]
+    public long? _01 { get; set; }
+
+    /// <summary>
+    /// Días de enfermedad general.
+    /// </summary>
+    [JsonPropertyName("02")]
+    public long? _02 { get; set; }
+
+    /// <summary>
+    /// Días de maternidad.
+    /// </summary>
+    [JsonPropertyName("03")]
+    public long? _03 { get; set; }
+
+    /// <summary>
+    /// Días de licencia por cuidados médicos de hijos con cáncer.
+    /// </summary>
+    [JsonPropertyName("04")]
+    public long? _04 { get; set; }
+}
+
+/// <summary>
 /// &lt;c&gt;AttendanceReportEmployeesItemWeeksDisputedItem&lt;/c&gt;.
 /// </summary>
 public sealed partial class AttendanceReportEmployeesItemWeeksDisputedItem
@@ -3755,6 +4373,156 @@ public sealed partial class AttendanceReportEmployeesItemWeeksDisputedItem
     /// </summary>
     [JsonPropertyName("text")]
     public string Text { get; set; } = default!;
+}
+
+/// <summary>
+/// Una corrección que un empleado pidió desde su enlace (Asistencia › Registro › Correcciones pedidas): espera a que se apruebe o se rechace.
+/// </summary>
+public sealed partial class AttendanceRequest
+{
+    /// <summary>
+    /// Identificador del objeto, con su prefijo (iss_, inv_, ret_, cus_, prd_, emp_, bat_, brn_, whs_, stm_, adj_, evt_, whe_).
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// Siempre attendance_request.
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Quién la pidió (emp_…).
+    /// </summary>
+    [JsonPropertyName("employee")]
+    public StringOr<Employee> Employee { get; set; } = default!;
+
+    /// <summary>
+    /// Su nombre, o null.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; set; }
+
+    /// <summary>
+    /// El día de la marca, AAAA-MM-DD.
+    /// </summary>
+    [JsonPropertyName("date")]
+    public string Date { get; set; } = default!;
+
+    /// <summary>
+    /// in: entrada; out: salida.
+    /// <br/>
+    /// Valores: in, out.
+    /// </summary>
+    [JsonPropertyName("kind")]
+    public string Kind { get; set; } = default!;
+
+    /// <summary>
+    /// La hora pedida (UTC).
+    /// </summary>
+    [JsonPropertyName("at")]
+    public string At { get; set; } = default!;
+
+    /// <summary>
+    /// La hora pedida en el lugar, HH:MM.
+    /// </summary>
+    [JsonPropertyName("time")]
+    public string Time { get; set; } = default!;
+
+    /// <summary>
+    /// forgot (olvidó marcar), wrong (marcó mal: cambia mark) o elsewhere (trabajó en otro lugar).
+    /// <br/>
+    /// Valores: forgot, wrong, elsewhere.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public string Type { get; set; } = default!;
+
+    /// <summary>
+    /// La marca que está mal (atm_…), con type wrong.
+    /// </summary>
+    [JsonPropertyName("mark")]
+    public string? Mark { get; set; }
+
+    /// <summary>
+    /// Por qué la pide, en sus palabras.
+    /// </summary>
+    [JsonPropertyName("reason")]
+    public string Reason { get; set; } = default!;
+
+    /// <summary>
+    /// pending (espera respuesta), approved o rejected.
+    /// <br/>
+    /// Valores: pending, approved, rejected.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+
+    /// <summary>
+    /// Cuándo la pidió.
+    /// </summary>
+    [JsonPropertyName("created_at")]
+    public string CreatedAt { get; set; } = default!;
+
+    /// <summary>
+    /// Cuándo se resolvió, o null.
+    /// </summary>
+    [JsonPropertyName("resolved_at")]
+    public string? ResolvedAt { get; set; }
+
+    /// <summary>
+    /// Quién la resolvió, o null.
+    /// </summary>
+    [JsonPropertyName("resolved_by")]
+    public string? ResolvedBy { get; set; }
+
+    /// <summary>
+    /// El comentario al resolverla (el empleado lo ve), o null.
+    /// </summary>
+    [JsonPropertyName("comment")]
+    public string? Comment { get; set; }
+
+    /// <summary>
+    /// La marca que se hizo al aprobarla (atm_…), o null.
+    /// </summary>
+    [JsonPropertyName("result_mark")]
+    public string? ResultMark { get; set; }
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class AttendanceRequestList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<AttendanceRequest> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
 }
 
 /// <summary>
@@ -3915,6 +4683,142 @@ public sealed partial class AttendanceSettings
     /// </summary>
     [JsonPropertyName("offline_hours")]
     public long OfflineHours { get; set; }
+
+    /// <summary>
+    /// Cómo se checa en la empresa: kiosk_qr, printed_qr, kiosk_pin, remote.
+    /// </summary>
+    [JsonPropertyName("methods")]
+    public List<string> Methods { get; set; } = default!;
+
+    /// <summary>
+    /// La ubicación al marcar por teléfono: off, flag (con nota si está lejos) o block (se rechaza fuera del radio).
+    /// <br/>
+    /// Valores: off, flag, block.
+    /// </summary>
+    [JsonPropertyName("location_policy")]
+    public string LocationPolicy { get; set; } = default!;
+
+    /// <summary>
+    /// Foto al checar: off, optional o required.
+    /// <br/>
+    /// Valores: off, optional, required.
+    /// </summary>
+    [JsonPropertyName("photo_policy")]
+    public string PhotoPolicy { get; set; } = default!;
+
+    /// <summary>
+    /// Días que se guarda cada foto (7 a 365).
+    /// </summary>
+    [JsonPropertyName("photo_days")]
+    public long PhotoDays { get; set; }
+
+    /// <summary>
+    /// Cuándo se aceptó el aviso de privacidad de las fotos, o null si aún no.
+    /// </summary>
+    [JsonPropertyName("photo_privacy_accepted_at")]
+    public string? PhotoPrivacyAcceptedAt { get; set; }
+
+    /// <summary>
+    /// true si el NIP, las marcas sin conexión y los códigos por adelantado solo funcionan en checadores aprobados.
+    /// </summary>
+    [JsonPropertyName("approved_kiosks_only")]
+    public bool ApprovedKiosksOnly { get; set; }
+
+    /// <summary>
+    /// true si el checador muestra el logo de la empresa.
+    /// </summary>
+    [JsonPropertyName("brand_logo")]
+    public bool BrandLogo { get; set; }
+
+    /// <summary>
+    /// El color del checador, o null: el de Fiscalisto.
+    /// <br/>
+    /// Valores: teal, blue, violet, amber, rose, slate.
+    /// </summary>
+    [JsonPropertyName("brand_color")]
+    public string? BrandColor { get; set; }
+
+    /// <summary>
+    /// El mensaje de bienvenida del checador, o null.
+    /// </summary>
+    [JsonPropertyName("welcome_message")]
+    public string? WelcomeMessage { get; set; }
+
+    /// <summary>
+    /// Tolerancia de horas extra: minutos después de la salida antes de contarlas; null: la de retardo.
+    /// </summary>
+    [JsonPropertyName("overtime_tolerance_minutes")]
+    public long? OvertimeToleranceMinutes { get; set; }
+
+    /// <summary>
+    /// Tolerancia de salida anticipada: minutos antes de la salida que no cuentan; null: la de retardo.
+    /// </summary>
+    [JsonPropertyName("early_leave_tolerance_minutes")]
+    public long? EarlyLeaveToleranceMinutes { get; set; }
+
+    /// <summary>
+    /// Redondeo de marcas: 0 (como se marcó), 5, 10 o 15 minutos.
+    /// </summary>
+    [JsonPropertyName("round_minutes")]
+    public long RoundMinutes { get; set; }
+
+    /// <summary>
+    /// Hacia dónde se redondea: nearest (al más cercano), company (a favor de la empresa: entrada hacia arriba, salida hacia abajo) o employee (a favor del empleado). Los retardos y las salidas anticipadas se miden con la marca como se hizo; el redondeo solo mueve el tiempo trabajado. Aviso: a favor de la empresa puede quitarle al trabajador tiempo que sí trabajó; consúltelo con su abogado laboral.
+    /// <br/>
+    /// Valores: nearest, company, employee.
+    /// </summary>
+    [JsonPropertyName("round_mode")]
+    public string RoundMode { get; set; } = default!;
+
+    /// <summary>
+    /// true: llegar antes de la entrada cuenta como horas extra; false: el día cuenta desde la hora de entrada.
+    /// </summary>
+    [JsonPropertyName("early_arrival_overtime")]
+    public bool EarlyArrivalOvertime { get; set; }
+
+    /// <summary>
+    /// Bloque mínimo de horas extra: 0 (cada minuto), 15, 30 o 60.
+    /// </summary>
+    [JsonPropertyName("overtime_block_minutes")]
+    public long OvertimeBlockMinutes { get; set; }
+
+    /// <summary>
+    /// Retardos que suman una falta (2 a 10), o null: apagado.
+    /// </summary>
+    [JsonPropertyName("lates_per_absence")]
+    public long? LatesPerAbsence { get; set; }
+
+    /// <summary>
+    /// Dónde se cuentan esos retardos: period (el periodo de pago) o month (el mes).
+    /// <br/>
+    /// Valores: period, month.
+    /// </summary>
+    [JsonPropertyName("lates_scope")]
+    public string LatesScope { get; set; } = default!;
+
+    /// <summary>
+    /// Horas para emparejar: cuánto espera una entrada a su salida (12 a 26; 26 para guardias de 24 horas).
+    /// </summary>
+    [JsonPropertyName("pair_hours")]
+    public long PairHours { get; set; }
+
+    /// <summary>
+    /// Pagar como horas extra lo que pase de la semana legal en guardias (24×24, 24×48). false: solo un aviso (guardia_excess_minutes); true: horas extra dobles y triples.
+    /// </summary>
+    [JsonPropertyName("guardia_overtime")]
+    public bool GuardiaOvertime { get; set; }
+
+    /// <summary>
+    /// true: los empleados pueden pedir correcciones desde su enlace.
+    /// </summary>
+    [JsonPropertyName("correction_requests")]
+    public bool CorrectionRequests { get; set; }
+
+    /// <summary>
+    /// Hasta cuántos días atrás pueden pedirlas (1 a 31).
+    /// </summary>
+    [JsonPropertyName("correction_days")]
+    public long CorrectionDays { get; set; }
 }
 
 /// <summary>
@@ -4025,6 +4929,12 @@ public sealed partial class AttendanceShift
     /// </summary>
     [JsonPropertyName("break_paid")]
     public bool BreakPaid { get; set; }
+
+    /// <summary>
+    /// true: guardia de más de 12 horas (24×24, 24×48), pactada como jornada continua (LFT art. 59): sus horas son la jornada del día y lo que pase son horas extra.
+    /// </summary>
+    [JsonPropertyName("long_shift")]
+    public bool LongShift { get; set; }
 
     /// <summary>
     /// Minutos de jornada del turno.
@@ -4167,16 +5077,88 @@ public sealed partial class AttendanceSite
     public long RadiusM { get; set; }
 
     /// <summary>
-    /// true si pide la ubicación al marcar por teléfono.
+    /// true si pide la ubicación al marcar por teléfono (rules.location_policy no es off).
     /// </summary>
     [JsonPropertyName("ask_location")]
     public bool AskLocation { get; set; }
 
     /// <summary>
-    /// true si su checador pide el PIN de cada persona.
+    /// true si su checador acepta número y NIP (rules.methods tiene kiosk_pin).
     /// </summary>
     [JsonPropertyName("kiosk_pin")]
     public bool KioskPin { get; set; }
+
+    /// <summary>
+    /// Sus propias formas de checar, o null: las de la empresa.
+    /// </summary>
+    [JsonPropertyName("methods")]
+    public List<string>? Methods { get; set; }
+
+    /// <summary>
+    /// Su propia regla de ubicación, o null: la de la empresa.
+    /// <br/>
+    /// Valores: off, flag, block.
+    /// </summary>
+    [JsonPropertyName("location_policy")]
+    public string? LocationPolicy { get; set; }
+
+    /// <summary>
+    /// Su propia foto al checar, o null: la de la empresa.
+    /// <br/>
+    /// Valores: off, optional, required.
+    /// </summary>
+    [JsonPropertyName("photo_policy")]
+    public string? PhotoPolicy { get; set; }
+
+    /// <summary>
+    /// Sus propias horas para marcas sin conexión, o null: las de la empresa.
+    /// </summary>
+    [JsonPropertyName("offline_hours")]
+    public long? OfflineHours { get; set; }
+
+    /// <summary>
+    /// Las reglas que aplican ahí: las suyas, si no las de la empresa.
+    /// </summary>
+    [JsonPropertyName("rules")]
+    public AttendanceSiteRules Rules { get; set; } = default!;
+
+    /// <summary>
+    /// Su propia tolerancia de retardo, o null: la de la empresa.
+    /// </summary>
+    [JsonPropertyName("tolerance_minutes")]
+    public long? ToleranceMinutes { get; set; }
+
+    /// <summary>
+    /// Su propia tolerancia de horas extra, o null: la de la empresa.
+    /// </summary>
+    [JsonPropertyName("overtime_tolerance_minutes")]
+    public long? OvertimeToleranceMinutes { get; set; }
+
+    /// <summary>
+    /// Su propia tolerancia de salida anticipada, o null: la de la empresa.
+    /// </summary>
+    [JsonPropertyName("early_leave_tolerance_minutes")]
+    public long? EarlyLeaveToleranceMinutes { get; set; }
+
+    /// <summary>
+    /// Su propio redondeo de marcas (0, 5, 10 o 15), o null: el de la empresa.
+    /// </summary>
+    [JsonPropertyName("round_minutes")]
+    public long? RoundMinutes { get; set; }
+
+    /// <summary>
+    /// Su propia dirección del redondeo, o null: la de la empresa.
+    /// <br/>
+    /// Valores: nearest, company, employee.
+    /// </summary>
+    [JsonPropertyName("round_mode")]
+    public string? RoundMode { get; set; }
+
+    /// <summary>
+    /// Las tolerancias y el redondeo que aplican ahí: los suyos, si no los de la empresa.
+    /// </summary>
+    [JsonPropertyName("calculation_rules")]
+    public AttendanceSiteCalculationRules CalculationRules { get; set; } = default!;
 
     /// <summary>
     /// El enlace de su checador (tableta), o null si no tiene.
@@ -4189,6 +5171,44 @@ public sealed partial class AttendanceSite
     /// </summary>
     [JsonPropertyName("archived")]
     public bool Archived { get; set; }
+}
+
+/// <summary>
+/// Las tolerancias y el redondeo que aplican ahí: los suyos, si no los de la empresa.
+/// </summary>
+public sealed partial class AttendanceSiteCalculationRules
+{
+    /// <summary>
+    /// Tolerancia de retardo, en minutos.
+    /// </summary>
+    [JsonPropertyName("tolerance_minutes")]
+    public long ToleranceMinutes { get; set; }
+
+    /// <summary>
+    /// Tolerancia de horas extra: minutos después de la salida antes de contarlas.
+    /// </summary>
+    [JsonPropertyName("overtime_tolerance_minutes")]
+    public long OvertimeToleranceMinutes { get; set; }
+
+    /// <summary>
+    /// Tolerancia de salida anticipada: minutos antes de la salida que no cuentan.
+    /// </summary>
+    [JsonPropertyName("early_leave_tolerance_minutes")]
+    public long EarlyLeaveToleranceMinutes { get; set; }
+
+    /// <summary>
+    /// Redondeo de marcas: 0, 5, 10 o 15 minutos.
+    /// </summary>
+    [JsonPropertyName("round_minutes")]
+    public long RoundMinutes { get; set; }
+
+    /// <summary>
+    /// Hacia dónde se redondea: nearest (al más cercano), company (a favor de la empresa: entrada hacia arriba, salida hacia abajo) o employee (a favor del empleado).
+    /// <br/>
+    /// Valores: nearest, company, employee.
+    /// </summary>
+    [JsonPropertyName("round_mode")]
+    public string RoundMode { get; set; } = default!;
 }
 
 /// <summary>
@@ -4219,6 +5239,40 @@ public sealed partial class AttendanceSiteList
     /// </summary>
     [JsonPropertyName("url")]
     public string Url { get; set; } = default!;
+}
+
+/// <summary>
+/// Las reglas que aplican ahí: las suyas, si no las de la empresa.
+/// </summary>
+public sealed partial class AttendanceSiteRules
+{
+    /// <summary>
+    /// Las formas de checar que aplican.
+    /// </summary>
+    [JsonPropertyName("methods")]
+    public List<string> Methods { get; set; } = default!;
+
+    /// <summary>
+    /// La regla de ubicación que aplica.
+    /// <br/>
+    /// Valores: off, flag, block.
+    /// </summary>
+    [JsonPropertyName("location_policy")]
+    public string LocationPolicy { get; set; } = default!;
+
+    /// <summary>
+    /// La foto al checar que aplica.
+    /// <br/>
+    /// Valores: off, optional, required.
+    /// </summary>
+    [JsonPropertyName("photo_policy")]
+    public string PhotoPolicy { get; set; } = default!;
+
+    /// <summary>
+    /// Horas que se acepta una marca sin conexión.
+    /// </summary>
+    [JsonPropertyName("offline_hours")]
+    public long OfflineHours { get; set; }
 }
 
 /// <summary>
@@ -12195,6 +13249,12 @@ public sealed partial class CreateAttendanceShiftParams
     /// </summary>
     [JsonPropertyName("color")]
     public string? Color { get; set; }
+
+    /// <summary>
+    /// true: guardia de más de 12 horas (24×24, 24×48), de un tramo y hasta 24 horas (08:00 a 08:00), pactada como jornada continua (LFT art. 59). Sus horas son la jornada del día; lo que pase son horas extra. Por omisión false.
+    /// </summary>
+    [JsonPropertyName("long_shift")]
+    public bool? LongShift { get; set; }
 }
 
 /// <summary>
@@ -12265,16 +13325,76 @@ public sealed partial class CreateAttendanceSiteParams
     public long? RadiusM { get; set; }
 
     /// <summary>
-    /// true (por omisión): pide la ubicación al marcar por teléfono.
+    /// false: no pide la ubicación al marcar por teléfono (location_policy off en este lugar); true la vuelve a pedir. Mejor use location_policy.
     /// </summary>
     [JsonPropertyName("ask_location")]
     public bool? AskLocation { get; set; }
 
     /// <summary>
-    /// true (por omisión): el checador del lugar pide el PIN de cada persona.
+    /// false quita el NIP de las formas de checar de este lugar; true lo agrega. Mejor use methods.
     /// </summary>
     [JsonPropertyName("kiosk_pin")]
     public bool? KioskPin { get; set; }
+
+    /// <summary>
+    /// Sus propias formas de checar (kiosk_qr, printed_qr, kiosk_pin, remote); null: las de la empresa.
+    /// </summary>
+    [JsonPropertyName("methods")]
+    public List<string>? Methods { get; set; }
+
+    /// <summary>
+    /// Su propia regla de ubicación (off, flag, block); null: la de la empresa.
+    /// <br/>
+    /// Valores: off, flag, block.
+    /// </summary>
+    [JsonPropertyName("location_policy")]
+    public string? LocationPolicy { get; set; }
+
+    /// <summary>
+    /// Su propia foto al checar (off, optional, required); null: la de la empresa. Pedir foto necesita el aviso de privacidad aceptado.
+    /// <br/>
+    /// Valores: off, optional, required.
+    /// </summary>
+    [JsonPropertyName("photo_policy")]
+    public string? PhotoPolicy { get; set; }
+
+    /// <summary>
+    /// Sus propias horas para aceptar una marca sin conexión (0 a 168); null: las de la empresa.
+    /// </summary>
+    [JsonPropertyName("offline_hours")]
+    public long? OfflineHours { get; set; }
+
+    /// <summary>
+    /// Su propia tolerancia de retardo (0 a 60); null: la de la empresa.
+    /// </summary>
+    [JsonPropertyName("tolerance_minutes")]
+    public long? ToleranceMinutes { get; set; }
+
+    /// <summary>
+    /// Su propia tolerancia de horas extra (0 a 60); null: la de la empresa.
+    /// </summary>
+    [JsonPropertyName("overtime_tolerance_minutes")]
+    public long? OvertimeToleranceMinutes { get; set; }
+
+    /// <summary>
+    /// Su propia tolerancia de salida anticipada (0 a 60); null: la de la empresa.
+    /// </summary>
+    [JsonPropertyName("early_leave_tolerance_minutes")]
+    public long? EarlyLeaveToleranceMinutes { get; set; }
+
+    /// <summary>
+    /// Su propio redondeo de marcas (0, 5, 10 o 15); null: el de la empresa.
+    /// </summary>
+    [JsonPropertyName("round_minutes")]
+    public long? RoundMinutes { get; set; }
+
+    /// <summary>
+    /// Su propia dirección del redondeo (nearest, company, employee); null: la de la empresa. Aviso: redondear a favor de la empresa (company) puede quitarle al trabajador tiempo que sí trabajó; consúltelo con su abogado laboral.
+    /// <br/>
+    /// Valores: nearest, company, employee.
+    /// </summary>
+    [JsonPropertyName("round_mode")]
+    public string? RoundMode { get; set; }
 }
 
 /// <summary>
@@ -28263,6 +29383,12 @@ public sealed partial class ExtraordinaryPayrollReceiptPreview
     public string ConfirmationToken { get; set; } = default!;
 
     /// <summary>
+    /// true si se calculó con un end_date supuesto (simulación): el empleado no se dio de baja y este cálculo no se puede timbrar.
+    /// </summary>
+    [JsonPropertyName("simulation")]
+    public bool Simulation { get; set; }
+
+    /// <summary>
     /// El empleado (emp_…).
     /// </summary>
     [JsonPropertyName("employee")]
@@ -30279,7 +31405,7 @@ public sealed partial class GetAttendanceParams
     public required string From { get; set; }
 
     /// <summary>
-    /// Último día, AAAA-MM-DD (hasta 92 días después de from).
+    /// Último día, AAAA-MM-DD (hasta 366 días después de from).
     /// </summary>
     [JsonPropertyName("to")]
     public required string To { get; set; }
@@ -41242,6 +42368,174 @@ public sealed partial class ListApprovalRequestsParams
     /// </summary>
     [JsonPropertyName("status")]
     public string? Status { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Listar el historial de cambios».
+/// </summary>
+public sealed partial class ListAttendanceAuditParams
+{
+    /// <summary>
+    /// Cuántos por página, de 1 a 100. Por omisión 10.
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public long? Limit { get; set; }
+
+    /// <summary>
+    /// El id del último de la página anterior, para la siguiente.
+    /// </summary>
+    [JsonPropertyName("starting_after")]
+    public string? StartingAfter { get; set; }
+
+    /// <summary>
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Solo los de este empleado (emp_…).
+    /// </summary>
+    [JsonPropertyName("employee")]
+    public string? Employee { get; set; }
+
+    /// <summary>
+    /// Solo un tipo: marks (marcas), days (notas de día), overtime (horas extra), requests (correcciones pedidas), weeks (semanas confirmadas), rules (reglas, lugares, personas y turnos) o kiosks (checadores).
+    /// </summary>
+    [JsonPropertyName("kind")]
+    public string? Kind { get; set; }
+
+    /// <summary>
+    /// Hechos desde este día, AAAA-MM-DD (hora de la Ciudad de México).
+    /// </summary>
+    [JsonPropertyName("from")]
+    public string? From { get; set; }
+
+    /// <summary>
+    /// Hechos hasta este día, AAAA-MM-DD.
+    /// </summary>
+    [JsonPropertyName("to")]
+    public string? To { get; set; }
+
+    /// <summary>
+    /// Que tocan días desde este, AAAA-MM-DD (el día de la marca o la nota).
+    /// </summary>
+    [JsonPropertyName("day_from")]
+    public string? DayFrom { get; set; }
+
+    /// <summary>
+    /// Que tocan días hasta este, AAAA-MM-DD.
+    /// </summary>
+    [JsonPropertyName("day_to")]
+    public string? DayTo { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Listar los checadores».
+/// </summary>
+public sealed partial class ListAttendanceKiosksParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Listar las marcas rechazadas».
+/// </summary>
+public sealed partial class ListAttendanceRefusalsParams
+{
+    /// <summary>
+    /// Cuántos por página, de 1 a 100. Por omisión 10.
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public long? Limit { get; set; }
+
+    /// <summary>
+    /// El id del último de la página anterior, para la siguiente.
+    /// </summary>
+    [JsonPropertyName("starting_after")]
+    public string? StartingAfter { get; set; }
+
+    /// <summary>
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Desde cuándo, AAAA-MM-DD (hora de la Ciudad de México) o ISO 8601. Por omisión hace 30 días.
+    /// </summary>
+    [JsonPropertyName("from")]
+    public string? From { get; set; }
+
+    /// <summary>
+    /// Solo las de este empleado (emp_…).
+    /// </summary>
+    [JsonPropertyName("employee")]
+    public string? Employee { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Listar las correcciones pedidas».
+/// </summary>
+public sealed partial class ListAttendanceRequestsParams
+{
+    /// <summary>
+    /// Cuántos por página, de 1 a 100. Por omisión 10.
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public long? Limit { get; set; }
+
+    /// <summary>
+    /// El id del último de la página anterior, para la siguiente.
+    /// </summary>
+    [JsonPropertyName("starting_after")]
+    public string? StartingAfter { get; set; }
+
+    /// <summary>
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// pending (por omisión), approved, rejected o all.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string? Status { get; set; }
+
+    /// <summary>
+    /// Solo las de este empleado (emp_…).
+    /// </summary>
+    [JsonPropertyName("employee")]
+    public string? Employee { get; set; }
+
+    /// <summary>
+    /// Creados desde, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gte]")]
+    public string? CreatedGte { get; set; }
+
+    /// <summary>
+    /// Creados después de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gt]")]
+    public string? CreatedGt { get; set; }
+
+    /// <summary>
+    /// Creados hasta, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lte]")]
+    public string? CreatedLte { get; set; }
+
+    /// <summary>
+    /// Creados antes de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lt]")]
+    public string? CreatedLt { get; set; }
 }
 
 /// <summary>
@@ -54808,6 +56102,12 @@ public sealed partial class PreviewExtraordinaryPayrollReceiptParams
     /// </summary>
     [JsonPropertyName("metadata")]
     public Dictionary<string, string>? Metadata { get; set; }
+
+    /// <summary>
+    /// finiquito: un último día trabajado supuesto, para simular el finiquito o la liquidación sin dar de baja al empleado: no cambia su end_date, no deja movimiento de baja en el IMSS ni timbra (simulation: true). Con exit_reason compare renuncia y despido. payment_date puede ser ese mismo día; el confirmation_token de una simulación no sirve para timbrar: registre la baja (POST /v1/employees/{id} con end_date y exit_reason) y calcúlelo de nuevo. Solo días del año cuyas tablas ya se cargaron.
+    /// </summary>
+    [JsonPropertyName("end_date")]
+    public string? EndDate { get; set; }
 }
 
 /// <summary>
@@ -60416,6 +61716,26 @@ public sealed partial class ResetTestDataParams
     /// </summary>
     [JsonPropertyName("seed")]
     public bool? Seed { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Aprobar o rechazar una corrección».
+/// </summary>
+public sealed partial class ResolveAttendanceRequestParams
+{
+    /// <summary>
+    /// approved: se hace la marca pedida (o se cambia la que estaba mal), con el motivo del empleado; rejected: no se hace, y el empleado ve comment en su enlace.
+    /// <br/>
+    /// Valores: approved, rejected.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public required string Status { get; set; }
+
+    /// <summary>
+    /// Por qué (obligatorio al rechazar; el empleado lo ve).
+    /// </summary>
+    [JsonPropertyName("comment")]
+    public string? Comment { get; set; }
 }
 
 /// <summary>
@@ -73169,6 +74489,24 @@ public sealed partial class UpdateApprovalPolicyParams
 }
 
 /// <summary>
+/// Los campos de «Cambiar o dar de baja un checador».
+/// </summary>
+public sealed partial class UpdateAttendanceKioskParams
+{
+    /// <summary>
+    /// Su nombre.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; set; }
+
+    /// <summary>
+    /// true lo da de baja (o rechaza uno que espera): deja de funcionar al momento y hay que aprobarlo de nuevo.
+    /// </summary>
+    [JsonPropertyName("revoked")]
+    public bool? Revoked { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Cambiar la asistencia de un empleado».
 /// </summary>
 public sealed partial class UpdateAttendancePersonParams
@@ -73196,6 +74534,20 @@ public sealed partial class UpdateAttendancePersonParams
     /// </summary>
     [JsonPropertyName("remote_allowed")]
     public bool? RemoteAllowed { get; set; }
+
+    /// <summary>
+    /// Sus propias formas de checar (kiosk_qr, printed_qr, kiosk_pin); null: las de su lugar. Marcar fuera sigue a remote_allowed.
+    /// </summary>
+    [JsonPropertyName("methods")]
+    public List<string>? Methods { get; set; }
+
+    /// <summary>
+    /// Su propia foto al checar (off, optional, required); null: la de su lugar. Pedir foto necesita el aviso de privacidad aceptado.
+    /// <br/>
+    /// Valores: off, optional, required.
+    /// </summary>
+    [JsonPropertyName("photo_policy")]
+    public string? PhotoPolicy { get; set; }
 }
 
 /// <summary>
@@ -73356,6 +74708,142 @@ public sealed partial class UpdateAttendanceSettingsParams
     /// </summary>
     [JsonPropertyName("offline_hours")]
     public long? OfflineHours { get; set; }
+
+    /// <summary>
+    /// Cómo se checa: kiosk_qr (el código del checador), printed_qr (el QR impreso), kiosk_pin (número y NIP en el checador), remote (desde su celular fuera del lugar, si la persona puede marcar fuera). Al menos una. Un lugar o una persona pueden tener las suyas.
+    /// </summary>
+    [JsonPropertyName("methods")]
+    public List<string>? Methods { get; set; }
+
+    /// <summary>
+    /// La ubicación al marcar por teléfono: off (no se pide), flag (se pide y la marca queda con nota si está lejos) o block (se rechaza fuera del radio del lugar).
+    /// <br/>
+    /// Valores: off, flag, block.
+    /// </summary>
+    [JsonPropertyName("location_policy")]
+    public string? LocationPolicy { get; set; }
+
+    /// <summary>
+    /// Foto al checar: off, optional (se pide, puede omitirse y la marca queda con nota) o required (sin foto se rechaza). Para pedirla, antes photo_privacy_ack: true.
+    /// <br/>
+    /// Valores: off, optional, required.
+    /// </summary>
+    [JsonPropertyName("photo_policy")]
+    public string? PhotoPolicy { get; set; }
+
+    /// <summary>
+    /// Días que se guarda cada foto antes de borrarse (7 a 365). Por omisión 90.
+    /// </summary>
+    [JsonPropertyName("photo_days")]
+    public long? PhotoDays { get; set; }
+
+    /// <summary>
+    /// true acepta el aviso de privacidad de las fotos (la foto de la cara es un dato personal, LFPDPPP): se necesita una vez antes de que photo_policy sea optional o required. Queda la fecha en photo_privacy_accepted_at.
+    /// </summary>
+    [JsonPropertyName("photo_privacy_ack")]
+    public bool? PhotoPrivacyAck { get; set; }
+
+    /// <summary>
+    /// true: el NIP, las marcas sin conexión y los códigos por adelantado solo funcionan en tabletas aprobadas como checador.
+    /// </summary>
+    [JsonPropertyName("approved_kiosks_only")]
+    public bool? ApprovedKiosksOnly { get; set; }
+
+    /// <summary>
+    /// true: el checador y el enlace de cada persona muestran el logo de la empresa.
+    /// </summary>
+    [JsonPropertyName("brand_logo")]
+    public bool? BrandLogo { get; set; }
+
+    /// <summary>
+    /// El color del checador y del enlace: teal, blue, violet, amber, rose o slate; null el de Fiscalisto.
+    /// <br/>
+    /// Valores: teal, blue, violet, amber, rose, slate.
+    /// </summary>
+    [JsonPropertyName("brand_color")]
+    public string? BrandColor { get; set; }
+
+    /// <summary>
+    /// Un mensaje de bienvenida en el checador (hasta 140 caracteres), o null.
+    /// </summary>
+    [JsonPropertyName("welcome_message")]
+    public string? WelcomeMessage { get; set; }
+
+    /// <summary>
+    /// Tolerancia de horas extra: minutos después de la salida antes de contar horas extra (0 a 60); null: la misma que tolerance_minutes.
+    /// </summary>
+    [JsonPropertyName("overtime_tolerance_minutes")]
+    public long? OvertimeToleranceMinutes { get; set; }
+
+    /// <summary>
+    /// Tolerancia de salida anticipada: minutos antes de la salida que no cuentan como salida anticipada (0 a 60); null: la misma que tolerance_minutes.
+    /// </summary>
+    [JsonPropertyName("early_leave_tolerance_minutes")]
+    public long? EarlyLeaveToleranceMinutes { get; set; }
+
+    /// <summary>
+    /// Redondeo de marcas: 0 (como se marcó), 5, 10 o 15 minutos. La marca no cambia; cuenta redondeada.
+    /// </summary>
+    [JsonPropertyName("round_minutes")]
+    public long? RoundMinutes { get; set; }
+
+    /// <summary>
+    /// Hacia dónde se redondea: nearest (al más cercano), company (a favor de la empresa: entrada hacia arriba, salida hacia abajo) o employee (a favor del empleado: entrada hacia abajo, salida hacia arriba). Los retardos y las salidas anticipadas se miden con la marca como se hizo; el redondeo solo mueve el tiempo trabajado. Aviso: redondear a favor de la empresa puede quitarle al trabajador tiempo que sí trabajó; consúltelo con su abogado laboral.
+    /// <br/>
+    /// Valores: nearest, company, employee.
+    /// </summary>
+    [JsonPropertyName("round_mode")]
+    public string? RoundMode { get; set; }
+
+    /// <summary>
+    /// true (por omisión): llegar antes de la entrada cuenta como horas extra; false: el día cuenta desde la hora de entrada.
+    /// </summary>
+    [JsonPropertyName("early_arrival_overtime")]
+    public bool? EarlyArrivalOvertime { get; set; }
+
+    /// <summary>
+    /// Bloque mínimo de horas extra: 0 (cada minuto), 15, 30 o 60. Las horas extra cuentan solo en bloques completos.
+    /// </summary>
+    [JsonPropertyName("overtime_block_minutes")]
+    public long? OvertimeBlockMinutes { get; set; }
+
+    /// <summary>
+    /// Retardos que suman una falta (2 a 10), o null para apagarlo. La LFT no lo prevé por sí sola: debe estar en el reglamento interior de trabajo (art. 423).
+    /// </summary>
+    [JsonPropertyName("lates_per_absence")]
+    public long? LatesPerAbsence { get; set; }
+
+    /// <summary>
+    /// Dónde se cuentan esos retardos: period (el periodo de pago) o month (el mes de calendario).
+    /// <br/>
+    /// Valores: period, month.
+    /// </summary>
+    [JsonPropertyName("lates_scope")]
+    public string? LatesScope { get; set; }
+
+    /// <summary>
+    /// Horas para emparejar: cuánto espera una entrada a su salida (12 a 26; por omisión 16). Ponga 26 para guardias de 24 horas.
+    /// </summary>
+    [JsonPropertyName("pair_hours")]
+    public long? PairHours { get; set; }
+
+    /// <summary>
+    /// Pagar como horas extra lo que pase de la semana legal en guardias (24×24, 24×48). false (por omisión): las horas de guardia cuentan en la semana y lo que pase de la jornada semanal sale como aviso (guardia_excess_minutes), sin pagarse como horas extra; true: se pagan como horas extra (dobles y luego triples, con los mismos topes). La ley no lo resuelve: consúltelo con su abogado laboral.
+    /// </summary>
+    [JsonPropertyName("guardia_overtime")]
+    public bool? GuardiaOvertime { get; set; }
+
+    /// <summary>
+    /// true: cada empleado puede pedir desde su enlace una corrección (una marca que olvidó o que hizo mal), con su motivo; se aprueba o se rechaza con /v1/attendance/requests. Por omisión true en empresas nuevas (al agregar su primer lugar) y false en las que ya usaban Asistencia.
+    /// </summary>
+    [JsonPropertyName("correction_requests")]
+    public bool? CorrectionRequests { get; set; }
+
+    /// <summary>
+    /// Hasta cuántos días atrás puede pedirla (1 a 31). Por omisión 7.
+    /// </summary>
+    [JsonPropertyName("correction_days")]
+    public long? CorrectionDays { get; set; }
 }
 
 /// <summary>
@@ -73450,6 +74938,12 @@ public sealed partial class UpdateAttendanceShiftParams
     public string? Color { get; set; }
 
     /// <summary>
+    /// true: guardia de más de 12 horas (24×24, 24×48), de un tramo y hasta 24 horas (08:00 a 08:00), pactada como jornada continua (LFT art. 59). Sus horas son la jornada del día; lo que pase son horas extra. Por omisión false.
+    /// </summary>
+    [JsonPropertyName("long_shift")]
+    public bool? LongShift { get; set; }
+
+    /// <summary>
     /// true lo archiva: ya no se puede poner en días ni roles nuevos; los días que ya lo tienen lo conservan.
     /// </summary>
     [JsonPropertyName("archived")]
@@ -73518,16 +75012,76 @@ public sealed partial class UpdateAttendanceSiteParams
     public long? RadiusM { get; set; }
 
     /// <summary>
-    /// true (por omisión): pide la ubicación al marcar por teléfono.
+    /// false: no pide la ubicación al marcar por teléfono (location_policy off en este lugar); true la vuelve a pedir. Mejor use location_policy.
     /// </summary>
     [JsonPropertyName("ask_location")]
     public bool? AskLocation { get; set; }
 
     /// <summary>
-    /// true (por omisión): el checador del lugar pide el PIN de cada persona.
+    /// false quita el NIP de las formas de checar de este lugar; true lo agrega. Mejor use methods.
     /// </summary>
     [JsonPropertyName("kiosk_pin")]
     public bool? KioskPin { get; set; }
+
+    /// <summary>
+    /// Sus propias formas de checar (kiosk_qr, printed_qr, kiosk_pin, remote); null: las de la empresa.
+    /// </summary>
+    [JsonPropertyName("methods")]
+    public List<string>? Methods { get; set; }
+
+    /// <summary>
+    /// Su propia regla de ubicación (off, flag, block); null: la de la empresa.
+    /// <br/>
+    /// Valores: off, flag, block.
+    /// </summary>
+    [JsonPropertyName("location_policy")]
+    public string? LocationPolicy { get; set; }
+
+    /// <summary>
+    /// Su propia foto al checar (off, optional, required); null: la de la empresa. Pedir foto necesita el aviso de privacidad aceptado.
+    /// <br/>
+    /// Valores: off, optional, required.
+    /// </summary>
+    [JsonPropertyName("photo_policy")]
+    public string? PhotoPolicy { get; set; }
+
+    /// <summary>
+    /// Sus propias horas para aceptar una marca sin conexión (0 a 168); null: las de la empresa.
+    /// </summary>
+    [JsonPropertyName("offline_hours")]
+    public long? OfflineHours { get; set; }
+
+    /// <summary>
+    /// Su propia tolerancia de retardo (0 a 60); null: la de la empresa.
+    /// </summary>
+    [JsonPropertyName("tolerance_minutes")]
+    public long? ToleranceMinutes { get; set; }
+
+    /// <summary>
+    /// Su propia tolerancia de horas extra (0 a 60); null: la de la empresa.
+    /// </summary>
+    [JsonPropertyName("overtime_tolerance_minutes")]
+    public long? OvertimeToleranceMinutes { get; set; }
+
+    /// <summary>
+    /// Su propia tolerancia de salida anticipada (0 a 60); null: la de la empresa.
+    /// </summary>
+    [JsonPropertyName("early_leave_tolerance_minutes")]
+    public long? EarlyLeaveToleranceMinutes { get; set; }
+
+    /// <summary>
+    /// Su propio redondeo de marcas (0, 5, 10 o 15); null: el de la empresa.
+    /// </summary>
+    [JsonPropertyName("round_minutes")]
+    public long? RoundMinutes { get; set; }
+
+    /// <summary>
+    /// Su propia dirección del redondeo (nearest, company, employee); null: la de la empresa. Aviso: redondear a favor de la empresa (company) puede quitarle al trabajador tiempo que sí trabajó; consúltelo con su abogado laboral.
+    /// <br/>
+    /// Valores: nearest, company, employee.
+    /// </summary>
+    [JsonPropertyName("round_mode")]
+    public string? RoundMode { get; set; }
 
     /// <summary>
     /// true lo archiva (su checador deja de funcionar); false lo regresa.

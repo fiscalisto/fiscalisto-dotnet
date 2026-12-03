@@ -69,7 +69,7 @@ public static class ErrorCode
     /// <summary>El activo fijo no está dado de baja: no hay baja que deshacer.</summary>
     public const string AssetNotDisposed = "asset_not_disposed";
 
-    /// <summary>Asistencia no lo permite: el mensaje dice por qué (una hora en el futuro o de hace más de 400 días, un empleado con fecha de baja, un periodo de más de 92 días, una marca ya quitada).</summary>
+    /// <summary>Asistencia no lo permite: el mensaje dice por qué (una hora en el futuro o de hace más de 400 días, un empleado con fecha de baja, un periodo de más de 366 días, una marca ya quitada).</summary>
     public const string AttendanceInvalid = "attendance_invalid";
 
     /// <summary>Ese movimiento no va a la contabilidad así: un depósito tiene que estar clasificado en la conciliación como préstamo, traspaso, devolución o intereses (los demás los explica su factura), y un retiro marcado como pago de facturas o sin registrar vuelve primero a pending.</summary>
