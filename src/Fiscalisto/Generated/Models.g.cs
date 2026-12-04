@@ -879,10 +879,16 @@ public sealed partial class AnnualReturn
     public decimal Balance { get; set; }
 
     /// <summary>
-    /// El coeficiente de utilidad para los pagos provisionales del año siguiente (artículo 14), al diezmilésimo. null sin utilidad fiscal: se usa el del último ejercicio que la tuvo, de hasta cinco años atrás.
+    /// El coeficiente de utilidad para los pagos provisionales del año siguiente (artículo 14), al diezmilésimo. null sin utilidad fiscal: se usa el del último ejercicio que la tuvo, de hasta cinco años atrás. De 2027 a 2030 la utilidad fiscal con que se calcula suma la deducción inmediata del Plan México (immediate_deduction).
     /// </summary>
     [JsonPropertyName("profit_ratio")]
     public decimal? ProfitRatio { get; set; }
+
+    /// <summary>
+    /// La deducción inmediata del Plan México de bienes nuevos de activo fijo del ejercicio, actualizada (disposiciones transitorias de la Ley del ISR, DOF 13-11-2026, Artículo Tercero A fr. I inciso b): ya está en deductions. 0 sin ella.
+    /// </summary>
+    [JsonPropertyName("immediate_deduction")]
+    public decimal ImmediateDeduction { get; set; }
 
     /// <summary>
     /// La base de la PTU.
