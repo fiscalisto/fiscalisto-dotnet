@@ -15215,7 +15215,7 @@ public sealed partial class CreateExtraordinaryPayrollReceiptParams
     public string? ExitReason { get; set; }
 
     /// <summary>
-    /// finiquito con dismissal: incluye 20 días por año de servicio (LFT art. 50), cuando el patrón no lo reinstala.
+    /// finiquito con dismissal: incluye 20 días por año de servicio (LFT art. 50 fr. II), cuando el patrón no lo reinstala; si el tipo de contrato del empleado es por obra o tiempo determinado (02, 03), la indemnización de la fr. I (la mitad del tiempo servido si fue menos de un año; 6 meses más 20 días por año siguiente).
     /// </summary>
     [JsonPropertyName("twenty_days_per_year")]
     public bool? TwentyDaysPerYear { get; set; }
@@ -22051,13 +22051,13 @@ public sealed partial class CreateSalesOrderParams
     public string? Quote { get; set; }
 
     /// <summary>
-    /// Un cliente de su catálogo (cus_…) o uno con sus datos fiscales (como en POST /v1/invoices: se agrega a sus clientes).
+    /// Un cliente de su catálogo (cus_…) o uno con sus datos fiscales (como en POST /v1/invoices: se agrega a sus clientes). Obligatorio salvo con quote.
     /// </summary>
     [JsonPropertyName("customer")]
     public StringOr<CreateSalesOrderParamsCustomer>? Customer { get; set; }
 
     /// <summary>
-    /// Los conceptos, como en POST /v1/invoices (hasta 200).
+    /// Los conceptos, como en POST /v1/invoices (hasta 200). Obligatorios salvo con quote.
     /// </summary>
     [JsonPropertyName("items")]
     public List<CreateSalesOrderParamsItemsItem>? Items { get; set; }
@@ -53296,6 +53296,12 @@ public sealed partial class PayrollTax
     public string Month { get; set; } = default!;
 
     /// <summary>
+    /// Los empleados distintos pagados en el mes en todos los estados; es el número que mide el tamaño de la empresa.
+    /// </summary>
+    [JsonPropertyName("employees")]
+    public long Employees { get; set; }
+
+    /// <summary>
     /// Lo que paga en todos los estados.
     /// </summary>
     [JsonPropertyName("total")]
@@ -53474,6 +53480,18 @@ public sealed partial class PayrollTaxStatesItem
     /// </summary>
     [JsonPropertyName("options")]
     public List<PayrollTaxStatesItemOptionsItem>? Options { get; set; }
+
+    /// <summary>
+    /// Las condiciones o reglas de las opciones de tasa del estado, o null.
+    /// </summary>
+    [JsonPropertyName("option_note")]
+    public string? OptionNote { get; set; }
+
+    /// <summary>
+    /// Por qué la tasa aplicada difiere de la opción elegida (tope de trabajadores, nómina o año), o null.
+    /// </summary>
+    [JsonPropertyName("rate_note")]
+    public string? RateNote { get; set; }
 
     /// <summary>
     /// El artículo que lo cobra.
@@ -56074,7 +56092,7 @@ public sealed partial class PreviewExtraordinaryPayrollReceiptParams
     public string? ExitReason { get; set; }
 
     /// <summary>
-    /// finiquito con dismissal: incluye 20 días por año de servicio (LFT art. 50), cuando el patrón no lo reinstala.
+    /// finiquito con dismissal: incluye 20 días por año de servicio (LFT art. 50 fr. II), cuando el patrón no lo reinstala; si el tipo de contrato del empleado es por obra o tiempo determinado (02, 03), la indemnización de la fr. I (la mitad del tiempo servido si fue menos de un año; 6 meses más 20 días por año siguiente).
     /// </summary>
     [JsonPropertyName("twenty_days_per_year")]
     public bool? TwentyDaysPerYear { get; set; }
@@ -66588,7 +66606,7 @@ public sealed partial class SatInvoice
     public SatInvoicePaidOtherwise? PaidOtherwise { get; set; }
 
     /// <summary>
-    /// Solo en una PUE recibida pagada en efectivo cuando la empresa pide confirmar estos pagos (Ajustes › Pagos en efectivo): pending hasta que alguien anote de dónde salió el dinero (mark_paid con money_source), confirmed después. Null en las demás. Sus impuestos no cambian.
+    /// Solo en una PUE recibida pagada en efectivo cuando la empresa pide confirmar estos pagos (Ajustes › Pagos de facturas recibidas › Efectivo (PUE)): pending hasta que alguien anote de dónde salió el dinero (mark_paid con money_source), confirmed después. Null en las demás. Sus impuestos no cambian.
     /// <br/>
     /// Valores: pending, confirmed.
     /// </summary>
@@ -66730,7 +66748,7 @@ public sealed partial class SatInvoicePaidOtherwise
     public string? MoneySource { get; set; }
 
     /// <summary>
-    /// true cuando la marcó una regla de Ajustes › Pagos sin complemento.
+    /// true cuando la marcó una regla de Ajustes › Pagos de facturas recibidas.
     /// </summary>
     [JsonPropertyName("by_rule")]
     public bool ByRule { get; set; }
@@ -72366,7 +72384,7 @@ public sealed partial class TaxDeadlines
 public sealed partial class TaxDeadlinesDeadlinesItem
 {
     /// <summary>
-    /// mensual, diot, balanza, anual, nomina_anual…
+    /// mensual, diot, balanza, anual, informativa, partes_relacionadas, constancias_retenciones…
     /// </summary>
     [JsonPropertyName("obligation")]
     public string Obligation { get; set; } = default!;
