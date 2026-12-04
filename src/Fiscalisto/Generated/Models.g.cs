@@ -41648,6 +41648,12 @@ public sealed partial class IssuerBranding
     public string? PdfColor { get; set; }
 
     /// <summary>
+    /// Si el PDF de sus facturas de ingreso lleva «Cómo se paga» (PUE o PPD explicado al cliente) junto al total; true por omisión.
+    /// </summary>
+    [JsonPropertyName("pdf_payment_note")]
+    public bool PdfPaymentNote { get; set; }
+
+    /// <summary>
     /// Dirección pública del logo; null si no tiene.
     /// </summary>
     [JsonPropertyName("logo_url")]
@@ -50556,16 +50562,16 @@ public sealed partial class PayoutTransfer
     public string? SupplierName { get; set; }
 
     /// <summary>
-    /// La cuenta del proveedor (pya_…) a la que va.
+    /// La cuenta del proveedor (pya_…) a la que va; null en awaiting_account.
     /// </summary>
     [JsonPropertyName("payee_account")]
-    public string PayeeAccount { get; set; } = default!;
+    public string? PayeeAccount { get; set; }
 
     /// <summary>
-    /// La CLABE de 18 dígitos a la que va.
+    /// La CLABE de 18 dígitos a la que va; null en awaiting_account.
     /// </summary>
     [JsonPropertyName("clabe")]
-    public string Clabe { get; set; } = default!;
+    public string? Clabe { get; set; }
 
     /// <summary>
     /// El banco de la CLABE, o null.
@@ -50598,9 +50604,9 @@ public sealed partial class PayoutTransfer
     public string? Reference { get; set; }
 
     /// <summary>
-    /// queued (por salir), sending, in_transit (en camino), unknown (por confirmar con el banco), succeeded (llegó), failed (no salió), returning (el banco la está devolviendo), returned (la devolvieron), not_sent o removed (se quitó del pago).
+    /// queued (por salir), sending, in_transit (en camino), unknown (por confirmar con el banco), succeeded (llegó), failed (no salió), returning (el banco la está devolviendo), returned (la devolvieron), not_sent, removed (se quitó del pago) o awaiting_account (en un borrador, el proveedor todavía no tiene cuenta lista: no se puede mandar a firmar).
     /// <br/>
-    /// Valores: queued, sending, in_transit, unknown, succeeded, failed, returning, returned, not_sent, removed.
+    /// Valores: queued, sending, in_transit, unknown, succeeded, failed, returning, returned, not_sent, removed, awaiting_account.
     /// </summary>
     [JsonPropertyName("status")]
     public string Status { get; set; } = default!;
@@ -80576,6 +80582,12 @@ public sealed partial class UpdateIssuerBrandingParams
     /// </summary>
     [JsonPropertyName("pdf_color")]
     public string? PdfColor { get; set; }
+
+    /// <summary>
+    /// Si el PDF de sus facturas de ingreso lleva «Cómo se paga» junto al total: una frase que explica al cliente si se paga en una sola exhibición (PUE) o en parcialidades (PPD). Por omisión true. El método y la forma de pago se imprimen siempre.
+    /// </summary>
+    [JsonPropertyName("pdf_payment_note")]
+    public bool? PdfPaymentNote { get; set; }
 }
 
 /// <summary>
