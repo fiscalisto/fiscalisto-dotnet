@@ -13067,16 +13067,16 @@ public sealed partial class CreateAdvanceParamsCustomer
     public required string LegalName { get; set; }
 
     /// <summary>
-    /// Régimen fiscal (RegimenFiscal), clave de c_RegimenFiscal: 601, 612, 626…
+    /// Régimen fiscal (RegimenFiscal), clave de c_RegimenFiscal: 601, 612, 626… Obligatorio salvo con XEXX010101000, que lleva 616 si lo omite.
     /// </summary>
     [JsonPropertyName("tax_system")]
-    public required string TaxSystem { get; set; }
+    public string? TaxSystem { get; set; }
 
     /// <summary>
-    /// Código postal del domicilio fiscal del cliente (DomicilioFiscalReceptor), 5 dígitos.
+    /// Código postal del domicilio fiscal del cliente (DomicilioFiscalReceptor), 5 dígitos. Obligatorio salvo con XEXX010101000, que lleva el del lugar de expedición si lo omite.
     /// </summary>
     [JsonPropertyName("zip")]
-    public required string Zip { get; set; }
+    public string? Zip { get; set; }
 
     /// <summary>
     /// Correo a donde se envía (varios separados por comas). Solo se usa si se pide enviarlo.
@@ -13109,10 +13109,10 @@ public sealed partial class CreateAdvanceParamsCustomerForeign
     public required string Country { get; set; }
 
     /// <summary>
-    /// Número de registro de identidad fiscal en su país (NumRegIdTrib).
+    /// Número de registro de identidad fiscal en su país (NumRegIdTrib). En facturas sin Comercio Exterior puede omitirse.
     /// </summary>
     [JsonPropertyName("tax_id")]
-    public required string TaxId { get; set; }
+    public string? TaxId { get; set; }
 }
 
 /// <summary>
@@ -22193,16 +22193,16 @@ public sealed partial class CreateSalesOrderParamsCustomer
     public required string LegalName { get; set; }
 
     /// <summary>
-    /// Régimen fiscal (RegimenFiscal), clave de c_RegimenFiscal: 601, 612, 626…
+    /// Régimen fiscal (RegimenFiscal), clave de c_RegimenFiscal: 601, 612, 626… Obligatorio salvo con XEXX010101000, que lleva 616 si lo omite.
     /// </summary>
     [JsonPropertyName("tax_system")]
-    public required string TaxSystem { get; set; }
+    public string? TaxSystem { get; set; }
 
     /// <summary>
-    /// Código postal del domicilio fiscal del cliente (DomicilioFiscalReceptor), 5 dígitos.
+    /// Código postal del domicilio fiscal del cliente (DomicilioFiscalReceptor), 5 dígitos. Obligatorio salvo con XEXX010101000, que lleva el del lugar de expedición si lo omite.
     /// </summary>
     [JsonPropertyName("zip")]
-    public required string Zip { get; set; }
+    public string? Zip { get; set; }
 
     /// <summary>
     /// Correo a donde se envía (varios separados por comas). Solo se usa si se pide enviarlo.
@@ -22235,10 +22235,10 @@ public sealed partial class CreateSalesOrderParamsCustomerForeign
     public required string Country { get; set; }
 
     /// <summary>
-    /// Número de registro de identidad fiscal en su país (NumRegIdTrib).
+    /// Número de registro de identidad fiscal en su país (NumRegIdTrib). En facturas sin Comercio Exterior puede omitirse.
     /// </summary>
     [JsonPropertyName("tax_id")]
-    public required string TaxId { get; set; }
+    public string? TaxId { get; set; }
 }
 
 /// <summary>
@@ -23353,6 +23353,18 @@ public sealed partial class CreateTicketParams
     /// </summary>
     [JsonPropertyName("total")]
     public decimal? Total { get; set; }
+
+    /// <summary>
+    /// Moneda de la venta (c_Moneda, ISO 4217, p. ej. MXN o USD). Por omisión MXN.
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string? Currency { get; set; }
+
+    /// <summary>
+    /// Tipo de cambio en pesos (hasta 6 decimales) cuando `currency` no es MXN. Si se omite, Fiscalisto toma el FIX del DOF al timbrar.
+    /// </summary>
+    [JsonPropertyName("exchange_rate")]
+    public decimal? ExchangeRate { get; set; }
 
     /// <summary>
     /// Propina: no va en la factura. El cliente puede escribir el total con ella o sin ella.
@@ -29335,7 +29347,7 @@ public sealed partial class ExternalPayrollReceiptPreviewCustomer
     public string LegalName { get; set; } = default!;
 
     /// <summary>
-    /// Código postal del domicilio fiscal del cliente (DomicilioFiscalReceptor), 5 dígitos.
+    /// Código postal del domicilio fiscal del cliente (DomicilioFiscalReceptor), 5 dígitos. Obligatorio salvo con XEXX010101000, que lleva el del lugar de expedición si lo omite.
     /// </summary>
     [JsonPropertyName("zip")]
     public string Zip { get; set; } = default!;
@@ -38555,16 +38567,16 @@ public sealed partial class InvoiceCreateCustomer
     public required string LegalName { get; set; }
 
     /// <summary>
-    /// Régimen fiscal (RegimenFiscal), clave de c_RegimenFiscal: 601, 612, 626…
+    /// Régimen fiscal (RegimenFiscal), clave de c_RegimenFiscal: 601, 612, 626… Obligatorio salvo con XEXX010101000, que lleva 616 si lo omite.
     /// </summary>
     [JsonPropertyName("tax_system")]
-    public required string TaxSystem { get; set; }
+    public string? TaxSystem { get; set; }
 
     /// <summary>
-    /// Código postal del domicilio fiscal del cliente (DomicilioFiscalReceptor), 5 dígitos.
+    /// Código postal del domicilio fiscal del cliente (DomicilioFiscalReceptor), 5 dígitos. Obligatorio salvo con XEXX010101000, que lleva el del lugar de expedición si lo omite.
     /// </summary>
     [JsonPropertyName("zip")]
-    public required string Zip { get; set; }
+    public string? Zip { get; set; }
 
     /// <summary>
     /// Correo a donde se envía (varios separados por comas). Solo se usa si se pide enviarlo.
@@ -38597,10 +38609,10 @@ public sealed partial class InvoiceCreateCustomerForeign
     public required string Country { get; set; }
 
     /// <summary>
-    /// Número de registro de identidad fiscal en su país (NumRegIdTrib).
+    /// Número de registro de identidad fiscal en su país (NumRegIdTrib). En facturas sin Comercio Exterior puede omitirse.
     /// </summary>
     [JsonPropertyName("tax_id")]
-    public required string TaxId { get; set; }
+    public string? TaxId { get; set; }
 }
 
 /// <summary>
@@ -39715,13 +39727,13 @@ public sealed partial class InvoiceCustomer
     public string? LegalName { get; set; }
 
     /// <summary>
-    /// Régimen fiscal (RegimenFiscal), clave de c_RegimenFiscal: 601, 612, 626…
+    /// Régimen fiscal (RegimenFiscal), clave de c_RegimenFiscal: 601, 612, 626… Obligatorio salvo con XEXX010101000, que lleva 616 si lo omite.
     /// </summary>
     [JsonPropertyName("tax_system")]
     public string? TaxSystem { get; set; }
 
     /// <summary>
-    /// Código postal del domicilio fiscal del cliente (DomicilioFiscalReceptor), 5 dígitos.
+    /// Código postal del domicilio fiscal del cliente (DomicilioFiscalReceptor), 5 dígitos. Obligatorio salvo con XEXX010101000, que lleva el del lugar de expedición si lo omite.
     /// </summary>
     [JsonPropertyName("zip")]
     public string? Zip { get; set; }
@@ -41094,13 +41106,13 @@ public sealed partial class InvoicePreviewCustomer
     public string? LegalName { get; set; }
 
     /// <summary>
-    /// Régimen fiscal (RegimenFiscal), clave de c_RegimenFiscal: 601, 612, 626…
+    /// Régimen fiscal (RegimenFiscal), clave de c_RegimenFiscal: 601, 612, 626… Obligatorio salvo con XEXX010101000, que lleva 616 si lo omite.
     /// </summary>
     [JsonPropertyName("tax_system")]
     public string? TaxSystem { get; set; }
 
     /// <summary>
-    /// Código postal del domicilio fiscal del cliente (DomicilioFiscalReceptor), 5 dígitos.
+    /// Código postal del domicilio fiscal del cliente (DomicilioFiscalReceptor), 5 dígitos. Obligatorio salvo con XEXX010101000, que lleva el del lugar de expedición si lo omite.
     /// </summary>
     [JsonPropertyName("zip")]
     public string? Zip { get; set; }
@@ -41394,16 +41406,16 @@ public sealed partial class InvoiceTicketParams
     public required string LegalName { get; set; }
 
     /// <summary>
-    /// Su régimen fiscal (c_RegimenFiscal, ej. 612).
+    /// Su régimen fiscal (c_RegimenFiscal, ej. 612). Con XEXX010101000 puede omitirse (616).
     /// </summary>
     [JsonPropertyName("tax_system")]
-    public required string TaxSystem { get; set; }
+    public string? TaxSystem { get; set; }
 
     /// <summary>
-    /// Su código postal fiscal. Vacío para uno del extranjero (lleva el del emisor).
+    /// Su código postal fiscal. Vacío u omitido para uno del extranjero (lleva el del emisor).
     /// </summary>
     [JsonPropertyName("zip")]
-    public required string Zip { get; set; }
+    public string? Zip { get; set; }
 
     /// <summary>
     /// Uno o más correos, separados por coma (hasta 5), a los que se manda la factura. En pruebas solo a las personas de su cuenta.
@@ -41412,20 +41424,20 @@ public sealed partial class InvoiceTicketParams
     public string? Email { get; set; }
 
     /// <summary>
-    /// Con XEXX010101000: de dónde es y su tax ID.
+    /// Con XEXX010101000: de dónde es y, opcionalmente, su tax ID.
     /// </summary>
     [JsonPropertyName("foreign")]
     public InvoiceTicketParamsForeign? Foreign { get; set; }
 
     /// <summary>
-    /// Uso del CFDI (c_UsoCFDI, ej. G03).
+    /// Uso del CFDI (c_UsoCFDI, ej. G03). Con XEXX010101000 puede omitirse (S01).
     /// </summary>
     [JsonPropertyName("cfdi_use")]
-    public required string CfdiUse { get; set; }
+    public string? CfdiUse { get; set; }
 }
 
 /// <summary>
-/// Con XEXX010101000: de dónde es y su tax ID.
+/// Con XEXX010101000: de dónde es y, opcionalmente, su tax ID.
 /// </summary>
 public sealed partial class InvoiceTicketParamsForeign
 {
@@ -41436,10 +41448,10 @@ public sealed partial class InvoiceTicketParamsForeign
     public required string Country { get; set; }
 
     /// <summary>
-    /// Su número de registro tributario allá.
+    /// Su número de registro tributario allá (opcional sin Comercio Exterior).
     /// </summary>
     [JsonPropertyName("tax_id")]
-    public required string TaxId { get; set; }
+    public string? TaxId { get; set; }
 }
 
 /// <summary>
@@ -44036,6 +44048,14 @@ public sealed partial class ListInvoicesParams
     /// </summary>
     [JsonPropertyName("customer")]
     public string? Customer { get; set; }
+
+    /// <summary>
+    /// Método de pago (MetodoPago): PUE (en una sola exhibición) o PPD (en parcialidades o diferido).
+    /// <br/>
+    /// Valores: PUE, PPD.
+    /// </summary>
+    [JsonPropertyName("payment_method")]
+    public string? PaymentMethod { get; set; }
 
     /// <summary>
     /// Facturas de ingreso por lo que deben: unpaid, partial, open (unpaid o partial) o paid.
@@ -73294,6 +73314,18 @@ public sealed partial class Ticket
     public decimal Total { get; set; }
 
     /// <summary>
+    /// Moneda de la venta (c_Moneda, ISO 4217): MXN por omisión, o USD, EUR…
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string Currency { get; set; } = default!;
+
+    /// <summary>
+    /// Tipo de cambio registrado para monedas distintas a MXN, o null (en pesos, o cuando se toma el FIX del DOF al timbrar).
+    /// </summary>
+    [JsonPropertyName("exchange_rate")]
+    public decimal? ExchangeRate { get; set; }
+
+    /// <summary>
     /// La propina (no va en la factura).
     /// </summary>
     [JsonPropertyName("tip")]
@@ -79416,16 +79448,16 @@ public sealed partial class UpdateInvoiceParamsCustomer
     public required string LegalName { get; set; }
 
     /// <summary>
-    /// Régimen fiscal (RegimenFiscal), clave de c_RegimenFiscal: 601, 612, 626…
+    /// Régimen fiscal (RegimenFiscal), clave de c_RegimenFiscal: 601, 612, 626… Obligatorio salvo con XEXX010101000, que lleva 616 si lo omite.
     /// </summary>
     [JsonPropertyName("tax_system")]
-    public required string TaxSystem { get; set; }
+    public string? TaxSystem { get; set; }
 
     /// <summary>
-    /// Código postal del domicilio fiscal del cliente (DomicilioFiscalReceptor), 5 dígitos.
+    /// Código postal del domicilio fiscal del cliente (DomicilioFiscalReceptor), 5 dígitos. Obligatorio salvo con XEXX010101000, que lleva el del lugar de expedición si lo omite.
     /// </summary>
     [JsonPropertyName("zip")]
-    public required string Zip { get; set; }
+    public string? Zip { get; set; }
 
     /// <summary>
     /// Correo a donde se envía (varios separados por comas). Solo se usa si se pide enviarlo.
@@ -79458,10 +79490,10 @@ public sealed partial class UpdateInvoiceParamsCustomerForeign
     public required string Country { get; set; }
 
     /// <summary>
-    /// Número de registro de identidad fiscal en su país (NumRegIdTrib).
+    /// Número de registro de identidad fiscal en su país (NumRegIdTrib). En facturas sin Comercio Exterior puede omitirse.
     /// </summary>
     [JsonPropertyName("tax_id")]
-    public required string TaxId { get; set; }
+    public string? TaxId { get; set; }
 }
 
 /// <summary>
@@ -84700,16 +84732,16 @@ public sealed partial class UpdateSalesOrderParamsCustomer
     public required string LegalName { get; set; }
 
     /// <summary>
-    /// Régimen fiscal (RegimenFiscal), clave de c_RegimenFiscal: 601, 612, 626…
+    /// Régimen fiscal (RegimenFiscal), clave de c_RegimenFiscal: 601, 612, 626… Obligatorio salvo con XEXX010101000, que lleva 616 si lo omite.
     /// </summary>
     [JsonPropertyName("tax_system")]
-    public required string TaxSystem { get; set; }
+    public string? TaxSystem { get; set; }
 
     /// <summary>
-    /// Código postal del domicilio fiscal del cliente (DomicilioFiscalReceptor), 5 dígitos.
+    /// Código postal del domicilio fiscal del cliente (DomicilioFiscalReceptor), 5 dígitos. Obligatorio salvo con XEXX010101000, que lleva el del lugar de expedición si lo omite.
     /// </summary>
     [JsonPropertyName("zip")]
-    public required string Zip { get; set; }
+    public string? Zip { get; set; }
 
     /// <summary>
     /// Correo a donde se envía (varios separados por comas). Solo se usa si se pide enviarlo.
@@ -84742,10 +84774,10 @@ public sealed partial class UpdateSalesOrderParamsCustomerForeign
     public required string Country { get; set; }
 
     /// <summary>
-    /// Número de registro de identidad fiscal en su país (NumRegIdTrib).
+    /// Número de registro de identidad fiscal en su país (NumRegIdTrib). En facturas sin Comercio Exterior puede omitirse.
     /// </summary>
     [JsonPropertyName("tax_id")]
-    public required string TaxId { get; set; }
+    public string? TaxId { get; set; }
 }
 
 /// <summary>
