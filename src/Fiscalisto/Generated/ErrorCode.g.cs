@@ -447,7 +447,7 @@ public static class ErrorCode
     /// <summary>La factura recurrente está en pausa: reanúdela con active: true para timbrarla.</summary>
     public const string RecurringPaused = "recurring_paused";
 
-    /// <summary>Ese emisor no presenta la declaración anual de persona moral del régimen general: es persona física, RESICO, no lucrativa o tiene otro régimen de ISR en Impuestos.</summary>
+    /// <summary>Ese emisor no presenta la declaración anual que calcula esa ruta: la de persona moral del régimen general, la de persona moral del RESICO, la de persona moral con fines no lucrativos (603) o la de persona física. El mensaje dice cuál le toca.</summary>
     public const string RegimeNotApplicable = "regime_not_applicable";
 
     /// <summary>Ese recordatorio ya no está pendiente para mandarse por WhatsApp: ya se mandó, le pagaron o cambió la ficha del cliente. Vuelva a leer GET /v1/collection_reminders.</summary>
@@ -530,6 +530,9 @@ public static class ErrorCode
 
     /// <summary>La factura del proveedor no admite eso en su estado (por ejemplo, programar una que no está aprobada, una fecha de pago pasada o marcar pagada una ya pagada), o el SAT la reporta cancelada. El mensaje dice por qué.</summary>
     public const string SupplierInvoiceInvalid = "supplier_invoice_invalid";
+
+    /// <summary>Mandó el revision de lo que revisó, pero el proveedor subió otro archivo (o cambió su respuesta) después. No se aprobó ni rechazó: lea otra vez GET /v1/portal_suppliers/{id}/requirements (o GET /v1/portal_suppliers/{id} para aprobar su alta), revise el nuevo y mande su revision.</summary>
+    public const string SupplierRequirementChanged = "supplier_requirement_changed";
 
     /// <summary>Ya hay una etiqueta con ese nombre (sin importar mayúsculas ni acentos): el mensaje trae su id (tag_…).</summary>
     public const string TagExists = "tag_exists";

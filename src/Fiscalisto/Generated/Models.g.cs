@@ -903,6 +903,12 @@ public sealed partial class AnnualReturn
     public decimal DividendTaxCredited { get; set; }
 
     /// <summary>
+    /// Los estímulos fiscales capturados con tax_incentives: deducciones adicionales (LISR art. 186, Plan México, LIF 2026 art. 20 apartado A fr. VIII), estímulos de la LIF acreditables contra el ISR del ejercicio y créditos del Título VII.
+    /// </summary>
+    [JsonPropertyName("tax_incentives")]
+    public AnnualReturnTaxIncentives TaxIncentives { get; set; } = default!;
+
+    /// <summary>
     /// La utilidad fiscal neta.
     /// </summary>
     [JsonPropertyName("net_tax_profit")]
@@ -961,6 +967,12 @@ public sealed partial class AnnualReturnCaptured
     /// </summary>
     [JsonPropertyName("from_month")]
     public long FromMonth { get; set; }
+
+    /// <summary>
+    /// Los estímulos fiscales capturados para el ejercicio.
+    /// </summary>
+    [JsonPropertyName("tax_incentives")]
+    public AnnualReturnCapturedTaxIncentives TaxIncentives { get; set; } = default!;
 }
 
 /// <summary>
@@ -1041,6 +1053,158 @@ public sealed partial class AnnualReturnCapturedPendingDeductionsItem
     /// </summary>
     [JsonPropertyName("updated_to")]
     public string UpdatedTo { get; set; } = default!;
+}
+
+/// <summary>
+/// Los estímulos fiscales capturados para el ejercicio.
+/// </summary>
+public sealed partial class AnnualReturnCapturedTaxIncentives
+{
+    /// <summary>
+    /// Salarios base de retención (art. 96) pagados a trabajadores con discapacidad del 80% o más o invidentes (LISR art. 186).
+    /// </summary>
+    [JsonPropertyName("disabled_workers_wages")]
+    public decimal DisabledWorkersWages { get; set; }
+
+    /// <summary>
+    /// Salarios base de retención (art. 96) pagados a trabajadores de 65 años o más (LISR art. 186, tercer párrafo).
+    /// </summary>
+    [JsonPropertyName("senior_workers_wages")]
+    public decimal SeniorWorkersWages { get; set; }
+
+    /// <summary>
+    /// Gastos de capacitación capturados para el estímulo de Plan México.
+    /// </summary>
+    [JsonPropertyName("training")]
+    public AnnualReturnCapturedTaxIncentivesTraining? Training { get; set; }
+
+    /// <summary>
+    /// Gastos de innovación capturados para el estímulo de Plan México.
+    /// </summary>
+    [JsonPropertyName("innovation")]
+    public AnnualReturnCapturedTaxIncentivesInnovation? Innovation { get; set; }
+
+    /// <summary>
+    /// Costo de libros, periódicos y revistas adquiridos en 2026 (LIF 2026 art. 20, apartado A, fr. VIII).
+    /// </summary>
+    [JsonPropertyName("books_cost")]
+    public decimal BooksCost { get; set; }
+
+    /// <summary>
+    /// Estímulos de la LIF capturados contra el ISR causado.
+    /// </summary>
+    [JsonPropertyName("lif")]
+    public AnnualReturnCapturedTaxIncentivesLif Lif { get; set; } = default!;
+
+    /// <summary>
+    /// Créditos fiscales del Título VII de la LISR capturados.
+    /// </summary>
+    [JsonPropertyName("credits")]
+    public List<AnnualReturnCapturedTaxIncentivesCreditsItem> Credits { get; set; } = default!;
+
+    /// <summary>
+    /// ISR causado del ejercicio inmediato anterior, tope del 10% para los créditos de los artículos 189, 190 y 203.
+    /// </summary>
+    [JsonPropertyName("prior_year_income_tax")]
+    public decimal? PriorYearIncomeTax { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;AnnualReturnCapturedTaxIncentivesCreditsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class AnnualReturnCapturedTaxIncentivesCreditsItem
+{
+    /// <summary>
+    /// El artículo de la LISR: 189 (cine), 190 (teatro, artes, música, obras literarias), 202 (investigación y desarrollo de tecnología), 203 (deporte de alto rendimiento) o 204 (equipos de alimentación para vehículos eléctricos).
+    /// <br/>
+    /// Valores: 189, 190, 202, 203, 204.
+    /// </summary>
+    [JsonPropertyName("article")]
+    public string Article { get; set; } = default!;
+
+    /// <summary>
+    /// El ejercicio en que se determinó el crédito.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long Year { get; set; }
+
+    /// <summary>
+    /// Lo que queda por aplicar.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;AnnualReturnCapturedTaxIncentivesInnovation&lt;/c&gt;.
+/// </summary>
+public sealed partial class AnnualReturnCapturedTaxIncentivesInnovation
+{
+    /// <summary>
+    /// Lo gastado en el ejercicio.
+    /// </summary>
+    [JsonPropertyName("year_amount")]
+    public decimal YearAmount { get; set; }
+
+    /// <summary>
+    /// Lo gastado en cada uno de los tres ejercicios anteriores, del más antiguo al más reciente.
+    /// </summary>
+    [JsonPropertyName("prior_years")]
+    public List<JsonElement> PriorYears { get; set; } = default!;
+}
+
+/// <summary>
+/// Estímulos de la LIF capturados contra el ISR causado.
+/// </summary>
+public sealed partial class AnnualReturnCapturedTaxIncentivesLif
+{
+    /// <summary>
+    /// Estímulo capturado de diésel en maquinaria (LIF art. 20, apartado A, fr. I y II).
+    /// </summary>
+    [JsonPropertyName("diesel_machinery")]
+    public decimal DieselMachinery { get; set; }
+
+    /// <summary>
+    /// Estímulo capturado de diésel en transporte (LIF art. 20, apartado A, fr. IV).
+    /// </summary>
+    [JsonPropertyName("diesel_transport")]
+    public decimal DieselTransport { get; set; }
+
+    /// <summary>
+    /// Peajes pagados sin IVA capturados (LIF art. 20, apartado A, fr. V).
+    /// </summary>
+    [JsonPropertyName("tolls")]
+    public decimal Tolls { get; set; }
+
+    /// <summary>
+    /// Estímulo capturado de combustibles fósiles que no se queman (LIF art. 20, apartado A, fr. VI).
+    /// </summary>
+    [JsonPropertyName("fossil_fuels")]
+    public decimal FossilFuels { get; set; }
+
+    /// <summary>
+    /// Derecho especial sobre minería pagado capturado (LIF art. 20, apartado A, fr. VII).
+    /// </summary>
+    [JsonPropertyName("mining_duty")]
+    public decimal MiningDuty { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;AnnualReturnCapturedTaxIncentivesTraining&lt;/c&gt;.
+/// </summary>
+public sealed partial class AnnualReturnCapturedTaxIncentivesTraining
+{
+    /// <summary>
+    /// Lo gastado en el ejercicio.
+    /// </summary>
+    [JsonPropertyName("year_amount")]
+    public decimal YearAmount { get; set; }
+
+    /// <summary>
+    /// Lo gastado en cada uno de los tres ejercicios anteriores, del más antiguo al más reciente.
+    /// </summary>
+    [JsonPropertyName("prior_years")]
+    public List<JsonElement> PriorYears { get; set; } = default!;
 }
 
 /// <summary>
@@ -1527,6 +1691,18 @@ public sealed partial class AnnualReturnNextYear
     /// </summary>
     [JsonPropertyName("pending_deductions")]
     public List<AnnualReturnNextYearPendingDeductionsItem> PendingDeductions { get; set; } = default!;
+
+    /// <summary>
+    /// Lo que queda de los créditos del Título VII.
+    /// </summary>
+    [JsonPropertyName("tax_credits")]
+    public List<AnnualReturnNextYearTaxCreditsItem> TaxCredits { get; set; } = default!;
+
+    /// <summary>
+    /// El ISR causado del año, para el tope del 10% de los créditos de los artículos 189, 190 y 203 del año siguiente.
+    /// </summary>
+    [JsonPropertyName("prior_year_income_tax")]
+    public decimal PriorYearIncomeTax { get; set; }
 }
 
 /// <summary>
@@ -1575,6 +1751,32 @@ public sealed partial class AnnualReturnNextYearPendingDeductionsItem
     /// </summary>
     [JsonPropertyName("updated_to")]
     public string UpdatedTo { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;AnnualReturnNextYearTaxCreditsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class AnnualReturnNextYearTaxCreditsItem
+{
+    /// <summary>
+    /// El artículo de la LISR: 189 (cine), 190 (teatro, artes, música, obras literarias), 202 (investigación y desarrollo de tecnología), 203 (deporte de alto rendimiento) o 204 (equipos de alimentación para vehículos eléctricos).
+    /// <br/>
+    /// Valores: 189, 190, 202, 203, 204.
+    /// </summary>
+    [JsonPropertyName("article")]
+    public string Article { get; set; } = default!;
+
+    /// <summary>
+    /// El ejercicio en que se determinó el crédito.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long Year { get; set; }
+
+    /// <summary>
+    /// Lo que queda por aplicar.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
 }
 
 /// <summary>
@@ -1927,6 +2129,294 @@ public sealed partial class AnnualReturnTaxAccountsYearEnd
     /// </summary>
     [JsonPropertyName("cuca_updated_to")]
     public string CucaUpdatedTo { get; set; } = default!;
+}
+
+/// <summary>
+/// Los estímulos fiscales capturados con tax_incentives: deducciones adicionales (LISR art. 186, Plan México, LIF 2026 art. 20 apartado A fr. VIII), estímulos de la LIF acreditables contra el ISR del ejercicio y créditos del Título VII.
+/// </summary>
+public sealed partial class AnnualReturnTaxIncentives
+{
+    /// <summary>
+    /// Deducciones adicionales aplicadas antes de la PTU.
+    /// </summary>
+    [JsonPropertyName("additional_deductions")]
+    public AnnualReturnTaxIncentivesAdditionalDeductions AdditionalDeductions { get; set; } = default!;
+
+    /// <summary>
+    /// Estímulos de la LIF (art. 20, apartado A) acreditados contra el ISR causado del ejercicio.
+    /// </summary>
+    [JsonPropertyName("lif_credits")]
+    public AnnualReturnTaxIncentivesLifCredits LifCredits { get; set; } = default!;
+
+    /// <summary>
+    /// Créditos fiscales del Título VII de la LISR acreditados contra el ISR del ejercicio.
+    /// </summary>
+    [JsonPropertyName("tax_credits")]
+    public AnnualReturnTaxIncentivesTaxCredits TaxCredits { get; set; } = default!;
+
+    /// <summary>
+    /// El requisito y el fundamento de cada estímulo capturado, y lo que no se aplicó.
+    /// </summary>
+    [JsonPropertyName("notices")]
+    public List<string> Notices { get; set; } = default!;
+}
+
+/// <summary>
+/// Deducciones adicionales aplicadas antes de la PTU.
+/// </summary>
+public sealed partial class AnnualReturnTaxIncentivesAdditionalDeductions
+{
+    /// <summary>
+    /// Hasta cuánto se aplican: los ingresos acumulables menos las deducciones autorizadas (0 si no hay utilidad).
+    /// </summary>
+    [JsonPropertyName("cap")]
+    public decimal Cap { get; set; }
+
+    /// <summary>
+    /// Total en la moneda del comprobante (Total).
+    /// </summary>
+    [JsonPropertyName("total")]
+    public decimal Total { get; set; }
+
+    /// <summary>
+    /// Lo restado de la utilidad antes de la PTU.
+    /// </summary>
+    [JsonPropertyName("applied")]
+    public decimal Applied { get; set; }
+
+    /// <summary>
+    /// Lo que no cupo; no pasa a otros ejercicios.
+    /// </summary>
+    [JsonPropertyName("not_applied")]
+    public decimal NotApplied { get; set; }
+
+    /// <summary>
+    /// Cada deducción adicional capturada.
+    /// </summary>
+    [JsonPropertyName("rows")]
+    public List<AnnualReturnTaxIncentivesAdditionalDeductionsRowsItem> Rows { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;AnnualReturnTaxIncentivesAdditionalDeductionsRowsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class AnnualReturnTaxIncentivesAdditionalDeductionsRowsItem
+{
+    /// <summary>
+    /// El archivo .key en base64 (puede traer el prefijo data:).
+    /// <br/>
+    /// Valores: disabled_workers, senior_workers, training, innovation, books.
+    /// </summary>
+    [JsonPropertyName("key")]
+    public string Key { get; set; } = default!;
+
+    /// <summary>
+    /// Concepto del pago (ConceptoPago), c_TipoContribuyenteSujetoRetencion.
+    /// </summary>
+    [JsonPropertyName("concept")]
+    public string Concept { get; set; } = default!;
+
+    /// <summary>
+    /// Base del impuesto retenido (BaseRet).
+    /// </summary>
+    [JsonPropertyName("base")]
+    public decimal Base { get; set; }
+
+    /// <summary>
+    /// Tasa en por ciento (TasadeTraslado o TasadeRetencion).
+    /// </summary>
+    [JsonPropertyName("rate")]
+    public decimal Rate { get; set; }
+
+    /// <summary>
+    /// Importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// Lo aplicado de esta deducción adicional en el año.
+    /// </summary>
+    [JsonPropertyName("applied")]
+    public decimal Applied { get; set; }
+
+    /// <summary>
+    /// false si el estímulo no aplica en el ejercicio.
+    /// </summary>
+    [JsonPropertyName("in_force")]
+    public bool InForce { get; set; }
+
+    /// <summary>
+    /// El fundamento legal de la deducción adicional.
+    /// </summary>
+    [JsonPropertyName("legal_basis")]
+    public string LegalBasis { get; set; } = default!;
+
+    /// <summary>
+    /// El campo del formulario del SAT.
+    /// </summary>
+    [JsonPropertyName("sat_field")]
+    public string SatField { get; set; } = default!;
+}
+
+/// <summary>
+/// Estímulos de la LIF (art. 20, apartado A) acreditados contra el ISR causado del ejercicio.
+/// </summary>
+public sealed partial class AnnualReturnTaxIncentivesLifCredits
+{
+    /// <summary>
+    /// Lo acreditado contra el ISR del ejercicio.
+    /// </summary>
+    [JsonPropertyName("applied")]
+    public decimal Applied { get; set; }
+
+    /// <summary>
+    /// Lo que no alcanzó y se pierde.
+    /// </summary>
+    [JsonPropertyName("lost")]
+    public decimal Lost { get; set; }
+
+    /// <summary>
+    /// Cada estímulo de la LIF capturado.
+    /// </summary>
+    [JsonPropertyName("rows")]
+    public List<AnnualReturnTaxIncentivesLifCreditsRowsItem> Rows { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;AnnualReturnTaxIncentivesLifCreditsRowsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class AnnualReturnTaxIncentivesLifCreditsRowsItem
+{
+    /// <summary>
+    /// El archivo .key en base64 (puede traer el prefijo data:).
+    /// <br/>
+    /// Valores: diesel_machinery, diesel_transport, tolls, fossil_fuels, mining_duty.
+    /// </summary>
+    [JsonPropertyName("key")]
+    public string Key { get; set; } = default!;
+
+    /// <summary>
+    /// Concepto del pago (ConceptoPago), c_TipoContribuyenteSujetoRetencion.
+    /// </summary>
+    [JsonPropertyName("concept")]
+    public string Concept { get; set; } = default!;
+
+    /// <summary>
+    /// Base del impuesto retenido (BaseRet).
+    /// </summary>
+    [JsonPropertyName("base")]
+    public decimal Base { get; set; }
+
+    /// <summary>
+    /// Importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// Lo acreditado contra el ISR causado del año.
+    /// </summary>
+    [JsonPropertyName("applied")]
+    public decimal Applied { get; set; }
+
+    /// <summary>
+    /// Lo que no alcanzó contra el ISR causado y se pierde.
+    /// </summary>
+    [JsonPropertyName("lost")]
+    public decimal Lost { get; set; }
+
+    /// <summary>
+    /// El fundamento legal del estímulo.
+    /// </summary>
+    [JsonPropertyName("legal_basis")]
+    public string LegalBasis { get; set; } = default!;
+
+    /// <summary>
+    /// El campo del formulario del SAT.
+    /// </summary>
+    [JsonPropertyName("sat_field")]
+    public string SatField { get; set; } = default!;
+}
+
+/// <summary>
+/// Créditos fiscales del Título VII de la LISR acreditados contra el ISR del ejercicio.
+/// </summary>
+public sealed partial class AnnualReturnTaxIncentivesTaxCredits
+{
+    /// <summary>
+    /// Lo acreditado contra el ISR del ejercicio.
+    /// </summary>
+    [JsonPropertyName("applied")]
+    public decimal Applied { get; set; }
+
+    /// <summary>
+    /// Cada crédito fiscal del Título VII capturado.
+    /// </summary>
+    [JsonPropertyName("rows")]
+    public List<AnnualReturnTaxIncentivesTaxCreditsRowsItem> Rows { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;AnnualReturnTaxIncentivesTaxCreditsRowsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class AnnualReturnTaxIncentivesTaxCreditsRowsItem
+{
+    /// <summary>
+    /// El artículo de la LISR: 189 (cine), 190 (teatro, artes, música, obras literarias), 202 (investigación y desarrollo de tecnología), 203 (deporte de alto rendimiento) o 204 (equipos de alimentación para vehículos eléctricos).
+    /// <br/>
+    /// Valores: 189, 190, 202, 203, 204.
+    /// </summary>
+    [JsonPropertyName("article")]
+    public string Article { get; set; } = default!;
+
+    /// <summary>
+    /// Año (Ejercicio).
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long Year { get; set; }
+
+    /// <summary>
+    /// Importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// Lo acreditado de este crédito en el ejercicio.
+    /// </summary>
+    [JsonPropertyName("applied")]
+    public decimal Applied { get; set; }
+
+    /// <summary>
+    /// Lo que pasa al año siguiente.
+    /// </summary>
+    [JsonPropertyName("remaining")]
+    public decimal Remaining { get; set; }
+
+    /// <summary>
+    /// El último ejercicio en que se puede aplicar.
+    /// </summary>
+    [JsonPropertyName("last_year")]
+    public long LastYear { get; set; }
+
+    /// <summary>
+    /// true si ya pasaron los diez ejercicios siguientes al de su otorgamiento.
+    /// </summary>
+    [JsonPropertyName("expired")]
+    public bool Expired { get; set; }
+
+    /// <summary>
+    /// El fundamento legal del crédito fiscal.
+    /// </summary>
+    [JsonPropertyName("legal_basis")]
+    public string LegalBasis { get; set; } = default!;
+
+    /// <summary>
+    /// El campo del formulario del SAT.
+    /// </summary>
+    [JsonPropertyName("sat_field")]
+    public string SatField { get; set; } = default!;
 }
 
 /// <summary>
@@ -2785,6 +3275,12 @@ public sealed partial class ApprovePortalSupplierRequirementParams
     /// </summary>
     [JsonPropertyName("note")]
     public string? Note { get; set; }
+
+    /// <summary>
+    /// El revision de lo que revisó (de GET /v1/portal_suppliers/{id}/requirements): si el proveedor subió otro archivo después, no se decide y contesta 409 supplier_requirement_changed. Sin él, se decide lo que haya.
+    /// </summary>
+    [JsonPropertyName("revision")]
+    public string? Revision { get; set; }
 }
 
 /// <summary>
@@ -14331,7 +14827,7 @@ public sealed partial class CreateDirectPurchaseParamsLinesItem
     public required decimal Quantity { get; set; }
 
     /// <summary>
-    /// Precio por unidad antes de impuestos, en la moneda de la orden.
+    /// Precio por unidad antes de impuestos, en la moneda de la orden. Sin el permiso inventario:costos (de la llave o de la persona) no se toma: cuenta el precio que la línea ya tenía, o el del catálogo del proveedor, y lo mismo con su IVA, IEPS y descuento.
     /// </summary>
     [JsonPropertyName("unit_price")]
     public required decimal UnitPrice { get; set; }
@@ -18423,7 +18919,7 @@ public sealed partial class CreatePurchaseOrderParams
     public string? Currency { get; set; }
 
     /// <summary>
-    /// Pesos por unidad de la moneda. Por omisión, el del día.
+    /// Pesos por unidad de la moneda. Por omisión, el del día. Sin el permiso inventario:costos no se toma: cuenta el que la orden ya tenía o el oficial del día.
     /// </summary>
     [JsonPropertyName("exchange_rate")]
     public decimal? ExchangeRate { get; set; }
@@ -18483,7 +18979,7 @@ public sealed partial class CreatePurchaseOrderParamsLinesItem
     public required decimal Quantity { get; set; }
 
     /// <summary>
-    /// Precio por unidad antes de impuestos, en la moneda de la orden.
+    /// Precio por unidad antes de impuestos, en la moneda de la orden. Sin el permiso inventario:costos (de la llave o de la persona) no se toma: cuenta el precio que la línea ya tenía, o el del catálogo del proveedor, y lo mismo con su IVA, IEPS y descuento.
     /// </summary>
     [JsonPropertyName("unit_price")]
     public required decimal UnitPrice { get; set; }
@@ -25331,6 +25827,12 @@ public sealed partial class DecidePortalSupplierParams
     /// </summary>
     [JsonPropertyName("note")]
     public string? Note { get; set; }
+
+    /// <summary>
+    /// Con approve: el documents.revision del proveedor que revisó. Aprobar el alta aprueba los documentos que esperan revisión: si el proveedor subió otro archivo (o cambió una respuesta) después, no se aprueba y contesta 409 supplier_requirement_changed. Sin él, se aprueba lo que haya.
+    /// </summary>
+    [JsonPropertyName("revision")]
+    public string? Revision { get; set; }
 }
 
 /// <summary>
@@ -32150,6 +32652,18 @@ public sealed partial class GetIepsCustomersParams
 }
 
 /// <summary>
+/// Los campos de «Calcular la declaración anual de una persona física».
+/// </summary>
+public sealed partial class GetIndividualAnnualReturnParams
+{
+    /// <summary>
+    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Calcular el ajuste anual por inflación».
 /// </summary>
 public sealed partial class GetInflationAdjustmentParams
@@ -32275,6 +32789,24 @@ public sealed partial class GetInvoiceXmlParams
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Calcular la declaración anual de una persona moral con fines no lucrativos».
+/// </summary>
+public sealed partial class GetNonprofitAnnualReturnParams
+{
+    /// <summary>
+    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// El último mes, de 1 a 12, para estimar el año en curso. Por omisión 12 en un año pasado y el mes actual en el año en curso.
+    /// </summary>
+    [JsonPropertyName("through_month")]
+    public long? ThroughMonth { get; set; }
 }
 
 /// <summary>
@@ -32511,6 +33043,24 @@ public sealed partial class GetRepseReturnParams
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Calcular la declaración anual de una persona moral del RESICO».
+/// </summary>
+public sealed partial class GetResicoAnnualReturnParams
+{
+    /// <summary>
+    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// El último mes, de 1 a 12, para estimar el año en curso. Por omisión 12 en un año pasado y el mes actual en el año en curso.
+    /// </summary>
+    [JsonPropertyName("through_month")]
+    public long? ThroughMonth { get; set; }
 }
 
 /// <summary>
@@ -34843,6 +35393,1742 @@ public sealed partial class IncomeUpTo4m
     /// </summary>
     [JsonPropertyName("up_to_4m")]
     public bool? UpTo4m { get; set; }
+}
+
+/// <summary>
+/// El borrador de la declaración anual de una persona física, con de dónde sale cada cifra.
+/// </summary>
+public sealed partial class IndividualAnnualReturn
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// El ejercicio.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long Year { get; set; }
+
+    /// <summary>
+    /// El régimen de ISR de sus pagos provisionales en Impuestos.
+    /// <br/>
+    /// Valores: business_activity, rental, resico.
+    /// </summary>
+    [JsonPropertyName("regime")]
+    public string? Regime { get; set; }
+
+    /// <summary>
+    /// Los regímenes de su constancia de situación fiscal.
+    /// </summary>
+    [JsonPropertyName("tax_systems")]
+    public List<string> TaxSystems { get; set; } = default!;
+
+    /// <summary>
+    /// true si está obligado a presentarla (artículo 98, fracción III, y 150).
+    /// </summary>
+    [JsonPropertyName("must_file")]
+    public bool MustFile { get; set; }
+
+    /// <summary>
+    /// Por qué está obligado.
+    /// </summary>
+    [JsonPropertyName("filing_reasons")]
+    public List<string> FilingReasons { get; set; } = default!;
+
+    /// <summary>
+    /// true si la regla 3.17.11 de la RMF lo releva: un patrón, intereses de hasta 20,000 y sin ISR a cargo.
+    /// </summary>
+    [JsonPropertyName("relieved_from_filing")]
+    public bool RelievedFromFiling { get; set; }
+
+    /// <summary>
+    /// Los capítulos de ingresos.
+    /// </summary>
+    [JsonPropertyName("chapters")]
+    public List<IndividualAnnualReturnChaptersItem> Chapters { get; set; } = default!;
+
+    /// <summary>
+    /// Todos los ingresos, exentos incluidos: la base del tope de 15% del artículo 151.
+    /// </summary>
+    [JsonPropertyName("total_income")]
+    public decimal TotalIncome { get; set; }
+
+    /// <summary>
+    /// Los ingresos acumulables, después de restar las pérdidas por intereses y por enajenación y las deducciones de arrendamiento mayores a sus ingresos (artículo 195 del Reglamento).
+    /// </summary>
+    [JsonPropertyName("taxable_income")]
+    public decimal TaxableIncome { get; set; }
+
+    /// <summary>
+    /// La base gravable después de deducciones personales.
+    /// </summary>
+    [JsonPropertyName("tax_base")]
+    public decimal TaxBase { get; set; }
+
+    /// <summary>
+    /// Las deducciones personales del artículo 151.
+    /// </summary>
+    [JsonPropertyName("personal_deductions")]
+    public IndividualAnnualReturnPersonalDeductions PersonalDeductions { get; set; } = default!;
+
+    /// <summary>
+    /// La tarifa del artículo 152 sobre la base.
+    /// </summary>
+    [JsonPropertyName("tariff_tax")]
+    public decimal TariffTax { get; set; }
+
+    /// <summary>
+    /// ISR de la parte no acumulable de una venta (art. 120).
+    /// </summary>
+    [JsonPropertyName("non_cumulative_tax")]
+    public decimal NonCumulativeTax { get; set; }
+
+    /// <summary>
+    /// ISR de la separación no acumulable (art. 95).
+    /// </summary>
+    [JsonPropertyName("separation_tax")]
+    public decimal SeparationTax { get; set; }
+
+    /// <summary>
+    /// ISR del retiro anticipado de un PPR (art. 142).
+    /// </summary>
+    [JsonPropertyName("retirement_withdrawal_tax")]
+    public decimal RetirementWithdrawalTax { get; set; }
+
+    /// <summary>
+    /// El crédito de la región fronteriza.
+    /// </summary>
+    [JsonPropertyName("border_credit")]
+    public decimal BorderCredit { get; set; }
+
+    /// <summary>
+    /// El ISR del ejercicio.
+    /// </summary>
+    [JsonPropertyName("tax")]
+    public decimal Tax { get; set; }
+
+    /// <summary>
+    /// Lo que se acredita contra el ISR del ejercicio.
+    /// </summary>
+    [JsonPropertyName("credits")]
+    public IndividualAnnualReturnCredits Credits { get; set; } = default!;
+
+    /// <summary>
+    /// El ISR a cargo del artículo 152. El ISR definitivo de stock_exchange.tax y transport_facility.balance_due se paga aparte en la misma declaración.
+    /// </summary>
+    [JsonPropertyName("balance_due")]
+    public decimal BalanceDue { get; set; }
+
+    /// <summary>
+    /// A favor: solo hasta el ISR pagado o retenido (artículo 152).
+    /// </summary>
+    [JsonPropertyName("balance_in_favor")]
+    public decimal BalanceInFavor { get; set; }
+
+    /// <summary>
+    /// Las parcialidades de la regla 3.17.3 de la RMF, si las pidió.
+    /// </summary>
+    [JsonPropertyName("installments")]
+    public IndividualAnnualReturnInstallments? Installments { get; set; }
+
+    /// <summary>
+    /// Acciones vendidas en bolsa o mercado reconocido (art. 129), si las capturó o hay constancia.
+    /// </summary>
+    [JsonPropertyName("stock_exchange")]
+    public IndividualAnnualReturnStockExchange? StockExchange { get; set; }
+
+    /// <summary>
+    /// Facilidad administrativa de autotransporte terrestre (RFA 2026 reglas 2.2, 3.3 y 4.2): deducción de hasta 8% sin comprobante e ISR definitivo del 16%.
+    /// </summary>
+    [JsonPropertyName("transport_facility")]
+    public IndividualAnnualReturnTransportFacility? TransportFacility { get; set; }
+
+    /// <summary>
+    /// El cálculo anual del artículo 113-F (annual_required dice si es obligatoria).
+    /// </summary>
+    [JsonPropertyName("resico")]
+    public IndividualAnnualReturnResico? Resico { get; set; }
+
+    /// <summary>
+    /// La determinación del impuesto, como el formulario del SAT.
+    /// </summary>
+    [JsonPropertyName("summary")]
+    public List<IndividualAnnualReturnSummaryItem> Summary { get; set; } = default!;
+
+    /// <summary>
+    /// Avisos que no impidieron timbrar (por ejemplo, el XML se guardará después).
+    /// </summary>
+    [JsonPropertyName("warnings")]
+    public List<IndividualAnnualReturnWarningsItem> Warnings { get; set; } = default!;
+
+    /// <summary>
+    /// Contra la precarga del SAT.
+    /// </summary>
+    [JsonPropertyName("sat_prefill")]
+    public List<IndividualAnnualReturnSatPrefillItem> SatPrefill { get; set; } = default!;
+
+    /// <summary>
+    /// &lt;c&gt;computed&lt;/c&gt;.
+    /// </summary>
+    [JsonPropertyName("computed")]
+    public IndividualAnnualReturnCapture Computed { get; set; } = default!;
+
+    /// <summary>
+    /// &lt;c&gt;captured&lt;/c&gt;.
+    /// </summary>
+    [JsonPropertyName("captured")]
+    public IndividualAnnualReturnCapture Captured { get; set; } = default!;
+}
+
+/// <summary>
+/// Las cifras de la declaración anual de una persona física, por capítulo: lo que calculó Fiscalisto o lo capturado con POST.
+/// </summary>
+public sealed partial class IndividualAnnualReturnCapture
+{
+    /// <summary>
+    /// Sueldos y salarios (capítulo I).
+    /// </summary>
+    [JsonPropertyName("salaries")]
+    public IndividualAnnualReturnCaptureSalaries? Salaries { get; set; }
+
+    /// <summary>
+    /// Actividad empresarial y profesional (capítulo II, sección I).
+    /// </summary>
+    [JsonPropertyName("business_activity")]
+    public IndividualAnnualReturnCaptureBusinessActivity? BusinessActivity { get; set; }
+
+    /// <summary>
+    /// Arrendamiento (capítulo III).
+    /// </summary>
+    [JsonPropertyName("rental")]
+    public IndividualAnnualReturnCaptureRental? Rental { get; set; }
+
+    /// <summary>
+    /// Plataformas tecnológicas (capítulo II, sección III).
+    /// </summary>
+    [JsonPropertyName("platforms")]
+    public IndividualAnnualReturnCapturePlatforms? Platforms { get; set; }
+
+    /// <summary>
+    /// Intereses (capítulo VI).
+    /// </summary>
+    [JsonPropertyName("interest")]
+    public IndividualAnnualReturnCaptureInterest? Interest { get; set; }
+
+    /// <summary>
+    /// Dividendos (capítulo VIII).
+    /// </summary>
+    [JsonPropertyName("dividends")]
+    public IndividualAnnualReturnCaptureDividends? Dividends { get; set; }
+
+    /// <summary>
+    /// Pérdidas por venta de inmuebles o acciones de los tres años anteriores por aplicar (art. 122).
+    /// </summary>
+    [JsonPropertyName("prior_asset_sale_losses")]
+    public IndividualAnnualReturnCapturePriorAssetSaleLosses? PriorAssetSaleLosses { get; set; }
+
+    /// <summary>
+    /// Acciones vendidas en bolsa o mercado reconocido (art. 129): 10% definitivo que se declara con la anual.
+    /// </summary>
+    [JsonPropertyName("stock_exchange")]
+    public IndividualAnnualReturnCaptureStockExchange? StockExchange { get; set; }
+
+    /// <summary>
+    /// Régimen simplificado de confianza (capítulo II, sección IV).
+    /// </summary>
+    [JsonPropertyName("resico")]
+    public IndividualAnnualReturnCaptureResico? Resico { get; set; }
+
+    /// <summary>
+    /// Deducciones personales (artículo 151).
+    /// </summary>
+    [JsonPropertyName("personal_deductions")]
+    public IndividualAnnualReturnCapturePersonalDeductions? PersonalDeductions { get; set; }
+
+    /// <summary>
+    /// Adquisición de bienes (capítulo V, artículos 130 a 132): donaciones no exentas, tesoros, prescripción, diferencia de avalúo mayor al 10% o mejoras a beneficio del propietario.
+    /// </summary>
+    [JsonPropertyName("asset_acquisition")]
+    public IndividualAnnualReturnCaptureAssetAcquisition? AssetAcquisition { get; set; }
+
+    /// <summary>
+    /// Demás ingresos (capítulo IX, artículos 141 a 146).
+    /// </summary>
+    [JsonPropertyName("other_income")]
+    public IndividualAnnualReturnCaptureOtherIncome? OtherIncome { get; set; }
+
+    /// <summary>
+    /// Ventas de bienes: inmuebles, acciones fuera de bolsa (capítulo IV).
+    /// </summary>
+    [JsonPropertyName("asset_sales")]
+    public List<IndividualAnnualReturnCaptureAssetSalesItem>? AssetSales { get; set; }
+
+    /// <summary>
+    /// Ingresos del extranjero por país: el ISR pagado allá se acredita hasta el impuesto mexicano sobre ese ingreso (artículo 5).
+    /// </summary>
+    [JsonPropertyName("foreign_income")]
+    public List<IndividualAnnualReturnCaptureForeignIncomeItem>? ForeignIncome { get; set; }
+
+    /// <summary>
+    /// Ingresos acumulables del año anterior, antes de deducciones personales, para el tope de donativos (7%; 4% a gobierno; artículo 151, fracción III). Sin él se toma el borrador del año anterior y, si no tiene ingresos, los donativos no se deducen.
+    /// </summary>
+    [JsonPropertyName("prior_year_taxable_income")]
+    public decimal? PriorYearTaxableIncome { get; set; }
+
+    /// <summary>
+    /// Obsoleto: ISR pagado en el extranjero sin su ingreso; no se acredita. Use foreign_income.
+    /// </summary>
+    [JsonPropertyName("foreign_tax_paid")]
+    public decimal? ForeignTaxPaid { get; set; }
+
+    /// <summary>
+    /// ISR extranjero de los diez años anteriores, dentro de su límite, aún sin acreditar, actualizado (art. 5).
+    /// </summary>
+    [JsonPropertyName("prior_foreign_tax_pending")]
+    public decimal? PriorForeignTaxPending { get; set; }
+
+    /// <summary>
+    /// Préstamos, donativos y premios recibidos en el año; si pasan de $600,000 se informan en la anual (artículo 90).
+    /// </summary>
+    [JsonPropertyName("loans_gifts_prizes")]
+    public decimal? LoansGiftsPrizes { get; set; }
+
+    /// <summary>
+    /// Otros ingresos exentos (cuentan en el tope de 15%).
+    /// </summary>
+    [JsonPropertyName("other_exempt_income")]
+    public decimal? OtherExemptIncome { get; set; }
+
+    /// <summary>
+    /// Ingresos con pago definitivo.
+    /// </summary>
+    [JsonPropertyName("other_final_tax_income")]
+    public decimal? OtherFinalTaxIncome { get; set; }
+
+    /// <summary>
+    /// Pagar el ISR a cargo en parcialidades (regla 3.17.3 de la RMF), de 2 a 6.
+    /// </summary>
+    [JsonPropertyName("installments")]
+    public long? Installments { get; set; }
+}
+
+/// <summary>
+/// Adquisición de bienes (capítulo V, artículos 130 a 132): donaciones no exentas, tesoros, prescripción, diferencia de avalúo mayor al 10% o mejoras a beneficio del propietario.
+/// </summary>
+public sealed partial class IndividualAnnualReturnCaptureAssetAcquisition
+{
+    /// <summary>
+    /// Ingreso gravado por adquisición de bienes (artículo 130). En donaciones, solo la parte no exenta del artículo 93 fracción XXIII: el excedente sobre 3 UMA anuales de las que no vienen del cónyuge ni de ascendientes o descendientes en línea recta, o las de descendientes cuyos bienes se vendieron o donaron a otro descendiente.
+    /// </summary>
+    [JsonPropertyName("income")]
+    public decimal? Income { get; set; }
+
+    /// <summary>
+    /// Deducciones anuales del artículo 131 (contribuciones salvo ISR, gastos notariales, gastos de juicio, avalúo y comisiones).
+    /// </summary>
+    [JsonPropertyName("deductions")]
+    public decimal? Deductions { get; set; }
+
+    /// <summary>
+    /// Pago provisional del 20% enterado directamente dentro de los 15 días (artículo 132, primer párrafo).
+    /// </summary>
+    [JsonPropertyName("provisional_payments")]
+    public decimal? ProvisionalPayments { get; set; }
+
+    /// <summary>
+    /// ISR del 20% retenido y enterado por notario o fedatario público (artículo 132, segundo párrafo).
+    /// </summary>
+    [JsonPropertyName("withheld")]
+    public decimal? Withheld { get; set; }
+
+    /// <summary>
+    /// Tipo de adquisición conforme al artículo 130 (opcional, para avisos específicos).
+    /// <br/>
+    /// Valores: donation, treasure, prescription, appraisal_difference, lease_improvements.
+    /// </summary>
+    [JsonPropertyName("kind")]
+    public string? Kind { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;IndividualAnnualReturnCaptureAssetSalesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class IndividualAnnualReturnCaptureAssetSalesItem
+{
+    /// <summary>
+    /// Descripción.
+    /// </summary>
+    [JsonPropertyName("description")]
+    public string Description { get; set; } = default!;
+
+    /// <summary>
+    /// real_estate (inmueble), shares (acciones, partes sociales o certificados de aportación patrimonial) u other. Una pérdida solo se resta si es real_estate o shares (artículo 122); sin asset_type no se toma.
+    /// <br/>
+    /// Valores: real_estate, shares, other.
+    /// </summary>
+    [JsonPropertyName("asset_type")]
+    public string? AssetType { get; set; }
+
+    /// <summary>
+    /// El ingreso por la venta.
+    /// </summary>
+    [JsonPropertyName("sale_price")]
+    public decimal SalePrice { get; set; }
+
+    /// <summary>
+    /// Precio menos las deducciones del artículo 121 (costo actualizado, mejoras, gastos notariales, impuestos y derechos, avalúo y comisiones); negativo si fue pérdida (artículo 122, solo inmuebles o acciones).
+    /// </summary>
+    [JsonPropertyName("gain")]
+    public decimal Gain { get; set; }
+
+    /// <summary>
+    /// Años completos que tuvo el bien, para el artículo 120.
+    /// </summary>
+    [JsonPropertyName("years_held")]
+    public long YearsHeld { get; set; }
+
+    /// <summary>
+    /// El pago provisional que hizo el notario (artículo 126), con el 5% que enteró a la entidad federativa (artículo 127): ese 5% se acredita contra él.
+    /// </summary>
+    [JsonPropertyName("provisional_payment")]
+    public decimal ProvisionalPayment { get; set; }
+
+    /// <summary>
+    /// Tasa promedio de los últimos cinco ejercicios, incluido el de la venta, en decimal (0.2135 = 21.35%) (artículo 120, fracción III, inciso b).
+    /// </summary>
+    [JsonPropertyName("average_rate")]
+    public decimal? AverageRate { get; set; }
+
+    /// <summary>
+    /// Enajenación en parcialidades (artículo 120, último párrafo; artículo 203 del Reglamento). El ISR de la parte no acumulable solo se difiere con term_months mayor a 18 y tax_interest_guaranteed.
+    /// </summary>
+    [JsonPropertyName("installment_sale")]
+    public bool? InstallmentSale { get; set; }
+
+    /// <summary>
+    /// Monto efectivamente cobrado en este año de la venta a plazos (proporciona el ISR no acumulable a enterar en el año).
+    /// </summary>
+    [JsonPropertyName("collected_in_year")]
+    public decimal? CollectedInYear { get; set; }
+
+    /// <summary>
+    /// Año en que ocurrió la venta a plazos; si es anterior a este ejercicio, solo se entera la parte proporcional del ISR no acumulable diferido.
+    /// </summary>
+    [JsonPropertyName("sale_year")]
+    public long? SaleYear { get; set; }
+
+    /// <summary>
+    /// Para parcialidades cobradas de una venta de años anteriores: el ISR no acumulable total determinado en el año de la venta.
+    /// </summary>
+    [JsonPropertyName("total_non_accumulable_tax")]
+    public decimal? TotalNonAccumulableTax { get; set; }
+
+    /// <summary>
+    /// Garantizó el interés fiscal y renovó la garantía anual conforme al artículo 203, fracción IV, del Reglamento.
+    /// </summary>
+    [JsonPropertyName("tax_interest_guaranteed")]
+    public bool? TaxInterestGuaranteed { get; set; }
+
+    /// <summary>
+    /// Plazo pactado para cobrar el precio, en meses. El ISR de la parte no acumulable solo se difiere a los años de cobro si el plazo es mayor a 18 meses y se garantizó el interés fiscal; si no, se paga completo en el año de la venta (artículo 120, último párrafo).
+    /// </summary>
+    [JsonPropertyName("term_months")]
+    public long? TermMonths { get; set; }
+}
+
+/// <summary>
+/// Actividad empresarial y profesional (capítulo II, sección I).
+/// </summary>
+public sealed partial class IndividualAnnualReturnCaptureBusinessActivity
+{
+    /// <summary>
+    /// Ingresos cobrados.
+    /// </summary>
+    [JsonPropertyName("income")]
+    public decimal? Income { get; set; }
+
+    /// <summary>
+    /// Deducciones pagadas e inversiones.
+    /// </summary>
+    [JsonPropertyName("deductions")]
+    public decimal? Deductions { get; set; }
+
+    /// <summary>
+    /// PTU pagada en el año.
+    /// </summary>
+    [JsonPropertyName("profit_sharing_paid")]
+    public decimal? ProfitSharingPaid { get; set; }
+
+    /// <summary>
+    /// Pérdidas de ejercicios anteriores por amortizar.
+    /// </summary>
+    [JsonPropertyName("prior_losses")]
+    public decimal? PriorLosses { get; set; }
+
+    /// <summary>
+    /// Pagos provisionales hechos.
+    /// </summary>
+    [JsonPropertyName("provisional_payments")]
+    public decimal? ProvisionalPayments { get; set; }
+
+    /// <summary>
+    /// ISR que le retuvieron.
+    /// </summary>
+    [JsonPropertyName("withheld")]
+    public decimal? Withheld { get; set; }
+
+    /// <summary>
+    /// Parte no deducible de las prestaciones exentas (artículo 28, fracción XXX).
+    /// </summary>
+    [JsonPropertyName("nondeductible_exempt_benefits")]
+    public decimal? NondeductibleExemptBenefits { get; set; }
+
+    /// <summary>
+    /// Porcentaje de los ingresos en la región fronteriza.
+    /// </summary>
+    [JsonPropertyName("border_region_percent")]
+    public decimal? BorderRegionPercent { get; set; }
+
+    /// <summary>
+    /// Región fronteriza norte o sur; sin ella se toma del código postal fiscal.
+    /// <br/>
+    /// Valores: norte, sur.
+    /// </summary>
+    [JsonPropertyName("border_region")]
+    public string? BorderRegion { get; set; }
+
+    /// <summary>
+    /// Gastos sin documentación con requisitos fiscales (excluyendo combustibles) para dedicados exclusivamente al autotransporte terrestre: deducible hasta 8% de los ingresos propios, tope $1,000,000 y sin generar pérdida (RFA 2026 reglas 2.2, 3.3 y 4.2).
+    /// </summary>
+    [JsonPropertyName("transport_unreceipted_expenses")]
+    public decimal? TransportUnreceiptedExpenses { get; set; }
+
+    /// <summary>
+    /// Pagos provisionales efectuados a la tasa del 16% por la facilidad de autotransporte (RFA 2026 reglas 2.2, 3.3 y 4.2, fr. IV).
+    /// </summary>
+    [JsonPropertyName("transport_provisional_16")]
+    public decimal? TransportProvisional16 { get; set; }
+}
+
+/// <summary>
+/// Dividendos (capítulo VIII).
+/// </summary>
+public sealed partial class IndividualAnnualReturnCaptureDividends
+{
+    /// <summary>
+    /// Dividendos de sociedades residentes en México, antes del 10% adicional que le retuvieron (artículo 140, segundo párrafo).
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal? Amount { get; set; }
+
+    /// <summary>
+    /// ISR que pagó la sociedad, que se acumula y se acredita (artículo 140).
+    /// </summary>
+    [JsonPropertyName("corporate_tax_credit")]
+    public decimal? CorporateTaxCredit { get; set; }
+
+    /// <summary>
+    /// Tiene la constancia y el CFDI de los dividendos; sin ellos no se acredita el ISR de la sociedad (artículo 140). Si no se envía, se toma como que no.
+    /// </summary>
+    [JsonPropertyName("has_certificate")]
+    public bool? HasCertificate { get; set; }
+
+    /// <summary>
+    /// Dividendos de sociedades del extranjero, antes del impuesto retenido allá (artículo 142, fracción V). El impuesto extranjero se acredita en foreign_income.
+    /// </summary>
+    [JsonPropertyName("foreign_dividends")]
+    public decimal? ForeignDividends { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;IndividualAnnualReturnCaptureForeignIncomeItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class IndividualAnnualReturnCaptureForeignIncomeItem
+{
+    /// <summary>
+    /// País o territorio.
+    /// </summary>
+    [JsonPropertyName("country")]
+    public string Country { get; set; } = default!;
+
+    /// <summary>
+    /// Ingreso de fuente extranjera de ese país, con el impuesto extranjero incluido y sus deducciones restadas; súmelo también en su capítulo.
+    /// </summary>
+    [JsonPropertyName("income")]
+    public decimal Income { get; set; }
+
+    /// <summary>
+    /// Impuesto sobre la renta pagado en ese país.
+    /// </summary>
+    [JsonPropertyName("tax")]
+    public decimal Tax { get; set; }
+}
+
+/// <summary>
+/// Intereses (capítulo VI).
+/// </summary>
+public sealed partial class IndividualAnnualReturnCaptureInterest
+{
+    /// <summary>
+    /// Intereses nominales.
+    /// </summary>
+    [JsonPropertyName("nominal")]
+    public decimal? Nominal { get; set; }
+
+    /// <summary>
+    /// Intereses reales.
+    /// </summary>
+    [JsonPropertyName("real")]
+    public decimal? Real { get; set; }
+
+    /// <summary>
+    /// Intereses exentos por cuentas bancarias de ahorro/nómina o inversiones en SOFIPO/cooperativas con saldo promedio diario de hasta 5 UMA anuales (artículo 93, fracción XX; artículo 96 del Reglamento).
+    /// </summary>
+    [JsonPropertyName("exempt")]
+    public decimal? Exempt { get; set; }
+
+    /// <summary>
+    /// Pérdida por intereses del año.
+    /// </summary>
+    [JsonPropertyName("loss")]
+    public decimal? Loss { get; set; }
+
+    /// <summary>
+    /// ISR retenido.
+    /// </summary>
+    [JsonPropertyName("withheld")]
+    public decimal? Withheld { get; set; }
+
+    /// <summary>
+    /// Pérdidas por intereses de los 5 años anteriores.
+    /// </summary>
+    [JsonPropertyName("prior_losses")]
+    public decimal? PriorLosses { get; set; }
+}
+
+/// <summary>
+/// Demás ingresos (capítulo IX, artículos 141 a 146).
+/// </summary>
+public sealed partial class IndividualAnnualReturnCaptureOtherIncome
+{
+    /// <summary>
+    /// Ingresos.
+    /// </summary>
+    [JsonPropertyName("income")]
+    public decimal? Income { get; set; }
+
+    /// <summary>
+    /// ISR retenido.
+    /// </summary>
+    [JsonPropertyName("withheld")]
+    public decimal? Withheld { get; set; }
+
+    /// <summary>
+    /// Pagos provisionales.
+    /// </summary>
+    [JsonPropertyName("provisional_payments")]
+    public decimal? ProvisionalPayments { get; set; }
+
+    /// <summary>
+    /// Retiro de un plan personal de retiro antes de los 65 años o sin invalidez: aportaciones deducidas, actualizadas, más intereses reales, actualizados (artículo 142, fracción XVIII).
+    /// </summary>
+    [JsonPropertyName("retirement_plan_withdrawal")]
+    public decimal? RetirementPlanWithdrawal { get; set; }
+
+    /// <summary>
+    /// Años desde que abrió el plan hasta el retiro: el retiro se divide entre ellos (máximo cinco) y esa parte se acumula; con más de cinco, todo paga a la tasa promedio.
+    /// </summary>
+    [JsonPropertyName("retirement_plan_years")]
+    public long? RetirementPlanYears { get; set; }
+
+    /// <summary>
+    /// Con más de cinco años: la tasa promedio de los cinco ejercicios anteriores, en decimal (0.2135 = 21.35%).
+    /// </summary>
+    [JsonPropertyName("retirement_plan_average_rate")]
+    public decimal? RetirementPlanAverageRate { get; set; }
+
+    /// <summary>
+    /// Retiros de cuentas personales especiales para el ahorro, seguros o fondos de inversión del artículo 185: se acumulan en el año (fracción II).
+    /// </summary>
+    [JsonPropertyName("savings_account_withdrawal")]
+    public decimal? SavingsAccountWithdrawal { get; set; }
+
+    /// <summary>
+    /// La tasa del año de los depósitos, en decimal: el ISR del retiro no puede ser mayor (artículo 185, fracción II).
+    /// </summary>
+    [JsonPropertyName("savings_account_deposit_rate")]
+    public decimal? SavingsAccountDepositRate { get; set; }
+
+    /// <summary>
+    /// Ingresos netos (después de la retención a la tasa máxima del artículo 152) como condómino o fideicomisario de inmueble destinado a hospedaje administrado por un tercero, si opta por acumularlos: se multiplican por 1.4286 y se acredita esa tasa máxima sobre la base acumulada (artículo 142, fracción XIII; artículo 145, noveno y décimo párrafos).
+    /// </summary>
+    [JsonPropertyName("lodging_trust_net")]
+    public decimal? LodgingTrustNet { get; set; }
+}
+
+/// <summary>
+/// Deducciones personales (artículo 151).
+/// </summary>
+public sealed partial class IndividualAnnualReturnCapturePersonalDeductions
+{
+    /// <summary>
+    /// Honorarios médicos, dentales y hospitalarios.
+    /// </summary>
+    [JsonPropertyName("medical")]
+    public decimal? Medical { get; set; }
+
+    /// <summary>
+    /// Gastos por incapacidad o discapacidad: fuera del tope solo con disability_certified.
+    /// </summary>
+    [JsonPropertyName("disability_medical")]
+    public decimal? DisabilityMedical { get; set; }
+
+    /// <summary>
+    /// Tiene el certificado público (50% o más) y cada CFDI relaciona el gasto (art. 151 fr. I).
+    /// </summary>
+    [JsonPropertyName("disability_certified")]
+    public bool? DisabilityCertified { get; set; }
+
+    /// <summary>
+    /// Lentes ópticos graduados.
+    /// </summary>
+    [JsonPropertyName("eyeglasses")]
+    public decimal? Eyeglasses { get; set; }
+
+    /// <summary>
+    /// Personas con lentes (2,500 por cada una).
+    /// </summary>
+    [JsonPropertyName("eyeglasses_people")]
+    public long? EyeglassesPeople { get; set; }
+
+    /// <summary>
+    /// Gastos funerales.
+    /// </summary>
+    [JsonPropertyName("funeral")]
+    public decimal? Funeral { get; set; }
+
+    /// <summary>
+    /// Donativos.
+    /// </summary>
+    [JsonPropertyName("donations")]
+    public decimal? Donations { get; set; }
+
+    /// <summary>
+    /// De ellos, a gobierno.
+    /// </summary>
+    [JsonPropertyName("government_donations")]
+    public decimal? GovernmentDonations { get; set; }
+
+    /// <summary>
+    /// Intereses reales del crédito hipotecario.
+    /// </summary>
+    [JsonPropertyName("mortgage_interest")]
+    public decimal? MortgageInterest { get; set; }
+
+    /// <summary>
+    /// Aportaciones complementarias de retiro.
+    /// </summary>
+    [JsonPropertyName("retirement_contributions")]
+    public decimal? RetirementContributions { get; set; }
+
+    /// <summary>
+    /// Primas de seguros de gastos médicos.
+    /// </summary>
+    [JsonPropertyName("health_insurance")]
+    public decimal? HealthInsurance { get; set; }
+
+    /// <summary>
+    /// Transporte escolar obligatorio.
+    /// </summary>
+    [JsonPropertyName("school_transport")]
+    public decimal? SchoolTransport { get; set; }
+
+    /// <summary>
+    /// Impuesto local sobre sueldos y salarios, si su tasa no pasa de 5% (artículo 151, fracción VIII).
+    /// </summary>
+    [JsonPropertyName("local_payroll_tax")]
+    public decimal? LocalPayrollTax { get; set; }
+
+    /// <summary>
+    /// Depósitos en cuentas personales de ahorro (artículo 185).
+    /// </summary>
+    [JsonPropertyName("savings_185")]
+    public decimal? Savings185 { get; set; }
+
+    /// <summary>
+    /// Colegiaturas por nivel escolar, con su tope por alumno.
+    /// </summary>
+    [JsonPropertyName("tuition")]
+    public List<IndividualAnnualReturnCapturePersonalDeductionsTuitionItem>? Tuition { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;IndividualAnnualReturnCapturePersonalDeductionsTuitionItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class IndividualAnnualReturnCapturePersonalDeductionsTuitionItem
+{
+    /// <summary>
+    /// Nivel educativo (nivelEducativo).
+    /// <br/>
+    /// Valores: preschool, primary, secondary, technical, high_school.
+    /// </summary>
+    [JsonPropertyName("level")]
+    public string Level { get; set; } = default!;
+
+    /// <summary>
+    /// Importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// Nombre del alumno. Si un alumno cursó dos niveles en el año, use el mismo nombre en ambos: aplica el tope mayor.
+    /// </summary>
+    [JsonPropertyName("student")]
+    public string? Student { get; set; }
+}
+
+/// <summary>
+/// Plataformas tecnológicas (capítulo II, sección III).
+/// </summary>
+public sealed partial class IndividualAnnualReturnCapturePlatforms
+{
+    /// <summary>
+    /// Ingresos sin IVA.
+    /// </summary>
+    [JsonPropertyName("income")]
+    public decimal? Income { get; set; }
+
+    /// <summary>
+    /// ISR que retuvo la plataforma.
+    /// </summary>
+    [JsonPropertyName("withheld")]
+    public decimal? Withheld { get; set; }
+
+    /// <summary>
+    /// Optó por pagos definitivos (artículo 113-B).
+    /// </summary>
+    [JsonPropertyName("final_withholding")]
+    public bool? FinalWithholding { get; set; }
+
+    /// <summary>
+    /// Deducciones, si acumula los ingresos.
+    /// </summary>
+    [JsonPropertyName("deductions")]
+    public decimal? Deductions { get; set; }
+}
+
+/// <summary>
+/// Pérdidas por venta de inmuebles o acciones de los tres años anteriores por aplicar (art. 122).
+/// </summary>
+public sealed partial class IndividualAnnualReturnCapturePriorAssetSaleLosses
+{
+    /// <summary>
+    /// Partes (pérdida ÷ años) aún no restadas, actualizadas salvo las de inmuebles.
+    /// </summary>
+    [JsonPropertyName("pending_parts")]
+    public decimal? PendingParts { get; set; }
+
+    /// <summary>
+    /// Crédito (resto × tasa de ese año) aún no acreditado.
+    /// </summary>
+    [JsonPropertyName("pending_credit")]
+    public decimal? PendingCredit { get; set; }
+
+    /// <summary>
+    /// Pérdidas por venta desglosadas por año de origen (artículo 122): se aplican de la más antigua a la más reciente y vencen exactamente al tercer año.
+    /// </summary>
+    [JsonPropertyName("by_year")]
+    public List<IndividualAnnualReturnCapturePriorAssetSaleLossesByYearItem>? ByYear { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;IndividualAnnualReturnCapturePriorAssetSaleLossesByYearItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class IndividualAnnualReturnCapturePriorAssetSaleLossesByYearItem
+{
+    /// <summary>
+    /// Año calendario en que ocurrió la pérdida (vigente solo en los tres años siguientes, artículo 122).
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long Year { get; set; }
+
+    /// <summary>
+    /// real_estate (inmueble; no se actualiza) o shares (acciones; sí se actualiza, artículo 121 último párrafo).
+    /// <br/>
+    /// Valores: real_estate, shares.
+    /// </summary>
+    [JsonPropertyName("asset_type")]
+    public string? AssetType { get; set; }
+
+    /// <summary>
+    /// Partes (pérdida ÷ años) de ese año aún no restadas.
+    /// </summary>
+    [JsonPropertyName("pending_parts")]
+    public decimal PendingParts { get; set; }
+
+    /// <summary>
+    /// Crédito en pesos (resto × tasa de ese año) aún no acreditado.
+    /// </summary>
+    [JsonPropertyName("pending_credit")]
+    public decimal PendingCredit { get; set; }
+}
+
+/// <summary>
+/// Arrendamiento (capítulo III).
+/// </summary>
+public sealed partial class IndividualAnnualReturnCaptureRental
+{
+    /// <summary>
+    /// Rentas cobradas.
+    /// </summary>
+    [JsonPropertyName("income")]
+    public decimal? Income { get; set; }
+
+    /// <summary>
+    /// flat_35 (35% de los ingresos) o actual (gastos con CFDI); la anual puede cambiarla (RLISR artículo 196).
+    /// <br/>
+    /// Valores: flat_35, actual.
+    /// </summary>
+    [JsonPropertyName("deduction_method")]
+    public string? DeductionMethod { get; set; }
+
+    /// <summary>
+    /// Gastos con CFDI pagados.
+    /// </summary>
+    [JsonPropertyName("actual_expenses")]
+    public decimal? ActualExpenses { get; set; }
+
+    /// <summary>
+    /// Impuesto predial pagado.
+    /// </summary>
+    [JsonPropertyName("property_tax")]
+    public decimal? PropertyTax { get; set; }
+
+    /// <summary>
+    /// Pagos provisionales hechos.
+    /// </summary>
+    [JsonPropertyName("provisional_payments")]
+    public decimal? ProvisionalPayments { get; set; }
+
+    /// <summary>
+    /// ISR que le retuvieron.
+    /// </summary>
+    [JsonPropertyName("withheld")]
+    public decimal? Withheld { get; set; }
+
+    /// <summary>
+    /// Desglose por inmueble (artículos 114 a 116; Reglamento artículos 196 y 199). Si se envía, reemplaza los totales del capítulo.
+    /// </summary>
+    [JsonPropertyName("properties")]
+    public List<IndividualAnnualReturnCaptureRentalPropertiesItem>? Properties { get; set; }
+
+    /// <summary>
+    /// Arrendamiento a través de fideicomiso y FIBRAs (artículos 117, 187 y 188; constancia clave 17).
+    /// </summary>
+    [JsonPropertyName("trust")]
+    public IndividualAnnualReturnCaptureRentalTrust? Trust { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;IndividualAnnualReturnCaptureRentalPropertiesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class IndividualAnnualReturnCaptureRentalPropertiesItem
+{
+    /// <summary>
+    /// Nombre o dirección del inmueble.
+    /// </summary>
+    [JsonPropertyName("description")]
+    public string Description { get; set; } = default!;
+
+    /// <summary>
+    /// Número de cuenta predial (artículo 199 del Reglamento).
+    /// </summary>
+    [JsonPropertyName("property_tax_account")]
+    public string? PropertyTaxAccount { get; set; }
+
+    /// <summary>
+    /// Rentas cobradas del inmueble completo en el año: con co_ownership_percent se aplica su porcentaje.
+    /// </summary>
+    [JsonPropertyName("income")]
+    public decimal Income { get; set; }
+
+    /// <summary>
+    /// Si se omite usa la opción del capítulo; mezclar flat_35 y actual entre inmuebles genera error (artículo 196 del Reglamento).
+    /// <br/>
+    /// Valores: flat_35, actual.
+    /// </summary>
+    [JsonPropertyName("deduction_method")]
+    public string? DeductionMethod { get; set; }
+
+    /// <summary>
+    /// Gastos reales con CFDI del inmueble completo (artículo 115, fr. I a VI, sin predial), o renta pagada al arrendador si es subarrendamiento; con co_ownership_percent se aplica su porcentaje.
+    /// </summary>
+    [JsonPropertyName("actual_expenses")]
+    public decimal? ActualExpenses { get; set; }
+
+    /// <summary>
+    /// Impuesto predial pagado del inmueble completo (no aplica en subarrendamiento); con co_ownership_percent se aplica su porcentaje.
+    /// </summary>
+    [JsonPropertyName("property_tax")]
+    public decimal? PropertyTax { get; set; }
+
+    /// <summary>
+    /// Subarrendamiento: solo se deduce la renta que paga al arrendador (artículo 115, tercer párrafo).
+    /// </summary>
+    [JsonPropertyName("sublease")]
+    public bool? Sublease { get; set; }
+
+    /// <summary>
+    /// Porcentaje de copropiedad que le corresponde (0 a 100; por omisión 100).
+    /// </summary>
+    [JsonPropertyName("co_ownership_percent")]
+    public decimal? CoOwnershipPercent { get; set; }
+
+    /// <summary>
+    /// Sus propios pagos provisionales por este inmueble (artículo 116): no se les aplica co_ownership_percent.
+    /// </summary>
+    [JsonPropertyName("provisional_payments")]
+    public decimal? ProvisionalPayments { get; set; }
+
+    /// <summary>
+    /// ISR retenido (10%) por personas morales sobre las rentas del inmueble completo, como lo muestra el CFDI del representante común (artículo 92); con co_ownership_percent se aplica su porcentaje.
+    /// </summary>
+    [JsonPropertyName("withheld")]
+    public decimal? Withheld { get; set; }
+}
+
+/// <summary>
+/// Arrendamiento a través de fideicomiso y FIBRAs (artículos 117, 187 y 188; constancia clave 17).
+/// </summary>
+public sealed partial class IndividualAnnualReturnCaptureRentalTrust
+{
+    /// <summary>
+    /// Rendimientos de arrendamiento en fideicomiso de la constancia fiduciaria (artículo 117).
+    /// </summary>
+    [JsonPropertyName("income")]
+    public decimal? Income { get; set; }
+
+    /// <summary>
+    /// Deducciones correspondientes que reporta la constancia fiduciaria (se usan con deducción real).
+    /// </summary>
+    [JsonPropertyName("deductions")]
+    public decimal? Deductions { get; set; }
+
+    /// <summary>
+    /// Pagos provisionales cuatrimestrales del 10% efectuados por la fiduciaria en mayo, septiembre y enero (artículo 117, segundo párrafo).
+    /// </summary>
+    [JsonPropertyName("provisional_payments")]
+    public decimal? ProvisionalPayments { get; set; }
+
+    /// <summary>
+    /// ISR retenido por la fiduciaria (incluido el 30% de FIBRAs).
+    /// </summary>
+    [JsonPropertyName("withheld")]
+    public decimal? Withheld { get; set; }
+
+    /// <summary>
+    /// Resultado fiscal distribuido por FIBRAs (artículos 187 y 188; ya viene neto, sin deducción del 35%).
+    /// </summary>
+    [JsonPropertyName("fibra_distributions")]
+    public decimal? FibraDistributions { get; set; }
+}
+
+/// <summary>
+/// Régimen simplificado de confianza (capítulo II, sección IV).
+/// </summary>
+public sealed partial class IndividualAnnualReturnCaptureResico
+{
+    /// <summary>
+    /// Ingresos cobrados.
+    /// </summary>
+    [JsonPropertyName("income")]
+    public decimal? Income { get; set; }
+
+    /// <summary>
+    /// Pagos mensuales.
+    /// </summary>
+    [JsonPropertyName("monthly_payments")]
+    public decimal? MonthlyPayments { get; set; }
+
+    /// <summary>
+    /// ISR retenido.
+    /// </summary>
+    [JsonPropertyName("withheld")]
+    public decimal? Withheld { get; set; }
+
+    /// <summary>
+    /// Actividades agrícolas, ganaderas, silvícolas o pesqueras.
+    /// </summary>
+    [JsonPropertyName("primary_sector")]
+    public bool? PrimarySector { get; set; }
+
+    /// <summary>
+    /// Mes (2 a 12) a partir del cual dejó RESICO y pasó a actividad empresarial o arrendamiento (artículo 113-E, tercer párrafo; artículo 113-I; regla 3.13.5 de la RMF).
+    /// </summary>
+    [JsonPropertyName("exit_month")]
+    public long? ExitMonth { get; set; }
+
+    /// <summary>
+    /// Al salir de RESICO a mitad de año: true deja definitivos los pagos de los meses en RESICO y la anual cubre desde exit_month (regla 3.13.5, fr. I, solo si el ejercicio anterior tributó en RESICO); false recalcula todo el año desde enero acreditando lo pagado en RESICO (fr. II). Por omisión: hasta 2026, true solo si Impuestos › ISR del año anterior dice RESICO; desde 2027, true (artículo 113-E, tercer párrafo).
+    /// </summary>
+    [JsonPropertyName("prior_months_final")]
+    public bool? PriorMonthsFinal { get; set; }
+}
+
+/// <summary>
+/// Sueldos y salarios (capítulo I).
+/// </summary>
+public sealed partial class IndividualAnnualReturnCaptureSalaries
+{
+    /// <summary>
+    /// Ingresos gravados.
+    /// </summary>
+    [JsonPropertyName("taxable")]
+    public decimal? Taxable { get; set; }
+
+    /// <summary>
+    /// Ingresos exentos.
+    /// </summary>
+    [JsonPropertyName("exempt")]
+    public decimal? Exempt { get; set; }
+
+    /// <summary>
+    /// ISR retenido.
+    /// </summary>
+    [JsonPropertyName("withheld")]
+    public decimal? Withheld { get; set; }
+
+    /// <summary>
+    /// Número de patrones.
+    /// </summary>
+    [JsonPropertyName("employers")]
+    public long? Employers { get; set; }
+
+    /// <summary>
+    /// Dos o más patrones a la vez.
+    /// </summary>
+    [JsonPropertyName("simultaneous_employers")]
+    public bool? SimultaneousEmployers { get; set; }
+
+    /// <summary>
+    /// Dejó de trabajar antes del 31 de diciembre.
+    /// </summary>
+    [JsonPropertyName("stopped_working")]
+    public bool? StoppedWorking { get; set; }
+
+    /// <summary>
+    /// Recibió indemnización o pago por separación.
+    /// </summary>
+    [JsonPropertyName("severance")]
+    public bool? Severance { get; set; }
+
+    /// <summary>
+    /// Del pago por separación o retiro gravado, lo que pasa del último sueldo mensual ordinario: no se acumula y paga a la tasa del año (artículo 95).
+    /// </summary>
+    [JsonPropertyName("severance_non_accumulable")]
+    public decimal? SeveranceNonAccumulable { get; set; }
+
+    /// <summary>
+    /// Subsidio para el empleo causado que dicen sus recibos de nómina: no es ingreso y se acredita contra el ISR del ejercicio sin pasar de él (decreto del subsidio para el empleo, artículo Tercero).
+    /// </summary>
+    [JsonPropertyName("employment_subsidy")]
+    public decimal? EmploymentSubsidy { get; set; }
+
+    /// <summary>
+    /// Le pagó alguien que no retiene.
+    /// </summary>
+    [JsonPropertyName("unwithheld_income")]
+    public bool? UnwithheldIncome { get; set; }
+
+    /// <summary>
+    /// Le avisó a su patrón que presentaría su anual.
+    /// </summary>
+    [JsonPropertyName("told_employer")]
+    public bool? ToldEmployer { get; set; }
+}
+
+/// <summary>
+/// Acciones vendidas en bolsa o mercado reconocido (art. 129): 10% definitivo que se declara con la anual.
+/// </summary>
+public sealed partial class IndividualAnnualReturnCaptureStockExchange
+{
+    /// <summary>
+    /// La ganancia del año que dicen las constancias del intermediario.
+    /// </summary>
+    [JsonPropertyName("gain")]
+    public decimal? Gain { get; set; }
+
+    /// <summary>
+    /// La pérdida del año que dicen esas constancias.
+    /// </summary>
+    [JsonPropertyName("loss")]
+    public decimal? Loss { get; set; }
+
+    /// <summary>
+    /// Pérdidas en bolsa de los diez años anteriores, actualizadas, que aún no ha restado: solo se restan de estas ganancias.
+    /// </summary>
+    [JsonPropertyName("prior_losses")]
+    public decimal? PriorLosses { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;IndividualAnnualReturnChaptersItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class IndividualAnnualReturnChaptersItem
+{
+    /// <summary>
+    /// El capítulo de la ley (título IV, capítulos I a IX).
+    /// <br/>
+    /// Valores: salaries, business_activity, rental, platforms, interest, dividends, asset_sales, asset_acquisition, other_income.
+    /// </summary>
+    [JsonPropertyName("chapter")]
+    public string Chapter { get; set; } = default!;
+
+    /// <summary>
+    /// El nombre del capítulo, en español.
+    /// </summary>
+    [JsonPropertyName("title")]
+    public string Title { get; set; } = default!;
+
+    /// <summary>
+    /// Lo que acumula a la base.
+    /// </summary>
+    [JsonPropertyName("taxable_amount")]
+    public decimal TaxableAmount { get; set; }
+
+    /// <summary>
+    /// Sus renglones.
+    /// </summary>
+    [JsonPropertyName("lines")]
+    public List<IndividualAnnualReturnChaptersItemLinesItem> Lines { get; set; } = default!;
+
+    /// <summary>
+    /// De dónde sale cada cifra.
+    /// </summary>
+    [JsonPropertyName("sources")]
+    public List<IndividualAnnualReturnChaptersItemSourcesItem> Sources { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;IndividualAnnualReturnChaptersItemLinesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class IndividualAnnualReturnChaptersItemLinesItem
+{
+    /// <summary>
+    /// La clave estable del renglón.
+    /// </summary>
+    [JsonPropertyName("key")]
+    public string Key { get; set; } = default!;
+
+    /// <summary>
+    /// Concepto del pago (ConceptoPago), c_TipoContribuyenteSujetoRetencion.
+    /// </summary>
+    [JsonPropertyName("concept")]
+    public string Concept { get; set; } = default!;
+
+    /// <summary>
+    /// Importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// El artículo de la ley o regla.
+    /// </summary>
+    [JsonPropertyName("legal_basis")]
+    public string LegalBasis { get; set; } = default!;
+
+    /// <summary>
+    /// Dónde va en el formulario de la declaración anual del SAT.
+    /// </summary>
+    [JsonPropertyName("sat_field")]
+    public string? SatField { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;IndividualAnnualReturnChaptersItemSourcesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class IndividualAnnualReturnChaptersItemSourcesItem
+{
+    /// <summary>
+    /// Descripción.
+    /// </summary>
+    [JsonPropertyName("description")]
+    public string Description { get; set; } = default!;
+
+    /// <summary>
+    /// Importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// La pantalla de la app que lo muestra (ruta relativa).
+    /// </summary>
+    [JsonPropertyName("app_path")]
+    public string? AppPath { get; set; }
+}
+
+/// <summary>
+/// Lo que se acredita contra el ISR del ejercicio.
+/// </summary>
+public sealed partial class IndividualAnnualReturnCredits
+{
+    /// <summary>
+    /// El ISR que pagó la sociedad por los dividendos (artículo 140).
+    /// </summary>
+    [JsonPropertyName("dividend_tax")]
+    public decimal DividendTax { get; set; }
+
+    /// <summary>
+    /// El ISR del extranjero que se acredita en el año, hasta su límite (artículo 5).
+    /// </summary>
+    [JsonPropertyName("foreign_tax")]
+    public decimal ForeignTax { get; set; }
+
+    /// <summary>
+    /// El subsidio para el empleo causado que se acredita, hasta el ISR del ejercicio; no se devuelve.
+    /// </summary>
+    [JsonPropertyName("employment_subsidy")]
+    public decimal EmploymentSubsidy { get; set; }
+
+    /// <summary>
+    /// Los pagos provisionales del año.
+    /// </summary>
+    [JsonPropertyName("provisional_payments")]
+    public decimal ProvisionalPayments { get; set; }
+
+    /// <summary>
+    /// Las retenciones del año.
+    /// </summary>
+    [JsonPropertyName("withholdings")]
+    public decimal Withholdings { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;IndividualAnnualReturnInstallments&lt;/c&gt;.
+/// </summary>
+public sealed partial class IndividualAnnualReturnInstallments
+{
+    /// <summary>
+    /// De 1 a 6 parcialidades.
+    /// </summary>
+    [JsonPropertyName("count")]
+    public long Count { get; set; }
+
+    /// <summary>
+    /// La primera, que se paga con la declaración.
+    /// </summary>
+    [JsonPropertyName("first")]
+    public decimal First { get; set; }
+
+    /// <summary>
+    /// Cada una de las siguientes, antes de actualización y recargos.
+    /// </summary>
+    [JsonPropertyName("each_following")]
+    public decimal EachFollowing { get; set; }
+
+    /// <summary>
+    /// El factor de la regla 3.17.3.
+    /// </summary>
+    [JsonPropertyName("factor")]
+    public decimal Factor { get; set; }
+}
+
+/// <summary>
+/// Las deducciones personales del artículo 151.
+/// </summary>
+public sealed partial class IndividualAnnualReturnPersonalDeductions
+{
+    /// <summary>
+    /// Lo menor de 5 UMA anuales o 15% del total de ingresos.
+    /// </summary>
+    [JsonPropertyName("cap")]
+    public decimal Cap { get; set; }
+
+    /// <summary>
+    /// Las deducciones sujetas al tope general.
+    /// </summary>
+    [JsonPropertyName("subject_to_cap")]
+    public decimal SubjectToCap { get; set; }
+
+    /// <summary>
+    /// Lo que sí se deduce de ellas.
+    /// </summary>
+    [JsonPropertyName("within_cap")]
+    public decimal WithinCap { get; set; }
+
+    /// <summary>
+    /// Lo que pasó del tope y no se deduce.
+    /// </summary>
+    [JsonPropertyName("over_cap")]
+    public decimal OverCap { get; set; }
+
+    /// <summary>
+    /// Retiro, colegiaturas, incapacidad y artículo 185: con sus propios topes.
+    /// </summary>
+    [JsonPropertyName("outside_cap")]
+    public decimal OutsideCap { get; set; }
+
+    /// <summary>
+    /// Total en la moneda del comprobante (Total).
+    /// </summary>
+    [JsonPropertyName("total")]
+    public decimal Total { get; set; }
+
+    /// <summary>
+    /// De dónde sale cada cifra.
+    /// </summary>
+    [JsonPropertyName("sources")]
+    public List<IndividualAnnualReturnPersonalDeductionsSourcesItem> Sources { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;IndividualAnnualReturnPersonalDeductionsSourcesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class IndividualAnnualReturnPersonalDeductionsSourcesItem
+{
+    /// <summary>
+    /// Descripción.
+    /// </summary>
+    [JsonPropertyName("description")]
+    public string Description { get; set; } = default!;
+
+    /// <summary>
+    /// Importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// La pantalla de la app que lo muestra (ruta relativa).
+    /// </summary>
+    [JsonPropertyName("app_path")]
+    public string? AppPath { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;IndividualAnnualReturnResico&lt;/c&gt;.
+/// </summary>
+public sealed partial class IndividualAnnualReturnResico
+{
+    /// <summary>
+    /// Los ingresos cobrados del año.
+    /// </summary>
+    [JsonPropertyName("income")]
+    public decimal Income { get; set; }
+
+    /// <summary>
+    /// La tasa de la tabla del artículo 113-F.
+    /// </summary>
+    [JsonPropertyName("rate")]
+    public decimal Rate { get; set; }
+
+    /// <summary>
+    /// El ISR anual de RESICO.
+    /// </summary>
+    [JsonPropertyName("tax")]
+    public decimal Tax { get; set; }
+
+    /// <summary>
+    /// Los pagos mensuales.
+    /// </summary>
+    [JsonPropertyName("monthly_payments")]
+    public decimal MonthlyPayments { get; set; }
+
+    /// <summary>
+    /// Total retenido (MontoTotRet).
+    /// </summary>
+    [JsonPropertyName("withheld")]
+    public decimal Withheld { get; set; }
+
+    /// <summary>
+    /// El ISR a cargo.
+    /// </summary>
+    [JsonPropertyName("balance_due")]
+    public decimal BalanceDue { get; set; }
+
+    /// <summary>
+    /// El ISR a favor.
+    /// </summary>
+    [JsonPropertyName("balance_in_favor")]
+    public decimal BalanceInFavor { get; set; }
+
+    /// <summary>
+    /// true si pasó del límite del artículo 113-E: desde el mes siguiente tributa en otro régimen y balance_due y balance_in_favor son 0.
+    /// </summary>
+    [JsonPropertyName("over_cap")]
+    public bool OverCap { get; set; }
+
+    /// <summary>
+    /// true si la anual del artículo 113-F es obligatoria: en 2022 y 2023, y después de 2026 si la RMF no repite la regla 3.13.7.
+    /// </summary>
+    [JsonPropertyName("annual_required")]
+    public bool AnnualRequired { get; set; }
+
+    /// <summary>
+    /// Mes (2 a 12) a partir del cual dejó RESICO durante el año, o null si siguió en RESICO (artículo 113-E, tercer párrafo; artículo 113-I).
+    /// </summary>
+    [JsonPropertyName("exit_month")]
+    public long? ExitMonth { get; set; }
+
+    /// <summary>
+    /// Al salir de RESICO: true si los pagos de los meses en RESICO quedan definitivos (regla 3.13.5, fr. I; ley desde 2027); false si se recalcula el año completo acreditando lo pagado (fr. II).
+    /// </summary>
+    [JsonPropertyName("prior_months_final")]
+    public bool PriorMonthsFinal { get; set; }
+
+    /// <summary>
+    /// De dónde sale cada cifra.
+    /// </summary>
+    [JsonPropertyName("sources")]
+    public List<IndividualAnnualReturnResicoSourcesItem> Sources { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;IndividualAnnualReturnResicoSourcesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class IndividualAnnualReturnResicoSourcesItem
+{
+    /// <summary>
+    /// Descripción.
+    /// </summary>
+    [JsonPropertyName("description")]
+    public string Description { get; set; } = default!;
+
+    /// <summary>
+    /// Importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// La pantalla de la app que lo muestra (ruta relativa).
+    /// </summary>
+    [JsonPropertyName("app_path")]
+    public string? AppPath { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;IndividualAnnualReturnSatPrefillItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class IndividualAnnualReturnSatPrefillItem
+{
+    /// <summary>
+    /// Concepto del pago (ConceptoPago), c_TipoContribuyenteSujetoRetencion.
+    /// </summary>
+    [JsonPropertyName("concept")]
+    public string Concept { get; set; } = default!;
+
+    /// <summary>
+    /// La cifra de Fiscalisto.
+    /// </summary>
+    [JsonPropertyName("fiscalisto")]
+    public decimal Fiscalisto { get; set; }
+
+    /// <summary>
+    /// La cifra de la precarga del SAT.
+    /// </summary>
+    [JsonPropertyName("sat")]
+    public decimal Sat { get; set; }
+
+    /// <summary>
+    /// Fiscalisto menos el SAT.
+    /// </summary>
+    [JsonPropertyName("difference")]
+    public decimal Difference { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;IndividualAnnualReturnStockExchange&lt;/c&gt;.
+/// </summary>
+public sealed partial class IndividualAnnualReturnStockExchange
+{
+    /// <summary>
+    /// La ganancia neta del año en bolsa.
+    /// </summary>
+    [JsonPropertyName("gain")]
+    public decimal Gain { get; set; }
+
+    /// <summary>
+    /// La pérdida neta del año en bolsa.
+    /// </summary>
+    [JsonPropertyName("loss_of_year")]
+    public decimal LossOfYear { get; set; }
+
+    /// <summary>
+    /// Las pérdidas de los diez años anteriores que se restaron.
+    /// </summary>
+    [JsonPropertyName("prior_losses_applied")]
+    public decimal PriorLossesApplied { get; set; }
+
+    /// <summary>
+    /// La ganancia sobre la que se paga.
+    /// </summary>
+    [JsonPropertyName("base")]
+    public decimal Base { get; set; }
+
+    /// <summary>
+    /// El ISR del 10%, definitivo; se paga junto con la anual, aparte de balance_due.
+    /// </summary>
+    [JsonPropertyName("tax")]
+    public decimal Tax { get; set; }
+
+    /// <summary>
+    /// La pérdida que queda para los siguientes años.
+    /// </summary>
+    [JsonPropertyName("losses_to_carry")]
+    public decimal LossesToCarry { get; set; }
+
+    /// <summary>
+    /// De dónde sale cada cifra.
+    /// </summary>
+    [JsonPropertyName("sources")]
+    public List<IndividualAnnualReturnStockExchangeSourcesItem> Sources { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;IndividualAnnualReturnStockExchangeSourcesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class IndividualAnnualReturnStockExchangeSourcesItem
+{
+    /// <summary>
+    /// Descripción.
+    /// </summary>
+    [JsonPropertyName("description")]
+    public string Description { get; set; } = default!;
+
+    /// <summary>
+    /// Importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// La pantalla de la app que lo muestra (ruta relativa).
+    /// </summary>
+    [JsonPropertyName("app_path")]
+    public string? AppPath { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;IndividualAnnualReturnSummaryItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class IndividualAnnualReturnSummaryItem
+{
+    /// <summary>
+    /// La clave estable del renglón.
+    /// </summary>
+    [JsonPropertyName("key")]
+    public string Key { get; set; } = default!;
+
+    /// <summary>
+    /// Concepto del pago (ConceptoPago), c_TipoContribuyenteSujetoRetencion.
+    /// </summary>
+    [JsonPropertyName("concept")]
+    public string Concept { get; set; } = default!;
+
+    /// <summary>
+    /// Importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// El artículo de la ley o regla.
+    /// </summary>
+    [JsonPropertyName("legal_basis")]
+    public string LegalBasis { get; set; } = default!;
+
+    /// <summary>
+    /// Dónde va en el formulario de la declaración anual del SAT.
+    /// </summary>
+    [JsonPropertyName("sat_field")]
+    public string? SatField { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;IndividualAnnualReturnTransportFacility&lt;/c&gt;.
+/// </summary>
+public sealed partial class IndividualAnnualReturnTransportFacility
+{
+    /// <summary>
+    /// Gastos sin comprobante registrados (sin combustibles).
+    /// </summary>
+    [JsonPropertyName("expenses")]
+    public decimal Expenses { get; set; }
+
+    /// <summary>
+    /// Tope legal: el menor entre 8% de los ingresos propios y $1,000,000.
+    /// </summary>
+    [JsonPropertyName("cap")]
+    public decimal Cap { get; set; }
+
+    /// <summary>
+    /// Monto deducido en actividad empresarial (topado a ingresos menos deducciones autorizadas).
+    /// </summary>
+    [JsonPropertyName("deducted")]
+    public decimal Deducted { get; set; }
+
+    /// <summary>
+    /// ISR anual definitivo del 16% sobre lo deducido; no es acreditable ni deducible (RFA 2026 reglas 2.2, 3.3 y 4.2, fr. III).
+    /// </summary>
+    [JsonPropertyName("tax")]
+    public decimal Tax { get; set; }
+
+    /// <summary>
+    /// Pagos provisionales del 16% hechos por este mismo concepto (fr. IV).
+    /// </summary>
+    [JsonPropertyName("provisional_payments")]
+    public decimal ProvisionalPayments { get; set; }
+
+    /// <summary>
+    /// Diferencia a cargo del ISR del 16%: se paga con la anual, aparte de balance_due.
+    /// </summary>
+    [JsonPropertyName("balance_due")]
+    public decimal BalanceDue { get; set; }
+
+    /// <summary>
+    /// Diferencia a favor del ISR del 16%.
+    /// </summary>
+    [JsonPropertyName("balance_in_favor")]
+    public decimal BalanceInFavor { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;IndividualAnnualReturnWarningsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class IndividualAnnualReturnWarningsItem
+{
+    /// <summary>
+    /// Nivel educativo (nivelEducativo).
+    /// <br/>
+    /// Valores: error, warning, info.
+    /// </summary>
+    [JsonPropertyName("level")]
+    public string Level { get; set; } = default!;
+
+    /// <summary>
+    /// Qué pasó y cómo corregirlo, para una persona.
+    /// </summary>
+    [JsonPropertyName("message")]
+    public string Message { get; set; } = default!;
 }
 
 /// <summary>
@@ -49043,6 +51329,702 @@ public sealed partial class NetToGrossPeriod
 }
 
 /// <summary>
+/// El papel de trabajo de la declaración anual de una persona moral con fines no lucrativos (régimen 603, LISR Título III, artículos 79 a 89).
+/// </summary>
+public sealed partial class NonprofitAnnualReturn
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// El ejercicio.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long Year { get; set; }
+
+    /// <summary>
+    /// Último mes incluido en el cálculo (12 en ejercicios cerrados).
+    /// </summary>
+    [JsonPropertyName("through_month")]
+    public long ThroughMonth { get; set; }
+
+    /// <summary>
+    /// true cuando through_month es menor a 12 (ejercicio en curso).
+    /// </summary>
+    [JsonPropertyName("estimated")]
+    public bool Estimated { get; set; }
+
+    /// <summary>
+    /// true si es donataria autorizada (artículo 82: límite del 10% en actividades distintas y transparencia en mayo).
+    /// </summary>
+    [JsonPropertyName("authorized_donee")]
+    public bool AuthorizedDonee { get; set; }
+
+    /// <summary>
+    /// true si Datos fiscales tiene el número de oficio de donataria autorizada (aunque falte su fecha).
+    /// </summary>
+    [JsonPropertyName("authorized_donee_in_profile")]
+    public bool AuthorizedDoneeInProfile { get; set; }
+
+    /// <summary>
+    /// Fracción del artículo 79 de la LISR (I a XXVI) o investment_fund para fondos de inversión, o null si aún no se confirma.
+    /// <br/>
+    /// Valores: I, II, III, IV, V, VI, VII, VIII, IX, X, XI, XII, XIII, XIV, XV, XVI, XVII, XVIII, XIX, XX, XXI, XXII, XXIII, XXIV, XXV, XXVI, investment_fund.
+    /// </summary>
+    [JsonPropertyName("art79_fraction")]
+    public string? Art79Fraction { get; set; }
+
+    /// <summary>
+    /// Origen de ingresos y erogaciones: cfdi (flujo de efectivo de CFDI y nómina) o books (contabilidad).
+    /// <br/>
+    /// Valores: cfdi, books.
+    /// </summary>
+    [JsonPropertyName("source")]
+    public string Source { get; set; } = default!;
+
+    /// <summary>
+    /// true si está sujeta al remanente distribuible ficto del artículo 79, penúltimo párrafo.
+    /// </summary>
+    [JsonPropertyName("subject_to_deemed_surplus")]
+    public bool SubjectToDeemedSurplus { get; set; }
+
+    /// <summary>
+    /// Plazos legales de presentación y pago (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("deadlines")]
+    public NonprofitAnnualReturnDeadlines Deadlines { get; set; } = default!;
+
+    /// <summary>
+    /// Cifras detectadas en Fiscalisto antes de ajustes capturados.
+    /// </summary>
+    [JsonPropertyName("sources")]
+    public NonprofitAnnualReturnSources Sources { get; set; } = default!;
+
+    /// <summary>
+    /// Declaración anual informativa de ingresos y erogaciones y remanente distribuible ordinario (artículos 80 y 86).
+    /// </summary>
+    [JsonPropertyName("informative")]
+    public NonprofitAnnualReturnInformative Informative { get; set; } = default!;
+
+    /// <summary>
+    /// Remanente distribuible ficto e ISR definitivo del 35% (artículo 79, penúltimo y último párrafos).
+    /// </summary>
+    [JsonPropertyName("deemed_surplus")]
+    public NonprofitAnnualReturnDeemedSurplus DeemedSurplus { get; set; } = default!;
+
+    /// <summary>
+    /// Actividades distintas al objeto autorizado o con terceros e ISR del Título II (artículo 80, sexto a octavo párrafos).
+    /// </summary>
+    [JsonPropertyName("unrelated_activities")]
+    public NonprofitAnnualReturnUnrelatedActivities UnrelatedActivities { get; set; } = default!;
+
+    /// <summary>
+    /// Retenciones a terceros detectadas en el periodo (artículo 86, fracción V).
+    /// </summary>
+    [JsonPropertyName("third_party_withholdings")]
+    public NonprofitAnnualReturnThirdPartyWithholdings ThirdPartyWithholdings { get; set; } = default!;
+
+    /// <summary>
+    /// Total de ISR a cargo de la persona moral (remanente ficto más ISR neto del Título II).
+    /// </summary>
+    [JsonPropertyName("total_income_tax_due")]
+    public decimal TotalIncomeTaxDue { get; set; }
+
+    /// <summary>
+    /// Datos capturados por el usuario para este ejercicio.
+    /// </summary>
+    [JsonPropertyName("captured")]
+    public NonprofitAnnualReturnCaptured Captured { get; set; } = default!;
+
+    /// <summary>
+    /// Avisos fiscales: plazos, remanente ficto, límite del 10%/5%/50%, retenciones, PTU y transparencia.
+    /// </summary>
+    [JsonPropertyName("warnings")]
+    public List<string> Warnings { get; set; } = default!;
+}
+
+/// <summary>
+/// Datos capturados por el usuario para este ejercicio.
+/// </summary>
+public sealed partial class NonprofitAnnualReturnCaptured
+{
+    /// <summary>
+    /// true si es donataria autorizada (artículo 82: límite del 10% en actividades distintas y declaración de transparencia en mayo). Sin este campo se toma de Datos fiscales.
+    /// </summary>
+    [JsonPropertyName("authorized_donee")]
+    public bool? AuthorizedDonee { get; set; }
+
+    /// <summary>
+    /// Fracción del artículo 79 de la LISR (I a XXVI) o investment_fund para fondos de inversión. Define si está sujeta al remanente ficto (artículo 79, penúltimo párrafo), si debe la informativa del 15 de febrero (artículo 86, tercer párrafo) y si aplica la regla 3.10.2.7 de la RMF 2026.
+    /// <br/>
+    /// Valores: I, II, III, IV, V, VI, VII, VIII, IX, X, XI, XII, XIII, XIV, XV, XVI, XVII, XVIII, XIX, XX, XXI, XXII, XXIII, XXIV, XXV, XXVI, investment_fund.
+    /// </summary>
+    [JsonPropertyName("art79_fraction")]
+    public string? Art79Fraction { get; set; }
+
+    /// <summary>
+    /// true para tomar ingresos y erogaciones de la contabilidad (balanza) en lugar del flujo de efectivo de CFDI y nómina (artículo 80, segundo párrafo).
+    /// </summary>
+    [JsonPropertyName("use_books")]
+    public bool? UseBooks { get; set; }
+
+    /// <summary>
+    /// false si la organización no está comprendida en el artículo 79, penúltimo párrafo (por ejemplo sindicatos, cámaras o colegios, fracciones I a IV). Las donatarias autorizadas siempre lo están.
+    /// </summary>
+    [JsonPropertyName("subject_to_deemed_surplus")]
+    public bool? SubjectToDeemedSurplus { get; set; }
+
+    /// <summary>
+    /// Ingresos obtenidos en el ejercicio sin CFDI (cuotas, apoyos, intereses).
+    /// </summary>
+    [JsonPropertyName("other_income")]
+    public decimal? OtherIncome { get; set; }
+
+    /// <summary>
+    /// Erogaciones efectuadas en el ejercicio sin CFDI o no reflejadas en nómina.
+    /// </summary>
+    [JsonPropertyName("other_expenses")]
+    public decimal? OtherExpenses { get; set; }
+
+    /// <summary>
+    /// Ingresos exentos del artículo 93 o con impuesto definitivo excluidos del remanente distribuible (artículo 80, primer párrafo).
+    /// </summary>
+    [JsonPropertyName("exempt_income_art93")]
+    public decimal? ExemptIncomeArt93 { get; set; }
+
+    /// <summary>
+    /// Remanente distribuible entregado en efectivo o en bienes a los integrantes (artículo 80, tercer párrafo; prohibido para donatarias, artículo 82, fracción IV).
+    /// </summary>
+    [JsonPropertyName("distributed_surplus")]
+    public decimal? DistributedSurplus { get; set; }
+
+    /// <summary>
+    /// Omisiones de ingresos para el remanente distribuible ficto (artículo 79, penúltimo párrafo).
+    /// </summary>
+    [JsonPropertyName("omitted_income")]
+    public decimal? OmittedIncome { get; set; }
+
+    /// <summary>
+    /// Compras no realizadas e indebidamente registradas (artículo 79, penúltimo párrafo).
+    /// </summary>
+    [JsonPropertyName("unmade_purchases")]
+    public decimal? UnmadePurchases { get; set; }
+
+    /// <summary>
+    /// Erogaciones no deducibles conforme al Título IV (artículo 79, penúltimo párrafo). Sin este campo se usan las detectadas en los CFDI pagados.
+    /// </summary>
+    [JsonPropertyName("non_deductible_expenses")]
+    public decimal? NonDeductibleExpenses { get; set; }
+
+    /// <summary>
+    /// Préstamos a socios o integrantes, cónyuges, ascendientes o descendientes en línea recta (artículo 79, penúltimo párrafo, salvo SOCAP fracción XIII).
+    /// </summary>
+    [JsonPropertyName("member_loans")]
+    public decimal? MemberLoans { get; set; }
+
+    /// <summary>
+    /// Ingresos por actividades distintas al objeto autorizado (donatarias, límite 10%) o ventas/servicios a terceros (demás no lucrativas, límite 5%; artículo 80, sexto y séptimo párrafos).
+    /// </summary>
+    [JsonPropertyName("unrelated_income")]
+    public decimal? UnrelatedIncome { get; set; }
+
+    /// <summary>
+    /// Deducciones estrictamente indispensables atribuibles a esas actividades conforme al Título II y artículo 137 del Reglamento de la LISR.
+    /// </summary>
+    [JsonPropertyName("unrelated_deductions")]
+    public decimal? UnrelatedDeductions { get; set; }
+
+    /// <summary>
+    /// Pagos provisionales o retenciones acreditables contra el ISR del Título II del artículo 80.
+    /// </summary>
+    [JsonPropertyName("title_ii_provisional_payments")]
+    public decimal? TitleIiProvisionalPayments { get; set; }
+}
+
+/// <summary>
+/// Plazos legales de presentación y pago (AAAA-MM-DD).
+/// </summary>
+public sealed partial class NonprofitAnnualReturnDeadlines
+{
+    /// <summary>
+    /// Plazo de la declaración anual informativa de ingresos y erogaciones (15 de febrero, artículo 86, fracción III y tercer párrafo; CFF artículo 12), o null si la fracción confirmada no está obligada y el remanente distribuible es 0.
+    /// </summary>
+    [JsonPropertyName("informative_return")]
+    public string? InformativeReturn { get; set; }
+
+    /// <summary>
+    /// Plazo del entero definitivo del ISR del 35% por remanente distribuible ficto (último día de febrero, artículo 79, último párrafo; CFF artículo 12).
+    /// </summary>
+    [JsonPropertyName("deemed_surplus_tax")]
+    public string DeemedSurplusTax { get; set; } = default!;
+
+    /// <summary>
+    /// Plazo de la declaración del ISR del Título II por actividades distintas sobre el límite (31 de marzo, artículos 9 y 80; CFF artículo 12).
+    /// </summary>
+    [JsonPropertyName("title_ii_tax")]
+    public string TitleIiTax { get; set; } = default!;
+
+    /// <summary>
+    /// Plazo de la declaración informativa de transparencia para donatarias autorizadas (mayo del año siguiente, artículo 82, fracción VI; la regla de la RMF de ese año, en la RMF 2026 la 3.10.1.12), o null si no es donataria.
+    /// </summary>
+    [JsonPropertyName("transparency_report")]
+    public string? TransparencyReport { get; set; }
+}
+
+/// <summary>
+/// Remanente distribuible ficto e ISR definitivo del 35% (artículo 79, penúltimo y último párrafos).
+/// </summary>
+public sealed partial class NonprofitAnnualReturnDeemedSurplus
+{
+    /// <summary>
+    /// true si aplica el remanente distribuible ficto (artículo 79, penúltimo párrafo).
+    /// </summary>
+    [JsonPropertyName("applies")]
+    public bool Applies { get; set; }
+
+    /// <summary>
+    /// true cuando no es donataria autorizada y aún no se confirma la fracción del artículo 79 ni subject_to_deemed_surplus.
+    /// </summary>
+    [JsonPropertyName("estimated")]
+    public bool Estimated { get; set; }
+
+    /// <summary>
+    /// Omisiones de ingresos.
+    /// </summary>
+    [JsonPropertyName("omitted_income")]
+    public decimal OmittedIncome { get; set; }
+
+    /// <summary>
+    /// Compras no realizadas e indebidamente registradas.
+    /// </summary>
+    [JsonPropertyName("unmade_purchases")]
+    public decimal UnmadePurchases { get; set; }
+
+    /// <summary>
+    /// Erogaciones no deducibles conforme al Título IV usadas en el cálculo.
+    /// </summary>
+    [JsonPropertyName("non_deductible_expenses")]
+    public decimal NonDeductibleExpenses { get; set; }
+
+    /// <summary>
+    /// Origen de non_deductible_expenses: cfdi, books o captured.
+    /// <br/>
+    /// Valores: cfdi, books, captured.
+    /// </summary>
+    [JsonPropertyName("non_deductible_expenses_source")]
+    public string NonDeductibleExpensesSource { get; set; } = default!;
+
+    /// <summary>
+    /// Préstamos a socios, integrantes o familiares en línea recta.
+    /// </summary>
+    [JsonPropertyName("member_loans")]
+    public decimal MemberLoans { get; set; }
+
+    /// <summary>
+    /// Total de remanente distribuible ficto.
+    /// </summary>
+    [JsonPropertyName("total")]
+    public decimal Total { get; set; }
+
+    /// <summary>
+    /// Tasa máxima de la tarifa del artículo 152 (0.35).
+    /// </summary>
+    [JsonPropertyName("rate")]
+    public decimal Rate { get; set; }
+
+    /// <summary>
+    /// ISR definitivo a cargo de la persona moral sobre el remanente ficto (35%).
+    /// </summary>
+    [JsonPropertyName("income_tax")]
+    public decimal IncomeTax { get; set; }
+
+    /// <summary>
+    /// Fecha límite de pago (AAAA-MM-DD, último día de febrero).
+    /// </summary>
+    [JsonPropertyName("due_on")]
+    public string DueOn { get; set; } = default!;
+
+    /// <summary>
+    /// Desglose renglón por renglón del remanente distribuible ficto.
+    /// </summary>
+    [JsonPropertyName("lines")]
+    public List<NonprofitAnnualReturnDeemedSurplusLinesItem> Lines { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;NonprofitAnnualReturnDeemedSurplusLinesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class NonprofitAnnualReturnDeemedSurplusLinesItem
+{
+    /// <summary>
+    /// El archivo .key en base64 (puede traer el prefijo data:).
+    /// <br/>
+    /// Valores: total_income, total_expenses, difference, exempt_income_art93, authorized_deductions, distributable_surplus, omitted_income, unmade_purchases, non_deductible_expenses, member_loans, deemed_surplus, deemed_surplus_tax.
+    /// </summary>
+    [JsonPropertyName("key")]
+    public string Key { get; set; } = default!;
+
+    /// <summary>
+    /// Concepto del pago (ConceptoPago), c_TipoContribuyenteSujetoRetencion.
+    /// </summary>
+    [JsonPropertyName("concept")]
+    public string Concept { get; set; } = default!;
+
+    /// <summary>
+    /// Lo que se resta va negativo.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// El artículo de la Ley del ISR.
+    /// </summary>
+    [JsonPropertyName("legal_basis")]
+    public string LegalBasis { get; set; } = default!;
+}
+
+/// <summary>
+/// Declaración anual informativa de ingresos y erogaciones y remanente distribuible ordinario (artículos 80 y 86).
+/// </summary>
+public sealed partial class NonprofitAnnualReturnInformative
+{
+    /// <summary>
+    /// true si la organización debe presentar la declaración del 15 de febrero (fracciones V a XIX y XXV del artículo 79, donatarias autorizadas, fondos de inversión o cuando determine remanente distribuible; artículo 86, segundo y tercer párrafos).
+    /// </summary>
+    [JsonPropertyName("required")]
+    public bool Required { get; set; }
+
+    /// <summary>
+    /// true cuando no es donataria autorizada y aún no se captura la fracción del artículo 79.
+    /// </summary>
+    [JsonPropertyName("to_confirm")]
+    public bool ToConfirm { get; set; }
+
+    /// <summary>
+    /// Ingresos obtenidos totales del ejercicio.
+    /// </summary>
+    [JsonPropertyName("total_income")]
+    public decimal TotalIncome { get; set; }
+
+    /// <summary>
+    /// Erogaciones efectuadas totales del ejercicio.
+    /// </summary>
+    [JsonPropertyName("total_expenses")]
+    public decimal TotalExpenses { get; set; }
+
+    /// <summary>
+    /// Diferencia entre ingresos obtenidos y erogaciones efectuadas.
+    /// </summary>
+    [JsonPropertyName("difference")]
+    public decimal Difference { get; set; }
+
+    /// <summary>
+    /// Ingresos exentos del artículo 93 o con impuesto definitivo (artículo 80, primer párrafo).
+    /// </summary>
+    [JsonPropertyName("exempt_income_art93")]
+    public decimal ExemptIncomeArt93 { get; set; }
+
+    /// <summary>
+    /// Deducciones autorizadas (erogaciones menos no deducibles).
+    /// </summary>
+    [JsonPropertyName("authorized_deductions")]
+    public decimal AuthorizedDeductions { get; set; }
+
+    /// <summary>
+    /// Remanente distribuible ordinario del ejercicio (artículo 80, primer párrafo).
+    /// </summary>
+    [JsonPropertyName("distributable_surplus")]
+    public decimal DistributableSurplus { get; set; }
+
+    /// <summary>
+    /// Remanente distribuible entregado en efectivo o en bienes a integrantes (artículo 80, tercer párrafo).
+    /// </summary>
+    [JsonPropertyName("distributed_surplus")]
+    public decimal DistributedSurplus { get; set; }
+
+    /// <summary>
+    /// Renglones de la declaración anual informativa y remanente ordinario.
+    /// </summary>
+    [JsonPropertyName("lines")]
+    public List<NonprofitAnnualReturnInformativeLinesItem> Lines { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;NonprofitAnnualReturnInformativeLinesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class NonprofitAnnualReturnInformativeLinesItem
+{
+    /// <summary>
+    /// El archivo .key en base64 (puede traer el prefijo data:).
+    /// <br/>
+    /// Valores: total_income, total_expenses, difference, exempt_income_art93, authorized_deductions, distributable_surplus, omitted_income, unmade_purchases, non_deductible_expenses, member_loans, deemed_surplus, deemed_surplus_tax.
+    /// </summary>
+    [JsonPropertyName("key")]
+    public string Key { get; set; } = default!;
+
+    /// <summary>
+    /// Concepto del pago (ConceptoPago), c_TipoContribuyenteSujetoRetencion.
+    /// </summary>
+    [JsonPropertyName("concept")]
+    public string Concept { get; set; } = default!;
+
+    /// <summary>
+    /// Lo que se resta va negativo.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// El artículo de la Ley del ISR.
+    /// </summary>
+    [JsonPropertyName("legal_basis")]
+    public string LegalBasis { get; set; } = default!;
+}
+
+/// <summary>
+/// Cifras detectadas en Fiscalisto antes de ajustes capturados.
+/// </summary>
+public sealed partial class NonprofitAnnualReturnSources
+{
+    /// <summary>
+    /// Ingresos cobrados en CFDI emitidos (sin IVA ni IEPS).
+    /// </summary>
+    [JsonPropertyName("cfdi_income")]
+    public decimal CfdiIncome { get; set; }
+
+    /// <summary>
+    /// Recibos de donativo emitidos con complemento Donatarias cobrados en el periodo.
+    /// </summary>
+    [JsonPropertyName("cfdi_donations")]
+    public decimal CfdiDonations { get; set; }
+
+    /// <summary>
+    /// Erogaciones pagadas en CFDI recibidos (sin IVA).
+    /// </summary>
+    [JsonPropertyName("cfdi_expenses")]
+    public decimal CfdiExpenses { get; set; }
+
+    /// <summary>
+    /// Nómina efectivamente pagada según recibos timbrados.
+    /// </summary>
+    [JsonPropertyName("payroll_paid")]
+    public decimal PayrollPaid { get; set; }
+
+    /// <summary>
+    /// Remuneraciones exentas en nómina (reglas 3.10.1.20 y 3.10.2.7 de la RMF 2026).
+    /// </summary>
+    [JsonPropertyName("exempt_payroll")]
+    public decimal ExemptPayroll { get; set; }
+
+    /// <summary>
+    /// Erogaciones no deducibles conforme al Título IV detectadas en CFDI pagados, con su IVA (efectivo &gt; $2,000, S01, 69-B, gastos personales, bares y restaurantes al 100%, automóviles y donativos otorgados; artículos 147 y 148, fracción VIII, segundo párrafo). No incluye los CFDI marcados como movimiento de fondos o divisas ni los marcados «Requiere revisión».
+    /// </summary>
+    [JsonPropertyName("cfdi_non_deductible_expenses")]
+    public decimal CfdiNonDeductibleExpenses { get; set; }
+
+    /// <summary>
+    /// IVA trasladado en las erogaciones no deducibles detectadas, incluido en cfdi_non_deductible_expenses (artículo 148, fracción VIII, segundo párrafo). No se resta de las deducciones autorizadas porque cfdi_expenses es sin IVA.
+    /// </summary>
+    [JsonPropertyName("cfdi_non_deductible_vat")]
+    public decimal CfdiNonDeductibleVat { get; set; }
+
+    /// <summary>
+    /// CFDI pagados marcados «Requiere revisión» (sin IVA): quedan fuera del remanente ficto y de las deducciones autorizadas hasta que se clasifiquen.
+    /// </summary>
+    [JsonPropertyName("cfdi_pending_review")]
+    public decimal CfdiPendingReview { get; set; }
+
+    /// <summary>
+    /// Número de CFDI pagados marcados «Requiere revisión».
+    /// </summary>
+    [JsonPropertyName("cfdi_pending_review_count")]
+    public long CfdiPendingReviewCount { get; set; }
+
+    /// <summary>
+    /// IVA trasladado en CFDI pagados (referencia para el artículo 148, fracción VIII).
+    /// </summary>
+    [JsonPropertyName("cfdi_vat_paid")]
+    public decimal CfdiVatPaid { get; set; }
+
+    /// <summary>
+    /// true si la organización tiene resultados en contabilidad.
+    /// </summary>
+    [JsonPropertyName("has_books")]
+    public bool HasBooks { get; set; }
+
+    /// <summary>
+    /// Ingresos contables en balanza (cuentas 4, 702 y 704).
+    /// </summary>
+    [JsonPropertyName("book_income")]
+    public decimal BookIncome { get; set; }
+
+    /// <summary>
+    /// Erogaciones contables en balanza (cuentas 5, 6, 701 y 703).
+    /// </summary>
+    [JsonPropertyName("book_expenses")]
+    public decimal BookExpenses { get; set; }
+
+    /// <summary>
+    /// Gastos no deducibles registrados en cuentas 601.83 y 612 de la balanza.
+    /// </summary>
+    [JsonPropertyName("book_non_deductible_expenses")]
+    public decimal BookNonDeductibleExpenses { get; set; }
+}
+
+/// <summary>
+/// Retenciones a terceros detectadas en el periodo (artículo 86, fracción V).
+/// </summary>
+public sealed partial class NonprofitAnnualReturnThirdPartyWithholdings
+{
+    /// <summary>
+    /// ISR retenido en nómina (artículo 86, fracción V y 99).
+    /// </summary>
+    [JsonPropertyName("payroll_isr")]
+    public decimal PayrollIsr { get; set; }
+
+    /// <summary>
+    /// ISR retenido en CFDI recibidos por pagos a terceros.
+    /// </summary>
+    [JsonPropertyName("cfdi_isr")]
+    public decimal CfdiIsr { get; set; }
+
+    /// <summary>
+    /// IVA retenido en CFDI recibidos (LIVA artículo 1-A).
+    /// </summary>
+    [JsonPropertyName("cfdi_vat")]
+    public decimal CfdiVat { get; set; }
+}
+
+/// <summary>
+/// Actividades distintas al objeto autorizado o con terceros e ISR del Título II (artículo 80, sexto a octavo párrafos).
+/// </summary>
+public sealed partial class NonprofitAnnualReturnUnrelatedActivities
+{
+    /// <summary>
+    /// Límite legal: 0.10 para donatarias autorizadas, 0.05 para las demás.
+    /// </summary>
+    [JsonPropertyName("limit_rate")]
+    public decimal LimitRate { get; set; }
+
+    /// <summary>
+    /// Importe del límite sobre los ingresos totales.
+    /// </summary>
+    [JsonPropertyName("limit_amount")]
+    public decimal LimitAmount { get; set; }
+
+    /// <summary>
+    /// Ingresos capturados por actividades distintas o con terceros.
+    /// </summary>
+    [JsonPropertyName("income")]
+    public decimal Income { get; set; }
+
+    /// <summary>
+    /// Proporción sobre ingresos totales (0 a 1), o null si ingresos son 0.
+    /// </summary>
+    [JsonPropertyName("share")]
+    public decimal? Share { get; set; }
+
+    /// <summary>
+    /// true cuando los ingresos no relacionados exceden el límite.
+    /// </summary>
+    [JsonPropertyName("exceeds_limit")]
+    public bool ExceedsLimit { get; set; }
+
+    /// <summary>
+    /// Excedente sobre el límite del 10% o 5%.
+    /// </summary>
+    [JsonPropertyName("excess")]
+    public decimal Excess { get; set; }
+
+    /// <summary>
+    /// Ingresos gravables del Título II: solo el excedente en donatarias (artículo 80, séptimo párrafo) o el total no relacionado en las demás (sexto párrafo).
+    /// </summary>
+    [JsonPropertyName("taxable_income_base")]
+    public decimal TaxableIncomeBase { get; set; }
+
+    /// <summary>
+    /// Deducciones estrictamente indispensables atribuibles a toda la actividad distinta (RLISR artículo 137).
+    /// </summary>
+    [JsonPropertyName("deductions")]
+    public decimal Deductions { get; set; }
+
+    /// <summary>
+    /// Deducciones aplicadas al cálculo del ISR del Título II: en donatarias, prorrateadas a la proporción del excedente sobre el 10%; en las demás, el total cuando exceden el 5% (artículo 80, sexto y séptimo párrafos; RLISR artículo 137).
+    /// </summary>
+    [JsonPropertyName("applicable_deductions")]
+    public decimal ApplicableDeductions { get; set; }
+
+    /// <summary>
+    /// Utilidad fiscal gravable conforme al Título II.
+    /// </summary>
+    [JsonPropertyName("tax_profit")]
+    public decimal TaxProfit { get; set; }
+
+    /// <summary>
+    /// Tasa del ISR del Título II (0.30, artículo 9).
+    /// </summary>
+    [JsonPropertyName("rate")]
+    public decimal Rate { get; set; }
+
+    /// <summary>
+    /// ISR causado del Título II (30%).
+    /// </summary>
+    [JsonPropertyName("income_tax")]
+    public decimal IncomeTax { get; set; }
+
+    /// <summary>
+    /// Pagos provisionales o retenciones acreditables contra este ISR.
+    /// </summary>
+    [JsonPropertyName("provisional_payments")]
+    public decimal ProvisionalPayments { get; set; }
+
+    /// <summary>
+    /// ISR neto del Título II: positivo a cargo, negativo a favor.
+    /// </summary>
+    [JsonPropertyName("balance")]
+    public decimal Balance { get; set; }
+
+    /// <summary>
+    /// Fecha límite de la declaración del Título II (31 de marzo).
+    /// </summary>
+    [JsonPropertyName("due_on")]
+    public string DueOn { get; set; } = default!;
+
+    /// <summary>
+    /// true en donatarias cuando los ingresos por actividades distintas superan el 50% del total (pérdida de autorización, artículo 80 último párrafo y 82-Quáter).
+    /// </summary>
+    [JsonPropertyName("revocation_risk")]
+    public bool RevocationRisk { get; set; }
+
+    /// <summary>
+    /// 0.50 para donatarias autorizadas, null para las demás.
+    /// </summary>
+    [JsonPropertyName("revocation_limit_rate")]
+    public decimal? RevocationLimitRate { get; set; }
+
+    /// <summary>
+    /// 50% de ingresos totales para donatarias autorizadas, o null.
+    /// </summary>
+    [JsonPropertyName("revocation_limit_amount")]
+    public decimal? RevocationLimitAmount { get; set; }
+}
+
+/// <summary>
 /// Dónde, para qué facturas y con qué procesador aparece «Pagar en línea».
 /// </summary>
 public sealed partial class OnlinePaymentRules
@@ -54248,6 +57230,12 @@ public sealed partial class PortalSupplierDocuments
     /// </summary>
     [JsonPropertyName("expiring")]
     public long Expiring { get; set; }
+
+    /// <summary>
+    /// Lo que subió en su alta, tal como está ahora: mándelo como revision al aprobar su alta (POST /v1/portal_suppliers/{id}/decision) para no aprobar un documento que cambió después de revisarlo. null si no ha subido nada.
+    /// </summary>
+    [JsonPropertyName("revision")]
+    public string? Revision { get; set; }
 }
 
 /// <summary>
@@ -54352,6 +57340,12 @@ public sealed partial class PortalSupplierRequirement
     /// </summary>
     [JsonPropertyName("reviewed_at")]
     public string? ReviewedAt { get; set; }
+
+    /// <summary>
+    /// Lo que subió, tal como está ahora: mándelo como revision al aprobarlo o rechazarlo para que no se decida un archivo que cambió después de revisarlo. null si no ha subido nada.
+    /// </summary>
+    [JsonPropertyName("revision")]
+    public string? Revision { get; set; }
 }
 
 /// <summary>
@@ -60456,6 +63450,12 @@ public sealed partial class RejectPortalSupplierRequirementParams
     /// </summary>
     [JsonPropertyName("note")]
     public string? Note { get; set; }
+
+    /// <summary>
+    /// El revision de lo que revisó (de GET /v1/portal_suppliers/{id}/requirements): si el proveedor subió otro archivo después, no se decide y contesta 409 supplier_requirement_changed. Sin él, se decide lo que haya.
+    /// </summary>
+    [JsonPropertyName("revision")]
+    public string? Revision { get; set; }
 }
 
 /// <summary>
@@ -61766,6 +64766,164 @@ public sealed partial class ResetTestDataParams
     /// </summary>
     [JsonPropertyName("seed")]
     public bool? Seed { get; set; }
+}
+
+/// <summary>
+/// El borrador de la declaración anual de una persona moral del RESICO (artículos 206 a 215 de la Ley del ISR).
+/// </summary>
+public sealed partial class ResicoAnnualReturn
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// El ejercicio.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long Year { get; set; }
+
+    /// <summary>
+    /// Hasta qué mes van las cifras: 12 en un año cerrado; en el año en curso, el mes actual o el de through_month.
+    /// </summary>
+    [JsonPropertyName("through_month")]
+    public long ThroughMonth { get; set; }
+
+    /// <summary>
+    /// true si el ejercicio no está completo (through_month menor a 12): es una estimación de enero a ese mes, no la anual.
+    /// </summary>
+    [JsonPropertyName("estimated")]
+    public bool Estimated { get; set; }
+
+    /// <summary>
+    /// Los ingresos cobrados en el año, sin IVA (artículo 207).
+    /// </summary>
+    [JsonPropertyName("income")]
+    public decimal Income { get; set; }
+
+    /// <summary>
+    /// Las deducciones autorizadas pagadas en el año, las inversiones con los porcientos del artículo 209 (artículos 208 a 210).
+    /// </summary>
+    [JsonPropertyName("deductions")]
+    public decimal Deductions { get; set; }
+
+    /// <summary>
+    /// La PTU pagada en el año (artículos 9 y 211).
+    /// </summary>
+    [JsonPropertyName("profit_sharing_paid")]
+    public decimal ProfitSharingPaid { get; set; }
+
+    /// <summary>
+    /// La utilidad fiscal: ingresos menos deducciones menos la PTU pagada, no menos de cero (artículo 212).
+    /// </summary>
+    [JsonPropertyName("tax_profit")]
+    public decimal TaxProfit { get; set; }
+
+    /// <summary>
+    /// La pérdida fiscal del año: solo cuando las deducciones pasan los ingresos, más la PTU pagada (artículo 212). Se resta, actualizada, de la utilidad de los diez años siguientes (artículo 57).
+    /// </summary>
+    [JsonPropertyName("loss")]
+    public decimal Loss { get; set; }
+
+    /// <summary>
+    /// Las pérdidas de años anteriores aplicadas, las capturadas en Impuestos › ISR (artículos 57 y 212).
+    /// </summary>
+    [JsonPropertyName("prior_losses_applied")]
+    public decimal PriorLossesApplied { get; set; }
+
+    /// <summary>
+    /// El resultado fiscal: utilidad fiscal menos pérdidas aplicadas.
+    /// </summary>
+    [JsonPropertyName("tax_result")]
+    public decimal TaxResult { get; set; }
+
+    /// <summary>
+    /// El ISR del ejercicio: 30% del resultado fiscal (artículos 9 y 212).
+    /// </summary>
+    [JsonPropertyName("income_tax")]
+    public decimal IncomeTax { get; set; }
+
+    /// <summary>
+    /// Los pagos provisionales del año efectivamente pagados (artículo 212, fracción I).
+    /// </summary>
+    [JsonPropertyName("provisional_payments")]
+    public decimal ProvisionalPayments { get; set; }
+
+    /// <summary>
+    /// El ISR que le retuvieron por intereses (artículos 54 y 211).
+    /// </summary>
+    [JsonPropertyName("withholdings")]
+    public decimal Withholdings { get; set; }
+
+    /// <summary>
+    /// El ISR del ejercicio menos pagos provisionales y retenciones: positivo a cargo, negativo a favor.
+    /// </summary>
+    [JsonPropertyName("balance")]
+    public decimal Balance { get; set; }
+
+    /// <summary>
+    /// La renta gravable para la PTU: ingresos menos deducciones, sin restar la PTU pagada ni las pérdidas, y menos la nómina exenta no deducible por la fracción XXX del artículo 28 (artículos 9 y 212).
+    /// </summary>
+    [JsonPropertyName("profit_sharing_base")]
+    public decimal ProfitSharingBase { get; set; }
+
+    /// <summary>
+    /// El cálculo renglón por renglón.
+    /// </summary>
+    [JsonPropertyName("lines")]
+    public List<ResicoAnnualReturnLinesItem> Lines { get; set; } = default!;
+
+    /// <summary>
+    /// Avisos: pérdidas que quedan, la pérdida del año, la base de la PTU.
+    /// </summary>
+    [JsonPropertyName("warnings")]
+    public List<string> Warnings { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;ResicoAnnualReturnLinesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class ResicoAnnualReturnLinesItem
+{
+    /// <summary>
+    /// El archivo .key en base64 (puede traer el prefijo data:).
+    /// <br/>
+    /// Valores: income, deductions, profit_sharing, tax_profit, prior_losses_applied, tax_result, income_tax, provisional_payments, withholdings.
+    /// </summary>
+    [JsonPropertyName("key")]
+    public string Key { get; set; } = default!;
+
+    /// <summary>
+    /// Concepto del pago (ConceptoPago), c_TipoContribuyenteSujetoRetencion.
+    /// </summary>
+    [JsonPropertyName("concept")]
+    public string Concept { get; set; } = default!;
+
+    /// <summary>
+    /// Lo que se resta va negativo.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// El artículo de la Ley del ISR.
+    /// </summary>
+    [JsonPropertyName("legal_basis")]
+    public string LegalBasis { get; set; } = default!;
 }
 
 /// <summary>
@@ -68012,6 +71170,12 @@ public sealed partial class SaveAnnualReturnParams
     /// </summary>
     [JsonPropertyName("tax_accounts")]
     public SaveAnnualReturnParamsTaxAccounts? TaxAccounts { get; set; }
+
+    /// <summary>
+    /// Los estímulos fiscales del año, capturados por usted (Fiscalisto no decide si cumple los requisitos). Sin este campo se quedan los guardados.
+    /// </summary>
+    [JsonPropertyName("tax_incentives")]
+    public SaveAnnualReturnParamsTaxIncentives? TaxIncentives { get; set; }
 }
 
 /// <summary>
@@ -68231,6 +71395,158 @@ public sealed partial class SaveAnnualReturnParamsTaxAccountsPendingDividendTaxI
 }
 
 /// <summary>
+/// Los estímulos fiscales del año, capturados por usted (Fiscalisto no decide si cumple los requisitos). Sin este campo se quedan los guardados.
+/// </summary>
+public sealed partial class SaveAnnualReturnParamsTaxIncentives
+{
+    /// <summary>
+    /// Salario base de retención (artículo 96) pagado a trabajadores con discapacidad del 80% o más o invidentes, con certificado del IMSS: se deduce 25% adicional (LISR art. 186, primer y segundo párrafos).
+    /// </summary>
+    [JsonPropertyName("disabled_workers_wages")]
+    public decimal? DisabledWorkersWages { get; set; }
+
+    /// <summary>
+    /// Salario base de retención (artículo 96) pagado a trabajadores de 65 años o más: se deduce 25% adicional (LISR art. 186, tercer párrafo).
+    /// </summary>
+    [JsonPropertyName("senior_workers_wages")]
+    public decimal? SeniorWorkersWages { get; set; }
+
+    /// <summary>
+    /// Plan México: gastos de capacitación. Se deduce 25% de lo que pasa del promedio de los tres ejercicios anteriores (Decreto DOF 21-01-2025, artículo Cuarto, en 2025 y 2026; LISR, Artículo Tercero transitorio, apartado A, fr. I, inciso e), de 2027 a 2030).
+    /// </summary>
+    [JsonPropertyName("training")]
+    public SaveAnnualReturnParamsTaxIncentivesTraining? Training { get; set; }
+
+    /// <summary>
+    /// Plan México: gastos de innovación, con la misma regla que training.
+    /// </summary>
+    [JsonPropertyName("innovation")]
+    public SaveAnnualReturnParamsTaxIncentivesInnovation? Innovation { get; set; }
+
+    /// <summary>
+    /// Solo 2026: costo de los libros, periódicos y revistas adquiridos; se deduce 8% adicional (LIF 2026 art. 20, apartado A, fr. VIII).
+    /// </summary>
+    [JsonPropertyName("books_cost")]
+    public decimal? BooksCost { get; set; }
+
+    /// <summary>
+    /// Estímulos de la LIF que se acreditan solo contra el ISR causado del ejercicio; lo que no alcance se pierde.
+    /// </summary>
+    [JsonPropertyName("lif")]
+    public SaveAnnualReturnParamsTaxIncentivesLif? Lif { get; set; }
+
+    /// <summary>
+    /// Créditos fiscales del Título VII de la LISR contra el ISR del ejercicio; lo que no alcance pasa a los diez ejercicios siguientes.
+    /// </summary>
+    [JsonPropertyName("credits")]
+    public List<SaveAnnualReturnParamsTaxIncentivesCreditsItem>? Credits { get; set; }
+
+    /// <summary>
+    /// El ISR causado del año anterior: los créditos de los artículos 189, 190 y 203 no pasan del 10% de él. Sin él, esos créditos quedan pendientes.
+    /// </summary>
+    [JsonPropertyName("prior_year_income_tax")]
+    public decimal? PriorYearIncomeTax { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;SaveAnnualReturnParamsTaxIncentivesCreditsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class SaveAnnualReturnParamsTaxIncentivesCreditsItem
+{
+    /// <summary>
+    /// El artículo de la LISR: 189 (cine), 190 (teatro, artes, música, obras literarias), 202 (investigación y desarrollo de tecnología), 203 (deporte de alto rendimiento) o 204 (equipos de alimentación para vehículos eléctricos).
+    /// <br/>
+    /// Valores: 189, 190, 202, 203, 204.
+    /// </summary>
+    [JsonPropertyName("article")]
+    public required string Article { get; set; }
+
+    /// <summary>
+    /// El ejercicio en que se determinó el crédito.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public required long Year { get; set; }
+
+    /// <summary>
+    /// El monto autorizado, o lo que quedó por aplicar al cierre del año anterior.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public required decimal Amount { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;SaveAnnualReturnParamsTaxIncentivesInnovation&lt;/c&gt;.
+/// </summary>
+public sealed partial class SaveAnnualReturnParamsTaxIncentivesInnovation
+{
+    /// <summary>
+    /// Lo gastado en el año.
+    /// </summary>
+    [JsonPropertyName("year_amount")]
+    public required decimal YearAmount { get; set; }
+
+    /// <summary>
+    /// Lo gastado en cada uno de los tres ejercicios anteriores, del más antiguo al más reciente (0 si no hubo gasto: también se promedia).
+    /// </summary>
+    [JsonPropertyName("prior_years")]
+    public required List<JsonElement> PriorYears { get; set; }
+}
+
+/// <summary>
+/// Estímulos de la LIF que se acreditan solo contra el ISR causado del ejercicio; lo que no alcance se pierde.
+/// </summary>
+public sealed partial class SaveAnnualReturnParamsTaxIncentivesLif
+{
+    /// <summary>
+    /// Estímulo de diésel en maquinaria (LIF art. 20, apartado A, fr. I y II).
+    /// </summary>
+    [JsonPropertyName("diesel_machinery")]
+    public decimal? DieselMachinery { get; set; }
+
+    /// <summary>
+    /// Estímulo de diésel en transporte (fr. IV).
+    /// </summary>
+    [JsonPropertyName("diesel_transport")]
+    public decimal? DieselTransport { get; set; }
+
+    /// <summary>
+    /// Peajes pagados sin IVA (fr. V): se acredita el 50% (regla 9.1.8 de la RMF).
+    /// </summary>
+    [JsonPropertyName("tolls")]
+    public decimal? Tolls { get; set; }
+
+    /// <summary>
+    /// Estímulo de combustibles fósiles que no se queman (fr. VI).
+    /// </summary>
+    [JsonPropertyName("fossil_fuels")]
+    public decimal? FossilFuels { get; set; }
+
+    /// <summary>
+    /// Derecho especial sobre minería pagado (fr. VII).
+    /// </summary>
+    [JsonPropertyName("mining_duty")]
+    public decimal? MiningDuty { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;SaveAnnualReturnParamsTaxIncentivesTraining&lt;/c&gt;.
+/// </summary>
+public sealed partial class SaveAnnualReturnParamsTaxIncentivesTraining
+{
+    /// <summary>
+    /// Lo gastado en el año.
+    /// </summary>
+    [JsonPropertyName("year_amount")]
+    public required decimal YearAmount { get; set; }
+
+    /// <summary>
+    /// Lo gastado en cada uno de los tres ejercicios anteriores, del más antiguo al más reciente (0 si no hubo gasto: también se promedia).
+    /// </summary>
+    [JsonPropertyName("prior_years")]
+    public required List<JsonElement> PriorYears { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Fijar la tasa de depreciación contable».
 /// </summary>
 public sealed partial class SaveBookDepreciationRateParams
@@ -68317,6 +71633,1004 @@ public sealed partial class SaveBudgetParamsLinesItem
 }
 
 /// <summary>
+/// Los campos de «Capturar o corregir datos de la declaración anual de una persona física».
+/// </summary>
+public sealed partial class SaveIndividualAnnualReturnParams
+{
+    /// <summary>
+    /// Sueldos y salarios (capítulo I).
+    /// </summary>
+    [JsonPropertyName("salaries")]
+    public SaveIndividualAnnualReturnParamsSalaries? Salaries { get; set; }
+
+    /// <summary>
+    /// Actividad empresarial y profesional (capítulo II, sección I).
+    /// </summary>
+    [JsonPropertyName("business_activity")]
+    public SaveIndividualAnnualReturnParamsBusinessActivity? BusinessActivity { get; set; }
+
+    /// <summary>
+    /// Arrendamiento (capítulo III).
+    /// </summary>
+    [JsonPropertyName("rental")]
+    public SaveIndividualAnnualReturnParamsRental? Rental { get; set; }
+
+    /// <summary>
+    /// Plataformas tecnológicas (capítulo II, sección III).
+    /// </summary>
+    [JsonPropertyName("platforms")]
+    public SaveIndividualAnnualReturnParamsPlatforms? Platforms { get; set; }
+
+    /// <summary>
+    /// Intereses (capítulo VI).
+    /// </summary>
+    [JsonPropertyName("interest")]
+    public SaveIndividualAnnualReturnParamsInterest? Interest { get; set; }
+
+    /// <summary>
+    /// Dividendos (capítulo VIII).
+    /// </summary>
+    [JsonPropertyName("dividends")]
+    public SaveIndividualAnnualReturnParamsDividends? Dividends { get; set; }
+
+    /// <summary>
+    /// Pérdidas por venta de inmuebles o acciones de los tres años anteriores por aplicar (art. 122).
+    /// </summary>
+    [JsonPropertyName("prior_asset_sale_losses")]
+    public SaveIndividualAnnualReturnParamsPriorAssetSaleLosses? PriorAssetSaleLosses { get; set; }
+
+    /// <summary>
+    /// Acciones vendidas en bolsa o mercado reconocido (art. 129): 10% definitivo que se declara con la anual.
+    /// </summary>
+    [JsonPropertyName("stock_exchange")]
+    public SaveIndividualAnnualReturnParamsStockExchange? StockExchange { get; set; }
+
+    /// <summary>
+    /// Régimen simplificado de confianza (capítulo II, sección IV).
+    /// </summary>
+    [JsonPropertyName("resico")]
+    public SaveIndividualAnnualReturnParamsResico? Resico { get; set; }
+
+    /// <summary>
+    /// Deducciones personales (artículo 151).
+    /// </summary>
+    [JsonPropertyName("personal_deductions")]
+    public SaveIndividualAnnualReturnParamsPersonalDeductions? PersonalDeductions { get; set; }
+
+    /// <summary>
+    /// Adquisición de bienes (capítulo V, artículos 130 a 132): donaciones no exentas, tesoros, prescripción, diferencia de avalúo mayor al 10% o mejoras a beneficio del propietario.
+    /// </summary>
+    [JsonPropertyName("asset_acquisition")]
+    public SaveIndividualAnnualReturnParamsAssetAcquisition? AssetAcquisition { get; set; }
+
+    /// <summary>
+    /// Demás ingresos (capítulo IX, artículos 141 a 146).
+    /// </summary>
+    [JsonPropertyName("other_income")]
+    public SaveIndividualAnnualReturnParamsOtherIncome? OtherIncome { get; set; }
+
+    /// <summary>
+    /// Ventas de bienes: inmuebles, acciones fuera de bolsa (capítulo IV).
+    /// </summary>
+    [JsonPropertyName("asset_sales")]
+    public List<SaveIndividualAnnualReturnParamsAssetSalesItem>? AssetSales { get; set; }
+
+    /// <summary>
+    /// Ingresos del extranjero por país: el ISR pagado allá se acredita hasta el impuesto mexicano sobre ese ingreso (artículo 5).
+    /// </summary>
+    [JsonPropertyName("foreign_income")]
+    public List<SaveIndividualAnnualReturnParamsForeignIncomeItem>? ForeignIncome { get; set; }
+
+    /// <summary>
+    /// Ingresos acumulables del año anterior, antes de deducciones personales, para el tope de donativos (7%; 4% a gobierno; artículo 151, fracción III). Sin él se toma el borrador del año anterior y, si no tiene ingresos, los donativos no se deducen.
+    /// </summary>
+    [JsonPropertyName("prior_year_taxable_income")]
+    public decimal? PriorYearTaxableIncome { get; set; }
+
+    /// <summary>
+    /// Obsoleto: ISR pagado en el extranjero sin su ingreso; no se acredita. Use foreign_income.
+    /// </summary>
+    [JsonPropertyName("foreign_tax_paid")]
+    public decimal? ForeignTaxPaid { get; set; }
+
+    /// <summary>
+    /// ISR extranjero de los diez años anteriores, dentro de su límite, aún sin acreditar, actualizado (art. 5).
+    /// </summary>
+    [JsonPropertyName("prior_foreign_tax_pending")]
+    public decimal? PriorForeignTaxPending { get; set; }
+
+    /// <summary>
+    /// Préstamos, donativos y premios recibidos en el año; si pasan de $600,000 se informan en la anual (artículo 90).
+    /// </summary>
+    [JsonPropertyName("loans_gifts_prizes")]
+    public decimal? LoansGiftsPrizes { get; set; }
+
+    /// <summary>
+    /// Otros ingresos exentos (cuentan en el tope de 15%).
+    /// </summary>
+    [JsonPropertyName("other_exempt_income")]
+    public decimal? OtherExemptIncome { get; set; }
+
+    /// <summary>
+    /// Ingresos con pago definitivo.
+    /// </summary>
+    [JsonPropertyName("other_final_tax_income")]
+    public decimal? OtherFinalTaxIncome { get; set; }
+
+    /// <summary>
+    /// Pagar el ISR a cargo en parcialidades (regla 3.17.3 de la RMF), de 2 a 6.
+    /// </summary>
+    [JsonPropertyName("installments")]
+    public long? Installments { get; set; }
+
+    /// <summary>
+    /// El emisor; por omisión, el de la llave.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+}
+
+/// <summary>
+/// Adquisición de bienes (capítulo V, artículos 130 a 132): donaciones no exentas, tesoros, prescripción, diferencia de avalúo mayor al 10% o mejoras a beneficio del propietario.
+/// </summary>
+public sealed partial class SaveIndividualAnnualReturnParamsAssetAcquisition
+{
+    /// <summary>
+    /// Ingreso gravado por adquisición de bienes (artículo 130). En donaciones, solo la parte no exenta del artículo 93 fracción XXIII: el excedente sobre 3 UMA anuales de las que no vienen del cónyuge ni de ascendientes o descendientes en línea recta, o las de descendientes cuyos bienes se vendieron o donaron a otro descendiente.
+    /// </summary>
+    [JsonPropertyName("income")]
+    public decimal? Income { get; set; }
+
+    /// <summary>
+    /// Deducciones anuales del artículo 131 (contribuciones salvo ISR, gastos notariales, gastos de juicio, avalúo y comisiones).
+    /// </summary>
+    [JsonPropertyName("deductions")]
+    public decimal? Deductions { get; set; }
+
+    /// <summary>
+    /// Pago provisional del 20% enterado directamente dentro de los 15 días (artículo 132, primer párrafo).
+    /// </summary>
+    [JsonPropertyName("provisional_payments")]
+    public decimal? ProvisionalPayments { get; set; }
+
+    /// <summary>
+    /// ISR del 20% retenido y enterado por notario o fedatario público (artículo 132, segundo párrafo).
+    /// </summary>
+    [JsonPropertyName("withheld")]
+    public decimal? Withheld { get; set; }
+
+    /// <summary>
+    /// Tipo de adquisición conforme al artículo 130 (opcional, para avisos específicos).
+    /// <br/>
+    /// Valores: donation, treasure, prescription, appraisal_difference, lease_improvements.
+    /// </summary>
+    [JsonPropertyName("kind")]
+    public string? Kind { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;SaveIndividualAnnualReturnParamsAssetSalesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class SaveIndividualAnnualReturnParamsAssetSalesItem
+{
+    /// <summary>
+    /// Descripción.
+    /// </summary>
+    [JsonPropertyName("description")]
+    public required string Description { get; set; }
+
+    /// <summary>
+    /// real_estate (inmueble), shares (acciones, partes sociales o certificados de aportación patrimonial) u other. Una pérdida solo se resta si es real_estate o shares (artículo 122); sin asset_type no se toma.
+    /// <br/>
+    /// Valores: real_estate, shares, other.
+    /// </summary>
+    [JsonPropertyName("asset_type")]
+    public string? AssetType { get; set; }
+
+    /// <summary>
+    /// El ingreso por la venta.
+    /// </summary>
+    [JsonPropertyName("sale_price")]
+    public required decimal SalePrice { get; set; }
+
+    /// <summary>
+    /// Precio menos las deducciones del artículo 121 (costo actualizado, mejoras, gastos notariales, impuestos y derechos, avalúo y comisiones); negativo si fue pérdida (artículo 122, solo inmuebles o acciones).
+    /// </summary>
+    [JsonPropertyName("gain")]
+    public required decimal Gain { get; set; }
+
+    /// <summary>
+    /// Años completos que tuvo el bien, para el artículo 120.
+    /// </summary>
+    [JsonPropertyName("years_held")]
+    public required long YearsHeld { get; set; }
+
+    /// <summary>
+    /// El pago provisional que hizo el notario (artículo 126), con el 5% que enteró a la entidad federativa (artículo 127): ese 5% se acredita contra él.
+    /// </summary>
+    [JsonPropertyName("provisional_payment")]
+    public required decimal ProvisionalPayment { get; set; }
+
+    /// <summary>
+    /// Tasa promedio de los últimos cinco ejercicios, incluido el de la venta, en decimal (0.2135 = 21.35%) (artículo 120, fracción III, inciso b).
+    /// </summary>
+    [JsonPropertyName("average_rate")]
+    public decimal? AverageRate { get; set; }
+
+    /// <summary>
+    /// Enajenación en parcialidades (artículo 120, último párrafo; artículo 203 del Reglamento). El ISR de la parte no acumulable solo se difiere con term_months mayor a 18 y tax_interest_guaranteed.
+    /// </summary>
+    [JsonPropertyName("installment_sale")]
+    public bool? InstallmentSale { get; set; }
+
+    /// <summary>
+    /// Monto efectivamente cobrado en este año de la venta a plazos (proporciona el ISR no acumulable a enterar en el año).
+    /// </summary>
+    [JsonPropertyName("collected_in_year")]
+    public decimal? CollectedInYear { get; set; }
+
+    /// <summary>
+    /// Año en que ocurrió la venta a plazos; si es anterior a este ejercicio, solo se entera la parte proporcional del ISR no acumulable diferido.
+    /// </summary>
+    [JsonPropertyName("sale_year")]
+    public long? SaleYear { get; set; }
+
+    /// <summary>
+    /// Para parcialidades cobradas de una venta de años anteriores: el ISR no acumulable total determinado en el año de la venta.
+    /// </summary>
+    [JsonPropertyName("total_non_accumulable_tax")]
+    public decimal? TotalNonAccumulableTax { get; set; }
+
+    /// <summary>
+    /// Garantizó el interés fiscal y renovó la garantía anual conforme al artículo 203, fracción IV, del Reglamento.
+    /// </summary>
+    [JsonPropertyName("tax_interest_guaranteed")]
+    public bool? TaxInterestGuaranteed { get; set; }
+
+    /// <summary>
+    /// Plazo pactado para cobrar el precio, en meses. El ISR de la parte no acumulable solo se difiere a los años de cobro si el plazo es mayor a 18 meses y se garantizó el interés fiscal; si no, se paga completo en el año de la venta (artículo 120, último párrafo).
+    /// </summary>
+    [JsonPropertyName("term_months")]
+    public long? TermMonths { get; set; }
+}
+
+/// <summary>
+/// Actividad empresarial y profesional (capítulo II, sección I).
+/// </summary>
+public sealed partial class SaveIndividualAnnualReturnParamsBusinessActivity
+{
+    /// <summary>
+    /// Ingresos cobrados.
+    /// </summary>
+    [JsonPropertyName("income")]
+    public decimal? Income { get; set; }
+
+    /// <summary>
+    /// Deducciones pagadas e inversiones.
+    /// </summary>
+    [JsonPropertyName("deductions")]
+    public decimal? Deductions { get; set; }
+
+    /// <summary>
+    /// PTU pagada en el año.
+    /// </summary>
+    [JsonPropertyName("profit_sharing_paid")]
+    public decimal? ProfitSharingPaid { get; set; }
+
+    /// <summary>
+    /// Pérdidas de ejercicios anteriores por amortizar.
+    /// </summary>
+    [JsonPropertyName("prior_losses")]
+    public decimal? PriorLosses { get; set; }
+
+    /// <summary>
+    /// Pagos provisionales hechos.
+    /// </summary>
+    [JsonPropertyName("provisional_payments")]
+    public decimal? ProvisionalPayments { get; set; }
+
+    /// <summary>
+    /// ISR que le retuvieron.
+    /// </summary>
+    [JsonPropertyName("withheld")]
+    public decimal? Withheld { get; set; }
+
+    /// <summary>
+    /// Parte no deducible de las prestaciones exentas (artículo 28, fracción XXX).
+    /// </summary>
+    [JsonPropertyName("nondeductible_exempt_benefits")]
+    public decimal? NondeductibleExemptBenefits { get; set; }
+
+    /// <summary>
+    /// Porcentaje de los ingresos en la región fronteriza.
+    /// </summary>
+    [JsonPropertyName("border_region_percent")]
+    public decimal? BorderRegionPercent { get; set; }
+
+    /// <summary>
+    /// Región fronteriza norte o sur; sin ella se toma del código postal fiscal.
+    /// <br/>
+    /// Valores: norte, sur.
+    /// </summary>
+    [JsonPropertyName("border_region")]
+    public string? BorderRegion { get; set; }
+
+    /// <summary>
+    /// Gastos sin documentación con requisitos fiscales (excluyendo combustibles) para dedicados exclusivamente al autotransporte terrestre: deducible hasta 8% de los ingresos propios, tope $1,000,000 y sin generar pérdida (RFA 2026 reglas 2.2, 3.3 y 4.2).
+    /// </summary>
+    [JsonPropertyName("transport_unreceipted_expenses")]
+    public decimal? TransportUnreceiptedExpenses { get; set; }
+
+    /// <summary>
+    /// Pagos provisionales efectuados a la tasa del 16% por la facilidad de autotransporte (RFA 2026 reglas 2.2, 3.3 y 4.2, fr. IV).
+    /// </summary>
+    [JsonPropertyName("transport_provisional_16")]
+    public decimal? TransportProvisional16 { get; set; }
+}
+
+/// <summary>
+/// Dividendos (capítulo VIII).
+/// </summary>
+public sealed partial class SaveIndividualAnnualReturnParamsDividends
+{
+    /// <summary>
+    /// Dividendos de sociedades residentes en México, antes del 10% adicional que le retuvieron (artículo 140, segundo párrafo).
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal? Amount { get; set; }
+
+    /// <summary>
+    /// ISR que pagó la sociedad, que se acumula y se acredita (artículo 140).
+    /// </summary>
+    [JsonPropertyName("corporate_tax_credit")]
+    public decimal? CorporateTaxCredit { get; set; }
+
+    /// <summary>
+    /// Tiene la constancia y el CFDI de los dividendos; sin ellos no se acredita el ISR de la sociedad (artículo 140). Si no se envía, se toma como que no.
+    /// </summary>
+    [JsonPropertyName("has_certificate")]
+    public bool? HasCertificate { get; set; }
+
+    /// <summary>
+    /// Dividendos de sociedades del extranjero, antes del impuesto retenido allá (artículo 142, fracción V). El impuesto extranjero se acredita en foreign_income.
+    /// </summary>
+    [JsonPropertyName("foreign_dividends")]
+    public decimal? ForeignDividends { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;SaveIndividualAnnualReturnParamsForeignIncomeItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class SaveIndividualAnnualReturnParamsForeignIncomeItem
+{
+    /// <summary>
+    /// País o territorio.
+    /// </summary>
+    [JsonPropertyName("country")]
+    public required string Country { get; set; }
+
+    /// <summary>
+    /// Ingreso de fuente extranjera de ese país, con el impuesto extranjero incluido y sus deducciones restadas; súmelo también en su capítulo.
+    /// </summary>
+    [JsonPropertyName("income")]
+    public required decimal Income { get; set; }
+
+    /// <summary>
+    /// Impuesto sobre la renta pagado en ese país.
+    /// </summary>
+    [JsonPropertyName("tax")]
+    public required decimal Tax { get; set; }
+}
+
+/// <summary>
+/// Intereses (capítulo VI).
+/// </summary>
+public sealed partial class SaveIndividualAnnualReturnParamsInterest
+{
+    /// <summary>
+    /// Intereses nominales.
+    /// </summary>
+    [JsonPropertyName("nominal")]
+    public decimal? Nominal { get; set; }
+
+    /// <summary>
+    /// Intereses reales.
+    /// </summary>
+    [JsonPropertyName("real")]
+    public decimal? Real { get; set; }
+
+    /// <summary>
+    /// Intereses exentos por cuentas bancarias de ahorro/nómina o inversiones en SOFIPO/cooperativas con saldo promedio diario de hasta 5 UMA anuales (artículo 93, fracción XX; artículo 96 del Reglamento).
+    /// </summary>
+    [JsonPropertyName("exempt")]
+    public decimal? Exempt { get; set; }
+
+    /// <summary>
+    /// Pérdida por intereses del año.
+    /// </summary>
+    [JsonPropertyName("loss")]
+    public decimal? Loss { get; set; }
+
+    /// <summary>
+    /// ISR retenido.
+    /// </summary>
+    [JsonPropertyName("withheld")]
+    public decimal? Withheld { get; set; }
+
+    /// <summary>
+    /// Pérdidas por intereses de los 5 años anteriores.
+    /// </summary>
+    [JsonPropertyName("prior_losses")]
+    public decimal? PriorLosses { get; set; }
+}
+
+/// <summary>
+/// Demás ingresos (capítulo IX, artículos 141 a 146).
+/// </summary>
+public sealed partial class SaveIndividualAnnualReturnParamsOtherIncome
+{
+    /// <summary>
+    /// Ingresos.
+    /// </summary>
+    [JsonPropertyName("income")]
+    public decimal? Income { get; set; }
+
+    /// <summary>
+    /// ISR retenido.
+    /// </summary>
+    [JsonPropertyName("withheld")]
+    public decimal? Withheld { get; set; }
+
+    /// <summary>
+    /// Pagos provisionales.
+    /// </summary>
+    [JsonPropertyName("provisional_payments")]
+    public decimal? ProvisionalPayments { get; set; }
+
+    /// <summary>
+    /// Retiro de un plan personal de retiro antes de los 65 años o sin invalidez: aportaciones deducidas, actualizadas, más intereses reales, actualizados (artículo 142, fracción XVIII).
+    /// </summary>
+    [JsonPropertyName("retirement_plan_withdrawal")]
+    public decimal? RetirementPlanWithdrawal { get; set; }
+
+    /// <summary>
+    /// Años desde que abrió el plan hasta el retiro: el retiro se divide entre ellos (máximo cinco) y esa parte se acumula; con más de cinco, todo paga a la tasa promedio.
+    /// </summary>
+    [JsonPropertyName("retirement_plan_years")]
+    public long? RetirementPlanYears { get; set; }
+
+    /// <summary>
+    /// Con más de cinco años: la tasa promedio de los cinco ejercicios anteriores, en decimal (0.2135 = 21.35%).
+    /// </summary>
+    [JsonPropertyName("retirement_plan_average_rate")]
+    public decimal? RetirementPlanAverageRate { get; set; }
+
+    /// <summary>
+    /// Retiros de cuentas personales especiales para el ahorro, seguros o fondos de inversión del artículo 185: se acumulan en el año (fracción II).
+    /// </summary>
+    [JsonPropertyName("savings_account_withdrawal")]
+    public decimal? SavingsAccountWithdrawal { get; set; }
+
+    /// <summary>
+    /// La tasa del año de los depósitos, en decimal: el ISR del retiro no puede ser mayor (artículo 185, fracción II).
+    /// </summary>
+    [JsonPropertyName("savings_account_deposit_rate")]
+    public decimal? SavingsAccountDepositRate { get; set; }
+
+    /// <summary>
+    /// Ingresos netos (después de la retención a la tasa máxima del artículo 152) como condómino o fideicomisario de inmueble destinado a hospedaje administrado por un tercero, si opta por acumularlos: se multiplican por 1.4286 y se acredita esa tasa máxima sobre la base acumulada (artículo 142, fracción XIII; artículo 145, noveno y décimo párrafos).
+    /// </summary>
+    [JsonPropertyName("lodging_trust_net")]
+    public decimal? LodgingTrustNet { get; set; }
+}
+
+/// <summary>
+/// Deducciones personales (artículo 151).
+/// </summary>
+public sealed partial class SaveIndividualAnnualReturnParamsPersonalDeductions
+{
+    /// <summary>
+    /// Honorarios médicos, dentales y hospitalarios.
+    /// </summary>
+    [JsonPropertyName("medical")]
+    public decimal? Medical { get; set; }
+
+    /// <summary>
+    /// Gastos por incapacidad o discapacidad: fuera del tope solo con disability_certified.
+    /// </summary>
+    [JsonPropertyName("disability_medical")]
+    public decimal? DisabilityMedical { get; set; }
+
+    /// <summary>
+    /// Tiene el certificado público (50% o más) y cada CFDI relaciona el gasto (art. 151 fr. I).
+    /// </summary>
+    [JsonPropertyName("disability_certified")]
+    public bool? DisabilityCertified { get; set; }
+
+    /// <summary>
+    /// Lentes ópticos graduados.
+    /// </summary>
+    [JsonPropertyName("eyeglasses")]
+    public decimal? Eyeglasses { get; set; }
+
+    /// <summary>
+    /// Personas con lentes (2,500 por cada una).
+    /// </summary>
+    [JsonPropertyName("eyeglasses_people")]
+    public long? EyeglassesPeople { get; set; }
+
+    /// <summary>
+    /// Gastos funerales.
+    /// </summary>
+    [JsonPropertyName("funeral")]
+    public decimal? Funeral { get; set; }
+
+    /// <summary>
+    /// Donativos.
+    /// </summary>
+    [JsonPropertyName("donations")]
+    public decimal? Donations { get; set; }
+
+    /// <summary>
+    /// De ellos, a gobierno.
+    /// </summary>
+    [JsonPropertyName("government_donations")]
+    public decimal? GovernmentDonations { get; set; }
+
+    /// <summary>
+    /// Intereses reales del crédito hipotecario.
+    /// </summary>
+    [JsonPropertyName("mortgage_interest")]
+    public decimal? MortgageInterest { get; set; }
+
+    /// <summary>
+    /// Aportaciones complementarias de retiro.
+    /// </summary>
+    [JsonPropertyName("retirement_contributions")]
+    public decimal? RetirementContributions { get; set; }
+
+    /// <summary>
+    /// Primas de seguros de gastos médicos.
+    /// </summary>
+    [JsonPropertyName("health_insurance")]
+    public decimal? HealthInsurance { get; set; }
+
+    /// <summary>
+    /// Transporte escolar obligatorio.
+    /// </summary>
+    [JsonPropertyName("school_transport")]
+    public decimal? SchoolTransport { get; set; }
+
+    /// <summary>
+    /// Impuesto local sobre sueldos y salarios, si su tasa no pasa de 5% (artículo 151, fracción VIII).
+    /// </summary>
+    [JsonPropertyName("local_payroll_tax")]
+    public decimal? LocalPayrollTax { get; set; }
+
+    /// <summary>
+    /// Depósitos en cuentas personales de ahorro (artículo 185).
+    /// </summary>
+    [JsonPropertyName("savings_185")]
+    public decimal? Savings185 { get; set; }
+
+    /// <summary>
+    /// Colegiaturas por nivel escolar, con su tope por alumno.
+    /// </summary>
+    [JsonPropertyName("tuition")]
+    public List<SaveIndividualAnnualReturnParamsPersonalDeductionsTuitionItem>? Tuition { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;SaveIndividualAnnualReturnParamsPersonalDeductionsTuitionItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class SaveIndividualAnnualReturnParamsPersonalDeductionsTuitionItem
+{
+    /// <summary>
+    /// Nivel educativo (nivelEducativo).
+    /// <br/>
+    /// Valores: preschool, primary, secondary, technical, high_school.
+    /// </summary>
+    [JsonPropertyName("level")]
+    public required string Level { get; set; }
+
+    /// <summary>
+    /// Importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public required decimal Amount { get; set; }
+
+    /// <summary>
+    /// Nombre del alumno. Si un alumno cursó dos niveles en el año, use el mismo nombre en ambos: aplica el tope mayor.
+    /// </summary>
+    [JsonPropertyName("student")]
+    public string? Student { get; set; }
+}
+
+/// <summary>
+/// Plataformas tecnológicas (capítulo II, sección III).
+/// </summary>
+public sealed partial class SaveIndividualAnnualReturnParamsPlatforms
+{
+    /// <summary>
+    /// Ingresos sin IVA.
+    /// </summary>
+    [JsonPropertyName("income")]
+    public decimal? Income { get; set; }
+
+    /// <summary>
+    /// ISR que retuvo la plataforma.
+    /// </summary>
+    [JsonPropertyName("withheld")]
+    public decimal? Withheld { get; set; }
+
+    /// <summary>
+    /// Optó por pagos definitivos (artículo 113-B).
+    /// </summary>
+    [JsonPropertyName("final_withholding")]
+    public bool? FinalWithholding { get; set; }
+
+    /// <summary>
+    /// Deducciones, si acumula los ingresos.
+    /// </summary>
+    [JsonPropertyName("deductions")]
+    public decimal? Deductions { get; set; }
+}
+
+/// <summary>
+/// Pérdidas por venta de inmuebles o acciones de los tres años anteriores por aplicar (art. 122).
+/// </summary>
+public sealed partial class SaveIndividualAnnualReturnParamsPriorAssetSaleLosses
+{
+    /// <summary>
+    /// Partes (pérdida ÷ años) aún no restadas, actualizadas salvo las de inmuebles.
+    /// </summary>
+    [JsonPropertyName("pending_parts")]
+    public decimal? PendingParts { get; set; }
+
+    /// <summary>
+    /// Crédito (resto × tasa de ese año) aún no acreditado.
+    /// </summary>
+    [JsonPropertyName("pending_credit")]
+    public decimal? PendingCredit { get; set; }
+
+    /// <summary>
+    /// Pérdidas por venta desglosadas por año de origen (artículo 122): se aplican de la más antigua a la más reciente y vencen exactamente al tercer año.
+    /// </summary>
+    [JsonPropertyName("by_year")]
+    public List<SaveIndividualAnnualReturnParamsPriorAssetSaleLossesByYearItem>? ByYear { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;SaveIndividualAnnualReturnParamsPriorAssetSaleLossesByYearItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class SaveIndividualAnnualReturnParamsPriorAssetSaleLossesByYearItem
+{
+    /// <summary>
+    /// Año calendario en que ocurrió la pérdida (vigente solo en los tres años siguientes, artículo 122).
+    /// </summary>
+    [JsonPropertyName("year")]
+    public required long Year { get; set; }
+
+    /// <summary>
+    /// real_estate (inmueble; no se actualiza) o shares (acciones; sí se actualiza, artículo 121 último párrafo).
+    /// <br/>
+    /// Valores: real_estate, shares.
+    /// </summary>
+    [JsonPropertyName("asset_type")]
+    public string? AssetType { get; set; }
+
+    /// <summary>
+    /// Partes (pérdida ÷ años) de ese año aún no restadas.
+    /// </summary>
+    [JsonPropertyName("pending_parts")]
+    public required decimal PendingParts { get; set; }
+
+    /// <summary>
+    /// Crédito en pesos (resto × tasa de ese año) aún no acreditado.
+    /// </summary>
+    [JsonPropertyName("pending_credit")]
+    public required decimal PendingCredit { get; set; }
+}
+
+/// <summary>
+/// Arrendamiento (capítulo III).
+/// </summary>
+public sealed partial class SaveIndividualAnnualReturnParamsRental
+{
+    /// <summary>
+    /// Rentas cobradas.
+    /// </summary>
+    [JsonPropertyName("income")]
+    public decimal? Income { get; set; }
+
+    /// <summary>
+    /// flat_35 (35% de los ingresos) o actual (gastos con CFDI); la anual puede cambiarla (RLISR artículo 196).
+    /// <br/>
+    /// Valores: flat_35, actual.
+    /// </summary>
+    [JsonPropertyName("deduction_method")]
+    public string? DeductionMethod { get; set; }
+
+    /// <summary>
+    /// Gastos con CFDI pagados.
+    /// </summary>
+    [JsonPropertyName("actual_expenses")]
+    public decimal? ActualExpenses { get; set; }
+
+    /// <summary>
+    /// Impuesto predial pagado.
+    /// </summary>
+    [JsonPropertyName("property_tax")]
+    public decimal? PropertyTax { get; set; }
+
+    /// <summary>
+    /// Pagos provisionales hechos.
+    /// </summary>
+    [JsonPropertyName("provisional_payments")]
+    public decimal? ProvisionalPayments { get; set; }
+
+    /// <summary>
+    /// ISR que le retuvieron.
+    /// </summary>
+    [JsonPropertyName("withheld")]
+    public decimal? Withheld { get; set; }
+
+    /// <summary>
+    /// Desglose por inmueble (artículos 114 a 116; Reglamento artículos 196 y 199). Si se envía, reemplaza los totales del capítulo.
+    /// </summary>
+    [JsonPropertyName("properties")]
+    public List<SaveIndividualAnnualReturnParamsRentalPropertiesItem>? Properties { get; set; }
+
+    /// <summary>
+    /// Arrendamiento a través de fideicomiso y FIBRAs (artículos 117, 187 y 188; constancia clave 17).
+    /// </summary>
+    [JsonPropertyName("trust")]
+    public SaveIndividualAnnualReturnParamsRentalTrust? Trust { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;SaveIndividualAnnualReturnParamsRentalPropertiesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class SaveIndividualAnnualReturnParamsRentalPropertiesItem
+{
+    /// <summary>
+    /// Nombre o dirección del inmueble.
+    /// </summary>
+    [JsonPropertyName("description")]
+    public required string Description { get; set; }
+
+    /// <summary>
+    /// Número de cuenta predial (artículo 199 del Reglamento).
+    /// </summary>
+    [JsonPropertyName("property_tax_account")]
+    public string? PropertyTaxAccount { get; set; }
+
+    /// <summary>
+    /// Rentas cobradas del inmueble completo en el año: con co_ownership_percent se aplica su porcentaje.
+    /// </summary>
+    [JsonPropertyName("income")]
+    public required decimal Income { get; set; }
+
+    /// <summary>
+    /// Si se omite usa la opción del capítulo; mezclar flat_35 y actual entre inmuebles genera error (artículo 196 del Reglamento).
+    /// <br/>
+    /// Valores: flat_35, actual.
+    /// </summary>
+    [JsonPropertyName("deduction_method")]
+    public string? DeductionMethod { get; set; }
+
+    /// <summary>
+    /// Gastos reales con CFDI del inmueble completo (artículo 115, fr. I a VI, sin predial), o renta pagada al arrendador si es subarrendamiento; con co_ownership_percent se aplica su porcentaje.
+    /// </summary>
+    [JsonPropertyName("actual_expenses")]
+    public decimal? ActualExpenses { get; set; }
+
+    /// <summary>
+    /// Impuesto predial pagado del inmueble completo (no aplica en subarrendamiento); con co_ownership_percent se aplica su porcentaje.
+    /// </summary>
+    [JsonPropertyName("property_tax")]
+    public decimal? PropertyTax { get; set; }
+
+    /// <summary>
+    /// Subarrendamiento: solo se deduce la renta que paga al arrendador (artículo 115, tercer párrafo).
+    /// </summary>
+    [JsonPropertyName("sublease")]
+    public bool? Sublease { get; set; }
+
+    /// <summary>
+    /// Porcentaje de copropiedad que le corresponde (0 a 100; por omisión 100).
+    /// </summary>
+    [JsonPropertyName("co_ownership_percent")]
+    public decimal? CoOwnershipPercent { get; set; }
+
+    /// <summary>
+    /// Sus propios pagos provisionales por este inmueble (artículo 116): no se les aplica co_ownership_percent.
+    /// </summary>
+    [JsonPropertyName("provisional_payments")]
+    public decimal? ProvisionalPayments { get; set; }
+
+    /// <summary>
+    /// ISR retenido (10%) por personas morales sobre las rentas del inmueble completo, como lo muestra el CFDI del representante común (artículo 92); con co_ownership_percent se aplica su porcentaje.
+    /// </summary>
+    [JsonPropertyName("withheld")]
+    public decimal? Withheld { get; set; }
+}
+
+/// <summary>
+/// Arrendamiento a través de fideicomiso y FIBRAs (artículos 117, 187 y 188; constancia clave 17).
+/// </summary>
+public sealed partial class SaveIndividualAnnualReturnParamsRentalTrust
+{
+    /// <summary>
+    /// Rendimientos de arrendamiento en fideicomiso de la constancia fiduciaria (artículo 117).
+    /// </summary>
+    [JsonPropertyName("income")]
+    public decimal? Income { get; set; }
+
+    /// <summary>
+    /// Deducciones correspondientes que reporta la constancia fiduciaria (se usan con deducción real).
+    /// </summary>
+    [JsonPropertyName("deductions")]
+    public decimal? Deductions { get; set; }
+
+    /// <summary>
+    /// Pagos provisionales cuatrimestrales del 10% efectuados por la fiduciaria en mayo, septiembre y enero (artículo 117, segundo párrafo).
+    /// </summary>
+    [JsonPropertyName("provisional_payments")]
+    public decimal? ProvisionalPayments { get; set; }
+
+    /// <summary>
+    /// ISR retenido por la fiduciaria (incluido el 30% de FIBRAs).
+    /// </summary>
+    [JsonPropertyName("withheld")]
+    public decimal? Withheld { get; set; }
+
+    /// <summary>
+    /// Resultado fiscal distribuido por FIBRAs (artículos 187 y 188; ya viene neto, sin deducción del 35%).
+    /// </summary>
+    [JsonPropertyName("fibra_distributions")]
+    public decimal? FibraDistributions { get; set; }
+}
+
+/// <summary>
+/// Régimen simplificado de confianza (capítulo II, sección IV).
+/// </summary>
+public sealed partial class SaveIndividualAnnualReturnParamsResico
+{
+    /// <summary>
+    /// Ingresos cobrados.
+    /// </summary>
+    [JsonPropertyName("income")]
+    public decimal? Income { get; set; }
+
+    /// <summary>
+    /// Pagos mensuales.
+    /// </summary>
+    [JsonPropertyName("monthly_payments")]
+    public decimal? MonthlyPayments { get; set; }
+
+    /// <summary>
+    /// ISR retenido.
+    /// </summary>
+    [JsonPropertyName("withheld")]
+    public decimal? Withheld { get; set; }
+
+    /// <summary>
+    /// Actividades agrícolas, ganaderas, silvícolas o pesqueras.
+    /// </summary>
+    [JsonPropertyName("primary_sector")]
+    public bool? PrimarySector { get; set; }
+
+    /// <summary>
+    /// Mes (2 a 12) a partir del cual dejó RESICO y pasó a actividad empresarial o arrendamiento (artículo 113-E, tercer párrafo; artículo 113-I; regla 3.13.5 de la RMF).
+    /// </summary>
+    [JsonPropertyName("exit_month")]
+    public long? ExitMonth { get; set; }
+
+    /// <summary>
+    /// Al salir de RESICO a mitad de año: true deja definitivos los pagos de los meses en RESICO y la anual cubre desde exit_month (regla 3.13.5, fr. I, solo si el ejercicio anterior tributó en RESICO); false recalcula todo el año desde enero acreditando lo pagado en RESICO (fr. II). Por omisión: hasta 2026, true solo si Impuestos › ISR del año anterior dice RESICO; desde 2027, true (artículo 113-E, tercer párrafo).
+    /// </summary>
+    [JsonPropertyName("prior_months_final")]
+    public bool? PriorMonthsFinal { get; set; }
+}
+
+/// <summary>
+/// Sueldos y salarios (capítulo I).
+/// </summary>
+public sealed partial class SaveIndividualAnnualReturnParamsSalaries
+{
+    /// <summary>
+    /// Ingresos gravados.
+    /// </summary>
+    [JsonPropertyName("taxable")]
+    public decimal? Taxable { get; set; }
+
+    /// <summary>
+    /// Ingresos exentos.
+    /// </summary>
+    [JsonPropertyName("exempt")]
+    public decimal? Exempt { get; set; }
+
+    /// <summary>
+    /// ISR retenido.
+    /// </summary>
+    [JsonPropertyName("withheld")]
+    public decimal? Withheld { get; set; }
+
+    /// <summary>
+    /// Número de patrones.
+    /// </summary>
+    [JsonPropertyName("employers")]
+    public long? Employers { get; set; }
+
+    /// <summary>
+    /// Dos o más patrones a la vez.
+    /// </summary>
+    [JsonPropertyName("simultaneous_employers")]
+    public bool? SimultaneousEmployers { get; set; }
+
+    /// <summary>
+    /// Dejó de trabajar antes del 31 de diciembre.
+    /// </summary>
+    [JsonPropertyName("stopped_working")]
+    public bool? StoppedWorking { get; set; }
+
+    /// <summary>
+    /// Recibió indemnización o pago por separación.
+    /// </summary>
+    [JsonPropertyName("severance")]
+    public bool? Severance { get; set; }
+
+    /// <summary>
+    /// Del pago por separación o retiro gravado, lo que pasa del último sueldo mensual ordinario: no se acumula y paga a la tasa del año (artículo 95).
+    /// </summary>
+    [JsonPropertyName("severance_non_accumulable")]
+    public decimal? SeveranceNonAccumulable { get; set; }
+
+    /// <summary>
+    /// Subsidio para el empleo causado que dicen sus recibos de nómina: no es ingreso y se acredita contra el ISR del ejercicio sin pasar de él (decreto del subsidio para el empleo, artículo Tercero).
+    /// </summary>
+    [JsonPropertyName("employment_subsidy")]
+    public decimal? EmploymentSubsidy { get; set; }
+
+    /// <summary>
+    /// Le pagó alguien que no retiene.
+    /// </summary>
+    [JsonPropertyName("unwithheld_income")]
+    public bool? UnwithheldIncome { get; set; }
+
+    /// <summary>
+    /// Le avisó a su patrón que presentaría su anual.
+    /// </summary>
+    [JsonPropertyName("told_employer")]
+    public bool? ToldEmployer { get; set; }
+}
+
+/// <summary>
+/// Acciones vendidas en bolsa o mercado reconocido (art. 129): 10% definitivo que se declara con la anual.
+/// </summary>
+public sealed partial class SaveIndividualAnnualReturnParamsStockExchange
+{
+    /// <summary>
+    /// La ganancia del año que dicen las constancias del intermediario.
+    /// </summary>
+    [JsonPropertyName("gain")]
+    public decimal? Gain { get; set; }
+
+    /// <summary>
+    /// La pérdida del año que dicen esas constancias.
+    /// </summary>
+    [JsonPropertyName("loss")]
+    public decimal? Loss { get; set; }
+
+    /// <summary>
+    /// Pérdidas en bolsa de los diez años anteriores, actualizadas, que aún no ha restado: solo se restan de estas ganancias.
+    /// </summary>
+    [JsonPropertyName("prior_losses")]
+    public decimal? PriorLosses { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Cambiar cómo cuenta una cuenta en el ajuste por inflación».
 /// </summary>
 public sealed partial class SaveInflationAccountsParams
@@ -68352,6 +72666,110 @@ public sealed partial class SaveInflationAccountsParamsAccountsItem
     /// </summary>
     [JsonPropertyName("treatment")]
     public string? Treatment { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Capturar datos de la declaración anual de una persona moral no lucrativa».
+/// </summary>
+public sealed partial class SaveNonprofitAnnualReturnParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Por omisión, su único emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// true si es donataria autorizada (artículo 82: límite del 10% en actividades distintas y declaración de transparencia en mayo). Sin este campo se toma de Datos fiscales (número de oficio) o de la fracción, si es una que solo comprende donatarias (X, XI, XII, XVII, XIX o XX del artículo 79).
+    /// </summary>
+    [JsonPropertyName("authorized_donee")]
+    public bool? AuthorizedDonee { get; set; }
+
+    /// <summary>
+    /// Fracción del artículo 79 de la LISR (I a XXVI) o investment_fund para fondos de inversión. Define si está sujeta al remanente ficto (artículo 79, penúltimo párrafo), si debe la informativa del 15 de febrero (artículo 86, tercer párrafo) y si aplica la regla 3.10.2.7 de la RMF 2026.
+    /// <br/>
+    /// Valores: I, II, III, IV, V, VI, VII, VIII, IX, X, XI, XII, XIII, XIV, XV, XVI, XVII, XVIII, XIX, XX, XXI, XXII, XXIII, XXIV, XXV, XXVI, investment_fund.
+    /// </summary>
+    [JsonPropertyName("art79_fraction")]
+    public string? Art79Fraction { get; set; }
+
+    /// <summary>
+    /// true para tomar ingresos y erogaciones de la contabilidad (balanza) en lugar del flujo de efectivo de CFDI y nómina (artículo 80, segundo párrafo).
+    /// </summary>
+    [JsonPropertyName("use_books")]
+    public bool? UseBooks { get; set; }
+
+    /// <summary>
+    /// false si la organización no está comprendida en el artículo 79, penúltimo párrafo (por ejemplo sindicatos, cámaras o colegios, fracciones I a IV). Las donatarias autorizadas siempre lo están.
+    /// </summary>
+    [JsonPropertyName("subject_to_deemed_surplus")]
+    public bool? SubjectToDeemedSurplus { get; set; }
+
+    /// <summary>
+    /// Ingresos obtenidos en el ejercicio sin CFDI (cuotas, apoyos, intereses).
+    /// </summary>
+    [JsonPropertyName("other_income")]
+    public decimal? OtherIncome { get; set; }
+
+    /// <summary>
+    /// Erogaciones efectuadas en el ejercicio sin CFDI o no reflejadas en nómina.
+    /// </summary>
+    [JsonPropertyName("other_expenses")]
+    public decimal? OtherExpenses { get; set; }
+
+    /// <summary>
+    /// Ingresos exentos del artículo 93 o con impuesto definitivo excluidos del remanente distribuible (artículo 80, primer párrafo).
+    /// </summary>
+    [JsonPropertyName("exempt_income_art93")]
+    public decimal? ExemptIncomeArt93 { get; set; }
+
+    /// <summary>
+    /// Remanente distribuible entregado en efectivo o en bienes a los integrantes (artículo 80, tercer párrafo; prohibido para donatarias, artículo 82, fracción IV).
+    /// </summary>
+    [JsonPropertyName("distributed_surplus")]
+    public decimal? DistributedSurplus { get; set; }
+
+    /// <summary>
+    /// Omisiones de ingresos para el remanente distribuible ficto (artículo 79, penúltimo párrafo).
+    /// </summary>
+    [JsonPropertyName("omitted_income")]
+    public decimal? OmittedIncome { get; set; }
+
+    /// <summary>
+    /// Compras no realizadas e indebidamente registradas (artículo 79, penúltimo párrafo).
+    /// </summary>
+    [JsonPropertyName("unmade_purchases")]
+    public decimal? UnmadePurchases { get; set; }
+
+    /// <summary>
+    /// Erogaciones no deducibles conforme al Título IV (artículo 79, penúltimo párrafo). Sin este campo se usan las detectadas en los CFDI pagados.
+    /// </summary>
+    [JsonPropertyName("non_deductible_expenses")]
+    public decimal? NonDeductibleExpenses { get; set; }
+
+    /// <summary>
+    /// Préstamos a socios o integrantes, cónyuges, ascendientes o descendientes en línea recta (artículo 79, penúltimo párrafo, salvo SOCAP fracción XIII).
+    /// </summary>
+    [JsonPropertyName("member_loans")]
+    public decimal? MemberLoans { get; set; }
+
+    /// <summary>
+    /// Ingresos por actividades distintas al objeto autorizado (donatarias, límite 10%) o ventas/servicios a terceros (demás no lucrativas, límite 5%; artículo 80, sexto y séptimo párrafos).
+    /// </summary>
+    [JsonPropertyName("unrelated_income")]
+    public decimal? UnrelatedIncome { get; set; }
+
+    /// <summary>
+    /// Deducciones estrictamente indispensables atribuibles a esas actividades conforme al Título II y artículo 137 del Reglamento de la LISR.
+    /// </summary>
+    [JsonPropertyName("unrelated_deductions")]
+    public decimal? UnrelatedDeductions { get; set; }
+
+    /// <summary>
+    /// Pagos provisionales o retenciones acreditables contra el ISR del Título II del artículo 80.
+    /// </summary>
+    [JsonPropertyName("title_ii_provisional_payments")]
+    public decimal? TitleIiProvisionalPayments { get; set; }
 }
 
 /// <summary>
@@ -81928,7 +86346,7 @@ public sealed partial class UpdatePurchaseOrderParams
     public string? Currency { get; set; }
 
     /// <summary>
-    /// Pesos por unidad de la moneda. Por omisión, el del día.
+    /// Pesos por unidad de la moneda. Por omisión, el del día. Sin el permiso inventario:costos no se toma: cuenta el que la orden ya tenía o el oficial del día.
     /// </summary>
     [JsonPropertyName("exchange_rate")]
     public decimal? ExchangeRate { get; set; }
@@ -81994,7 +86412,7 @@ public sealed partial class UpdatePurchaseOrderParamsLinesItem
     public required decimal Quantity { get; set; }
 
     /// <summary>
-    /// Precio por unidad antes de impuestos, en la moneda de la orden.
+    /// Precio por unidad antes de impuestos, en la moneda de la orden. Sin el permiso inventario:costos (de la llave o de la persona) no se toma: cuenta el precio que la línea ya tenía, o el del catálogo del proveedor, y lo mismo con su IVA, IEPS y descuento.
     /// </summary>
     [JsonPropertyName("unit_price")]
     public required decimal UnitPrice { get; set; }

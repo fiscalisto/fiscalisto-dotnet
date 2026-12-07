@@ -730,6 +730,21 @@ public sealed partial class FiscalistoClient
     /// <summary>Contabilidad.</summary>
     public AnnualReturnsResource AnnualReturns => _annualReturns ??= new AnnualReturnsResource(this);
 
+    private ResicoAnnualReturnsResource? _resicoAnnualReturns;
+
+    /// <summary>Contabilidad.</summary>
+    public ResicoAnnualReturnsResource ResicoAnnualReturns => _resicoAnnualReturns ??= new ResicoAnnualReturnsResource(this);
+
+    private NonprofitAnnualReturnsResource? _nonprofitAnnualReturns;
+
+    /// <summary>Contabilidad.</summary>
+    public NonprofitAnnualReturnsResource NonprofitAnnualReturns => _nonprofitAnnualReturns ??= new NonprofitAnnualReturnsResource(this);
+
+    private IndividualAnnualReturnsResource? _individualAnnualReturns;
+
+    /// <summary>Contabilidad.</summary>
+    public IndividualAnnualReturnsResource IndividualAnnualReturns => _individualAnnualReturns ??= new IndividualAnnualReturnsResource(this);
+
     private DepreciationReconciliationsResource? _depreciationReconciliations;
 
     /// <summary>Contabilidad.</summary>
@@ -1765,7 +1780,7 @@ public sealed class InvoicesResource
     /// Duplicar una factura en un borrador
     /// </summary>
     /// <remarks>
-    /// Como «Duplicar» en la app: un borrador nuevo (status draft) con el mismo cliente, conceptos y condiciones de pago que una factura de ingreso timbrada; nunca se timbra solo. Cámbielo con POST /v1/invoices/{id} y timbrelo con POST /v1/invoices/{id}/stamp. Con substitute: true es «Corregir (sustituir)»: al timbrarlo se cancela la original.
+    /// Como «Duplicar» en la app: un borrador nuevo (status draft) con el mismo cliente, conceptos y condiciones de pago que una factura de ingreso timbrada; nunca se timbra solo. Cámbielo con POST /v1/invoices/{id} y timbrelo con POST /v1/invoices/{id}/stamp. Con substitute: true es «Corregir (sustituir)»: al timbrarlo se cancela la original. Una factura timbrada fuera de Fiscalisto se copia de su XML: su cliente sale de Clientes y, si no está ahí, el borrador queda sin cliente (customer null) hasta que se lo pone. Agrega el cliente a Clientes solo si quien creó la llave puede editar Clientes.
     /// <br/>
     /// <c>POST /v1/invoices/{id}/duplicate</c>
     /// <br/>
@@ -8467,7 +8482,7 @@ public sealed class PortalSuppliersResource
     /// Aprobar lo que subió un proveedor
     /// </summary>
     /// <remarks>
-    /// Aprueba lo que subió para ese requisito (srq_…). Pide que quien creó la llave pueda revisar proveedores (proveedores:revisar). Contesta sus requisitos.
+    /// Aprueba lo que subió para ese requisito (srq_…). Con revision (el de lo que revisó) solo se aprueba ese archivo: si el proveedor subió otro después, contesta 409 supplier_requirement_changed. Pide que quien creó la llave pueda revisar proveedores (proveedores:revisar). Contesta sus requisitos.
     /// <br/>
     /// <c>POST /v1/portal_suppliers/{id}/requirements/{requirement}/approve</c>
     /// <br/>
@@ -8481,7 +8496,7 @@ public sealed class PortalSuppliersResource
     /// Rechazar lo que subió un proveedor
     /// </summary>
     /// <remarks>
-    /// Lo rechaza con su motivo (note): al proveedor le llega por correo para subirlo de nuevo. En pruebas el correo solo va a la gente de su Cuenta API. Contesta sus requisitos.
+    /// Lo rechaza con su motivo (note): al proveedor le llega por correo para subirlo de nuevo. Con revision solo se rechaza el archivo que revisó (si cambió, 409 supplier_requirement_changed). En pruebas el correo solo va a la gente de su Cuenta API. Contesta sus requisitos.
     /// <br/>
     /// <c>POST /v1/portal_suppliers/{id}/requirements/{requirement}/reject</c>
     /// <br/>
@@ -8543,7 +8558,7 @@ public sealed class PortalSuppliersResource
     /// Aprobar, rechazar o suspender un proveedor
     /// </summary>
     /// <remarks>
-    /// Su alta, como en la app: approve la aprueba si ya tiene todos sus documentos (un alta incompleta solo la aprueba en la app quien configura el portal); reject y suspend piden el motivo, que el proveedor ve; reactivate lo vuelve a activar. Llega portal_supplier.approved al aprobarlo.
+    /// Su alta, como en la app: approve la aprueba si ya tiene todos sus documentos (un alta incompleta solo la aprueba en la app quien configura el portal) y aprueba los que esperan revisión; con revision (su documents.revision, de lo que revisó) solo si el proveedor no subió otro archivo después: si lo hizo, contesta 409 supplier_requirement_changed. reject y suspend piden el motivo, que el proveedor ve; reactivate lo vuelve a activar. Llega portal_supplier.approved al aprobarlo.
     /// <br/>
     /// <c>POST /v1/portal_suppliers/{id}/decision</c>
     /// <br/>
@@ -12146,6 +12161,106 @@ public sealed class AnnualReturnsResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<AnnualReturnCarryForward> CarryForwardAsync(string year, CarryForwardAnnualReturnParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<AnnualReturnCarryForward>("POST", $"/v1/accounting/annual_returns/{Uri.EscapeDataString(year)}/carry_forward", @params, null, options, true, cancellationToken);
+}
+
+/// <summary>
+/// Contabilidad: <c>fiscalisto.ResicoAnnualReturns</c>.
+/// </summary>
+public sealed class ResicoAnnualReturnsResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal ResicoAnnualReturnsResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Calcular la declaración anual de una persona moral del RESICO
+    /// </summary>
+    /// <remarks>
+    /// El borrador de la declaración anual de una persona moral del RESICO (artículos 206 a 215 de la Ley del ISR), con flujo de efectivo y de las mismas cifras que sus pagos provisionales en Impuestos › ISR: ingresos cobrados menos deducciones autorizadas pagadas menos la PTU pagada da la utilidad fiscal; las pérdidas de años anteriores se restan y el resultado paga 30%, menos los pagos provisionales del año y el ISR retenido (balance: positivo a cargo, negativo a favor). Una pérdida solo sale cuando las deducciones pasan los ingresos (artículo 212). Trae la renta gravable para la PTU. Necesita el ISR del año configurado como RESICO de personas morales en Impuestos (si no, issuer_not_ready); otro emisor contesta regime_not_applicable. En el año en curso es una estimación de enero al mes actual (o through_month), con estimated en true. Es un papel de trabajo para revisar antes de presentar en el SAT. Como Estados financieros › Declaración anual en la app.
+    /// <br/>
+    /// <c>GET /v1/accounting/resico_annual_returns/{year}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/get-resico-annual-return"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<ResicoAnnualReturn> GetAsync(string year, GetResicoAnnualReturnParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<ResicoAnnualReturn>("GET", $"/v1/accounting/resico_annual_returns/{Uri.EscapeDataString(year)}", null, @params, options, false, cancellationToken);
+}
+
+/// <summary>
+/// Contabilidad: <c>fiscalisto.NonprofitAnnualReturns</c>.
+/// </summary>
+public sealed class NonprofitAnnualReturnsResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal NonprofitAnnualReturnsResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Calcular la declaración anual de una persona moral con fines no lucrativos
+    /// </summary>
+    /// <remarks>
+    /// El papel de trabajo de la declaración anual de una persona moral con fines no lucrativos (régimen 603, LISR Título III, artículos 79 a 89): la declaración anual informativa de ingresos obtenidos y erogaciones efectuadas (plazo 15 de febrero, artículo 86, fracción III y tercer párrafo) y el remanente distribuible ordinario (artículo 80); el remanente distribuible ficto (omisiones de ingresos, compras no realizadas, erogaciones no deducibles del Título IV y préstamos a socios) gravado con ISR definitivo al 35% (tasa máxima del artículo 152, artículo 79, penúltimo y último párrafos); las actividades distintas al objeto autorizado o con terceros (límite del 10% y alerta de revocación &gt;50% en donatarias autorizadas, límite del 5% en las demás, ISR del Título II al 30%, artículo 80, sexto a octavo párrafos y RLISR artículo 137); y el resumen de retenciones a terceros (artículo 86, fracción V) y avisos de PTU y transparencia. Otro emisor contesta regime_not_applicable. Como Estados financieros › Declaración anual en la app.
+    /// <br/>
+    /// <c>GET /v1/accounting/nonprofit_annual_returns/{year}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/get-nonprofit-annual-return"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<NonprofitAnnualReturn> GetAsync(string year, GetNonprofitAnnualReturnParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<NonprofitAnnualReturn>("GET", $"/v1/accounting/nonprofit_annual_returns/{Uri.EscapeDataString(year)}", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Capturar datos de la declaración anual de una persona moral no lucrativa
+    /// </summary>
+    /// <remarks>
+    /// Reemplaza lo capturado para la declaración anual del año de una persona moral con fines no lucrativos (régimen 603): si es donataria autorizada, si usa cifras de contabilidad en lugar de CFDI y nómina, otros ingresos y erogaciones sin CFDI, ingresos exentos del artículo 93, remanente distribuible entregado, conceptos de remanente distribuible ficto del artículo 79 (omisiones de ingresos, compras no realizadas, erogaciones no deducibles, préstamos a socios) e ingresos y deducciones por actividades distintas al objeto social del artículo 80. Contesta el papel de trabajo recalculado.
+    /// <br/>
+    /// <c>POST /v1/accounting/nonprofit_annual_returns/{year}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/save-nonprofit-annual-return"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<NonprofitAnnualReturn> SaveAsync(string year, SaveNonprofitAnnualReturnParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<NonprofitAnnualReturn>("POST", $"/v1/accounting/nonprofit_annual_returns/{Uri.EscapeDataString(year)}", @params, null, options, true, cancellationToken);
+}
+
+/// <summary>
+/// Contabilidad: <c>fiscalisto.IndividualAnnualReturns</c>.
+/// </summary>
+public sealed class IndividualAnnualReturnsResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal IndividualAnnualReturnsResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Calcular la declaración anual de una persona física
+    /// </summary>
+    /// <remarks>
+    /// El borrador de la declaración anual de una persona física (artículos 150 a 152 de la Ley del ISR) con lo que Fiscalisto tiene del año: la nómina que recibió (capítulo I), sus ingresos y deducciones de actividad empresarial y profesional o de arrendamiento con sus pagos provisionales (de Impuestos › ISR), las constancias de retenciones de intereses, dividendos, plataformas e intereses hipotecarios, y las facturas de deducciones personales (usos D01 a D10, artículo 151, con su tope global). Cada capítulo trae sus renglones con el artículo y el campo del formulario del SAT, y sources dice de dónde sale cada cifra. Calcula la base, el ISR con la tarifa del artículo 152, la enajenación de bienes (artículo 120), el crédito fronterizo, los acreditamientos, el saldo a cargo o a favor (solo se devuelve el ISR pagado o retenido) y las parcialidades (regla 3.17.3 de la RMF). Dice si está obligado a presentarla (artículo 98, fracción III, y artículo 150) o relevado (regla 3.17.11). El RESICO de personas físicas tiene su propio cálculo del artículo 113-F en resico, relevado de la anual por la regla 3.13.7. computed es lo calculado y captured lo capturado con POST, que reemplaza campo por campo. sat_prefill compara con la precarga del SAT. Un emisor persona moral contesta regime_not_applicable. Es un borrador para revisar antes de presentar en el SAT. Como Impuestos › Anual en la app; no necesita el complemento de Contabilidad.
+    /// <br/>
+    /// <c>GET /v1/accounting/individual_annual_returns/{year}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/get-individual-annual-return"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<IndividualAnnualReturn> GetAsync(string year, GetIndividualAnnualReturnParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<IndividualAnnualReturn>("GET", $"/v1/accounting/individual_annual_returns/{Uri.EscapeDataString(year)}", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Capturar o corregir datos de la declaración anual de una persona física
+    /// </summary>
+    /// <remarks>
+    /// Reemplaza lo capturado para la declaración anual del año: cada campo que mande sustituye la cifra que calculó Fiscalisto (que sigue en computed), y lo que no mande usa la calculada. Mande todo lo capturado: lo que no mande se quita. Sirve para lo que los CFDI no dicen: colegiaturas por nivel escolar, lentes, ventas de bienes, la parte de cada capítulo cuando tiene arrendamiento y actividad empresarial, ingresos del año anterior para el tope de donativos o las parcialidades. Contesta la declaración recalculada.
+    /// <br/>
+    /// <c>POST /v1/accounting/individual_annual_returns/{year}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/save-individual-annual-return"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<IndividualAnnualReturn> SaveAsync(string year, SaveIndividualAnnualReturnParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<IndividualAnnualReturn>("POST", $"/v1/accounting/individual_annual_returns/{Uri.EscapeDataString(year)}", @params, null, options, true, cancellationToken);
 }
 
 /// <summary>
