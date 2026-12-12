@@ -89,6 +89,12 @@ public sealed partial class Account
     /// </summary>
     [JsonPropertyName("key")]
     public AccountKey Key { get; set; } = default!;
+
+    /// <summary>
+    /// Los límites que tiene la cuenta ahora, en el modo de la llave. Ver Límites de solicitudes.
+    /// </summary>
+    [JsonPropertyName("limits")]
+    public AccountLimits Limits { get; set; } = default!;
 }
 
 /// <summary>
@@ -143,6 +149,48 @@ public sealed partial class AccountKey
     /// </summary>
     [JsonPropertyName("sandbox")]
     public StringOr<Sandbox>? Sandbox { get; set; }
+}
+
+/// <summary>
+/// Los límites que tiene la cuenta ahora, en el modo de la llave. Ver Límites de solicitudes.
+/// </summary>
+public sealed partial class AccountLimits
+{
+    /// <summary>
+    /// La ventana de los límites por segundo: 10 segundos.
+    /// </summary>
+    [JsonPropertyName("window_seconds")]
+    public long WindowSeconds { get; set; }
+
+    /// <summary>
+    /// Solicitudes que acepta la cuenta en este modo cada window_seconds (RateLimit-Limit): 100, o más si Fiscalisto se lo subió a su cuenta (solo producción).
+    /// </summary>
+    [JsonPropertyName("requests")]
+    public long Requests { get; set; }
+
+    /// <summary>
+    /// Comprobantes individuales que timbra o cancela cada emisor cada window_seconds en este modo (stamp_rate_limit al pasarlos): 20 en producción, o más si Fiscalisto se lo subió a su cuenta; 5 en pruebas. Los lotes de constancias de retenciones usan retention_batch_stamps_per_issuer.
+    /// </summary>
+    [JsonPropertyName("stamps_per_issuer")]
+    public long StampsPerIssuer { get; set; }
+
+    /// <summary>
+    /// Ritmo de timbrado de lotes de constancias de retenciones (POST /v1/retention_batches) por emisor cada window_seconds en este modo: 20 por omisión, o más si Fiscalisto lo subió para su cuenta (hasta 500 en producción y 1,000 en pruebas).
+    /// </summary>
+    [JsonPropertyName("retention_batch_stamps_per_issuer")]
+    public long RetentionBatchStampsPerIssuer { get; set; }
+
+    /// <summary>
+    /// Constancias por lote en POST /v1/retention_batches: 1,000, o más si Fiscalisto se lo subió a su cuenta.
+    /// </summary>
+    [JsonPropertyName("retention_batch_items")]
+    public long RetentionBatchItems { get; set; }
+
+    /// <summary>
+    /// Comprobantes que la cuenta timbra en pruebas por día de la Ciudad de México: 1,000, o más si Fiscalisto se lo subió.
+    /// </summary>
+    [JsonPropertyName("test_stamps_per_day")]
+    public long TestStampsPerDay { get; set; }
 }
 
 /// <summary>
@@ -891,6 +939,12 @@ public sealed partial class AnnualReturn
     public decimal ImmediateDeduction { get; set; }
 
     /// <summary>
+    /// Anticipos y rendimientos distribuidos a socios o miembros de S.C., A.C. o cooperativas (artículo 94, fracción II) sumados para calcular el coeficiente de utilidad (artículo 14, fracción I). 0 si no aplica.
+    /// </summary>
+    [JsonPropertyName("member_advances")]
+    public decimal MemberAdvances { get; set; }
+
+    /// <summary>
     /// La base de la PTU.
     /// </summary>
     [JsonPropertyName("ptu")]
@@ -967,6 +1021,18 @@ public sealed partial class AnnualReturnCaptured
     /// </summary>
     [JsonPropertyName("from_month")]
     public long FromMonth { get; set; }
+
+    /// <summary>
+    /// Anticipos y rendimientos a socios capturados para el coeficiente de utilidad (artículo 14, fracción I).
+    /// </summary>
+    [JsonPropertyName("member_advances")]
+    public decimal MemberAdvances { get; set; }
+
+    /// <summary>
+    /// La captura guardada de cuentas fiscales (CUFIN, CUCA, movimientos e ISR del artículo 10 pendiente).
+    /// </summary>
+    [JsonPropertyName("tax_accounts")]
+    public AnnualReturnCapturedTaxAccounts TaxAccounts { get; set; } = default!;
 
     /// <summary>
     /// Los estímulos fiscales capturados para el ejercicio.
@@ -1053,6 +1119,148 @@ public sealed partial class AnnualReturnCapturedPendingDeductionsItem
     /// </summary>
     [JsonPropertyName("updated_to")]
     public string UpdatedTo { get; set; } = default!;
+}
+
+/// <summary>
+/// La captura guardada de cuentas fiscales (CUFIN, CUCA, movimientos e ISR del artículo 10 pendiente).
+/// </summary>
+public sealed partial class AnnualReturnCapturedTaxAccounts
+{
+    /// <summary>
+    /// Los saldos iniciales de CUFIN y CUCA capturados; null si aún no se capturan.
+    /// </summary>
+    [JsonPropertyName("opening")]
+    public AnnualReturnCapturedTaxAccountsOpening? Opening { get; set; }
+
+    /// <summary>
+    /// Los movimientos de CUFIN y CUCA capturados para el ejercicio.
+    /// </summary>
+    [JsonPropertyName("movements")]
+    public List<AnnualReturnCapturedTaxAccountsMovementsItem> Movements { get; set; } = default!;
+
+    /// <summary>
+    /// El ISR del artículo 10 pendiente de acreditar capturado.
+    /// </summary>
+    [JsonPropertyName("pending_dividend_tax")]
+    public List<AnnualReturnCapturedTaxAccountsPendingDividendTaxItem> PendingDividendTax { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;AnnualReturnCapturedTaxAccountsMovementsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class AnnualReturnCapturedTaxAccountsMovementsItem
+{
+    /// <summary>
+    /// Fecha de emisión (Fecha), hora de la Ciudad de México.
+    /// </summary>
+    [JsonPropertyName("date")]
+    public string Date { get; set; } = default!;
+
+    /// <summary>
+    /// Tipo de comprobante (TipoDeComprobante): I ingreso, E egreso, P pago, T traslado, N nómina.
+    /// <br/>
+    /// Valores: dividend_paid, dividend_received, capital_contribution, capital_reduction.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public string Type { get; set; } = default!;
+
+    /// <summary>
+    /// Importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// De qué CUFIN sale primero.
+    /// <br/>
+    /// Valores: cufin, cufin_2013.
+    /// </summary>
+    [JsonPropertyName("account")]
+    public string Account { get; set; } = default!;
+
+    /// <summary>
+    /// true si es a una persona física o del extranjero.
+    /// </summary>
+    [JsonPropertyName("individual")]
+    public bool Individual { get; set; }
+
+    /// <summary>
+    /// capital_reduction: las acciones reembolsadas capturadas.
+    /// </summary>
+    [JsonPropertyName("shares")]
+    public decimal? Shares { get; set; }
+
+    /// <summary>
+    /// capital_reduction: el total de acciones capturado a la fecha del movimiento.
+    /// </summary>
+    [JsonPropertyName("total_shares")]
+    public decimal? TotalShares { get; set; }
+
+    /// <summary>
+    /// capital_reduction: el capital contable actualizado capturado (artículo 78, fracción II).
+    /// </summary>
+    [JsonPropertyName("equity")]
+    public decimal? Equity { get; set; }
+
+    /// <summary>
+    /// Fecha en que efectivamente se pagó el ISR del artículo 10, si se capturó distinta a date.
+    /// </summary>
+    [JsonPropertyName("tax_paid_on")]
+    public string? TaxPaidOn { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;AnnualReturnCapturedTaxAccountsOpening&lt;/c&gt;.
+/// </summary>
+public sealed partial class AnnualReturnCapturedTaxAccountsOpening
+{
+    /// <summary>
+    /// La CUFIN de 2014 en adelante.
+    /// </summary>
+    [JsonPropertyName("cufin")]
+    public decimal Cufin { get; set; }
+
+    /// <summary>
+    /// La CUFIN hasta 2013.
+    /// </summary>
+    [JsonPropertyName("cufin_2013")]
+    public decimal Cufin2013 { get; set; }
+
+    /// <summary>
+    /// La cuenta de capital de aportación.
+    /// </summary>
+    [JsonPropertyName("cuca")]
+    public decimal Cuca { get; set; }
+
+    /// <summary>
+    /// AAAA-MM de la última actualización de la CUFIN.
+    /// </summary>
+    [JsonPropertyName("cufin_updated_to")]
+    public string CufinUpdatedTo { get; set; } = default!;
+
+    /// <summary>
+    /// AAAA-MM de la última actualización de la CUCA.
+    /// </summary>
+    [JsonPropertyName("cuca_updated_to")]
+    public string CucaUpdatedTo { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;AnnualReturnCapturedTaxAccountsPendingDividendTaxItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class AnnualReturnCapturedTaxAccountsPendingDividendTaxItem
+{
+    /// <summary>
+    /// Año (Ejercicio).
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long Year { get; set; }
+
+    /// <summary>
+    /// Importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
 }
 
 /// <summary>
@@ -1827,6 +2035,12 @@ public sealed partial class AnnualReturnTaxAccounts
     public decimal DividendTax { get; set; }
 
     /// <summary>
+    /// El ISR del artículo 10 pagado en este ejercicio y acreditable contra el ISR del año (artículo 10, fracción I).
+    /// </summary>
+    [JsonPropertyName("dividend_tax_paid_in_year")]
+    public decimal DividendTaxPaidInYear { get; set; }
+
+    /// <summary>
     /// Los saldos al 31 de diciembre, actualizados y con la utilidad fiscal neta del año.
     /// </summary>
     [JsonPropertyName("year_end")]
@@ -1885,6 +2099,24 @@ public sealed partial class AnnualReturnTaxAccountsMovementsItem
     public bool Individual { get; set; }
 
     /// <summary>
+    /// capital_reduction: las acciones reembolsadas capturadas.
+    /// </summary>
+    [JsonPropertyName("shares")]
+    public decimal? Shares { get; set; }
+
+    /// <summary>
+    /// capital_reduction: el total de acciones capturado a la fecha del movimiento.
+    /// </summary>
+    [JsonPropertyName("total_shares")]
+    public decimal? TotalShares { get; set; }
+
+    /// <summary>
+    /// capital_reduction: el capital contable actualizado capturado (artículo 78, fracción II).
+    /// </summary>
+    [JsonPropertyName("equity")]
+    public decimal? Equity { get; set; }
+
+    /// <summary>
     /// El factor con que se actualizó la cuenta al mes del movimiento (artículos 77 y 78).
     /// </summary>
     [JsonPropertyName("factor")]
@@ -1931,6 +2163,18 @@ public sealed partial class AnnualReturnTaxAccountsMovementsItem
     /// </summary>
     [JsonPropertyName("dividend_tax_due")]
     public string? DividendTaxDue { get; set; }
+
+    /// <summary>
+    /// Fecha en que efectivamente se pagó el ISR del artículo 10, si se capturó distinta a date.
+    /// </summary>
+    [JsonPropertyName("dividend_tax_paid_on")]
+    public string? DividendTaxPaidOn { get; set; }
+
+    /// <summary>
+    /// Ejercicio en que se pagó el ISR del artículo 10 y a partir del cual es acreditable (artículo 10, fracción I).
+    /// </summary>
+    [JsonPropertyName("dividend_tax_payment_year")]
+    public long? DividendTaxPaymentYear { get; set; }
 
     /// <summary>
     /// El 10% a retener a una persona física (artículo 140), sobre lo de 2014 en adelante.
@@ -13587,7 +13831,7 @@ public sealed partial class CreateAdvanceParamsCustomer
     public CreateAdvanceParamsCustomerForeign? Foreign { get; set; }
 
     /// <summary>
-    /// true si el cliente es contribuyente de IEPS: el IEPS va desglosado en vez de sumado al precio, salvo el del alcohol y los tabacos (tasas 0.5, 1.6 y 0.304), que va en el precio siempre (LIEPS art. 19 fr. II).
+    /// true si el cliente es contribuyente de IEPS: el IEPS va desglosado en vez de sumado al precio, salvo el del alcohol, tabacos y nicotina (tasas 0.5, 2, 0.32 y 1), que va en el precio siempre (LIEPS art. 19 fr. II).
     /// </summary>
     [JsonPropertyName("ieps_taxpayer")]
     public bool? IepsTaxpayer { get; set; }
@@ -14713,7 +14957,7 @@ public sealed partial class CreateCustomerParams
     public decimal? DiscountPercent { get; set; }
 
     /// <summary>
-    /// true si el cliente es contribuyente de IEPS: el IEPS va desglosado en vez de sumado al precio, salvo el del alcohol y los tabacos (tasas 0.5, 1.6 y 0.304), que va en el precio siempre (LIEPS art. 19 fr. II).
+    /// true si el cliente es contribuyente de IEPS: el IEPS va desglosado en vez de sumado al precio, salvo el del alcohol, tabacos y nicotina (tasas 0.5, 2, 0.32 y 1), que va en el precio siempre (LIEPS art. 19 fr. II).
     /// </summary>
     [JsonPropertyName("ieps_taxpayer")]
     public bool? IepsTaxpayer { get; set; }
@@ -17451,6 +17695,24 @@ public sealed partial class CreatePayrollBatchParamsExternalReceiptsItem
     /// </summary>
     [JsonPropertyName("days")]
     public required decimal Days { get; set; }
+
+    /// <summary>
+    /// Días trabajados del periodo. Solo se imprime en el PDF, debajo de los días pagados; no va en el XML (el complemento de nómina solo tiene NumDiasPagados).
+    /// </summary>
+    [JsonPropertyName("days_worked")]
+    public decimal? DaysWorked { get; set; }
+
+    /// <summary>
+    /// Faltas del periodo. Solo se imprimen en el PDF; no van en el XML. Si las descontó con la deducción 020, también se ve esa deducción.
+    /// </summary>
+    [JsonPropertyName("absences")]
+    public decimal? Absences { get; set; }
+
+    /// <summary>
+    /// Días de incapacidad del periodo, aunque los pague el IMSS. Solo se imprimen en el PDF; no van en el XML (el nodo Incapacidades es solo con la percepción 014 o la deducción 006: use disabilities).
+    /// </summary>
+    [JsonPropertyName("disability_days")]
+    public decimal? DisabilityDays { get; set; }
 
     /// <summary>
     /// El patrón (Emisor del complemento): registro patronal y CURP si es persona física.
@@ -20466,6 +20728,926 @@ public sealed partial class CreateRequisitionParamsLinesItem
 }
 
 /// <summary>
+/// Los campos de «Timbrar muchas constancias (lote)».
+/// </summary>
+public sealed partial class CreateRetentionBatchParams
+{
+    /// <summary>
+    /// Emisor (iss_…). Si la llave tiene un solo emisor o la cuenta tiene uno solo, puede omitirse.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Nombre del lote, para usted (Premios de diciembre).
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; set; }
+
+    /// <summary>
+    /// Las constancias: cada una como el cuerpo de POST /v1/retentions, sin issuer ni replaces. Hasta 1,000, o las de limits.retention_batch_items de su cuenta.
+    /// </summary>
+    [JsonPropertyName("retentions")]
+    public required List<CreateRetentionBatchParamsRetentionsItem> Retentions { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CreateRetentionBatchParamsRetentionsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CreateRetentionBatchParamsRetentionsItem
+{
+    /// <summary>
+    /// Clave de la retención (CveRetenc), c_CveRetenc: 01 servicios profesionales, 05 arrendamiento, 14 dividendos, 16 intereses, 18 pagos al extranjero… Las claves 06, 14 a 24 llevan su complemento, como lo pide el catálogo del SAT (share_sale con 06 y 19, dividends con 14, distributable_remainder con 15, interest, trust_lease, foreign_payment, prize, trust, retirement_plan, mortgage_interest, financial_derivatives); 01, 02, 04 y 05 llevan foreign_payment cuando el receptor es extranjero; la 26 (plataformas tecnológicas) lleva platform, y sus totals y taxes se calculan de las operaciones. 27 y 28 no se pueden emitir aquí.
+    /// </summary>
+    [JsonPropertyName("code")]
+    public required string Code { get; set; }
+
+    /// <summary>
+    /// Descripción de la retención (DescRetenc); obligatoria con la clave 25 (otro tipo).
+    /// </summary>
+    [JsonPropertyName("description")]
+    public string? Description { get; set; }
+
+    /// <summary>
+    /// Receptor de la constancia (Receptor): nacional con RFC y código postal, o extranjero.
+    /// </summary>
+    [JsonPropertyName("recipient")]
+    public required CreateRetentionBatchParamsRetentionsItemRecipient Recipient { get; set; }
+
+    /// <summary>
+    /// Periodo (Periodo): mes inicial, mes final y año.
+    /// </summary>
+    [JsonPropertyName("period")]
+    public required CreateRetentionBatchParamsRetentionsItemPeriod Period { get; set; }
+
+    /// <summary>
+    /// Totales (Totales).
+    /// </summary>
+    [JsonPropertyName("totals")]
+    public CreateRetentionBatchParamsRetentionsItemTotals? Totals { get; set; }
+
+    /// <summary>
+    /// Impuestos del comprobante, por tipo.
+    /// </summary>
+    [JsonPropertyName("taxes")]
+    public List<CreateRetentionBatchParamsRetentionsItemTaxesItem>? Taxes { get; set; }
+
+    /// <summary>
+    /// Complemento de servicios de plataformas tecnológicas (ServiciosPlataformasTecnologicas 1.0), obligatorio con code 26: una constancia por mes, receptor y tipo de servicio. totals y taxes se calculan de services con las tasas del SAT (ISR de LISR 113-A y LIF 2026 art. 25; IVA 50% o 100%; IEPS en apuestas); si los manda, deben coincidir.
+    /// </summary>
+    [JsonPropertyName("platform")]
+    public CreateRetentionBatchParamsRetentionsItemPlatform? Platform { get; set; }
+
+    /// <summary>
+    /// Complemento de dividendos.
+    /// </summary>
+    [JsonPropertyName("dividends")]
+    public CreateRetentionBatchParamsRetentionsItemDividends? Dividends { get; set; }
+
+    /// <summary>
+    /// Complemento de intereses.
+    /// </summary>
+    [JsonPropertyName("interest")]
+    public CreateRetentionBatchParamsRetentionsItemInterest? Interest { get; set; }
+
+    /// <summary>
+    /// Complemento de pagos a extranjeros: obligatorio con code 18, y con 01, 02, 04 y 05 cuando el receptor es extranjero.
+    /// </summary>
+    [JsonPropertyName("foreign_payment")]
+    public CreateRetentionBatchParamsRetentionsItemForeignPayment? ForeignPayment { get; set; }
+
+    /// <summary>
+    /// Complemento de dividendos con su nodo Remanente (remanente distribuible), obligatorio con code 15. Si no lo manda, va sin proporción.
+    /// </summary>
+    [JsonPropertyName("distributable_remainder")]
+    public CreateRetentionBatchParamsRetentionsItemDistributableRemainder? DistributableRemainder { get; set; }
+
+    /// <summary>
+    /// Complemento de arrendamiento en fideicomiso (Arrendamientoenfideicomiso 1.0), obligatorio con code 17.
+    /// </summary>
+    [JsonPropertyName("trust_lease")]
+    public CreateRetentionBatchParamsRetentionsItemTrustLease? TrustLease { get; set; }
+
+    /// <summary>
+    /// Complemento de enajenación de acciones u operaciones de valores (EnajenaciondeAcciones 1.0), obligatorio con code 06 y 19.
+    /// </summary>
+    [JsonPropertyName("share_sale")]
+    public CreateRetentionBatchParamsRetentionsItemShareSale? ShareSale { get; set; }
+
+    /// <summary>
+    /// Complemento de premios (Premios 1.0), obligatorio con code 20. Sus montos son los de totals.
+    /// </summary>
+    [JsonPropertyName("prize")]
+    public CreateRetentionBatchParamsRetentionsItemPrize? Prize { get; set; }
+
+    /// <summary>
+    /// Complemento de fideicomisos que no realizan actividades empresariales (Fideicomisonoempresarial 1.0), obligatorio con code 21.
+    /// </summary>
+    [JsonPropertyName("trust")]
+    public CreateRetentionBatchParamsRetentionsItemTrust? Trust { get; set; }
+
+    /// <summary>
+    /// Complemento de planes personales de retiro (Planesderetiro 1.1), obligatorio con code 22: lo del año anterior.
+    /// </summary>
+    [JsonPropertyName("retirement_plan")]
+    public CreateRetentionBatchParamsRetentionsItemRetirementPlan? RetirementPlan { get; set; }
+
+    /// <summary>
+    /// Complemento de intereses reales deducibles por créditos hipotecarios (Intereseshipotecarios 1.0), obligatorio con code 23.
+    /// </summary>
+    [JsonPropertyName("mortgage_interest")]
+    public CreateRetentionBatchParamsRetentionsItemMortgageInterest? MortgageInterest { get; set; }
+
+    /// <summary>
+    /// Complemento de operaciones financieras derivadas de capital (Operacionesconderivados 1.0), obligatorio con code 24.
+    /// </summary>
+    [JsonPropertyName("financial_derivatives")]
+    public CreateRetentionBatchParamsRetentionsItemFinancialDerivatives? FinancialDerivatives { get; set; }
+
+    /// <summary>
+    /// true para mandar el PDF y el XML por correo al timbrar, con el diseño de Fiscalisto. Por omisión no se envía. A un cliente con «Enviar al timbrar: Nunca» no se le envía aunque sea true: warnings lo dice y POST /v1/invoices/{id}/send sí se la manda.
+    /// </summary>
+    [JsonPropertyName("send_email")]
+    public bool? SendEmail { get; set; }
+
+    /// <summary>
+    /// Correo a donde se envía (varios separados por comas). Solo se usa si se pide enviarlo.
+    /// </summary>
+    [JsonPropertyName("email")]
+    public string? Email { get; set; }
+
+    /// <summary>
+    /// Sus propios datos: hasta 50 llaves de 40 caracteres con valores de texto de hasta 500. No van al CFDI; vuelven en el objeto y en los webhooks.
+    /// </summary>
+    [JsonPropertyName("metadata")]
+    public Dictionary<string, string>? Metadata { get; set; }
+
+    /// <summary>
+    /// Su referencia de esta constancia (hasta 100 caracteres, única en el lote): vuelve en `retentions[].reference`.
+    /// </summary>
+    [JsonPropertyName("reference")]
+    public string? Reference { get; set; }
+}
+
+/// <summary>
+/// Complemento de dividendos con su nodo Remanente (remanente distribuible), obligatorio con code 15. Si no lo manda, va sin proporción.
+/// </summary>
+public sealed partial class CreateRetentionBatchParamsRetentionsItemDistributableRemainder
+{
+    /// <summary>
+    /// Porcentaje de participación del integrante o socio en el remanente (ProporcionRem), opcional.
+    /// </summary>
+    [JsonPropertyName("proportion")]
+    public decimal? Proportion { get; set; }
+}
+
+/// <summary>
+/// Complemento de dividendos.
+/// </summary>
+public sealed partial class CreateRetentionBatchParamsRetentionsItemDividends
+{
+    /// <summary>
+    /// Tipo de dividendo o utilidad distribuida (CveTipDivOUtil), c_TipoDividendoOUtilidadDistribuida.
+    /// <br/>
+    /// Valores: 01, 02, 03, 04, 05, 06.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public required string Type { get; set; }
+
+    /// <summary>
+    /// ISR acreditable en México (MontISRAcredRetMexico).
+    /// </summary>
+    [JsonPropertyName("isr_mexico")]
+    public required decimal IsrMexico { get; set; }
+
+    /// <summary>
+    /// ISR acreditable en el extranjero (MontISRAcredRetExtranjero).
+    /// </summary>
+    [JsonPropertyName("isr_foreign")]
+    public required decimal IsrForeign { get; set; }
+
+    /// <summary>
+    /// Retención en el extranjero sobre dividendos (MontRetExtDivExt).
+    /// </summary>
+    [JsonPropertyName("foreign_retention")]
+    public decimal? ForeignRetention { get; set; }
+
+    /// <summary>
+    /// Tipo de sociedad que distribuye (TipoSocDistrDiv): nacional o extranjera.
+    /// <br/>
+    /// Valores: nacional, extranjera.
+    /// </summary>
+    [JsonPropertyName("company")]
+    public required string Company { get; set; }
+
+    /// <summary>
+    /// ISR acreditable nacional (MontISRAcredNal).
+    /// </summary>
+    [JsonPropertyName("national_credit")]
+    public decimal? NationalCredit { get; set; }
+
+    /// <summary>
+    /// Dividendo acumulable nacional (MontDivAcumNal).
+    /// </summary>
+    [JsonPropertyName("accumulated_national")]
+    public decimal? AccumulatedNational { get; set; }
+
+    /// <summary>
+    /// Dividendo acumulable extranjero (MontDivAcumExt).
+    /// </summary>
+    [JsonPropertyName("accumulated_foreign")]
+    public decimal? AccumulatedForeign { get; set; }
+}
+
+/// <summary>
+/// Complemento de operaciones financieras derivadas de capital (Operacionesconderivados 1.0), obligatorio con code 24.
+/// </summary>
+public sealed partial class CreateRetentionBatchParamsRetentionsItemFinancialDerivatives
+{
+    /// <summary>
+    /// Ganancia acumulable (MontGanAcum).
+    /// </summary>
+    [JsonPropertyName("gain")]
+    public required decimal Gain { get; set; }
+
+    /// <summary>
+    /// Pérdida deducible (MontPerdDed).
+    /// </summary>
+    [JsonPropertyName("loss")]
+    public required decimal Loss { get; set; }
+}
+
+/// <summary>
+/// Complemento de pagos a extranjeros: obligatorio con code 18, y con 01, 02, 04 y 05 cuando el receptor es extranjero.
+/// </summary>
+public sealed partial class CreateRetentionBatchParamsRetentionsItemForeignPayment
+{
+    /// <summary>
+    /// true si quien recibe es el beneficiario efectivo (EsBenefEfectDelCobro).
+    /// </summary>
+    [JsonPropertyName("beneficiary")]
+    public required bool Beneficiary { get; set; }
+
+    /// <summary>
+    /// País de residencia del extranjero (PaisDeResidParaEfecFisc), 2 letras.
+    /// </summary>
+    [JsonPropertyName("country")]
+    public string? Country { get; set; }
+
+    /// <summary>
+    /// Concepto del pago (ConceptoPago), c_TipoContribuyenteSujetoRetencion.
+    /// <br/>
+    /// Valores: 1, 2, 3, 4, 5, 6, 7, 8, 9.
+    /// </summary>
+    [JsonPropertyName("concept")]
+    public required string Concept { get; set; }
+
+    /// <summary>
+    /// Descripción del concepto (DescripcionConcepto).
+    /// </summary>
+    [JsonPropertyName("description")]
+    public required string Description { get; set; }
+
+    /// <summary>
+    /// RFC del beneficiario, si no es quien recibe (RFC).
+    /// </summary>
+    [JsonPropertyName("beneficiary_tax_id")]
+    public string? BeneficiaryTaxId { get; set; }
+
+    /// <summary>
+    /// CURP del beneficiario (CURP).
+    /// </summary>
+    [JsonPropertyName("beneficiary_curp")]
+    public string? BeneficiaryCurp { get; set; }
+
+    /// <summary>
+    /// Nombre o razón social del beneficiario (NomDenRazSocB).
+    /// </summary>
+    [JsonPropertyName("beneficiary_name")]
+    public string? BeneficiaryName { get; set; }
+}
+
+/// <summary>
+/// Complemento de intereses.
+/// </summary>
+public sealed partial class CreateRetentionBatchParamsRetentionsItemInterest
+{
+    /// <summary>
+    /// true si los intereses vienen del sistema financiero (SistFinanciero).
+    /// </summary>
+    [JsonPropertyName("financial_system")]
+    public required bool FinancialSystem { get; set; }
+
+    /// <summary>
+    /// true si se retiraron los intereses en el periodo (RetiroAORESRetInt).
+    /// </summary>
+    [JsonPropertyName("retirement")]
+    public required bool Retirement { get; set; }
+
+    /// <summary>
+    /// true si son operaciones financieras derivadas (OperFinancDerivad).
+    /// </summary>
+    [JsonPropertyName("derivatives")]
+    public required bool Derivatives { get; set; }
+
+    /// <summary>
+    /// Interés nominal (MontIntNominal).
+    /// </summary>
+    [JsonPropertyName("nominal")]
+    public required decimal Nominal { get; set; }
+
+    /// <summary>
+    /// Interés real (MontIntReal).
+    /// </summary>
+    [JsonPropertyName("real")]
+    public required decimal Real { get; set; }
+
+    /// <summary>
+    /// Pérdida (Perdida).
+    /// </summary>
+    [JsonPropertyName("loss")]
+    public required decimal Loss { get; set; }
+}
+
+/// <summary>
+/// Complemento de intereses reales deducibles por créditos hipotecarios (Intereseshipotecarios 1.0), obligatorio con code 23.
+/// </summary>
+public sealed partial class CreateRetentionBatchParamsRetentionsItemMortgageInterest
+{
+    /// <summary>
+    /// true si el crédito lo otorgó una institución financiera (CreditoDeInstFinanc).
+    /// </summary>
+    [JsonPropertyName("financial_institution")]
+    public required bool FinancialInstitution { get; set; }
+
+    /// <summary>
+    /// Saldo insoluto al 31 de diciembre del año anterior, o a la fecha del contrato si es de este año (SaldoInsoluto).
+    /// </summary>
+    [JsonPropertyName("outstanding_balance")]
+    public required decimal OutstandingBalance { get; set; }
+
+    /// <summary>
+    /// Proporción deducible del crédito sobre los intereses reales devengados y pagados (PropDeducDelCredit).
+    /// </summary>
+    [JsonPropertyName("deductible_proportion")]
+    public decimal? DeductibleProportion { get; set; }
+
+    /// <summary>
+    /// Intereses nominales devengados (MontTotIntNominalesDev).
+    /// </summary>
+    [JsonPropertyName("nominal_accrued")]
+    public decimal? NominalAccrued { get; set; }
+
+    /// <summary>
+    /// Intereses nominales devengados y pagados (MontTotIntNominalesDevYPag).
+    /// </summary>
+    [JsonPropertyName("nominal_accrued_paid")]
+    public decimal? NominalAccruedPaid { get; set; }
+
+    /// <summary>
+    /// Intereses reales pagados deducibles (MontTotIntRealPagDeduc).
+    /// </summary>
+    [JsonPropertyName("real_deductible")]
+    public decimal? RealDeductible { get; set; }
+
+    /// <summary>
+    /// Número de contrato del crédito hipotecario (NumContrato).
+    /// </summary>
+    [JsonPropertyName("contract")]
+    public string? Contract { get; set; }
+}
+
+/// <summary>
+/// Periodo (Periodo): mes inicial, mes final y año.
+/// </summary>
+public sealed partial class CreateRetentionBatchParamsRetentionsItemPeriod
+{
+    /// <summary>
+    /// Año (Ejercicio).
+    /// </summary>
+    [JsonPropertyName("year")]
+    public required long Year { get; set; }
+
+    /// <summary>
+    /// Un solo mes, del 1 al 12 (MesIni y MesFin iguales).
+    /// </summary>
+    [JsonPropertyName("month")]
+    public long? Month { get; set; }
+
+    /// <summary>
+    /// Mes inicial (MesIni), 1 a 12.
+    /// </summary>
+    [JsonPropertyName("from_month")]
+    public long? FromMonth { get; set; }
+
+    /// <summary>
+    /// Mes final (MesFin), 1 a 12, del mismo año.
+    /// </summary>
+    [JsonPropertyName("to_month")]
+    public long? ToMonth { get; set; }
+}
+
+/// <summary>
+/// Complemento de servicios de plataformas tecnológicas (ServiciosPlataformasTecnologicas 1.0), obligatorio con code 26: una constancia por mes, receptor y tipo de servicio. totals y taxes se calculan de services con las tasas del SAT (ISR de LISR 113-A y LIF 2026 art. 25; IVA 50% o 100%; IEPS en apuestas); si los manda, deben coincidir.
+/// </summary>
+public sealed partial class CreateRetentionBatchParamsRetentionsItemPlatform
+{
+    /// <summary>
+    /// Tipo de servicio (TipoDeServ), c_TipoDeServ: 01 transporte de pasajeros, 02 entrega de alimentos, 03 entrega de bienes, 04 hospedaje, 05 comercio de bienes, 06 otros servicios, 07 a 09 servicios digitales de extranjeros, 11 apuestas y sorteos (desde 2026).
+    /// </summary>
+    [JsonPropertyName("type")]
+    public required string Type { get; set; }
+
+    /// <summary>
+    /// Cada cuánto paga la plataforma (Periodicidad): 01 semanal, 02 mensual (por omisión), 03 diaria, 04 quincenal, 05 otra.
+    /// </summary>
+    [JsonPropertyName("periodicity")]
+    public string? Periodicity { get; set; }
+
+    /// <summary>
+    /// true si la persona física optó por que el ISR retenido sea pago definitivo (LISR 113-B): TipoPagoRet 03 en lugar de 04.
+    /// </summary>
+    [JsonPropertyName("isr_definitive")]
+    public bool? IsrDefinitive { get; set; }
+
+    /// <summary>
+    /// true si se le deposita en una cuenta en el extranjero: se retiene el 100% del IVA (LIF 2026 art. 25-IX-c).
+    /// </summary>
+    [JsonPropertyName("foreign_account")]
+    public bool? ForeignAccount { get; set; }
+
+    /// <summary>
+    /// Cada operación (DetallesDelServicio), hasta 5,000. Lo pagado en efectivo (payment_form 01) va en la constancia pero no en las bases.
+    /// </summary>
+    [JsonPropertyName("services")]
+    public required List<CreateRetentionBatchParamsRetentionsItemPlatformServicesItem> Services { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CreateRetentionBatchParamsRetentionsItemPlatformServicesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CreateRetentionBatchParamsRetentionsItemPlatformServicesItem
+{
+    /// <summary>
+    /// Fecha en que el cliente pagó (FechaServ), AAAA-MM-DD, dentro del mes del periodo.
+    /// </summary>
+    [JsonPropertyName("date")]
+    public required string Date { get; set; }
+
+    /// <summary>
+    /// Forma de pago de la operación (FormaPagoServ), c_FormaPagoServ: 01 efectivo, 02 transferencia, 03 tarjeta de crédito, 04 monedero, 05 dinero electrónico, 06 débito, 07 tarjeta de servicios, 08 intermediario de pagos, 09 premios o bonificaciones.
+    /// </summary>
+    [JsonPropertyName("payment_form")]
+    public required string PaymentForm { get; set; }
+
+    /// <summary>
+    /// Precio sin IVA (PrecioServSinIVA).
+    /// </summary>
+    [JsonPropertyName("price")]
+    public required decimal Price { get; set; }
+
+    /// <summary>
+    /// Tasa del impuesto trasladado (TasaCuota): 0.16 (por omisión), 0.08 o 0 de IVA; 0.5 de IEPS solo con type 11, donde cada jugada va dos veces: una operación con su IVA y otra con su IEPS (el SAT pide un impuesto por operación). Sin tasa en premios (09), que desde 2026 no suman en totals.
+    /// </summary>
+    [JsonPropertyName("rate")]
+    public JsonElement? Rate { get; set; }
+
+    /// <summary>
+    /// Subtipo (SubTipServ), c_SubTipoServ: con type 01, 01 personal (por omisión), 02 compartido, 03 plus o 04 cancelación; con type 11, 08 apuestas (por omisión) o 09 sorteos.
+    /// </summary>
+    [JsonPropertyName("subtype")]
+    public string? Subtype { get; set; }
+
+    /// <summary>
+    /// RFC (persona física) del tercero autorizado que prestó el servicio (RFCTerceroAutorizado).
+    /// </summary>
+    [JsonPropertyName("authorized_tax_id")]
+    public string? AuthorizedTaxId { get; set; }
+
+    /// <summary>
+    /// Comisión de la plataforma por la operación (ComisionDelServicio): amount mayor que cero y percent opcional (0.001 a 1). Obligatoria en cada operación con IVA; no va en premios ni en las de IEPS.
+    /// </summary>
+    [JsonPropertyName("commission")]
+    public CreateRetentionBatchParamsRetentionsItemPlatformServicesItemCommission? Commission { get; set; }
+
+    /// <summary>
+    /// Contribución gubernamental pagada, como el impuesto sobre hospedaje (ContribucionGubernamental): amount de al menos 1.00 y state (01 a 32).
+    /// </summary>
+    [JsonPropertyName("contribution")]
+    public CreateRetentionBatchParamsRetentionsItemPlatformServicesItemContribution? Contribution { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CreateRetentionBatchParamsRetentionsItemPlatformServicesItemCommission&lt;/c&gt;.
+/// </summary>
+public sealed partial class CreateRetentionBatchParamsRetentionsItemPlatformServicesItemCommission
+{
+    /// <summary>
+    /// Importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public required decimal Amount { get; set; }
+
+    /// <summary>
+    /// El porcentaje de la comisión sobre el precio, de 0.001 a 1 (0.25 es 25%). Opcional.
+    /// </summary>
+    [JsonPropertyName("percent")]
+    public decimal? Percent { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CreateRetentionBatchParamsRetentionsItemPlatformServicesItemContribution&lt;/c&gt;.
+/// </summary>
+public sealed partial class CreateRetentionBatchParamsRetentionsItemPlatformServicesItemContribution
+{
+    /// <summary>
+    /// Importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public required decimal Amount { get; set; }
+
+    /// <summary>
+    /// Entidad federativa donde trabaja (ClaveEntFed): JAL, CMX, NLE…
+    /// </summary>
+    [JsonPropertyName("state")]
+    public required string State { get; set; }
+}
+
+/// <summary>
+/// Complemento de premios (Premios 1.0), obligatorio con code 20. Sus montos son los de totals.
+/// </summary>
+public sealed partial class CreateRetentionBatchParamsRetentionsItemPrize
+{
+    /// <summary>
+    /// Entidad federativa donde se paga el premio (EntidadFederativa), c_EntidadesFederativas de catRetenciones: 01 Aguascalientes … 09 Ciudad de México … 32 Zacatecas.
+    /// </summary>
+    [JsonPropertyName("state")]
+    public required string State { get; set; }
+}
+
+/// <summary>
+/// Receptor de la constancia (Receptor): nacional con RFC y código postal, o extranjero.
+/// </summary>
+public sealed partial class CreateRetentionBatchParamsRetentionsItemRecipient
+{
+    /// <summary>
+    /// true si el receptor es extranjero (sin RFC).
+    /// </summary>
+    [JsonPropertyName("foreign")]
+    public bool? Foreign { get; set; }
+
+    /// <summary>
+    /// RFC (Rfc), 12 caracteres una persona moral y 13 una física.
+    /// </summary>
+    [JsonPropertyName("tax_id")]
+    public string? TaxId { get; set; }
+
+    /// <summary>
+    /// Nombre o razón social tal como está en la constancia de situación fiscal, sin el régimen de capital (sin «S.A. de C.V.»).
+    /// </summary>
+    [JsonPropertyName("legal_name")]
+    public required string LegalName { get; set; }
+
+    /// <summary>
+    /// Código postal del domicilio fiscal, 5 dígitos, como en la constancia de situación fiscal. El de un emisor es el lugar de expedición (LugarExpedicion) de sus comprobantes.
+    /// </summary>
+    [JsonPropertyName("zip")]
+    public string? Zip { get; set; }
+
+    /// <summary>
+    /// CURP, 18 caracteres.
+    /// </summary>
+    [JsonPropertyName("curp")]
+    public string? Curp { get; set; }
+}
+
+/// <summary>
+/// Complemento de planes personales de retiro (Planesderetiro 1.1), obligatorio con code 22: lo del año anterior.
+/// </summary>
+public sealed partial class CreateRetentionBatchParamsRetentionsItemRetirementPlan
+{
+    /// <summary>
+    /// true si el plan es del sistema financiero (SistemaFinanc).
+    /// </summary>
+    [JsonPropertyName("financial_system")]
+    public required bool FinancialSystem { get; set; }
+
+    /// <summary>
+    /// Aportaciones actualizadas del año anterior (MontTotAportAnioInmAnterior).
+    /// </summary>
+    [JsonPropertyName("contributions_last_year")]
+    public decimal? ContributionsLastYear { get; set; }
+
+    /// <summary>
+    /// Intereses reales devengados o percibidos el año anterior (MontIntRealesDevengAniooInmAnt).
+    /// </summary>
+    [JsonPropertyName("real_interest")]
+    public required decimal RealInterest { get; set; }
+
+    /// <summary>
+    /// true si hubo retiros antes de cumplir los requisitos de permanencia (HuboRetirosAnioInmAntPer).
+    /// </summary>
+    [JsonPropertyName("early_withdrawals")]
+    public required bool EarlyWithdrawals { get; set; }
+
+    /// <summary>
+    /// Monto retirado antes de cumplir la permanencia (MontTotRetiradoAnioInmAntPer); obligatorio con early_withdrawals.
+    /// </summary>
+    [JsonPropertyName("early_withdrawn")]
+    public decimal? EarlyWithdrawn { get; set; }
+
+    /// <summary>
+    /// Monto exento de lo retirado el año anterior (MontTotExentRetiradoAnioInmAnt).
+    /// </summary>
+    [JsonPropertyName("exempt_withdrawn")]
+    public decimal? ExemptWithdrawn { get; set; }
+
+    /// <summary>
+    /// Excedente del monto exento de lo retirado el año anterior (MontTotExedenteAnioInmAnt).
+    /// </summary>
+    [JsonPropertyName("excess_withdrawn")]
+    public decimal? ExcessWithdrawn { get; set; }
+
+    /// <summary>
+    /// true si hubo retiros el año anterior (HuboRetirosAnioInmAnt).
+    /// </summary>
+    [JsonPropertyName("withdrawals")]
+    public required bool Withdrawals { get; set; }
+
+    /// <summary>
+    /// Monto retirado el año anterior (MontTotRetiradoAnioInmAnt); obligatorio con withdrawals.
+    /// </summary>
+    [JsonPropertyName("withdrawn")]
+    public decimal? Withdrawn { get; set; }
+
+    /// <summary>
+    /// Número de referencia, contrato o cuenta del cliente (NumReferencia).
+    /// </summary>
+    [JsonPropertyName("reference")]
+    public string? Reference { get; set; }
+
+    /// <summary>
+    /// Aportaciones o depósitos (AportacionesODepositos), uno por tipo y hasta tres.
+    /// </summary>
+    [JsonPropertyName("contributions")]
+    public List<CreateRetentionBatchParamsRetentionsItemRetirementPlanContributionsItem>? Contributions { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CreateRetentionBatchParamsRetentionsItemRetirementPlanContributionsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CreateRetentionBatchParamsRetentionsItemRetirementPlanContributionsItem
+{
+    /// <summary>
+    /// Tipo de aportación (TipoAportacionODeposito): a (art. 151 fracc. V LISR), b (art. 185 LISR) o c (art. 258 RLISR, con trustee_rfc).
+    /// <br/>
+    /// Valores: a, b, c.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public required string Type { get; set; }
+
+    /// <summary>
+    /// Monto de la aportación o depósito (MontAportODep).
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public required decimal Amount { get; set; }
+
+    /// <summary>
+    /// RFC de la fiduciaria que administra el plan (RFCFiduciaria); obligatorio con el tipo c.
+    /// </summary>
+    [JsonPropertyName("trustee_rfc")]
+    public string? TrusteeRfc { get; set; }
+}
+
+/// <summary>
+/// Complemento de enajenación de acciones u operaciones de valores (EnajenaciondeAcciones 1.0), obligatorio con code 06 y 19.
+/// </summary>
+public sealed partial class CreateRetentionBatchParamsRetentionsItemShareSale
+{
+    /// <summary>
+    /// Descripción del contrato de intermediación (ContratoIntermediacion).
+    /// </summary>
+    [JsonPropertyName("contract")]
+    public required string Contract { get; set; }
+
+    /// <summary>
+    /// Ganancia obtenida (Ganancia).
+    /// </summary>
+    [JsonPropertyName("gain")]
+    public required decimal Gain { get; set; }
+
+    /// <summary>
+    /// Pérdida (Perdida).
+    /// </summary>
+    [JsonPropertyName("loss")]
+    public required decimal Loss { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CreateRetentionBatchParamsRetentionsItemTaxesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CreateRetentionBatchParamsRetentionsItemTaxesItem
+{
+    /// <summary>
+    /// Impuesto: isr, iva o ieps (ImpuestoRet 001, 002, 003).
+    /// </summary>
+    [JsonPropertyName("tax")]
+    public required string Tax { get; set; }
+
+    /// <summary>
+    /// El límite es de 1,000,000,000,000 MXN por importe y también aplica al total retenido de la constancia.
+    /// </summary>
+    [JsonPropertyName("base")]
+    public required decimal Base { get; set; }
+
+    /// <summary>
+    /// El límite es de 1,000,000,000,000 MXN por importe y también aplica al total retenido de la constancia.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public required decimal Amount { get; set; }
+
+    /// <summary>
+    /// Tipo de pago de la retención (TipoPagoRet): 01 definitivo IVA, 02 definitivo IEPS, 03 definitivo ISR, 04 provisional ISR. Por omisión el usual de cada impuesto.
+    /// </summary>
+    [JsonPropertyName("payment_type")]
+    public string? PaymentType { get; set; }
+}
+
+/// <summary>
+/// Totales (Totales).
+/// </summary>
+public sealed partial class CreateRetentionBatchParamsRetentionsItemTotals
+{
+    /// <summary>
+    /// El límite es de 1,000,000,000,000 MXN por importe y también aplica al total retenido de la constancia.
+    /// </summary>
+    [JsonPropertyName("operation")]
+    public required decimal Operation { get; set; }
+
+    /// <summary>
+    /// El límite es de 1,000,000,000,000 MXN por importe y también aplica al total retenido de la constancia.
+    /// </summary>
+    [JsonPropertyName("taxed")]
+    public decimal? Taxed { get; set; }
+
+    /// <summary>
+    /// El límite es de 1,000,000,000,000 MXN por importe y también aplica al total retenido de la constancia.
+    /// </summary>
+    [JsonPropertyName("exempt")]
+    public decimal? Exempt { get; set; }
+}
+
+/// <summary>
+/// Complemento de fideicomisos que no realizan actividades empresariales (Fideicomisonoempresarial 1.0), obligatorio con code 21.
+/// </summary>
+public sealed partial class CreateRetentionBatchParamsRetentionsItemTrust
+{
+    /// <summary>
+    /// Ingresos o entradas del fideicomiso en el periodo (IngresosOEntradas) y la parte del receptor.
+    /// </summary>
+    [JsonPropertyName("income")]
+    public required CreateRetentionBatchParamsRetentionsItemTrustIncome Income { get; set; }
+
+    /// <summary>
+    /// Deducciones o salidas del fideicomiso en el periodo (DeduccOSalidas) y la parte del receptor.
+    /// </summary>
+    [JsonPropertyName("deductions")]
+    public required CreateRetentionBatchParamsRetentionsItemTrustDeductions Deductions { get; set; }
+
+    /// <summary>
+    /// Retención efectuada al fideicomiso (RetEfectFideicomiso).
+    /// </summary>
+    [JsonPropertyName("withholding")]
+    public required CreateRetentionBatchParamsRetentionsItemTrustWithholding Withholding { get; set; }
+}
+
+/// <summary>
+/// Deducciones o salidas del fideicomiso en el periodo (DeduccOSalidas) y la parte del receptor.
+/// </summary>
+public sealed partial class CreateRetentionBatchParamsRetentionsItemTrustDeductions
+{
+    /// <summary>
+    /// Concepto de los egresos (IntegracEgresos/ConceptoS), hasta 100 caracteres.
+    /// </summary>
+    [JsonPropertyName("concept")]
+    public required string Concept { get; set; }
+
+    /// <summary>
+    /// Egresos totales del fideicomiso en el periodo (MontTotEgresPeriodo).
+    /// </summary>
+    [JsonPropertyName("total")]
+    public required decimal Total { get; set; }
+
+    /// <summary>
+    /// Parte proporcional de las deducciones autorizadas del receptor (PartPropDelFideicom).
+    /// </summary>
+    [JsonPropertyName("share")]
+    public required decimal Share { get; set; }
+
+    /// <summary>
+    /// Proporción de participación del receptor según el contrato (PropDelMontTot).
+    /// </summary>
+    [JsonPropertyName("proportion")]
+    public required decimal Proportion { get; set; }
+}
+
+/// <summary>
+/// Ingresos o entradas del fideicomiso en el periodo (IngresosOEntradas) y la parte del receptor.
+/// </summary>
+public sealed partial class CreateRetentionBatchParamsRetentionsItemTrustIncome
+{
+    /// <summary>
+    /// Concepto de los ingresos (IntegracIngresos/Concepto), hasta 100 caracteres.
+    /// </summary>
+    [JsonPropertyName("concept")]
+    public required string Concept { get; set; }
+
+    /// <summary>
+    /// Ingresos totales del fideicomiso en el periodo (MontTotEntradasPeriodo).
+    /// </summary>
+    [JsonPropertyName("total")]
+    public required decimal Total { get; set; }
+
+    /// <summary>
+    /// Parte proporcional de los ingresos acumulables del receptor (PartPropAcumDelFideicom).
+    /// </summary>
+    [JsonPropertyName("share")]
+    public required decimal Share { get; set; }
+
+    /// <summary>
+    /// Proporción de participación del receptor según el contrato (PropDelMontTot).
+    /// </summary>
+    [JsonPropertyName("proportion")]
+    public required decimal Proportion { get; set; }
+}
+
+/// <summary>
+/// Complemento de arrendamiento en fideicomiso (Arrendamientoenfideicomiso 1.0), obligatorio con code 17.
+/// </summary>
+public sealed partial class CreateRetentionBatchParamsRetentionsItemTrustLease
+{
+    /// <summary>
+    /// Pago provisional que el fiduciario efectuó al arrendador en el periodo (PagProvEfecPorFiduc).
+    /// </summary>
+    [JsonPropertyName("trustee_payment")]
+    public required decimal TrusteePayment { get; set; }
+
+    /// <summary>
+    /// Rendimientos del periodo por el arrendamiento de los bienes (RendimFideicom).
+    /// </summary>
+    [JsonPropertyName("income")]
+    public required decimal Income { get; set; }
+
+    /// <summary>
+    /// Deducciones del arrendamiento en el periodo (DeduccCorresp).
+    /// </summary>
+    [JsonPropertyName("deductions")]
+    public required decimal Deductions { get; set; }
+
+    /// <summary>
+    /// Monto total retenido del arrendamiento en el periodo (MontTotRet).
+    /// </summary>
+    [JsonPropertyName("withheld_total")]
+    public decimal? WithheldTotal { get; set; }
+
+    /// <summary>
+    /// Resultado fiscal distribuido por FIBRAS (MontResFiscDistFibras).
+    /// </summary>
+    [JsonPropertyName("fibra_result")]
+    public decimal? FibraResult { get; set; }
+
+    /// <summary>
+    /// Monto de otros conceptos distribuidos (MontOtrosConceptDistr).
+    /// </summary>
+    [JsonPropertyName("other_amount")]
+    public decimal? OtherAmount { get; set; }
+
+    /// <summary>
+    /// Qué son los otros conceptos distribuidos (DescrMontOtrosConceptDistr); obligatoria con other_amount.
+    /// </summary>
+    [JsonPropertyName("other_description")]
+    public string? OtherDescription { get; set; }
+}
+
+/// <summary>
+/// Retención efectuada al fideicomiso (RetEfectFideicomiso).
+/// </summary>
+public sealed partial class CreateRetentionBatchParamsRetentionsItemTrustWithholding
+{
+    /// <summary>
+    /// Monto de la retención (MontRetRelPagFideic).
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public required decimal Amount { get; set; }
+
+    /// <summary>
+    /// Descripción de la retención (DescRetRelPagFideic), hasta 100 caracteres.
+    /// </summary>
+    [JsonPropertyName("description")]
+    public required string Description { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Timbrar una constancia de retenciones».
 /// </summary>
 public sealed partial class CreateRetentionParams
@@ -21175,13 +22357,13 @@ public sealed partial class CreateRetentionParamsTaxesItem
     public required string Tax { get; set; }
 
     /// <summary>
-    /// Base del impuesto retenido (BaseRet).
+    /// El límite es de 1,000,000,000,000 MXN por importe y también aplica al total retenido de la constancia.
     /// </summary>
     [JsonPropertyName("base")]
     public required decimal Base { get; set; }
 
     /// <summary>
-    /// Monto retenido (MontoRet).
+    /// El límite es de 1,000,000,000,000 MXN por importe y también aplica al total retenido de la constancia.
     /// </summary>
     [JsonPropertyName("amount")]
     public required decimal Amount { get; set; }
@@ -21199,19 +22381,19 @@ public sealed partial class CreateRetentionParamsTaxesItem
 public sealed partial class CreateRetentionParamsTotals
 {
     /// <summary>
-    /// Monto total de la operación (MontoTotOperacion).
+    /// El límite es de 1,000,000,000,000 MXN por importe y también aplica al total retenido de la constancia.
     /// </summary>
     [JsonPropertyName("operation")]
     public required decimal Operation { get; set; }
 
     /// <summary>
-    /// Monto gravado (MontoTotGrav). Por omisión, operation menos exempt.
+    /// El límite es de 1,000,000,000,000 MXN por importe y también aplica al total retenido de la constancia.
     /// </summary>
     [JsonPropertyName("taxed")]
     public decimal? Taxed { get; set; }
 
     /// <summary>
-    /// Monto exento (MontoTotExent). Por omisión 0.
+    /// El límite es de 1,000,000,000,000 MXN por importe y también aplica al total retenido de la constancia.
     /// </summary>
     [JsonPropertyName("exempt")]
     public decimal? Exempt { get; set; }
@@ -21909,7 +23091,7 @@ public sealed partial class CreateRuleParamsActionsItem
     public string? Detail { get; set; }
 
     /// <summary>
-    /// review_findings: los hallazgos que da por revisados (sus códigos, `code` en GET /v1/sat_findings). No los que cambian impuestos o la lista negra: cancelado, efos_definitivo, efos_presunto, lista_69b_bis, lista_69.
+    /// review_findings: los hallazgos que da por revisados (sus códigos, `code` en GET /v1/sat_findings). No los que cambian impuestos o la lista negra: cancelado, efos_definitivo, efos_presunto, lista_69b_bis, lista_49bis, lista_69.
     /// </summary>
     [JsonPropertyName("findings")]
     public List<string>? Findings { get; set; }
@@ -21971,7 +23153,7 @@ public sealed partial class CreateRuleParamsConditions
 public sealed partial class CreateRuleParamsConditionsConditionsItem
 {
     /// <summary>
-    /// Qué se revisa. Facturas: supplier, customer, supplierGroup (recibidas: el grupo del proveedor, sgr_…), customerGroup (emitidas: el grupo del cliente, cgr_…), partyName, ownRfc, direction (received/issued, en invoice.paid e invoice.canceled), category (categoría de gasto), tags (tag_…), total, subtotal, iva, saldo, saldoPct (el saldo en % del total), orderDiff (recibidas: cuánto pasa de sus órdenes, en %), orderTotal (recibidas: el total de sus órdenes, en pesos), lastTotal (el total de la factura anterior de ese proveedor o cliente), avgTotal (el promedio de sus facturas en los últimos 6 meses), age (días desde su fecha), weekday (el día de su fecha: lun, mar, mie, jue, vie, sab, dom), newParty (la primera factura de ese proveedor o cliente), monthTotal (lo facturado ese mes por ese proveedor o cliente, en pesos), dayCount (sus facturas ese día), opinion (recibidas: la opinión 32-D del proveedor en el portal: positive, negative, expired o none), satList (está en una lista del SAT: 69-B o 69), hasOrder (recibidas: ligada a una orden de compra), payoutAmount, newAccount y accountCheck (en payout.*: lo que se le paga al proveedor en el pago, si es el primer pago a esa cuenta y cómo se verificó: bank, hand o none), tipo, metodo, forma, uso, moneda, serie, concept, clave, costCenter, ivaRetenido, isrRetenido, hasFindings. Órdenes de compra: supplier, supplierGroup (sgr_…), ownRfc, total, category, warehouse, stage, createdBy, moneda, note, project (el id del proyecto), paymentDays, deliveryDays (días para la entrega), advance (lleva anticipo), newSupplier (la primera orden a ese proveedor), monthTotal (lo ordenado ese mes a ese proveedor, en pesos), lastTotal (el total de la orden anterior a ese proveedor), avgTotal (el promedio de sus órdenes en los últimos 6 meses). Movimientos del banco: flow (out: retiro; in: depósito), description (el texto del banco), reference, amount, bankAccount (los últimos 4 dígitos de la cuenta), ownRfc, classification (de un depósito: prestamo, traspaso, devolucion o intereses), monthDay (el día del mes), weekday. Avisos del SAT (sat.*): party (supplier/customer/own), supplier, customer, supplierGroup, customerGroup, ownRfc, list (69b, 69b_bis, 69_no_localizados, 69_exigibles, 69_firmes, 69_sentencias, 69_cancelados, 69_csd_sin_efectos), situation (presunto, definitivo, desvirtuado, sentencia_favorable, listado), billed12m (lo facturado con ese RFC en 12 meses, en pesos), balance (su saldo pendiente) en sat.listed; sentido y previous (positivo, negativo, sin_obligaciones, suspendido; previous también ninguno) y pending (obligaciones pendientes) en sat.opinion; kind (comunicado, notificacion, sin_medios), urgency (urgente, atender, informativo) y text (el asunto) en sat.buzon; certificate (csd, efirma) y daysLeft (días para vencer; negativo si ya venció) en sat.certificate.
+    /// Qué se revisa. Facturas: supplier, customer, supplierGroup (recibidas: el grupo del proveedor, sgr_…), customerGroup (emitidas: el grupo del cliente, cgr_…), partyName, ownRfc, direction (received/issued, en invoice.paid e invoice.canceled), category (categoría de gasto), tags (tag_…), total, subtotal, iva, saldo, saldoPct (el saldo en % del total), orderDiff (recibidas: cuánto pasa de sus órdenes, en %), orderTotal (recibidas: el total de sus órdenes, en pesos), lastTotal (el total de la factura anterior de ese proveedor o cliente), avgTotal (el promedio de sus facturas en los últimos 6 meses), age (días desde su fecha), weekday (el día de su fecha: lun, mar, mie, jue, vie, sab, dom), newParty (la primera factura de ese proveedor o cliente), monthTotal (lo facturado ese mes por ese proveedor o cliente, en pesos), dayCount (sus facturas ese día), opinion (recibidas: la opinión 32-D del proveedor en el portal: positive, negative, expired o none), satList (está en una lista del SAT: 69-B, 69 o publicado por el art. 49 Bis), hasOrder (recibidas: ligada a una orden de compra), payoutAmount, newAccount y accountCheck (en payout.*: lo que se le paga al proveedor en el pago, si es el primer pago a esa cuenta y cómo se verificó: bank, hand o none), tipo, metodo, forma, uso, moneda, serie, concept, clave, costCenter, ivaRetenido, isrRetenido, hasFindings. Órdenes de compra: supplier, supplierGroup (sgr_…), ownRfc, total, category, warehouse, stage, createdBy, moneda, note, project (el id del proyecto), paymentDays, deliveryDays (días para la entrega), advance (lleva anticipo), newSupplier (la primera orden a ese proveedor), monthTotal (lo ordenado ese mes a ese proveedor, en pesos), lastTotal (el total de la orden anterior a ese proveedor), avgTotal (el promedio de sus órdenes en los últimos 6 meses). Movimientos del banco: flow (out: retiro; in: depósito), description (el texto del banco), reference, amount, bankAccount (los últimos 4 dígitos de la cuenta), ownRfc, classification (de un depósito: prestamo, traspaso, devolucion o intereses), monthDay (el día del mes), weekday. Avisos del SAT (sat.*): party (supplier/customer/own), supplier, customer, supplierGroup, customerGroup, ownRfc, list (69b, 69b_bis, 49bis, 69_no_localizados, 69_exigibles, 69_firmes, 69_sentencias, 69_cancelados, 69_csd_sin_efectos), situation (presunto, definitivo, desvirtuado, sentencia_favorable, listado), billed12m (lo facturado con ese RFC en 12 meses, en pesos), balance (su saldo pendiente) en sat.listed; sentido y previous (positivo, negativo, sin_obligaciones, suspendido; previous también ninguno) y pending (obligaciones pendientes) en sat.opinion; kind (comunicado, notificacion, sin_medios), urgency (urgente, atender, informativo) y text (el asunto) en sat.buzon; certificate (csd, efirma) y daysLeft (días para vencer; negativo si ya venció) en sat.certificate.
     /// </summary>
     [JsonPropertyName("field")]
     public required string Field { get; set; }
@@ -22041,7 +23223,7 @@ public sealed partial class CreateRuleParamsConditionsGroupsItem
 public sealed partial class CreateRuleParamsConditionsGroupsItemConditionsItem
 {
     /// <summary>
-    /// Qué se revisa. Facturas: supplier, customer, supplierGroup (recibidas: el grupo del proveedor, sgr_…), customerGroup (emitidas: el grupo del cliente, cgr_…), partyName, ownRfc, direction (received/issued, en invoice.paid e invoice.canceled), category (categoría de gasto), tags (tag_…), total, subtotal, iva, saldo, saldoPct (el saldo en % del total), orderDiff (recibidas: cuánto pasa de sus órdenes, en %), orderTotal (recibidas: el total de sus órdenes, en pesos), lastTotal (el total de la factura anterior de ese proveedor o cliente), avgTotal (el promedio de sus facturas en los últimos 6 meses), age (días desde su fecha), weekday (el día de su fecha: lun, mar, mie, jue, vie, sab, dom), newParty (la primera factura de ese proveedor o cliente), monthTotal (lo facturado ese mes por ese proveedor o cliente, en pesos), dayCount (sus facturas ese día), opinion (recibidas: la opinión 32-D del proveedor en el portal: positive, negative, expired o none), satList (está en una lista del SAT: 69-B o 69), hasOrder (recibidas: ligada a una orden de compra), payoutAmount, newAccount y accountCheck (en payout.*: lo que se le paga al proveedor en el pago, si es el primer pago a esa cuenta y cómo se verificó: bank, hand o none), tipo, metodo, forma, uso, moneda, serie, concept, clave, costCenter, ivaRetenido, isrRetenido, hasFindings. Órdenes de compra: supplier, supplierGroup (sgr_…), ownRfc, total, category, warehouse, stage, createdBy, moneda, note, project (el id del proyecto), paymentDays, deliveryDays (días para la entrega), advance (lleva anticipo), newSupplier (la primera orden a ese proveedor), monthTotal (lo ordenado ese mes a ese proveedor, en pesos), lastTotal (el total de la orden anterior a ese proveedor), avgTotal (el promedio de sus órdenes en los últimos 6 meses). Movimientos del banco: flow (out: retiro; in: depósito), description (el texto del banco), reference, amount, bankAccount (los últimos 4 dígitos de la cuenta), ownRfc, classification (de un depósito: prestamo, traspaso, devolucion o intereses), monthDay (el día del mes), weekday. Avisos del SAT (sat.*): party (supplier/customer/own), supplier, customer, supplierGroup, customerGroup, ownRfc, list (69b, 69b_bis, 69_no_localizados, 69_exigibles, 69_firmes, 69_sentencias, 69_cancelados, 69_csd_sin_efectos), situation (presunto, definitivo, desvirtuado, sentencia_favorable, listado), billed12m (lo facturado con ese RFC en 12 meses, en pesos), balance (su saldo pendiente) en sat.listed; sentido y previous (positivo, negativo, sin_obligaciones, suspendido; previous también ninguno) y pending (obligaciones pendientes) en sat.opinion; kind (comunicado, notificacion, sin_medios), urgency (urgente, atender, informativo) y text (el asunto) en sat.buzon; certificate (csd, efirma) y daysLeft (días para vencer; negativo si ya venció) en sat.certificate.
+    /// Qué se revisa. Facturas: supplier, customer, supplierGroup (recibidas: el grupo del proveedor, sgr_…), customerGroup (emitidas: el grupo del cliente, cgr_…), partyName, ownRfc, direction (received/issued, en invoice.paid e invoice.canceled), category (categoría de gasto), tags (tag_…), total, subtotal, iva, saldo, saldoPct (el saldo en % del total), orderDiff (recibidas: cuánto pasa de sus órdenes, en %), orderTotal (recibidas: el total de sus órdenes, en pesos), lastTotal (el total de la factura anterior de ese proveedor o cliente), avgTotal (el promedio de sus facturas en los últimos 6 meses), age (días desde su fecha), weekday (el día de su fecha: lun, mar, mie, jue, vie, sab, dom), newParty (la primera factura de ese proveedor o cliente), monthTotal (lo facturado ese mes por ese proveedor o cliente, en pesos), dayCount (sus facturas ese día), opinion (recibidas: la opinión 32-D del proveedor en el portal: positive, negative, expired o none), satList (está en una lista del SAT: 69-B, 69 o publicado por el art. 49 Bis), hasOrder (recibidas: ligada a una orden de compra), payoutAmount, newAccount y accountCheck (en payout.*: lo que se le paga al proveedor en el pago, si es el primer pago a esa cuenta y cómo se verificó: bank, hand o none), tipo, metodo, forma, uso, moneda, serie, concept, clave, costCenter, ivaRetenido, isrRetenido, hasFindings. Órdenes de compra: supplier, supplierGroup (sgr_…), ownRfc, total, category, warehouse, stage, createdBy, moneda, note, project (el id del proyecto), paymentDays, deliveryDays (días para la entrega), advance (lleva anticipo), newSupplier (la primera orden a ese proveedor), monthTotal (lo ordenado ese mes a ese proveedor, en pesos), lastTotal (el total de la orden anterior a ese proveedor), avgTotal (el promedio de sus órdenes en los últimos 6 meses). Movimientos del banco: flow (out: retiro; in: depósito), description (el texto del banco), reference, amount, bankAccount (los últimos 4 dígitos de la cuenta), ownRfc, classification (de un depósito: prestamo, traspaso, devolucion o intereses), monthDay (el día del mes), weekday. Avisos del SAT (sat.*): party (supplier/customer/own), supplier, customer, supplierGroup, customerGroup, ownRfc, list (69b, 69b_bis, 49bis, 69_no_localizados, 69_exigibles, 69_firmes, 69_sentencias, 69_cancelados, 69_csd_sin_efectos), situation (presunto, definitivo, desvirtuado, sentencia_favorable, listado), billed12m (lo facturado con ese RFC en 12 meses, en pesos), balance (su saldo pendiente) en sat.listed; sentido y previous (positivo, negativo, sin_obligaciones, suspendido; previous también ninguno) y pending (obligaciones pendientes) en sat.opinion; kind (comunicado, notificacion, sin_medios), urgency (urgente, atender, informativo) y text (el asunto) en sat.buzon; certificate (csd, efirma) y daysLeft (días para vencer; negativo si ya venció) en sat.certificate.
     /// </summary>
     [JsonPropertyName("field")]
     public required string Field { get; set; }
@@ -22241,7 +23423,7 @@ public sealed partial class CreateRuleParamsElseActionsItem
     public string? Detail { get; set; }
 
     /// <summary>
-    /// review_findings: los hallazgos que da por revisados (sus códigos, `code` en GET /v1/sat_findings). No los que cambian impuestos o la lista negra: cancelado, efos_definitivo, efos_presunto, lista_69b_bis, lista_69.
+    /// review_findings: los hallazgos que da por revisados (sus códigos, `code` en GET /v1/sat_findings). No los que cambian impuestos o la lista negra: cancelado, efos_definitivo, efos_presunto, lista_69b_bis, lista_49bis, lista_69.
     /// </summary>
     [JsonPropertyName("findings")]
     public List<string>? Findings { get; set; }
@@ -22445,7 +23627,7 @@ public sealed partial class CreateRuleParamsFollowUpsItemActionsItem
     public string? Detail { get; set; }
 
     /// <summary>
-    /// review_findings: los hallazgos que da por revisados (sus códigos, `code` en GET /v1/sat_findings). No los que cambian impuestos o la lista negra: cancelado, efos_definitivo, efos_presunto, lista_69b_bis, lista_69.
+    /// review_findings: los hallazgos que da por revisados (sus códigos, `code` en GET /v1/sat_findings). No los que cambian impuestos o la lista negra: cancelado, efos_definitivo, efos_presunto, lista_69b_bis, lista_49bis, lista_69.
     /// </summary>
     [JsonPropertyName("findings")]
     public List<string>? Findings { get; set; }
@@ -22713,7 +23895,7 @@ public sealed partial class CreateSalesOrderParamsCustomer
     public CreateSalesOrderParamsCustomerForeign? Foreign { get; set; }
 
     /// <summary>
-    /// true si el cliente es contribuyente de IEPS: el IEPS va desglosado en vez de sumado al precio, salvo el del alcohol y los tabacos (tasas 0.5, 1.6 y 0.304), que va en el precio siempre (LIEPS art. 19 fr. II).
+    /// true si el cliente es contribuyente de IEPS: el IEPS va desglosado en vez de sumado al precio, salvo el del alcohol, tabacos y nicotina (tasas 0.5, 2, 0.32 y 1), que va en el precio siempre (LIEPS art. 19 fr. II).
     /// </summary>
     [JsonPropertyName("ieps_taxpayer")]
     public bool? IepsTaxpayer { get; set; }
@@ -25031,7 +26213,7 @@ public sealed partial class Customer
     public CustomerForeign? Foreign { get; set; }
 
     /// <summary>
-    /// true si el cliente es contribuyente de IEPS: el IEPS va desglosado en vez de sumado al precio, salvo el del alcohol y los tabacos (tasas 0.5, 1.6 y 0.304), que va en el precio siempre (LIEPS art. 19 fr. II).
+    /// true si el cliente es contribuyente de IEPS: el IEPS va desglosado en vez de sumado al precio, salvo el del alcohol, tabacos y nicotina (tasas 0.5, 2, 0.32 y 1), que va en el precio siempre (LIEPS art. 19 fr. II).
     /// </summary>
     [JsonPropertyName("ieps_taxpayer")]
     public bool IepsTaxpayer { get; set; }
@@ -28017,7 +29199,7 @@ public sealed partial class Event
     public string Object { get; set; } = default!;
 
     /// <summary>
-    /// Qué pasó: invoice.stamped, invoice.failed, invoice.canceled, invoice.cancellation_pending, invoice.cancellation_rejected, invoice.cancellation_failed, invoice.paid, invoice.partially_paid, retention.stamped, retention.failed, retention.canceled, invoice_batch.completed, payroll_batch.completed, customer.created, customer.updated, customer.deleted, product.created, product.updated, product.deleted, customer_data_request.completed, sat_download.completed, sat_download.failed, sat_declaration.created, sat_declaration.updated, sat_refresh.completed, sat_refresh.failed, idse_lote.processed, idse_emision.ready, idse_connection.failed, ticket.invoiced, ticket.included_in_global, pos.shift_closed, recurring_invoice.failed, quote.viewed, quote.accepted, quote.changes_requested, quote.rejected, quote.withdrawn, sales_order.confirmed, sales_order.customer_confirmed, sales_order.delivered, sales_order.paid, sales_order.canceled, purchase_order.created, purchase_order.approved, purchase_order.rejected, purchase_order.sent, purchase_order.partially_received, purchase_order.received, purchase_order.paid, purchase_order.closed, purchase_order.canceled, supplier_invoice.received, supplier_invoice.approved, supplier_invoice.rejected, supplier_invoice.scheduled, supplier_invoice.paid, portal_supplier.approved, payout.approved, payout.paid, payout.partially_paid, payout.failed, payout.canceled, payout_transfer.succeeded, payout_transfer.failed, payout_transfer.returned, issuer.ready, balance.low, usage.high, test_clock.ready o rule.matched.
+    /// Qué pasó: invoice.stamped, invoice.failed, invoice.canceled, invoice.cancellation_pending, invoice.cancellation_rejected, invoice.cancellation_failed, invoice.paid, invoice.partially_paid, retention.stamped, retention.failed, retention.canceled, invoice_batch.completed, payroll_batch.completed, retention_batch.completed, customer.created, customer.updated, customer.deleted, product.created, product.updated, product.deleted, customer_data_request.completed, sat_download.completed, sat_download.failed, sat_declaration.created, sat_declaration.updated, sat_refresh.completed, sat_refresh.failed, idse_lote.processed, idse_emision.ready, idse_connection.failed, ticket.invoiced, ticket.included_in_global, pos.shift_closed, recurring_invoice.failed, quote.viewed, quote.accepted, quote.changes_requested, quote.rejected, quote.withdrawn, sales_order.confirmed, sales_order.customer_confirmed, sales_order.delivered, sales_order.paid, sales_order.canceled, purchase_order.created, purchase_order.approved, purchase_order.rejected, purchase_order.sent, purchase_order.partially_received, purchase_order.received, purchase_order.paid, purchase_order.closed, purchase_order.canceled, supplier_invoice.received, supplier_invoice.approved, supplier_invoice.rejected, supplier_invoice.scheduled, supplier_invoice.paid, portal_supplier.approved, payout.approved, payout.paid, payout.partially_paid, payout.failed, payout.canceled, payout_transfer.succeeded, payout_transfer.failed, payout_transfer.returned, issuer.ready, balance.low, usage.high, test_clock.ready o rule.matched.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type { get; set; } = default!;
@@ -29081,6 +30263,24 @@ public sealed partial class ExternalPayrollReceiptCreate
     public required decimal Days { get; set; }
 
     /// <summary>
+    /// Días trabajados del periodo. Solo se imprime en el PDF, debajo de los días pagados; no va en el XML (el complemento de nómina solo tiene NumDiasPagados).
+    /// </summary>
+    [JsonPropertyName("days_worked")]
+    public decimal? DaysWorked { get; set; }
+
+    /// <summary>
+    /// Faltas del periodo. Solo se imprimen en el PDF; no van en el XML. Si las descontó con la deducción 020, también se ve esa deducción.
+    /// </summary>
+    [JsonPropertyName("absences")]
+    public decimal? Absences { get; set; }
+
+    /// <summary>
+    /// Días de incapacidad del periodo, aunque los pague el IMSS. Solo se imprimen en el PDF; no van en el XML (el nodo Incapacidades es solo con la percepción 014 o la deducción 006: use disabilities).
+    /// </summary>
+    [JsonPropertyName("disability_days")]
+    public decimal? DisabilityDays { get; set; }
+
+    /// <summary>
     /// El patrón (Emisor del complemento): registro patronal y CURP si es persona física.
     /// </summary>
     [JsonPropertyName("employer")]
@@ -29529,6 +30729,12 @@ public sealed partial class ExternalPayrollReceiptCreatePerceptionsItem
     /// </summary>
     [JsonPropertyName("stock_options")]
     public ExternalPayrollReceiptCreatePerceptionsItemStockOptions? StockOptions { get; set; }
+
+    /// <summary>
+    /// Lo que pagó esta percepción: los días del sueldo, los domingos de la prima dominical, los días de descanso o festivos trabajados, los días de vacaciones de la prima vacacional, las horas extra. Solo se imprime en la columna «Días» del PDF; no va en el XML (el complemento de nómina no tiene dónde).
+    /// </summary>
+    [JsonPropertyName("quantity")]
+    public decimal? Quantity { get; set; }
 }
 
 /// <summary>
@@ -36117,6 +37323,12 @@ public sealed partial class IndividualAnnualReturnCapturePersonalDeductions
     public long? EyeglassesPeople { get; set; }
 
     /// <summary>
+    /// Lentes ópticos graduados por cada persona (artículo 264 del Reglamento): cada monto se topa en $2,500 por separado. Cuando se envía, sustituye a eyeglasses y eyeglasses_people.
+    /// </summary>
+    [JsonPropertyName("eyeglasses_per_person")]
+    public List<decimal>? EyeglassesPerPerson { get; set; }
+
+    /// <summary>
     /// Gastos funerales.
     /// </summary>
     [JsonPropertyName("funeral")]
@@ -36555,6 +37767,12 @@ public sealed partial class IndividualAnnualReturnCaptureSalaries
     /// </summary>
     [JsonPropertyName("unwithheld_income")]
     public bool? UnwithheldIncome { get; set; }
+
+    /// <summary>
+    /// Su patrón no timbró CFDI de nómina por la totalidad de sus ingresos (regla 3.17.11, fracción III): no aplica la facilidad de no presentar la anual.
+    /// </summary>
+    [JsonPropertyName("missing_payroll_cfdi")]
+    public bool? MissingPayrollCfdi { get; set; }
 
     /// <summary>
     /// Le avisó a su patrón que presentaría su anual.
@@ -40877,7 +42095,7 @@ public sealed partial class InvoiceCreateCustomer
     public InvoiceCreateCustomerForeign? Foreign { get; set; }
 
     /// <summary>
-    /// true si el cliente es contribuyente de IEPS: el IEPS va desglosado en vez de sumado al precio, salvo el del alcohol y los tabacos (tasas 0.5, 1.6 y 0.304), que va en el precio siempre (LIEPS art. 19 fr. II).
+    /// true si el cliente es contribuyente de IEPS: el IEPS va desglosado en vez de sumado al precio, salvo el del alcohol, tabacos y nicotina (tasas 0.5, 2, 0.32 y 1), que va en el precio siempre (LIEPS art. 19 fr. II).
     /// </summary>
     [JsonPropertyName("ieps_taxpayer")]
     public bool? IepsTaxpayer { get; set; }
@@ -45750,7 +46968,7 @@ public sealed partial class ListEventsParams
     /// <summary>
     /// Solo de este tipo (invoice.stamped), o todos los de un recurso con un comodín (invoice.*).
     /// <br/>
-    /// Valores: invoice.stamped, invoice.failed, invoice.canceled, invoice.cancellation_pending, invoice.cancellation_rejected, invoice.cancellation_failed, invoice.paid, invoice.partially_paid, invoice.email_bounced, invoice.email_complained, invoice.draft_created, invoice.draft_updated, invoice.draft_deleted, retention.stamped, retention.failed, retention.canceled, invoice_batch.completed, payroll_batch.completed, idse_lote.processed, idse_emision.ready, idse_connection.failed, customer.created, customer.updated, customer.deleted, product.created, product.updated, product.deleted, customer_data_request.completed, sat_download.completed, sat_download.failed, sat_declaration.created, sat_declaration.updated, sat_refresh.completed, sat_refresh.failed, pos.shift_closed, ticket.invoiced, ticket.included_in_global, recurring_invoice.failed, quote.viewed, quote.accepted, quote.changes_requested, quote.rejected, quote.withdrawn, sales_order.confirmed, sales_order.customer_confirmed, sales_order.delivered, sales_order.paid, sales_order.canceled, purchase_order.created, purchase_order.approved, purchase_order.rejected, purchase_order.sent, purchase_order.partially_received, purchase_order.received, purchase_order.paid, purchase_order.closed, purchase_order.canceled, supplier_invoice.received, supplier_invoice.approved, supplier_invoice.rejected, supplier_invoice.scheduled, supplier_invoice.paid, portal_supplier.approved, payout.approved, payout.paid, payout.partially_paid, payout.failed, payout.canceled, payout_transfer.succeeded, payout_transfer.failed, payout_transfer.returned, issuer.ready, balance.low, usage.high, test_clock.ready, rule.matched, invoice.*, invoice_batch.*, payroll_batch.*, idse_lote.*, idse_emision.*, idse_connection.*, recurring_invoice.*, quote.*, sales_order.*, purchase_order.*, supplier_invoice.*, portal_supplier.*, payout.*, payout_transfer.*, pos.*, ticket.*, retention.*, customer.*, product.*, customer_data_request.*, sat_download.*, sat_declaration.*, sat_refresh.*, issuer.*, balance.*, usage.*, test_clock.*, rule.*.
+    /// Valores: invoice.stamped, invoice.failed, invoice.canceled, invoice.cancellation_pending, invoice.cancellation_rejected, invoice.cancellation_failed, invoice.paid, invoice.partially_paid, invoice.email_bounced, invoice.email_complained, invoice.draft_created, invoice.draft_updated, invoice.draft_deleted, retention.stamped, retention.failed, retention.canceled, invoice_batch.completed, payroll_batch.completed, retention_batch.completed, idse_lote.processed, idse_emision.ready, idse_connection.failed, customer.created, customer.updated, customer.deleted, product.created, product.updated, product.deleted, customer_data_request.completed, sat_download.completed, sat_download.failed, sat_declaration.created, sat_declaration.updated, sat_refresh.completed, sat_refresh.failed, pos.shift_closed, ticket.invoiced, ticket.included_in_global, recurring_invoice.failed, quote.viewed, quote.accepted, quote.changes_requested, quote.rejected, quote.withdrawn, sales_order.confirmed, sales_order.customer_confirmed, sales_order.delivered, sales_order.paid, sales_order.canceled, purchase_order.created, purchase_order.approved, purchase_order.rejected, purchase_order.sent, purchase_order.partially_received, purchase_order.received, purchase_order.paid, purchase_order.closed, purchase_order.canceled, supplier_invoice.received, supplier_invoice.approved, supplier_invoice.rejected, supplier_invoice.scheduled, supplier_invoice.paid, portal_supplier.approved, payout.approved, payout.paid, payout.partially_paid, payout.failed, payout.canceled, payout_transfer.succeeded, payout_transfer.failed, payout_transfer.returned, issuer.ready, balance.low, usage.high, test_clock.ready, rule.matched, invoice.*, invoice_batch.*, payroll_batch.*, retention_batch.*, idse_lote.*, idse_emision.*, idse_connection.*, recurring_invoice.*, quote.*, sales_order.*, purchase_order.*, supplier_invoice.*, portal_supplier.*, payout.*, payout_transfer.*, pos.*, ticket.*, retention.*, customer.*, product.*, customer_data_request.*, sat_download.*, sat_declaration.*, sat_refresh.*, issuer.*, balance.*, usage.*, test_clock.*, rule.*.
     /// </summary>
     [JsonPropertyName("type")]
     public string? Type { get; set; }
@@ -48108,6 +49326,54 @@ public sealed partial class ListRequisitionsParams
     /// </summary>
     [JsonPropertyName("warehouse")]
     public string? Warehouse { get; set; }
+
+    /// <summary>
+    /// Creados desde, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gte]")]
+    public string? CreatedGte { get; set; }
+
+    /// <summary>
+    /// Creados después de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gt]")]
+    public string? CreatedGt { get; set; }
+
+    /// <summary>
+    /// Creados hasta, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lte]")]
+    public string? CreatedLte { get; set; }
+
+    /// <summary>
+    /// Creados antes de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lt]")]
+    public string? CreatedLt { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Listar lotes de constancias».
+/// </summary>
+public sealed partial class ListRetentionBatchesParams
+{
+    /// <summary>
+    /// Cuántos por página, de 1 a 100. Por omisión 10.
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public long? Limit { get; set; }
+
+    /// <summary>
+    /// El id del último de la página anterior, para la siguiente.
+    /// </summary>
+    [JsonPropertyName("starting_after")]
+    public string? StartingAfter { get; set; }
+
+    /// <summary>
+    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
 
     /// <summary>
     /// Creados desde, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
@@ -56268,7 +57534,7 @@ public sealed partial class PayrollReceiptPreviewTotals
 public sealed partial class PayrollReceiptPreviewWarningsItem
 {
     /// <summary>
-    /// finiquito_not_included: el empleado se fue en el periodo y el recibo no trae su finiquito; absences_over_monthly_limit: con este recibo pasa de 7 faltas en el mes y las de más cotizan como días trabajados (para dejar de cotizar, presente su aviso de baja); payroll_rates_pending: aún no se cargan los valores (ISR, subsidio, salario mínimo, UMA) de una fecha próxima; net_changed_vs_previous: el neto cambia 10% o más (y al menos $100) contra el recibo ordinario anterior del empleado; salary_changed_vs_previous: cambió su salario diario integrado desde ese recibo (presente la modificación al IMSS); low_net: las deducciones le dejan menos del 30% de sus percepciones.
+    /// finiquito_not_included: el empleado se fue en el periodo y el recibo no trae su finiquito; absences_over_monthly_limit: con este recibo pasa de 7 faltas en el mes y las de más cotizan como días trabajados (para dejar de cotizar, presente su aviso de baja); payroll_rates_pending: el recibo se paga después del último día de algún valor cargado (ISR, subsidio, salario mínimo, UMA); net_changed_vs_previous: el neto cambia 10% o más (y al menos $100) contra el recibo ordinario anterior del empleado; salary_changed_vs_previous: cambió su salario diario integrado desde ese recibo (presente la modificación al IMSS); low_net: las deducciones le dejan menos del 30% de sus percepciones.
     /// </summary>
     [JsonPropertyName("code")]
     public string Code { get; set; } = default!;
@@ -64858,6 +66124,18 @@ public sealed partial class ResicoAnnualReturn
     public decimal IncomeTax { get; set; }
 
     /// <summary>
+    /// ISR acreditado por dividendos distribuidos fuera de CUFIN (artículo 10, vía artículo 212, fracción II), topado al ISR causado.
+    /// </summary>
+    [JsonPropertyName("dividend_tax_credit")]
+    public decimal DividendTaxCredit { get; set; }
+
+    /// <summary>
+    /// ISR acreditado pagado en el extranjero (artículo 5, vía artículo 212, fracción II), topado al ISR causado remanente.
+    /// </summary>
+    [JsonPropertyName("foreign_tax_credit")]
+    public decimal ForeignTaxCredit { get; set; }
+
+    /// <summary>
     /// Los pagos provisionales del año efectivamente pagados (artículo 212, fracción I).
     /// </summary>
     [JsonPropertyName("provisional_payments")]
@@ -64870,7 +66148,7 @@ public sealed partial class ResicoAnnualReturn
     public decimal Withholdings { get; set; }
 
     /// <summary>
-    /// El ISR del ejercicio menos pagos provisionales y retenciones: positivo a cargo, negativo a favor.
+    /// El ISR del ejercicio menos acreditamientos (artículo 212, fracción II), pagos provisionales y retenciones: positivo a cargo, negativo a favor.
     /// </summary>
     [JsonPropertyName("balance")]
     public decimal Balance { get; set; }
@@ -64892,6 +66170,30 @@ public sealed partial class ResicoAnnualReturn
     /// </summary>
     [JsonPropertyName("warnings")]
     public List<string> Warnings { get; set; } = default!;
+
+    /// <summary>
+    /// Lo capturado con POST /v1/accounting/resico_annual_returns/{year}.
+    /// </summary>
+    [JsonPropertyName("captured")]
+    public ResicoAnnualReturnCaptured Captured { get; set; } = default!;
+}
+
+/// <summary>
+/// Lo capturado con POST /v1/accounting/resico_annual_returns/{year}.
+/// </summary>
+public sealed partial class ResicoAnnualReturnCaptured
+{
+    /// <summary>
+    /// ISR acreditable por dividendos capturado (artículo 10).
+    /// </summary>
+    [JsonPropertyName("dividend_tax_credit")]
+    public decimal DividendTaxCredit { get; set; }
+
+    /// <summary>
+    /// ISR acreditable pagado en el extranjero capturado (artículo 5).
+    /// </summary>
+    [JsonPropertyName("foreign_tax_credit")]
+    public decimal ForeignTaxCredit { get; set; }
 }
 
 /// <summary>
@@ -64902,7 +66204,7 @@ public sealed partial class ResicoAnnualReturnLinesItem
     /// <summary>
     /// El archivo .key en base64 (puede traer el prefijo data:).
     /// <br/>
-    /// Valores: income, deductions, profit_sharing, tax_profit, prior_losses_applied, tax_result, income_tax, provisional_payments, withholdings.
+    /// Valores: income, deductions, profit_sharing, tax_profit, prior_losses_applied, tax_result, income_tax, dividend_tax_credit, foreign_tax_credit, provisional_payments, withholdings.
     /// </summary>
     [JsonPropertyName("key")]
     public string Key { get; set; } = default!;
@@ -65146,7 +66448,7 @@ public sealed partial class Retention
     public Dictionary<string, string> Metadata { get; set; } = default!;
 
     /// <summary>
-    /// Avisos que no impidieron timbrar (por ejemplo, el XML se guardará después).
+    /// Avisos sobre el ISR en premios (arts. 138 y 169 LISR) cuando aplican. Al timbrar también puede incluir avisos del PAC.
     /// </summary>
     [JsonPropertyName("warnings")]
     public List<string>? Warnings { get; set; }
@@ -65162,6 +66464,202 @@ public sealed partial class Retention
     /// </summary>
     [JsonPropertyName("replaced")]
     public RetentionReplaced? Replaced { get; set; }
+}
+
+/// <summary>
+/// Constancias de retenciones (hasta 1,000, o las que permitan los límites de su cuenta) timbradas en segundo plano.
+/// </summary>
+public sealed partial class RetentionBatch
+{
+    /// <summary>
+    /// Identificador del objeto, con su prefijo (iss_, inv_, ret_, cus_, prd_, emp_, bat_, brn_, whs_, stm_, adj_, evt_, whe_).
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public StringOr<Issuer> Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// Nombre del lote, para usted.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+
+    /// <summary>
+    /// processing: timbrando. completed: ya no queda ninguna constancia por timbrar.
+    /// <br/>
+    /// Valores: processing, completed.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+
+    /// <summary>
+    /// Cuántas constancias tiene el lote.
+    /// </summary>
+    [JsonPropertyName("total")]
+    public long Total { get; set; }
+
+    /// <summary>
+    /// Cuántas constancias se timbraron.
+    /// </summary>
+    [JsonPropertyName("stamped")]
+    public long Stamped { get; set; }
+
+    /// <summary>
+    /// Cuántas no se timbraron (cada una con su error).
+    /// </summary>
+    [JsonPropertyName("failed")]
+    public long Failed { get; set; }
+
+    /// <summary>
+    /// Cuántas faltan por timbrar o por confirmar con el PAC (se perdió su respuesta). Se cuentan igual en la lista que en el detalle: una que se confirma después de terminar el lote pasa a stamped o failed en ambos.
+    /// </summary>
+    [JsonPropertyName("processing")]
+    public long Processing { get; set; }
+
+    /// <summary>
+    /// Cuándo se creó, ISO 8601 con la hora de la Ciudad de México (-06:00).
+    /// </summary>
+    [JsonPropertyName("created_at")]
+    public string? CreatedAt { get; set; }
+
+    /// <summary>
+    /// Cuándo terminó.
+    /// </summary>
+    [JsonPropertyName("completed_at")]
+    public string? CompletedAt { get; set; }
+
+    /// <summary>
+    /// Cada constancia, en el orden en que las mandó (no viene en listas).
+    /// </summary>
+    [JsonPropertyName("retentions")]
+    public List<RetentionBatchRetentionsItem>? Retentions { get; set; }
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class RetentionBatchList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<RetentionBatch> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;RetentionBatchRetentionsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class RetentionBatchRetentionsItem
+{
+    /// <summary>
+    /// Su posición en retentions, desde 0.
+    /// </summary>
+    [JsonPropertyName("index")]
+    public long Index { get; set; }
+
+    /// <summary>
+    /// Su identificador de esta factura (su número de pedido), hasta 100 caracteres.
+    /// </summary>
+    [JsonPropertyName("reference")]
+    public string? Reference { get; set; }
+
+    /// <summary>
+    /// El RFC del receptor (null si es extranjero).
+    /// </summary>
+    [JsonPropertyName("tax_id")]
+    public string? TaxId { get; set; }
+
+    /// <summary>
+    /// Estado del objeto.
+    /// <br/>
+    /// Valores: processing, valid, failed.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+
+    /// <summary>
+    /// La constancia (ret_…), como la contesta GET /v1/retentions/{id}; también la que el SAT rechazó.
+    /// </summary>
+    [JsonPropertyName("retention")]
+    public StringOr<Retention>? Retention { get; set; }
+
+    /// <summary>
+    /// Folio fiscal que asigna el SAT (UUID del Timbre Fiscal Digital), en mayúsculas.
+    /// </summary>
+    [JsonPropertyName("uuid")]
+    public string? Uuid { get; set; }
+
+    /// <summary>
+    /// Se timbró, pero su correo (send_email) no se pudo mandar, o el lote no alcanzó a mandarlo (mándelo con POST /v1/retentions/{id}/send): por qué.
+    /// </summary>
+    [JsonPropertyName("email_error")]
+    public string? EmailError { get; set; }
+
+    /// <summary>
+    /// Avisos de ISR sobre el valor completo del premio (code 20): tasas, juegos con apuestas y retención a personas morales nacionales (arts. 138 y 169 LISR). Se timbra con los importes que mandó. Vacío si no hay avisos.
+    /// </summary>
+    [JsonPropertyName("warnings")]
+    public List<string> Warnings { get; set; } = default!;
+
+    /// <summary>
+    /// Por qué no se timbró esta constancia: su código y su mensaje.
+    /// </summary>
+    [JsonPropertyName("error")]
+    public RetentionBatchRetentionsItemError? Error { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;RetentionBatchRetentionsItemError&lt;/c&gt;.
+/// </summary>
+public sealed partial class RetentionBatchRetentionsItemError
+{
+    /// <summary>
+    /// retention_invalid, retention_rejected, insufficient_balance, access_denied, stamp_failed…
+    /// </summary>
+    [JsonPropertyName("code")]
+    public string Code { get; set; } = default!;
+
+    /// <summary>
+    /// Qué pasó y cómo corregirlo, para una persona.
+    /// </summary>
+    [JsonPropertyName("message")]
+    public string Message { get; set; } = default!;
 }
 
 /// <summary>
@@ -70023,7 +71521,7 @@ public sealed partial class SatInvoiceTaxes
 }
 
 /// <summary>
-/// Si un RFC aparece en las listas del SAT (69-B, 69-B Bis y art. 69).
+/// Si un RFC aparece en las listas del SAT (69-B, 69-B Bis, art. 69 y art. 49 Bis).
 /// </summary>
 public sealed partial class SatListCheck
 {
@@ -70122,7 +71620,7 @@ public sealed partial class SatListCheckListsItem
     /// <summary>
     /// 69b: art. 69-B (operaciones simuladas). 69b_bis: art. 69-B Bis (pérdidas fiscales). 69: art. 69 (no localizados, adeudos, cancelados).
     /// <br/>
-    /// Valores: 69, 69b, 69b_bis.
+    /// Valores: 69, 69b, 69b_bis, 49bis.
     /// </summary>
     [JsonPropertyName("list")]
     public string List { get; set; } = default!;
@@ -71166,6 +72664,12 @@ public sealed partial class SaveAnnualReturnParams
     public long? FromMonth { get; set; }
 
     /// <summary>
+    /// Anticipos y rendimientos distribuidos a socios o miembros de sociedades civiles, asociaciones civiles o cooperativas de producción (artículo 94, fracción II): se suman a la utilidad o disminuyen la pérdida para el coeficiente de utilidad (artículo 14, fracción I), sin alterar el ISR del ejercicio.
+    /// </summary>
+    [JsonPropertyName("member_advances")]
+    public decimal? MemberAdvances { get; set; }
+
+    /// <summary>
     /// La CUFIN y la CUCA (artículos 77 y 78): saldos iniciales y movimientos del año. Sin este campo se quedan los guardados.
     /// </summary>
     [JsonPropertyName("tax_accounts")]
@@ -71276,7 +72780,7 @@ public sealed partial class SaveAnnualReturnParamsTaxAccounts
     public List<SaveAnnualReturnParamsTaxAccountsMovementsItem>? Movements { get; set; }
 
     /// <summary>
-    /// El ISR del artículo 10 pagado en los dos años anteriores que falta acreditar.
+    /// El ISR del artículo 10 pendiente por acreditar (de los dos años anteriores, o de este año si proviene de un dividendo de diciembre pasado pagado en este ejercicio).
     /// </summary>
     [JsonPropertyName("pending_dividend_tax")]
     public List<SaveAnnualReturnParamsTaxAccountsPendingDividendTaxItem>? PendingDividendTax { get; set; }
@@ -71338,6 +72842,12 @@ public sealed partial class SaveAnnualReturnParamsTaxAccountsMovementsItem
     /// </summary>
     [JsonPropertyName("equity")]
     public decimal? Equity { get; set; }
+
+    /// <summary>
+    /// Fecha en que efectivamente se pagó el ISR del artículo 10 (AAAA-MM-DD), si difiere de date (por ejemplo, dividendo de diciembre cuyo ISR se paga en enero del año siguiente). Por omisión se toma date.
+    /// </summary>
+    [JsonPropertyName("tax_paid_on")]
+    public string? TaxPaidOn { get; set; }
 }
 
 /// <summary>
@@ -72160,6 +73670,12 @@ public sealed partial class SaveIndividualAnnualReturnParamsPersonalDeductions
     public long? EyeglassesPeople { get; set; }
 
     /// <summary>
+    /// Lentes ópticos graduados por cada persona (artículo 264 del Reglamento): cada monto se topa en $2,500 por separado. Cuando se envía, sustituye a eyeglasses y eyeglasses_people.
+    /// </summary>
+    [JsonPropertyName("eyeglasses_per_person")]
+    public List<decimal>? EyeglassesPerPerson { get; set; }
+
+    /// <summary>
     /// Gastos funerales.
     /// </summary>
     [JsonPropertyName("funeral")]
@@ -72600,6 +74116,12 @@ public sealed partial class SaveIndividualAnnualReturnParamsSalaries
     public bool? UnwithheldIncome { get; set; }
 
     /// <summary>
+    /// Su patrón no timbró CFDI de nómina por la totalidad de sus ingresos (regla 3.17.11, fracción III): no aplica la facilidad de no presentar la anual.
+    /// </summary>
+    [JsonPropertyName("missing_payroll_cfdi")]
+    public bool? MissingPayrollCfdi { get; set; }
+
+    /// <summary>
     /// Le avisó a su patrón que presentaría su anual.
     /// </summary>
     [JsonPropertyName("told_employer")]
@@ -72892,6 +74414,30 @@ public sealed partial class SavePayrollDepartmentParams
     /// </summary>
     [JsonPropertyName("lead")]
     public string? Lead { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Capturar acreditamientos de la declaración anual de una persona moral del RESICO».
+/// </summary>
+public sealed partial class SaveResicoAnnualReturnParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Por omisión, su único emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// ISR acreditable pagado por dividendos distribuidos fuera de CUFIN (artículo 10, acreditable vía artículo 212, fracción II). Se acredita hasta el ISR causado sin generar saldo a favor.
+    /// </summary>
+    [JsonPropertyName("dividend_tax_credit")]
+    public decimal? DividendTaxCredit { get; set; }
+
+    /// <summary>
+    /// ISR acreditable pagado en el extranjero (artículo 5, acreditable vía artículo 212, fracción II). Se acredita hasta el ISR causado remanente sin generar saldo a favor.
+    /// </summary>
+    [JsonPropertyName("foreign_tax_credit")]
+    public decimal? ForeignTaxCredit { get; set; }
 }
 
 /// <summary>
@@ -77664,7 +79210,7 @@ public sealed partial class TestWebhookEndpointParams
     /// <summary>
     /// El evento a mandar. Por omisión invoice.stamped.
     /// <br/>
-    /// Valores: invoice.stamped, invoice.failed, invoice.canceled, invoice.cancellation_pending, invoice.cancellation_rejected, invoice.cancellation_failed, invoice.paid, invoice.partially_paid, invoice.email_bounced, invoice.email_complained, invoice.draft_created, invoice.draft_updated, invoice.draft_deleted, retention.stamped, retention.failed, retention.canceled, invoice_batch.completed, payroll_batch.completed, idse_lote.processed, idse_emision.ready, idse_connection.failed, customer.created, customer.updated, customer.deleted, product.created, product.updated, product.deleted, customer_data_request.completed, sat_download.completed, sat_download.failed, sat_declaration.created, sat_declaration.updated, sat_refresh.completed, sat_refresh.failed, pos.shift_closed, ticket.invoiced, ticket.included_in_global, recurring_invoice.failed, quote.viewed, quote.accepted, quote.changes_requested, quote.rejected, quote.withdrawn, sales_order.confirmed, sales_order.customer_confirmed, sales_order.delivered, sales_order.paid, sales_order.canceled, purchase_order.created, purchase_order.approved, purchase_order.rejected, purchase_order.sent, purchase_order.partially_received, purchase_order.received, purchase_order.paid, purchase_order.closed, purchase_order.canceled, supplier_invoice.received, supplier_invoice.approved, supplier_invoice.rejected, supplier_invoice.scheduled, supplier_invoice.paid, portal_supplier.approved, payout.approved, payout.paid, payout.partially_paid, payout.failed, payout.canceled, payout_transfer.succeeded, payout_transfer.failed, payout_transfer.returned, issuer.ready, balance.low, usage.high, test_clock.ready, rule.matched.
+    /// Valores: invoice.stamped, invoice.failed, invoice.canceled, invoice.cancellation_pending, invoice.cancellation_rejected, invoice.cancellation_failed, invoice.paid, invoice.partially_paid, invoice.email_bounced, invoice.email_complained, invoice.draft_created, invoice.draft_updated, invoice.draft_deleted, retention.stamped, retention.failed, retention.canceled, invoice_batch.completed, payroll_batch.completed, retention_batch.completed, idse_lote.processed, idse_emision.ready, idse_connection.failed, customer.created, customer.updated, customer.deleted, product.created, product.updated, product.deleted, customer_data_request.completed, sat_download.completed, sat_download.failed, sat_declaration.created, sat_declaration.updated, sat_refresh.completed, sat_refresh.failed, pos.shift_closed, ticket.invoiced, ticket.included_in_global, recurring_invoice.failed, quote.viewed, quote.accepted, quote.changes_requested, quote.rejected, quote.withdrawn, sales_order.confirmed, sales_order.customer_confirmed, sales_order.delivered, sales_order.paid, sales_order.canceled, purchase_order.created, purchase_order.approved, purchase_order.rejected, purchase_order.sent, purchase_order.partially_received, purchase_order.received, purchase_order.paid, purchase_order.closed, purchase_order.canceled, supplier_invoice.received, supplier_invoice.approved, supplier_invoice.rejected, supplier_invoice.scheduled, supplier_invoice.paid, portal_supplier.approved, payout.approved, payout.paid, payout.partially_paid, payout.failed, payout.canceled, payout_transfer.succeeded, payout_transfer.failed, payout_transfer.returned, issuer.ready, balance.low, usage.high, test_clock.ready, rule.matched.
     /// </summary>
     [JsonPropertyName("type")]
     public string? Type { get; set; }
@@ -80670,7 +82216,7 @@ public sealed partial class UpdateCustomerParams
     public decimal? DiscountPercent { get; set; }
 
     /// <summary>
-    /// true si el cliente es contribuyente de IEPS: el IEPS va desglosado en vez de sumado al precio, salvo el del alcohol y los tabacos (tasas 0.5, 1.6 y 0.304), que va en el precio siempre (LIEPS art. 19 fr. II).
+    /// true si el cliente es contribuyente de IEPS: el IEPS va desglosado en vez de sumado al precio, salvo el del alcohol, tabacos y nicotina (tasas 0.5, 2, 0.32 y 1), que va en el precio siempre (LIEPS art. 19 fr. II).
     /// </summary>
     [JsonPropertyName("ieps_taxpayer")]
     public bool? IepsTaxpayer { get; set; }
@@ -83890,7 +85436,7 @@ public sealed partial class UpdateInvoiceParamsCustomer
     public UpdateInvoiceParamsCustomerForeign? Foreign { get; set; }
 
     /// <summary>
-    /// true si el cliente es contribuyente de IEPS: el IEPS va desglosado en vez de sumado al precio, salvo el del alcohol y los tabacos (tasas 0.5, 1.6 y 0.304), que va en el precio siempre (LIEPS art. 19 fr. II).
+    /// true si el cliente es contribuyente de IEPS: el IEPS va desglosado en vez de sumado al precio, salvo el del alcohol, tabacos y nicotina (tasas 0.5, 2, 0.32 y 1), que va en el precio siempre (LIEPS art. 19 fr. II).
     /// </summary>
     [JsonPropertyName("ieps_taxpayer")]
     public bool? IepsTaxpayer { get; set; }
@@ -88448,7 +89994,7 @@ public sealed partial class UpdateRuleParamsActionsItem
     public string? Detail { get; set; }
 
     /// <summary>
-    /// review_findings: los hallazgos que da por revisados (sus códigos, `code` en GET /v1/sat_findings). No los que cambian impuestos o la lista negra: cancelado, efos_definitivo, efos_presunto, lista_69b_bis, lista_69.
+    /// review_findings: los hallazgos que da por revisados (sus códigos, `code` en GET /v1/sat_findings). No los que cambian impuestos o la lista negra: cancelado, efos_definitivo, efos_presunto, lista_69b_bis, lista_49bis, lista_69.
     /// </summary>
     [JsonPropertyName("findings")]
     public List<string>? Findings { get; set; }
@@ -88510,7 +90056,7 @@ public sealed partial class UpdateRuleParamsConditions
 public sealed partial class UpdateRuleParamsConditionsConditionsItem
 {
     /// <summary>
-    /// Qué se revisa. Facturas: supplier, customer, supplierGroup (recibidas: el grupo del proveedor, sgr_…), customerGroup (emitidas: el grupo del cliente, cgr_…), partyName, ownRfc, direction (received/issued, en invoice.paid e invoice.canceled), category (categoría de gasto), tags (tag_…), total, subtotal, iva, saldo, saldoPct (el saldo en % del total), orderDiff (recibidas: cuánto pasa de sus órdenes, en %), orderTotal (recibidas: el total de sus órdenes, en pesos), lastTotal (el total de la factura anterior de ese proveedor o cliente), avgTotal (el promedio de sus facturas en los últimos 6 meses), age (días desde su fecha), weekday (el día de su fecha: lun, mar, mie, jue, vie, sab, dom), newParty (la primera factura de ese proveedor o cliente), monthTotal (lo facturado ese mes por ese proveedor o cliente, en pesos), dayCount (sus facturas ese día), opinion (recibidas: la opinión 32-D del proveedor en el portal: positive, negative, expired o none), satList (está en una lista del SAT: 69-B o 69), hasOrder (recibidas: ligada a una orden de compra), payoutAmount, newAccount y accountCheck (en payout.*: lo que se le paga al proveedor en el pago, si es el primer pago a esa cuenta y cómo se verificó: bank, hand o none), tipo, metodo, forma, uso, moneda, serie, concept, clave, costCenter, ivaRetenido, isrRetenido, hasFindings. Órdenes de compra: supplier, supplierGroup (sgr_…), ownRfc, total, category, warehouse, stage, createdBy, moneda, note, project (el id del proyecto), paymentDays, deliveryDays (días para la entrega), advance (lleva anticipo), newSupplier (la primera orden a ese proveedor), monthTotal (lo ordenado ese mes a ese proveedor, en pesos), lastTotal (el total de la orden anterior a ese proveedor), avgTotal (el promedio de sus órdenes en los últimos 6 meses). Movimientos del banco: flow (out: retiro; in: depósito), description (el texto del banco), reference, amount, bankAccount (los últimos 4 dígitos de la cuenta), ownRfc, classification (de un depósito: prestamo, traspaso, devolucion o intereses), monthDay (el día del mes), weekday. Avisos del SAT (sat.*): party (supplier/customer/own), supplier, customer, supplierGroup, customerGroup, ownRfc, list (69b, 69b_bis, 69_no_localizados, 69_exigibles, 69_firmes, 69_sentencias, 69_cancelados, 69_csd_sin_efectos), situation (presunto, definitivo, desvirtuado, sentencia_favorable, listado), billed12m (lo facturado con ese RFC en 12 meses, en pesos), balance (su saldo pendiente) en sat.listed; sentido y previous (positivo, negativo, sin_obligaciones, suspendido; previous también ninguno) y pending (obligaciones pendientes) en sat.opinion; kind (comunicado, notificacion, sin_medios), urgency (urgente, atender, informativo) y text (el asunto) en sat.buzon; certificate (csd, efirma) y daysLeft (días para vencer; negativo si ya venció) en sat.certificate.
+    /// Qué se revisa. Facturas: supplier, customer, supplierGroup (recibidas: el grupo del proveedor, sgr_…), customerGroup (emitidas: el grupo del cliente, cgr_…), partyName, ownRfc, direction (received/issued, en invoice.paid e invoice.canceled), category (categoría de gasto), tags (tag_…), total, subtotal, iva, saldo, saldoPct (el saldo en % del total), orderDiff (recibidas: cuánto pasa de sus órdenes, en %), orderTotal (recibidas: el total de sus órdenes, en pesos), lastTotal (el total de la factura anterior de ese proveedor o cliente), avgTotal (el promedio de sus facturas en los últimos 6 meses), age (días desde su fecha), weekday (el día de su fecha: lun, mar, mie, jue, vie, sab, dom), newParty (la primera factura de ese proveedor o cliente), monthTotal (lo facturado ese mes por ese proveedor o cliente, en pesos), dayCount (sus facturas ese día), opinion (recibidas: la opinión 32-D del proveedor en el portal: positive, negative, expired o none), satList (está en una lista del SAT: 69-B, 69 o publicado por el art. 49 Bis), hasOrder (recibidas: ligada a una orden de compra), payoutAmount, newAccount y accountCheck (en payout.*: lo que se le paga al proveedor en el pago, si es el primer pago a esa cuenta y cómo se verificó: bank, hand o none), tipo, metodo, forma, uso, moneda, serie, concept, clave, costCenter, ivaRetenido, isrRetenido, hasFindings. Órdenes de compra: supplier, supplierGroup (sgr_…), ownRfc, total, category, warehouse, stage, createdBy, moneda, note, project (el id del proyecto), paymentDays, deliveryDays (días para la entrega), advance (lleva anticipo), newSupplier (la primera orden a ese proveedor), monthTotal (lo ordenado ese mes a ese proveedor, en pesos), lastTotal (el total de la orden anterior a ese proveedor), avgTotal (el promedio de sus órdenes en los últimos 6 meses). Movimientos del banco: flow (out: retiro; in: depósito), description (el texto del banco), reference, amount, bankAccount (los últimos 4 dígitos de la cuenta), ownRfc, classification (de un depósito: prestamo, traspaso, devolucion o intereses), monthDay (el día del mes), weekday. Avisos del SAT (sat.*): party (supplier/customer/own), supplier, customer, supplierGroup, customerGroup, ownRfc, list (69b, 69b_bis, 49bis, 69_no_localizados, 69_exigibles, 69_firmes, 69_sentencias, 69_cancelados, 69_csd_sin_efectos), situation (presunto, definitivo, desvirtuado, sentencia_favorable, listado), billed12m (lo facturado con ese RFC en 12 meses, en pesos), balance (su saldo pendiente) en sat.listed; sentido y previous (positivo, negativo, sin_obligaciones, suspendido; previous también ninguno) y pending (obligaciones pendientes) en sat.opinion; kind (comunicado, notificacion, sin_medios), urgency (urgente, atender, informativo) y text (el asunto) en sat.buzon; certificate (csd, efirma) y daysLeft (días para vencer; negativo si ya venció) en sat.certificate.
     /// </summary>
     [JsonPropertyName("field")]
     public required string Field { get; set; }
@@ -88580,7 +90126,7 @@ public sealed partial class UpdateRuleParamsConditionsGroupsItem
 public sealed partial class UpdateRuleParamsConditionsGroupsItemConditionsItem
 {
     /// <summary>
-    /// Qué se revisa. Facturas: supplier, customer, supplierGroup (recibidas: el grupo del proveedor, sgr_…), customerGroup (emitidas: el grupo del cliente, cgr_…), partyName, ownRfc, direction (received/issued, en invoice.paid e invoice.canceled), category (categoría de gasto), tags (tag_…), total, subtotal, iva, saldo, saldoPct (el saldo en % del total), orderDiff (recibidas: cuánto pasa de sus órdenes, en %), orderTotal (recibidas: el total de sus órdenes, en pesos), lastTotal (el total de la factura anterior de ese proveedor o cliente), avgTotal (el promedio de sus facturas en los últimos 6 meses), age (días desde su fecha), weekday (el día de su fecha: lun, mar, mie, jue, vie, sab, dom), newParty (la primera factura de ese proveedor o cliente), monthTotal (lo facturado ese mes por ese proveedor o cliente, en pesos), dayCount (sus facturas ese día), opinion (recibidas: la opinión 32-D del proveedor en el portal: positive, negative, expired o none), satList (está en una lista del SAT: 69-B o 69), hasOrder (recibidas: ligada a una orden de compra), payoutAmount, newAccount y accountCheck (en payout.*: lo que se le paga al proveedor en el pago, si es el primer pago a esa cuenta y cómo se verificó: bank, hand o none), tipo, metodo, forma, uso, moneda, serie, concept, clave, costCenter, ivaRetenido, isrRetenido, hasFindings. Órdenes de compra: supplier, supplierGroup (sgr_…), ownRfc, total, category, warehouse, stage, createdBy, moneda, note, project (el id del proyecto), paymentDays, deliveryDays (días para la entrega), advance (lleva anticipo), newSupplier (la primera orden a ese proveedor), monthTotal (lo ordenado ese mes a ese proveedor, en pesos), lastTotal (el total de la orden anterior a ese proveedor), avgTotal (el promedio de sus órdenes en los últimos 6 meses). Movimientos del banco: flow (out: retiro; in: depósito), description (el texto del banco), reference, amount, bankAccount (los últimos 4 dígitos de la cuenta), ownRfc, classification (de un depósito: prestamo, traspaso, devolucion o intereses), monthDay (el día del mes), weekday. Avisos del SAT (sat.*): party (supplier/customer/own), supplier, customer, supplierGroup, customerGroup, ownRfc, list (69b, 69b_bis, 69_no_localizados, 69_exigibles, 69_firmes, 69_sentencias, 69_cancelados, 69_csd_sin_efectos), situation (presunto, definitivo, desvirtuado, sentencia_favorable, listado), billed12m (lo facturado con ese RFC en 12 meses, en pesos), balance (su saldo pendiente) en sat.listed; sentido y previous (positivo, negativo, sin_obligaciones, suspendido; previous también ninguno) y pending (obligaciones pendientes) en sat.opinion; kind (comunicado, notificacion, sin_medios), urgency (urgente, atender, informativo) y text (el asunto) en sat.buzon; certificate (csd, efirma) y daysLeft (días para vencer; negativo si ya venció) en sat.certificate.
+    /// Qué se revisa. Facturas: supplier, customer, supplierGroup (recibidas: el grupo del proveedor, sgr_…), customerGroup (emitidas: el grupo del cliente, cgr_…), partyName, ownRfc, direction (received/issued, en invoice.paid e invoice.canceled), category (categoría de gasto), tags (tag_…), total, subtotal, iva, saldo, saldoPct (el saldo en % del total), orderDiff (recibidas: cuánto pasa de sus órdenes, en %), orderTotal (recibidas: el total de sus órdenes, en pesos), lastTotal (el total de la factura anterior de ese proveedor o cliente), avgTotal (el promedio de sus facturas en los últimos 6 meses), age (días desde su fecha), weekday (el día de su fecha: lun, mar, mie, jue, vie, sab, dom), newParty (la primera factura de ese proveedor o cliente), monthTotal (lo facturado ese mes por ese proveedor o cliente, en pesos), dayCount (sus facturas ese día), opinion (recibidas: la opinión 32-D del proveedor en el portal: positive, negative, expired o none), satList (está en una lista del SAT: 69-B, 69 o publicado por el art. 49 Bis), hasOrder (recibidas: ligada a una orden de compra), payoutAmount, newAccount y accountCheck (en payout.*: lo que se le paga al proveedor en el pago, si es el primer pago a esa cuenta y cómo se verificó: bank, hand o none), tipo, metodo, forma, uso, moneda, serie, concept, clave, costCenter, ivaRetenido, isrRetenido, hasFindings. Órdenes de compra: supplier, supplierGroup (sgr_…), ownRfc, total, category, warehouse, stage, createdBy, moneda, note, project (el id del proyecto), paymentDays, deliveryDays (días para la entrega), advance (lleva anticipo), newSupplier (la primera orden a ese proveedor), monthTotal (lo ordenado ese mes a ese proveedor, en pesos), lastTotal (el total de la orden anterior a ese proveedor), avgTotal (el promedio de sus órdenes en los últimos 6 meses). Movimientos del banco: flow (out: retiro; in: depósito), description (el texto del banco), reference, amount, bankAccount (los últimos 4 dígitos de la cuenta), ownRfc, classification (de un depósito: prestamo, traspaso, devolucion o intereses), monthDay (el día del mes), weekday. Avisos del SAT (sat.*): party (supplier/customer/own), supplier, customer, supplierGroup, customerGroup, ownRfc, list (69b, 69b_bis, 49bis, 69_no_localizados, 69_exigibles, 69_firmes, 69_sentencias, 69_cancelados, 69_csd_sin_efectos), situation (presunto, definitivo, desvirtuado, sentencia_favorable, listado), billed12m (lo facturado con ese RFC en 12 meses, en pesos), balance (su saldo pendiente) en sat.listed; sentido y previous (positivo, negativo, sin_obligaciones, suspendido; previous también ninguno) y pending (obligaciones pendientes) en sat.opinion; kind (comunicado, notificacion, sin_medios), urgency (urgente, atender, informativo) y text (el asunto) en sat.buzon; certificate (csd, efirma) y daysLeft (días para vencer; negativo si ya venció) en sat.certificate.
     /// </summary>
     [JsonPropertyName("field")]
     public required string Field { get; set; }
@@ -88780,7 +90326,7 @@ public sealed partial class UpdateRuleParamsElseActionsItem
     public string? Detail { get; set; }
 
     /// <summary>
-    /// review_findings: los hallazgos que da por revisados (sus códigos, `code` en GET /v1/sat_findings). No los que cambian impuestos o la lista negra: cancelado, efos_definitivo, efos_presunto, lista_69b_bis, lista_69.
+    /// review_findings: los hallazgos que da por revisados (sus códigos, `code` en GET /v1/sat_findings). No los que cambian impuestos o la lista negra: cancelado, efos_definitivo, efos_presunto, lista_69b_bis, lista_49bis, lista_69.
     /// </summary>
     [JsonPropertyName("findings")]
     public List<string>? Findings { get; set; }
@@ -88984,7 +90530,7 @@ public sealed partial class UpdateRuleParamsFollowUpsItemActionsItem
     public string? Detail { get; set; }
 
     /// <summary>
-    /// review_findings: los hallazgos que da por revisados (sus códigos, `code` en GET /v1/sat_findings). No los que cambian impuestos o la lista negra: cancelado, efos_definitivo, efos_presunto, lista_69b_bis, lista_69.
+    /// review_findings: los hallazgos que da por revisados (sus códigos, `code` en GET /v1/sat_findings). No los que cambian impuestos o la lista negra: cancelado, efos_definitivo, efos_presunto, lista_69b_bis, lista_49bis, lista_69.
     /// </summary>
     [JsonPropertyName("findings")]
     public List<string>? Findings { get; set; }
@@ -89174,7 +90720,7 @@ public sealed partial class UpdateSalesOrderParamsCustomer
     public UpdateSalesOrderParamsCustomerForeign? Foreign { get; set; }
 
     /// <summary>
-    /// true si el cliente es contribuyente de IEPS: el IEPS va desglosado en vez de sumado al precio, salvo el del alcohol y los tabacos (tasas 0.5, 1.6 y 0.304), que va en el precio siempre (LIEPS art. 19 fr. II).
+    /// true si el cliente es contribuyente de IEPS: el IEPS va desglosado en vez de sumado al precio, salvo el del alcohol, tabacos y nicotina (tasas 0.5, 2, 0.32 y 1), que va en el precio siempre (LIEPS art. 19 fr. II).
     /// </summary>
     [JsonPropertyName("ieps_taxpayer")]
     public bool? IepsTaxpayer { get; set; }

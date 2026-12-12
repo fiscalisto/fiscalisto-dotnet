@@ -120,6 +120,11 @@ public sealed partial class FiscalistoClient
     /// <summary>Retenciones.</summary>
     public RetentionsResource Retentions => _retentions ??= new RetentionsResource(this);
 
+    private RetentionBatchesResource? _retentionBatches;
+
+    /// <summary>Retenciones.</summary>
+    public RetentionBatchesResource RetentionBatches => _retentionBatches ??= new RetentionBatchesResource(this);
+
     private EmployeesResource? _employees;
 
     /// <summary>Nómina.</summary>
@@ -2560,7 +2565,7 @@ public sealed class RetentionsResource
     /// Timbrar una constancia de retenciones
     /// </summary>
     /// <remarks>
-    /// Timbra una constancia de retenciones e información de pagos (Retenciones 2.0) con los folios RET1, RET2… del emisor. Una vez por Idempotency-Key; con send_email y email la manda al receptor al timbrarla.
+    /// Timbra una constancia de retenciones e información de pagos (Retenciones 2.0) con los folios RET1, RET2… del emisor. Una vez por Idempotency-Key; con send_email y email la manda al receptor al timbrarla. En pruebas (fk_test_), cuenta una vez por intento contra el tope diario (repetir con la misma Idempotency-Key tras un fallo previo o mientras sigue pendiente no vuelve a contar; tras un rechazo del PAC o SAT inicia un intento nuevo). Si se satura el ritmo de timbrado del emisor, responde 429 stamp_rate_limit con Retry-After.
     /// <br/>
     /// <c>POST /v1/retentions</c>
     /// <br/>
@@ -2659,6 +2664,64 @@ public sealed class RetentionsResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<Retention> CancelAsync(string id, CancelRetentionParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<Retention>("POST", $"/v1/retentions/{Uri.EscapeDataString(id)}/cancel", @params, null, options, true, cancellationToken);
+}
+
+/// <summary>
+/// Retenciones: <c>fiscalisto.RetentionBatches</c>.
+/// </summary>
+public sealed class RetentionBatchesResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal RetentionBatchesResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Timbrar muchas constancias (lote)
+    /// </summary>
+    /// <remarks>
+    /// Muchas constancias de un emisor en una solicitud: hasta 1,000 (o las de los límites de su cuenta, GET /v1/account limits.retention_batch_items), timbradas en segundo plano al ritmo de lotes de retenciones por emisor de su cuenta (GET /v1/account limits.retention_batch_stamps_per_issuer), sin el límite de una sola solicitud. Cada una es el cuerpo de POST /v1/retentions sin issuer ni replaces, con su reference opcional; con send_email y email se manda al receptor como con POST /v1/retentions. Todo lo que se puede revisar antes se revisa antes: si algo falla, no se timbra ninguna y el error dice cuál (param retentions.3.recipient.tax_id). Lo que solo se sabe al timbrar (el SAT que rechaza un RFC) queda en esa constancia, con su error. Responde 202; cada constancia manda retention.stamped o retention.failed, y el lote retention_batch.completed.
+    /// <br/>
+    /// <c>POST /v1/retention_batches</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/retenciones/create-retention-batch"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<RetentionBatch> CreateAsync(CreateRetentionBatchParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<RetentionBatch>("POST", "/v1/retention_batches", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Listar lotes de constancias
+    /// </summary>
+    /// <remarks>
+    /// Los lotes de constancias del emisor, los más recientes primero, con cuántas se timbraron y cuántas no.
+    /// <br/>
+    /// <c>GET /v1/retention_batches</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/retenciones/list-retention-batches"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Page<RetentionBatch>> ListAsync(ListRetentionBatchesParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAsync<RetentionBatch>("/v1/retention_batches", @params, null, options, cancellationToken);
+
+    /// <summary>
+    /// Listar lotes de constancias: todos, página por página, con await foreach.
+    /// </summary>
+    public IAsyncEnumerable<RetentionBatch> ListAutoPagingAsync(ListRetentionBatchesParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAllAsync<RetentionBatch>("/v1/retention_batches", @params, options, cancellationToken);
+
+    /// <summary>
+    /// Ver un lote de constancias
+    /// </summary>
+    /// <remarks>
+    /// Con cada constancia: timbrada (su ret_… y UUID) o por qué no (error.code y error.message).
+    /// <br/>
+    /// <c>GET /v1/retention_batches/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/retenciones/get-retention-batch"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<RetentionBatch> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<RetentionBatch>("GET", $"/v1/retention_batches/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
 }
 
 /// <summary>
@@ -12185,6 +12248,20 @@ public sealed class ResicoAnnualReturnsResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<ResicoAnnualReturn> GetAsync(string year, GetResicoAnnualReturnParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<ResicoAnnualReturn>("GET", $"/v1/accounting/resico_annual_returns/{Uri.EscapeDataString(year)}", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Capturar acreditamientos de la declaración anual de una persona moral del RESICO
+    /// </summary>
+    /// <remarks>
+    /// Guarda los acreditamientos del artículo 212, fracción II de la Ley del ISR para una persona moral del RESICO (régimen 626): ISR acreditable pagado por dividendos fuera de CUFIN (artículo 10) e ISR acreditable pagado en el extranjero (artículo 5). Se acreditan hasta el ISR causado del ejercicio sin generar saldo a favor. Contesta el papel de trabajo recalculado.
+    /// <br/>
+    /// <c>POST /v1/accounting/resico_annual_returns/{year}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/save-resico-annual-return"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<ResicoAnnualReturn> SaveAsync(string year, SaveResicoAnnualReturnParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<ResicoAnnualReturn>("POST", $"/v1/accounting/resico_annual_returns/{Uri.EscapeDataString(year)}", @params, null, options, true, cancellationToken);
 }
 
 /// <summary>

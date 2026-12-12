@@ -453,7 +453,7 @@ public static class ErrorCode
     /// <summary>Ese recordatorio ya no está pendiente para mandarse por WhatsApp: ya se mandó, le pagaron o cambió la ficha del cliente. Vuelva a leer GET /v1/collection_reminders.</summary>
     public const string ReminderNotPending = "reminder_not_pending";
 
-    /// <summary>Otra solicitud con la misma Idempotency-Key sigue en proceso, otra solicitud está cambiando el mismo objeto (dos actualizaciones del mismo cliente a la vez esperan su turno hasta 15 segundos), u otro comprobante que se timbra a la vez no terminó en unos segundos (otro recibo de nómina del mismo empleado, otro pago de la misma factura) (409, con Retry-After). Repítala en un momento con la misma llave: contestará lo mismo.</summary>
+    /// <summary>Otra solicitud con la misma Idempotency-Key sigue en proceso, otra solicitud está cambiando el mismo objeto (dos actualizaciones del mismo cliente a la vez esperan su turno hasta 15 segundos), u otro comprobante que se timbra a la vez no terminó en unos segundos (otro recibo de nómina del mismo empleado, otro pago de la misma factura), o el certificado (CSD) del emisor se está cambiando en ese momento (una constancia de retenciones espera a que termine; Retry-After: 30) (409, con Retry-After). Repítala en un momento con la misma llave: contestará lo mismo.</summary>
     public const string RequestInProgress = "request_in_progress";
 
     /// <summary>No existe un objeto con ese id (o es de otro emisor o del otro modo).</summary>
