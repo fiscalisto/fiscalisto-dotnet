@@ -2713,15 +2713,15 @@ public sealed class RetentionBatchesResource
     /// Ver un lote de constancias
     /// </summary>
     /// <remarks>
-    /// Con cada constancia: timbrada (su ret_… y UUID) o por qué no (error.code y error.message).
+    /// Con cada constancia: timbrada (su ret_… y UUID) o por qué no (error.code y error.message). Con include_retentions=false devuelve solo los totales, sin el arreglo retentions.
     /// <br/>
     /// <c>GET /v1/retention_batches/{id}</c>
     /// <br/>
     /// <see href="https://fiscalisto.com/docs/api/referencia/retenciones/get-retention-batch"/>
     /// </remarks>
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
-    public Task<RetentionBatch> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
-        => _client.RequestAsync<RetentionBatch>("GET", $"/v1/retention_batches/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+    public Task<RetentionBatch> GetAsync(string id, GetRetentionBatchParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<RetentionBatch>("GET", $"/v1/retention_batches/{Uri.EscapeDataString(id)}", null, @params, options, false, cancellationToken);
 }
 
 /// <summary>

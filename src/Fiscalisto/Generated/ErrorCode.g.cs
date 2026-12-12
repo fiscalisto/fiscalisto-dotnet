@@ -372,6 +372,12 @@ public static class ErrorCode
     /// <summary>Mandó un campo o un parámetro de la URL que no existe (casi siempre un nombre mal escrito, como legalName en vez de legal_name, o ?statuss= en vez de ?status=). Nunca se ignora en silencio.</summary>
     public const string ParameterUnknown = "parameter_unknown";
 
+    /// <summary>/v1/partner/* solo se consulta con una llave de socio comercial (fsp_live_…), creada en /socios/panel › API. Las llaves fk_test_… y fk_live_… de una cuenta API no la abren.</summary>
+    public const string PartnerKeyRequired = "partner_key_required";
+
+    /// <summary>La llave de socio no tiene el permiso partner:read que piden /v1/partner/*. Cree otra en /socios/panel › API.</summary>
+    public const string PartnerScopeMissing = "partner_scope_missing";
+
     /// <summary>El pago no se puede preparar o cambiar así (una factura ya pagada o en otro pago, un proveedor sin cuenta aprobada, una regla que no deja pagar, un límite, o ya salió). El mensaje dice por qué, renglón por renglón.</summary>
     public const string PayoutInvalid = "payout_invalid";
 
@@ -458,6 +464,9 @@ public static class ErrorCode
 
     /// <summary>No existe un objeto con ese id (o es de otro emisor o del otro modo).</summary>
     public const string ResourceMissing = "resource_missing";
+
+    /// <summary>La constancia se archivó porque ya pasó su plazo de cancelación (art. 29-A del CFF): se consulta y se descarga igual, pero ya no se cancela ni se envía.</summary>
+    public const string RetentionArchived = "retention_archived";
 
     /// <summary>La constancia de retenciones no cumple una regla del SAT. No se usó ningún timbre.</summary>
     public const string RetentionInvalid = "retention_invalid";

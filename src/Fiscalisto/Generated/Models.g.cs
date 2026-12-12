@@ -169,13 +169,13 @@ public sealed partial class AccountLimits
     public long Requests { get; set; }
 
     /// <summary>
-    /// Comprobantes individuales que timbra o cancela cada emisor cada window_seconds en este modo (stamp_rate_limit al pasarlos): 20 en producción, o más si Fiscalisto se lo subió a su cuenta; 5 en pruebas. Los lotes de constancias de retenciones usan retention_batch_stamps_per_issuer.
+    /// Comprobantes individuales que timbra o cancela cada emisor cada window_seconds en este modo (stamp_rate_limit al pasarlos): 20 en producción, o más si Fiscalisto se lo subió a su cuenta (hasta 500); 5 en pruebas. Los lotes de constancias de retenciones usan retention_batch_stamps_per_issuer.
     /// </summary>
     [JsonPropertyName("stamps_per_issuer")]
     public long StampsPerIssuer { get; set; }
 
     /// <summary>
-    /// Ritmo de timbrado de lotes de constancias de retenciones (POST /v1/retention_batches) por emisor cada window_seconds en este modo: 20 por omisión, o más si Fiscalisto lo subió para su cuenta (hasta 500 en producción y 1,000 en pruebas).
+    /// Ritmo de timbrado de lotes de constancias de retenciones (POST /v1/retention_batches) por emisor cada window_seconds en este modo: 20 por omisión, o más si Fiscalisto lo subió para su cuenta: hasta 1,000 en pruebas; en producción pasan de 500 (hasta 1,000) solo las partes del lote con timbres apartados, las demás van a lo más a 500.
     /// </summary>
     [JsonPropertyName("retention_batch_stamps_per_issuer")]
     public long RetentionBatchStampsPerIssuer { get; set; }
@@ -185,6 +185,18 @@ public sealed partial class AccountLimits
     /// </summary>
     [JsonPropertyName("retention_batch_items")]
     public long RetentionBatchItems { get; set; }
+
+    /// <summary>
+    /// true cuando los lotes de retenciones solo emiten retention_batch.completed al terminar y omiten retention.stamped y retention.failed por constancia (cuentas de alto volumen). retention.canceled y POST /v1/retentions siempre emiten sus eventos.
+    /// </summary>
+    [JsonPropertyName("retention_batch_only_events")]
+    public bool RetentionBatchOnlyEvents { get; set; }
+
+    /// <summary>
+    /// Días que se conservan los eventos, entregas de webhooks y registros de solicitudes de esta cuenta: 30 por omisión, o 7 en cuentas de alto volumen.
+    /// </summary>
+    [JsonPropertyName("event_retention_days")]
+    public long EventRetentionDays { get; set; }
 
     /// <summary>
     /// Comprobantes que la cuenta timbra en pruebas por día de la Ciudad de México: 1,000, o más si Fiscalisto se lo subió.
@@ -34270,6 +34282,18 @@ public sealed partial class GetResicoAnnualReturnParams
 }
 
 /// <summary>
+/// Los campos de «Ver un lote de constancias».
+/// </summary>
+public sealed partial class GetRetentionBatchParams
+{
+    /// <summary>
+    /// false omite el arreglo retentions y devuelve solo los totales al momento, útil para consultar el avance de lotes grandes. Por omisión true.
+    /// </summary>
+    [JsonPropertyName("include_retentions")]
+    public bool? IncludeRetentions { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Ver una constancia».
 /// </summary>
 public sealed partial class GetRetentionParams
@@ -53795,6 +53819,524 @@ public sealed partial class OrgChartPeopleItem
 }
 
 /// <summary>
+/// Un cliente que llegó con su liga o su código: solo su alias, nunca su nombre, RFC ni correo.
+/// </summary>
+public sealed partial class PartnerClient
+{
+    /// <summary>
+    /// El id de la atribución (pat_…): identifica al cliente en esta API sin revelar quién es.
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// El alias del cliente (CLI-4821 · María L.): nunca su nombre completo, RFC ni correo.
+    /// </summary>
+    [JsonPropertyName("alias")]
+    public string Alias { get; set; } = default!;
+
+    /// <summary>
+    /// pending_first_payment (aún no paga), locked (pagó y genera comisión) o disqualified (descalificado).
+    /// <br/>
+    /// Valores: pending_first_payment, locked, disqualified.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+
+    /// <summary>
+    /// Cómo llegó: link (su liga), code_signup (su código al registrarse), code_checkout (su código al pagar) o manual_operator (lo asignó Fiscalisto).
+    /// <br/>
+    /// Valores: link, code_signup, code_checkout, manual_operator.
+    /// </summary>
+    [JsonPropertyName("source")]
+    public string Source { get; set; } = default!;
+
+    /// <summary>
+    /// El porcentaje de comisión de este cliente, fijado en su primer pago, en puntos base (2500 = 25 %).
+    /// </summary>
+    [JsonPropertyName("rate_bps")]
+    public long RateBps { get; set; }
+
+    /// <summary>
+    /// Cuándo llegó con su liga o su código, ISO 8601.
+    /// </summary>
+    [JsonPropertyName("attributed_at")]
+    public string AttributedAt { get; set; } = default!;
+
+    /// <summary>
+    /// Cuándo hizo su primer pago, o null si aún no paga.
+    /// </summary>
+    [JsonPropertyName("first_paid_at")]
+    public string? FirstPaidAt { get; set; }
+
+    /// <summary>
+    /// Hasta cuándo genera comisión, o null si aún no paga.
+    /// </summary>
+    [JsonPropertyName("window_ends_at")]
+    public string? WindowEndsAt { get; set; }
+
+    /// <summary>
+    /// Lo que le ha generado, neto de reversas, en centavos.
+    /// </summary>
+    [JsonPropertyName("commission_cents")]
+    public long CommissionCents { get; set; }
+
+    /// <summary>
+    /// De eso, lo que ya se le pagó, en centavos.
+    /// </summary>
+    [JsonPropertyName("paid_commission_cents")]
+    public long PaidCommissionCents { get; set; }
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class PartnerClientList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<PartnerClient> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
+}
+
+/// <summary>
+/// Un movimiento del estado de cuenta del socio: una comisión, su reversa o un ajuste. Sus montos nunca cambian.
+/// </summary>
+public sealed partial class PartnerLedgerEntry
+{
+    /// <summary>
+    /// El id del movimiento (ple_…).
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// commission (comisión de un pago), refund_reversal (reembolso), credit_note_reversal (nota de crédito), credit_note_reinstatement (nota de crédito cancelada), dispute_clawback (contracargo perdido), disqualification_reversal (cliente descalificado) o manual_adjustment (ajuste de Fiscalisto).
+    /// <br/>
+    /// Valores: commission, refund_reversal, credit_note_reversal, credit_note_reinstatement, dispute_clawback, disqualification_reversal, manual_adjustment.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public string Type { get; set; } = default!;
+
+    /// <summary>
+    /// Qué fue, en palabras.
+    /// </summary>
+    [JsonPropertyName("description")]
+    public string Description { get; set; } = default!;
+
+    /// <summary>
+    /// held (en garantía), dispute_frozen (congelado por un contracargo), payable (disponible), in_payout (en proceso de pago) o paid (pagado).
+    /// <br/>
+    /// Valores: held, dispute_frozen, payable, in_payout, paid.
+    /// </summary>
+    [JsonPropertyName("state")]
+    public string State { get; set; } = default!;
+
+    /// <summary>
+    /// El cliente del movimiento (su id pat_… y su alias), o null en un ajuste sin cliente.
+    /// </summary>
+    [JsonPropertyName("client")]
+    public PartnerLedgerEntryClient? Client { get; set; }
+
+    /// <summary>
+    /// El número de la factura de Fiscalisto que pagó el cliente, o null.
+    /// </summary>
+    [JsonPropertyName("invoice_number")]
+    public string? InvoiceNumber { get; set; }
+
+    /// <summary>
+    /// Lo que pagó el cliente por esta línea, IVA incluido, en centavos; negativo si se devolvió.
+    /// </summary>
+    [JsonPropertyName("gross_paid_cents")]
+    public long GrossPaidCents { get; set; }
+
+    /// <summary>
+    /// El IVA de ese pago, en centavos.
+    /// </summary>
+    [JsonPropertyName("iva_cents")]
+    public long IvaCents { get; set; }
+
+    /// <summary>
+    /// La base de la comisión: lo pagado sin IVA y sin lo que no comisiona (timbres sueltos), en centavos.
+    /// </summary>
+    [JsonPropertyName("eligible_base_cents")]
+    public long EligibleBaseCents { get; set; }
+
+    /// <summary>
+    /// El porcentaje aplicado, en puntos base (2500 = 25 %).
+    /// </summary>
+    [JsonPropertyName("rate_bps")]
+    public long RateBps { get; set; }
+
+    /// <summary>
+    /// La comisión en centavos, sin IVA: positiva si la ganó, negativa si se revirtió.
+    /// </summary>
+    [JsonPropertyName("commission_cents")]
+    public long CommissionCents { get; set; }
+
+    /// <summary>
+    /// Cuándo se movió el dinero (el pago, el reembolso o el ajuste), ISO 8601.
+    /// </summary>
+    [JsonPropertyName("paid_at")]
+    public string PaidAt { get; set; } = default!;
+
+    /// <summary>
+    /// Desde cuándo queda disponible, o null si no tiene garantía.
+    /// </summary>
+    [JsonPropertyName("hold_until")]
+    public string? HoldUntil { get; set; }
+
+    /// <summary>
+    /// Cuándo salió de garantía, o null.
+    /// </summary>
+    [JsonPropertyName("released_at")]
+    public string? ReleasedAt { get; set; }
+
+    /// <summary>
+    /// Por qué, en una reversa o un ajuste; null en una comisión.
+    /// </summary>
+    [JsonPropertyName("reason")]
+    public string? Reason { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;PartnerLedgerEntryClient&lt;/c&gt;.
+/// </summary>
+public sealed partial class PartnerLedgerEntryClient
+{
+    /// <summary>
+    /// El id de la atribución (pat_…), el de GET /v1/partner/clients.
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// El alias del cliente.
+    /// </summary>
+    [JsonPropertyName("alias")]
+    public string Alias { get; set; } = default!;
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class PartnerLedgerEntryList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<PartnerLedgerEntry> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
+}
+
+/// <summary>
+/// Un pago mensual de comisiones al socio, por SPEI.
+/// </summary>
+public sealed partial class PartnerPayout
+{
+    /// <summary>
+    /// El id del pago (ppo_…).
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// El mes del corte, AAAA-MM.
+    /// </summary>
+    [JsonPropertyName("period_month")]
+    public string PeriodMonth { get; set; } = default!;
+
+    /// <summary>
+    /// draft, awaiting_cfdi (espera su CFDI), cfdi_verified, approved, sending, paid, failed o canceled.
+    /// <br/>
+    /// Valores: draft, awaiting_cfdi, cfdi_verified, approved, sending, paid, failed, canceled.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+
+    /// <summary>
+    /// Las comisiones del pago, sin IVA, en centavos.
+    /// </summary>
+    [JsonPropertyName("subtotal_cents")]
+    public long SubtotalCents { get; set; }
+
+    /// <summary>
+    /// El IVA trasladado de su CFDI, en centavos.
+    /// </summary>
+    [JsonPropertyName("iva_cents")]
+    public long IvaCents { get; set; }
+
+    /// <summary>
+    /// El ISR retenido, en centavos (0 si no aplica).
+    /// </summary>
+    [JsonPropertyName("isr_withheld_cents")]
+    public long IsrWithheldCents { get; set; }
+
+    /// <summary>
+    /// El IVA retenido, en centavos (0 si no aplica).
+    /// </summary>
+    [JsonPropertyName("iva_withheld_cents")]
+    public long IvaWithheldCents { get; set; }
+
+    /// <summary>
+    /// Lo que se le transfiere: subtotal + IVA − retenciones, en centavos.
+    /// </summary>
+    [JsonPropertyName("net_cents")]
+    public long NetCents { get; set; }
+
+    /// <summary>
+    /// Cómo se envía: manual_spei o fintoc_spei.
+    /// <br/>
+    /// Valores: manual_spei, fintoc_spei.
+    /// </summary>
+    [JsonPropertyName("payment_rail")]
+    public string PaymentRail { get; set; } = default!;
+
+    /// <summary>
+    /// La clave de rastreo del SPEI (Banxico), o null hasta que se envía.
+    /// </summary>
+    [JsonPropertyName("spei_tracking_key")]
+    public string? SpeiTrackingKey { get; set; }
+
+    /// <summary>
+    /// Cuándo se pagó, o null.
+    /// </summary>
+    [JsonPropertyName("paid_at")]
+    public string? PaidAt { get; set; }
+
+    /// <summary>
+    /// Cuándo se preparó, ISO 8601.
+    /// </summary>
+    [JsonPropertyName("created_at")]
+    public string CreatedAt { get; set; } = default!;
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class PartnerPayoutList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<PartnerPayout> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
+}
+
+/// <summary>
+/// El resumen de un socio comercial: sus comisiones por estado, sus clientes y sus condiciones.
+/// </summary>
+public sealed partial class PartnerSummary
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// El estado del socio en el programa: onboarding (completando sus datos), active o paused (sin clientes nuevos; lo ganado se sigue pagando).
+    /// <br/>
+    /// Valores: onboarding, active, paused.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+
+    /// <summary>
+    /// Sus comisiones por estado, en centavos de peso (IVA aparte). Suman total.
+    /// </summary>
+    [JsonPropertyName("balances")]
+    public PartnerSummaryBalances Balances { get; set; } = default!;
+
+    /// <summary>
+    /// Cuántos clientes tiene, por estado.
+    /// </summary>
+    [JsonPropertyName("clients")]
+    public PartnerSummaryClients Clients { get; set; } = default!;
+
+    /// <summary>
+    /// El próximo corte mensual (día 1 a las 04:00, hora de la Ciudad de México), ISO 8601.
+    /// </summary>
+    [JsonPropertyName("next_cut_at")]
+    public string NextCutAt { get; set; } = default!;
+
+    /// <summary>
+    /// Cuándo se libera la próxima comisión en garantía, o null si no hay.
+    /// </summary>
+    [JsonPropertyName("next_release_at")]
+    public string? NextReleaseAt { get; set; }
+
+    /// <summary>
+    /// Su porcentaje de comisión para clientes nuevos, en puntos base (2500 = 25 %).
+    /// </summary>
+    [JsonPropertyName("rate_bps")]
+    public long RateBps { get; set; }
+
+    /// <summary>
+    /// Los meses que cada cliente genera comisión desde su primer pago.
+    /// </summary>
+    [JsonPropertyName("window_months")]
+    public long WindowMonths { get; set; }
+
+    /// <summary>
+    /// Los días de garantía antes de que una comisión quede disponible.
+    /// </summary>
+    [JsonPropertyName("hold_days")]
+    public long HoldDays { get; set; }
+
+    /// <summary>
+    /// El pago mínimo en centavos: debajo de él, lo disponible pasa al siguiente corte.
+    /// </summary>
+    [JsonPropertyName("min_payout_cents")]
+    public long MinPayoutCents { get; set; }
+}
+
+/// <summary>
+/// Sus comisiones por estado, en centavos de peso (IVA aparte). Suman total.
+/// </summary>
+public sealed partial class PartnerSummaryBalances
+{
+    /// <summary>
+    /// En garantía: comisiones de pagos recientes que se liberan al cumplir los días de garantía.
+    /// </summary>
+    [JsonPropertyName("held_cents")]
+    public long HeldCents { get; set; }
+
+    /// <summary>
+    /// Congeladas mientras el cliente tiene un contracargo abierto.
+    /// </summary>
+    [JsonPropertyName("dispute_frozen_cents")]
+    public long DisputeFrozenCents { get; set; }
+
+    /// <summary>
+    /// Disponibles: entran en el próximo corte si suman el pago mínimo.
+    /// </summary>
+    [JsonPropertyName("payable_cents")]
+    public long PayableCents { get; set; }
+
+    /// <summary>
+    /// En un pago que se está preparando o enviando.
+    /// </summary>
+    [JsonPropertyName("in_payout_cents")]
+    public long InPayoutCents { get; set; }
+
+    /// <summary>
+    /// Ya pagadas.
+    /// </summary>
+    [JsonPropertyName("paid_cents")]
+    public long PaidCents { get; set; }
+
+    /// <summary>
+    /// Todo lo ganado, neto de reversas: la suma de los cinco estados.
+    /// </summary>
+    [JsonPropertyName("total_cents")]
+    public long TotalCents { get; set; }
+}
+
+/// <summary>
+/// Cuántos clientes tiene, por estado.
+/// </summary>
+public sealed partial class PartnerSummaryClients
+{
+    /// <summary>
+    /// Llegaron con su liga o código y aún no hacen su primer pago.
+    /// </summary>
+    [JsonPropertyName("pending_first_payment")]
+    public long PendingFirstPayment { get; set; }
+
+    /// <summary>
+    /// Ya pagaron: generan comisión durante su ventana.
+    /// </summary>
+    [JsonPropertyName("locked")]
+    public long Locked { get; set; }
+
+    /// <summary>
+    /// Descalificados (no generan comisión).
+    /// </summary>
+    [JsonPropertyName("disqualified")]
+    public long Disqualified { get; set; }
+
+    /// <summary>
+    /// Todos sus clientes.
+    /// </summary>
+    [JsonPropertyName("total")]
+    public long Total { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Pausar todos los pagos».
 /// </summary>
 public sealed partial class PausePayoutsParams
@@ -64294,7 +64836,7 @@ public sealed partial class ReceiveStockTransferParamsLinesItem
 public sealed partial class RecoverWebhookEndpointParams
 {
     /// <summary>
-    /// Desde cuándo (ISO 8601, de los últimos 30 días): por ejemplo, cuando empezó a fallar su servidor (failing_since del webhook).
+    /// Desde cuándo (ISO 8601, de los últimos 30 días, o 7 días en cuentas de alto volumen): por ejemplo, cuando empezó a fallar su servidor (failing_since del webhook).
     /// </summary>
     [JsonPropertyName("since")]
     public required string Since { get; set; }
@@ -66546,7 +67088,7 @@ public sealed partial class RetentionBatch
     public string? CompletedAt { get; set; }
 
     /// <summary>
-    /// Cada constancia, en el orden en que las mandó (no viene en listas).
+    /// Cada constancia, en el orden en que las mandó (no viene en listas ni con include_retentions=false).
     /// </summary>
     [JsonPropertyName("retentions")]
     public List<RetentionBatchRetentionsItem>? Retentions { get; set; }
