@@ -10677,6 +10677,18 @@ public sealed partial class CollectionReminder
     public decimal AmountDue { get; set; }
 
     /// <summary>
+    /// Saldo pendiente separado por moneda de las facturas que lista.
+    /// </summary>
+    [JsonPropertyName("amounts_by_currency")]
+    public Dictionary<string, JsonElement>? AmountsByCurrency { get; set; }
+
+    /// <summary>
+    /// Cuántas facturas en moneda extranjera no tienen tipo de cambio.
+    /// </summary>
+    [JsonPropertyName("missing_fx")]
+    public long? MissingFx { get; set; }
+
+    /// <summary>
     /// El vencimiento más antiguo de las que lista.
     /// </summary>
     [JsonPropertyName("due_date")]
@@ -10701,9 +10713,9 @@ public sealed partial class CollectionReminder
     public List<CollectionReminderInvoicesItem> Invoices { get; set; } = default!;
 
     /// <summary>
-    /// Por qué no sale (o no salió): off no se le recuerda, paused en pausa, no_email sin correo, no_whatsapp sin WhatsApp (Solo WhatsApp), below_minimum debe menos del mínimo, recently se le escribió hace poco, whatsapp se le manda a mano por WhatsApp, no_mail el correo no estaba configurado, failed el envío falló. null: sale.
+    /// Por qué no sale (o no salió): off no se le recuerda, paused en pausa, no_email sin correo, no_whatsapp sin WhatsApp (Solo WhatsApp), below_minimum debe menos del mínimo, missing_fx faltó tipo de cambio para validar el mínimo, recently se le escribió hace poco, whatsapp se le manda a mano por WhatsApp, no_mail el correo no estaba configurado, failed el envío falló. null: sale.
     /// <br/>
-    /// Valores: off, paused, no_email, no_whatsapp, below_minimum, recently, whatsapp, no_mail, failed.
+    /// Valores: off, paused, no_email, no_whatsapp, below_minimum, missing_fx, recently, whatsapp, no_mail, failed.
     /// </summary>
     [JsonPropertyName("reason")]
     public string? Reason { get; set; }
@@ -36021,6 +36033,12 @@ public sealed partial class IepsCustomersQuartersItem
     /// </summary>
     [JsonPropertyName("total")]
     public decimal Total { get; set; }
+
+    /// <summary>
+    /// Facturas en moneda extranjera sin tipo de cambio que no se sumaron; revise su XML antes de presentar la relación.
+    /// </summary>
+    [JsonPropertyName("missing_fx")]
+    public long MissingFx { get; set; }
 }
 
 /// <summary>
@@ -70766,6 +70784,14 @@ public sealed partial class SatDeclaration
     public string? ComplementaryType { get; set; }
 
     /// <summary>
+    /// En las de dyp, la forma del servicio anterior en que el SAT la lista: provisional (provisional o definitiva de impuestos federales), other_concepts (otros conceptos), income_accumulation (opción de acumulación de ingresos de personas morales) o border_region (región fronteriza). null en monthly y annual.
+    /// <br/>
+    /// Valores: provisional, other_concepts, income_accumulation, border_region.
+    /// </summary>
+    [JsonPropertyName("form")]
+    public string? Form { get; set; }
+
+    /// <summary>
     /// El número de operación que le dio el SAT.
     /// </summary>
     [JsonPropertyName("operation_number")]
@@ -70808,7 +70834,7 @@ public sealed partial class SatDeclaration
     public decimal? TotalDue { get; set; }
 
     /// <summary>
-    /// Las cifras de la declaración por impuesto (tax), cada una con su texto como lo imprime el SAT (label) y su valor. Vacío en las de Declaraciones y pagos (su PDF trae dos columnas que no se leen con certeza) o si el PDF aún no llega.
+    /// Las cifras de la declaración por impuesto (tax), cada una con su texto como lo imprime el SAT (label) y su valor. Vacío si el PDF aún no llega, o en una de Declaraciones y pagos con un formato de dos columnas que todavía no se lee con certeza.
     /// </summary>
     [JsonPropertyName("sections")]
     public List<SatDeclarationSectionsItem> Sections { get; set; } = default!;
@@ -76563,7 +76589,7 @@ public sealed partial class StockAdjustment
     /// Lo que vale lo que movió, en pesos sin IVA.
     /// </summary>
     [JsonPropertyName("value")]
-    public decimal Value { get; set; }
+    public decimal? Value { get; set; }
 
     /// <summary>
     /// Lo que entró o salió de cada producto.
@@ -76766,10 +76792,10 @@ public sealed partial class StockCountLine
     public string? Lot { get; set; }
 
     /// <summary>
-    /// Lo que el sistema esperaba al empezar el conteo.
+    /// Lo que el sistema esperaba al empezar el conteo, o null en conteos ciegos.
     /// </summary>
     [JsonPropertyName("expected")]
-    public decimal Expected { get; set; }
+    public decimal? Expected { get; set; }
 
     /// <summary>
     /// Lo que se contó, o null si falta contarlo.
@@ -76778,7 +76804,7 @@ public sealed partial class StockCountLine
     public decimal? Counted { get; set; }
 
     /// <summary>
-    /// counted − expected, o null si falta contarlo.
+    /// counted − expected, o null si falta contarlo o en conteos ciegos.
     /// </summary>
     [JsonPropertyName("difference")]
     public decimal? Difference { get; set; }
@@ -76907,7 +76933,7 @@ public sealed partial class StockLevel
     /// Lo que valen esas existencias a su costo, en pesos sin IVA.
     /// </summary>
     [JsonPropertyName("value")]
-    public decimal Value { get; set; }
+    public decimal? Value { get; set; }
 
     /// <summary>
     /// value / on_hand: el costo por unidad, o null sin existencias.
@@ -77005,13 +77031,13 @@ public sealed partial class StockMovement
     /// El costo por unidad con que entró o salió, en pesos sin IVA.
     /// </summary>
     [JsonPropertyName("unit_cost")]
-    public decimal UnitCost { get; set; }
+    public decimal? UnitCost { get; set; }
 
     /// <summary>
     /// quantity × unit_cost: lo que cambió el valor del inventario.
     /// </summary>
     [JsonPropertyName("value")]
-    public decimal Value { get; set; }
+    public decimal? Value { get; set; }
 
     /// <summary>
     /// El lote o número de serie, o null.
