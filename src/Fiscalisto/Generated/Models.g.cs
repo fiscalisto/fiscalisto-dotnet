@@ -500,7 +500,7 @@ public sealed partial class AdjustCashForecastParams
 }
 
 /// <summary>
-/// Un anticipo timbrado que aún no se aplica.
+/// Un anticipo timbrado al que aún le queda algo por aplicar.
 /// </summary>
 public sealed partial class Advance
 {
@@ -553,6 +553,12 @@ public sealed partial class Advance
     public decimal Total { get; set; }
 
     /// <summary>
+    /// Lo que le queda por aplicar, con IVA y en su moneda: el total menos las partes ya aplicadas en facturas vigentes.
+    /// </summary>
+    [JsonPropertyName("remaining")]
+    public decimal Remaining { get; set; }
+
+    /// <summary>
     /// Tasa de IVA trasladado: "0.16" (por omisión), "0.08" (región fronteriza), "0" o "exento". También como número (0.16, 16), con seis decimales ("0.160000") o en por ciento ("16%"); la respuesta la da como "0.16".
     /// </summary>
     [JsonPropertyName("iva")]
@@ -563,6 +569,12 @@ public sealed partial class Advance
     /// </summary>
     [JsonPropertyName("currency")]
     public string Currency { get; set; } = default!;
+
+    /// <summary>
+    /// El tipo de cambio del anticipo (null en pesos): con él se pasa a pesos la parte que se aplica a una factura en otra moneda.
+    /// </summary>
+    [JsonPropertyName("exchange_rate")]
+    public decimal? ExchangeRate { get; set; }
 }
 
 /// <summary>
@@ -2829,6 +2841,18 @@ public sealed partial class ApplyAdvanceParams
     public string? Method { get; set; }
 
     /// <summary>
+    /// Cuánto del anticipo aplicar, con IVA y en la moneda del anticipo; el resto queda abierto para otra factura. Por omisión, lo que le queda; con egreso, si no cabe en la factura, lo que cabe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal? Amount { get; set; }
+
+    /// <summary>
+    /// Tipo de cambio opcional (pesos por unidad de moneda extranjera, hasta 6 decimales) para convertir la parte del anticipo cuando una moneda es MXN y la otra es extranjera. Por omisión se usa el tipo de cambio histórico del anticipo y el exchange_rate de la factura; los CFDI siguen llevando el exchange_rate de la factura.
+    /// </summary>
+    [JsonPropertyName("conversion_rate")]
+    public decimal? ConversionRate { get; set; }
+
+    /// <summary>
     /// Cómo se paga lo que falta del anticipo: ahora con su forma de pago, o después (PPD).
     /// </summary>
     [JsonPropertyName("remainder")]
@@ -4361,6 +4385,12 @@ public sealed partial class AttendancePerson
     /// </summary>
     [JsonPropertyName("remote_allowed")]
     public bool RemoteAllowed { get; set; }
+
+    /// <summary>
+    /// true si está exceptuado del registro electrónico obligatorio (STPS, DOF 16-12-2026, Disposición Quinta, fr. XV).
+    /// </summary>
+    [JsonPropertyName("exempt")]
+    public bool Exempt { get; set; }
 
     /// <summary>
     /// Sus propias formas de checar, o null: las de su lugar.
@@ -39563,6 +39593,72 @@ public sealed partial class InvoiceAdvanceApplication
     /// </summary>
     [JsonPropertyName("credit_note_error")]
     public string? CreditNoteError { get; set; }
+
+    /// <summary>
+    /// La parte del anticipo que se aplicó, en la moneda del anticipo: antes de impuestos y con IVA.
+    /// </summary>
+    [JsonPropertyName("applied")]
+    public InvoiceAdvanceApplicationApplied? Applied { get; set; }
+
+    /// <summary>
+    /// Esa parte como se timbró, en la moneda de la factura (la nota de aplicación o el descuento del remanente). En otra moneda, se pasa a pesos con el tipo de cambio del anticipo y de pesos a la moneda de la factura con el de la factura, redondeando hacia abajo.
+    /// </summary>
+    [JsonPropertyName("applied_in_invoice")]
+    public InvoiceAdvanceApplicationAppliedInInvoice? AppliedInInvoice { get; set; }
+
+    /// <summary>
+    /// Lo que le queda al anticipo después de esta aplicación, en su moneda; 0 si ya se aplicó completo.
+    /// </summary>
+    [JsonPropertyName("remaining")]
+    public decimal? Remaining { get; set; }
+}
+
+/// <summary>
+/// La parte del anticipo que se aplicó, en la moneda del anticipo: antes de impuestos y con IVA.
+/// </summary>
+public sealed partial class InvoiceAdvanceApplicationApplied
+{
+    /// <summary>
+    /// Importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// Total en la moneda del comprobante (Total).
+    /// </summary>
+    [JsonPropertyName("total")]
+    public decimal Total { get; set; }
+
+    /// <summary>
+    /// Moneda, clave ISO 4217 de c_Moneda (MXN, USD, EUR…). Por omisión MXN.
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string Currency { get; set; } = default!;
+}
+
+/// <summary>
+/// Esa parte como se timbró, en la moneda de la factura (la nota de aplicación o el descuento del remanente). En otra moneda, se pasa a pesos con el tipo de cambio del anticipo y de pesos a la moneda de la factura con el de la factura, redondeando hacia abajo.
+/// </summary>
+public sealed partial class InvoiceAdvanceApplicationAppliedInInvoice
+{
+    /// <summary>
+    /// Importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// Total en la moneda del comprobante (Total).
+    /// </summary>
+    [JsonPropertyName("total")]
+    public decimal Total { get; set; }
+
+    /// <summary>
+    /// Moneda, clave ISO 4217 de c_Moneda (MXN, USD, EUR…). Por omisión MXN.
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string Currency { get; set; } = default!;
 }
 
 /// <summary>
@@ -45212,6 +45308,12 @@ public sealed partial class IssuerBranding
     public bool PdfPaymentNote { get; set; }
 
     /// <summary>
+    /// Si el PDF de las facturas de la Matriz muestra el domicilio fiscal completo debajo del lugar de expedición; false por omisión.
+    /// </summary>
+    [JsonPropertyName("pdf_show_address")]
+    public bool PdfShowAddress { get; set; }
+
+    /// <summary>
     /// Dirección pública del logo; null si no tiene.
     /// </summary>
     [JsonPropertyName("logo_url")]
@@ -49192,7 +49294,7 @@ public sealed partial class ListReceivablesParams
     public string? Issuer { get; set; }
 
     /// <summary>
-    /// Solo este cliente: su RFC o su id (cus_…).
+    /// El RFC incluye todos los nombres que lo comparten. Para elegir uno con RFC genérico, use su id de cliente (cus_…).
     /// </summary>
     [JsonPropertyName("customer")]
     public string? Customer { get; set; }
@@ -50164,6 +50266,30 @@ public sealed partial class ListSatInvoicesParams
     /// </summary>
     [JsonPropertyName("cash_confirmation")]
     public string? CashConfirmation { get; set; }
+
+    /// <summary>
+    /// Solo las PUE recibidas en efectivo que una persona confirmó (cash_confirmed_at) desde, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("cash_confirmed_at[gte]")]
+    public string? CashConfirmedAtGte { get; set; }
+
+    /// <summary>
+    /// Solo las PUE recibidas en efectivo que una persona confirmó (cash_confirmed_at) después de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("cash_confirmed_at[gt]")]
+    public string? CashConfirmedAtGt { get; set; }
+
+    /// <summary>
+    /// Solo las PUE recibidas en efectivo que una persona confirmó (cash_confirmed_at) hasta, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("cash_confirmed_at[lte]")]
+    public string? CashConfirmedAtLte { get; set; }
+
+    /// <summary>
+    /// Solo las PUE recibidas en efectivo que una persona confirmó (cash_confirmed_at) antes de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("cash_confirmed_at[lt]")]
+    public string? CashConfirmedAtLt { get; set; }
 
     /// <summary>
     /// Igual que date[gte]; se conserva por compatibilidad.
@@ -53638,7 +53764,7 @@ public sealed partial class OpenPosSessionParams
     public string? Issuer { get; set; }
 
     /// <summary>
-    /// La caja (GET /v1/pos/registers). Sin ella, la primera caja activa del emisor (se crea «Caja 1» si no tiene ninguna).
+    /// La caja (GET /v1/pos/registers). Sin ella, la primera caja activa del emisor (o de las sucursales de quien creó la llave, si tiene restricción por sucursal; para llaves sin restricción se crea «Caja 1» si no tiene ninguna).
     /// </summary>
     [JsonPropertyName("register_id")]
     public string? RegisterId { get; set; }
@@ -64650,7 +64776,7 @@ public sealed partial class QuotePricesParamsItemsItem
 public sealed partial class Receivable
 {
     /// <summary>
-    /// El RFC y la moneda (RFC:MXN): para starting_after.
+    /// Identificador por cliente y moneda. Con RFC genérico también distingue el nombre. Para paginar, pase el id completo en starting_after.
     /// </summary>
     [JsonPropertyName("id")]
     public string Id { get; set; } = default!;
@@ -81130,6 +81256,12 @@ public sealed partial class UpdateAttendancePersonParams
     public bool? RemoteAllowed { get; set; }
 
     /// <summary>
+    /// true: exceptuado del registro electrónico obligatorio (STPS, DOF 16-12-2026, Disposición Quinta, fr. XV: confianza, dirección, gerencia, supervisión); no genera faltas si no marca.
+    /// </summary>
+    [JsonPropertyName("exempt")]
+    public bool? Exempt { get; set; }
+
+    /// <summary>
     /// Sus propias formas de checar (kiosk_qr, printed_qr, kiosk_pin); null: las de su lugar. Marcar fuera sigue a remote_allowed.
     /// </summary>
     [JsonPropertyName("methods")]
@@ -81434,7 +81566,7 @@ public sealed partial class UpdateAttendanceSettingsParams
     public bool? CorrectionRequests { get; set; }
 
     /// <summary>
-    /// Hasta cuántos días atrás puede pedirla (1 a 31). Por omisión 7.
+    /// Hasta cuántos días atrás puede pedirla (1 a 31). Por omisión 15 (Disposición Sexta STPS, DOF 16-12-2026).
     /// </summary>
     [JsonPropertyName("correction_days")]
     public long? CorrectionDays { get; set; }
@@ -87152,6 +87284,12 @@ public sealed partial class UpdateIssuerBrandingParams
     /// </summary>
     [JsonPropertyName("pdf_payment_note")]
     public bool? PdfPaymentNote { get; set; }
+
+    /// <summary>
+    /// Si el PDF de las facturas emitidas desde la Matriz muestra el domicilio fiscal completo debajo del lugar de expedición (calle, número, colonia, municipio y estado capturados en Datos fiscales). Por omisión false; el XML siempre lleva solo el código postal.
+    /// </summary>
+    [JsonPropertyName("pdf_show_address")]
+    public bool? PdfShowAddress { get; set; }
 }
 
 /// <summary>

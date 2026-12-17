@@ -1659,7 +1659,7 @@ public sealed class InvoicesResource
     /// Descargar el XML
     /// </summary>
     /// <remarks>
-    /// El CFDI timbrado, tal como lo tiene el SAT.
+    /// El CFDI timbrado, tal como lo tiene el SAT. Puede descargarlo directamente por id o UUID (con issuer si tiene varios emisores).
     /// <br/>
     /// <c>GET /v1/invoices/{id}/xml</c>
     /// <br/>
@@ -1837,7 +1837,7 @@ public sealed class ReceivablesResource
     /// Ver lo que le deben
     /// </summary>
     /// <remarks>
-    /// Lo que debe cada cliente, por moneda, de sus facturas abiertas (PPD con saldo y PUE por cobrar), ordenado por RFC. Las facturas de cada uno: GET /v1/invoices?customer=RFC&amp;payment_status=open.
+    /// Lo que debe cada cliente por moneda de sus facturas abiertas (PPD con saldo y PUE por cobrar). Se ordena por RFC, nombre para XAXX010101000 y XEXX010101000, y moneda.
     /// <br/>
     /// <c>GET /v1/receivables</c>
     /// <br/>
@@ -12913,7 +12913,7 @@ public sealed class StoreConnectionsResource
     /// Listar tiendas
     /// </summary>
     /// <remarks>
-    /// Las más recientes primero, también las desconectadas.
+    /// Las más recientes primero, también las desconectadas. Para continuar, mande en starting_after el id de la última tienda de la página anterior.
     /// <br/>
     /// <c>GET /v1/store_connections</c>
     /// <br/>
