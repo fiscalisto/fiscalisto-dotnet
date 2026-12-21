@@ -360,6 +360,9 @@ public static class ErrorCode
     /// <summary>El movimiento tiene datos faltantes o inválidos que el IMSS rechazaría (NSS, CURP, salario o fecha). Corríjalo antes de enviarlo.</summary>
     public const string MovementInvalid = "movement_invalid";
 
+    /// <summary>El movimiento tiene más de 7 días naturales y el IDSE suele no recibirlo en línea: preséntelo en la ventanilla de su subdelegación del IMSS, o mande allow_late: true para intentarlo de todas formas. No se envió ni se cobró nada.</summary>
+    public const string MovementLate = "movement_late";
+
     /// <summary>La serie o el folio no se pueden: la serie no cumple el patrón del SAT, el folio no es mayor que el último emitido en la serie, o la serie ya es la predeterminada de otro tipo. message dice cuál.</summary>
     public const string NumberingInvalid = "numbering_invalid";
 
