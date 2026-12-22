@@ -39851,7 +39851,7 @@ public sealed partial class InvoiceBatchList
 public sealed partial class InvoiceCancellation
 {
     /// <summary>
-    /// `pending`: el SAT tiene la solicitud (la termina en minutos, o espera la respuesta del receptor). `accepted`: cancelada. `rejected`: el receptor la rechazó. `lapsed`: el SAT nunca la registró; puede pedirse otra vez. `scheduled`: el SAT aún no la acepta (no registra el CFDI que la sustituye, o rechazó la firma un momento) y Fiscalisto la vuelve a pedir sola. `failed`: Fiscalisto dejó de intentarlo; pídala de nuevo con POST /v1/invoices/{id}/cancel.
+    /// `pending`: el SAT tiene la solicitud (la termina en minutos, o espera la respuesta del receptor). `accepted`: cancelada. `rejected`: el receptor la rechazó. `lapsed`: el SAT nunca la registró; puede pedirse otra vez. `scheduled`: el SAT aún no la acepta (no registra el CFDI que la sustituye, o rechazó la firma un momento) y Fiscalisto la vuelve a pedir sola. `confirming`: Fiscalisto la mandó y el SAT aún no confirma que la tiene; Fiscalisto le pregunta solo, no la pida de nuevo. `failed`: Fiscalisto dejó de intentarlo; pídala de nuevo con POST /v1/invoices/{id}/cancel.
     /// </summary>
     [JsonPropertyName("status")]
     public string? Status { get; set; }
@@ -43676,13 +43676,19 @@ public sealed partial class InvoiceNumberingSeriesItem
     public string? Type { get; set; }
 
     /// <summary>
-    /// El folio que tomará el siguiente CFDI de la serie.
+    /// true: cada CFDI toma un folio al azar de 7 dígitos, que no dice cuántos emite; false: consecutivos.
     /// </summary>
-    [JsonPropertyName("next_folio")]
-    public long NextFolio { get; set; }
+    [JsonPropertyName("random_folios")]
+    public bool RandomFolios { get; set; }
 
     /// <summary>
-    /// El folio más alto ya emitido en la serie, o null.
+    /// El folio que tomará el siguiente CFDI de la serie; null con random_folios, porque se asigna al timbrar.
+    /// </summary>
+    [JsonPropertyName("next_folio")]
+    public long? NextFolio { get; set; }
+
+    /// <summary>
+    /// El folio más alto ya emitido en la serie, sin contar los tomados al azar, o null.
     /// </summary>
     [JsonPropertyName("highest_issued")]
     public long? HighestIssued { get; set; }
@@ -44952,7 +44958,7 @@ public sealed partial class InvoiceSubstitutes
     public string? CancelError { get; set; }
 
     /// <summary>
-    /// La cancelación de la anterior, igual que su `cancellation` en GET /v1/invoices/{id}: `accepted` si ya quedó cancelada, `pending` si el SAT la está terminando (o espera al receptor), `scheduled` si Fiscalisto la vuelve a pedir sola, `failed` si hay que pedirla de nuevo. El webhook de la anterior dice cuando cambia.
+    /// La cancelación de la anterior, igual que su `cancellation` en GET /v1/invoices/{id}: `accepted` si ya quedó cancelada, `pending` si el SAT la está terminando (o espera al receptor), `scheduled` si Fiscalisto la vuelve a pedir sola, `confirming` si se mandó y el SAT aún no confirma que la tiene, `failed` si hay que pedirla de nuevo. El webhook de la anterior dice cuando cambia.
     /// </summary>
     [JsonPropertyName("cancellation")]
     public InvoiceSubstitutesCancellation? Cancellation { get; set; }
@@ -44964,7 +44970,7 @@ public sealed partial class InvoiceSubstitutes
 public sealed partial class InvoiceSubstitutesCancellation
 {
     /// <summary>
-    /// `pending`: el SAT tiene la solicitud (la termina en minutos, o espera la respuesta del receptor). `accepted`: cancelada. `rejected`: el receptor la rechazó. `lapsed`: el SAT nunca la registró; puede pedirse otra vez. `scheduled`: el SAT aún no la acepta (no registra el CFDI que la sustituye, o rechazó la firma un momento) y Fiscalisto la vuelve a pedir sola. `failed`: Fiscalisto dejó de intentarlo; pídala de nuevo con POST /v1/invoices/{id}/cancel.
+    /// `pending`: el SAT tiene la solicitud (la termina en minutos, o espera la respuesta del receptor). `accepted`: cancelada. `rejected`: el receptor la rechazó. `lapsed`: el SAT nunca la registró; puede pedirse otra vez. `scheduled`: el SAT aún no la acepta (no registra el CFDI que la sustituye, o rechazó la firma un momento) y Fiscalisto la vuelve a pedir sola. `confirming`: Fiscalisto la mandó y el SAT aún no confirma que la tiene; Fiscalisto le pregunta solo, no la pida de nuevo. `failed`: Fiscalisto dejó de intentarlo; pídala de nuevo con POST /v1/invoices/{id}/cancel.
     /// </summary>
     [JsonPropertyName("status")]
     public string? Status { get; set; }
@@ -67372,7 +67378,7 @@ public sealed partial class RetentionBatchRetentionsItemError
 public sealed partial class RetentionCancellation
 {
     /// <summary>
-    /// pending (el SAT la tiene: la termina en minutos o espera la respuesta del cliente), accepted (cancelada), rejected (el cliente la rechazó), lapsed (venció; puede pedirla otra vez), scheduled (Fiscalisto la vuelve a pedir sola) o failed (Fiscalisto dejó de intentarlo; pídala de nuevo).
+    /// pending (el SAT la tiene: la termina en minutos o espera la respuesta del cliente), accepted (cancelada), rejected (el cliente la rechazó), lapsed (venció; puede pedirla otra vez), scheduled (Fiscalisto la vuelve a pedir sola), confirming (se mandó y el SAT aún no confirma que la tiene) o failed (Fiscalisto dejó de intentarlo; pídala de nuevo).
     /// </summary>
     [JsonPropertyName("status")]
     public string Status { get; set; } = default!;
@@ -83886,6 +83892,12 @@ public sealed partial class UpdateInvoiceNumberingParams
     /// </summary>
     [JsonPropertyName("next_folio")]
     public long? NextFolio { get; set; }
+
+    /// <summary>
+    /// true: cada CFDI de la serie toma un folio al azar de 7 dígitos (4829103), que no dice cuántos emite; no se combina con next_folio. false: consecutivos, desde donde iba la serie. Omitido, no cambia.
+    /// </summary>
+    [JsonPropertyName("random_folios")]
+    public bool? RandomFolios { get; set; }
 
     /// <summary>
     /// El tipo de CFDI para el que es la serie (income, credit_note, payment, payroll); null: cualquiera. Omitido, no cambia.
