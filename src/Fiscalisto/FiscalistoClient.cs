@@ -96,10 +96,10 @@ public sealed class Page<T>
 public sealed partial class FiscalistoClient : IDisposable
 {
     /// <summary>La versión del SDK.</summary>
-    public const string Version = "0.1.244";
+    public const string Version = "0.1.245";
 
     /// <summary>La versión de la API para la que se hizo este SDK (encabezado Fiscalisto-Version).</summary>
-    public const string ApiVersion = "2026-12-23";
+    public const string ApiVersion = "2026-12-24";
 
     /// <summary>
     /// Cómo se escribe y lee el JSON de la API: snake_case, sin los campos null. Úselas para

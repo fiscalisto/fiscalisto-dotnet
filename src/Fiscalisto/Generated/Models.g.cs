@@ -67152,7 +67152,13 @@ public sealed partial class Retention
     public List<string>? Warnings { get; set; }
 
     /// <summary>
-    /// Por qué no se pudo mandar el correo; el comprobante sí se timbró.
+    /// Desde la versión 2026-12-24, con send_email: el correo sale en los segundos siguientes a la respuesta. Mientras tanto email es null; cuando el servicio de correo confirma el envío, email trae a quién y cuándo, y email_pending ya no viene.
+    /// </summary>
+    [JsonPropertyName("email_pending")]
+    public bool? EmailPending { get; set; }
+
+    /// <summary>
+    /// Por qué no salió el correo de la constancia (send_email), si no salió: la constancia sigue timbrada y válida. Para mandarla use POST /v1/retentions/{id}/send.
     /// </summary>
     [JsonPropertyName("email_error")]
     public string? EmailError { get; set; }
