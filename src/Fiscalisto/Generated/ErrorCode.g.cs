@@ -72,6 +72,9 @@ public static class ErrorCode
     /// <summary>Asistencia no lo permite: el mensaje dice por qué (una hora en el futuro o de hace más de 400 días, un empleado con fecha de baja, un periodo de más de 366 días, una marca ya quitada).</summary>
     public const string AttendanceInvalid = "attendance_invalid";
 
+    /// <summary>El emisor es un RFC de la propia empresa: agregar una CLABE o cambiar su banco o beneficiario pide que una persona confirme su identidad, en Ajustes › Cuentas bancarias. Los emisores que agregó a su cuenta sí la cambian con la API.</summary>
+    public const string BankAccountRequiresApp = "bank_account_requires_app";
+
     /// <summary>Ese movimiento no va a la contabilidad así: un depósito tiene que estar clasificado en la conciliación como préstamo, traspaso, devolución o intereses (los demás los explica su factura), y un retiro marcado como pago de facturas o sin registrar vuelve primero a pending.</summary>
     public const string BankMovementNotBookable = "bank_movement_not_bookable";
 

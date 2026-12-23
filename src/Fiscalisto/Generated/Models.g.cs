@@ -3067,6 +3067,12 @@ public sealed partial class ApplyAdvanceParams
     public string? Notes { get; set; }
 
     /// <summary>
+    /// La referencia con la que su cliente debe pagar esta factura por transferencia, tal cual, hasta 40 caracteres (lo que cabe en el concepto de un SPEI). Sale en el PDF, en la página de la factura, en el portal y en los recordatorios, en vez de la referencia de la cuenta bancaria del emisor. No va en el XML. Solo en facturas de ingreso (type I).
+    /// </summary>
+    [JsonPropertyName("payment_reference")]
+    public string? PaymentReference { get; set; }
+
+    /// <summary>
     /// Condiciones de pago (CondicionesDePago), hasta 1,000 caracteres sin «|»: «Crédito a 30 días», «50 % anticipo». Van en el XML y en el PDF; solo en ingresos y egresos. No cambian cuándo vence (due_date).
     /// </summary>
     [JsonPropertyName("payment_terms")]
@@ -6337,6 +6343,12 @@ public sealed partial class Balance
     public BalancePlanTimbres? PlanTimbres { get; set; }
 
     /// <summary>
+    /// El espacio para guardar CFDI de sus emisores conectados o creados con la API. Los RFC de su propia empresa usan la bóveda de su plan. null si la cuenta no tiene límite.
+    /// </summary>
+    [JsonPropertyName("cfdi_storage")]
+    public BalanceCfdiStorage? CfdiStorage { get; set; }
+
+    /// <summary>
     /// Los paquetes con timbres, el que vence antes primero (en ese orden se usan).
     /// </summary>
     [JsonPropertyName("packs")]
@@ -6365,6 +6377,60 @@ public sealed partial class BalanceAutoRecharge
     /// </summary>
     [JsonPropertyName("max_per_month")]
     public long MaxPerMonth { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;BalanceCfdiStorage&lt;/c&gt;.
+/// </summary>
+public sealed partial class BalanceCfdiStorage
+{
+    /// <summary>
+    /// Los CFDI que guardan sus emisores de producción y cuentan para el límite: los que subió o descargó del SAT. Lo timbrado con Fiscalisto no cuenta.
+    /// </summary>
+    [JsonPropertyName("stored")]
+    public long Stored { get; set; }
+
+    /// <summary>
+    /// Cuántos puede guardar ahora: 100,000 por cada bloque, más lo que quede de los 50,000 gratis (se comparten entre las cuentas del mismo dueño).
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public long Limit { get; set; }
+
+    /// <summary>
+    /// Los bloques de 100,000 CFDI que tiene este mes.
+    /// </summary>
+    [JsonPropertyName("blocks")]
+    public long Blocks { get; set; }
+
+    /// <summary>
+    /// El día en que se renuevan (AAAA-MM-DD), siempre el 1 del mes. null si no se va a renovar ninguno.
+    /// </summary>
+    [JsonPropertyName("renews_on")]
+    public string? RenewsOn { get; set; }
+
+    /// <summary>
+    /// Los bloques que se van a renovar ese día.
+    /// </summary>
+    [JsonPropertyName("renewal_blocks")]
+    public long RenewalBlocks { get; set; }
+
+    /// <summary>
+    /// Lo que se cobrará ese día, en pesos con IVA.
+    /// </summary>
+    [JsonPropertyName("renewal_total")]
+    public decimal RenewalTotal { get; set; }
+
+    /// <summary>
+    /// Si no se pudo cobrar la renovación de este mes: el último día (AAAA-MM-DD) en que sus bloques siguen contando. null si está pagada.
+    /// </summary>
+    [JsonPropertyName("payment_due")]
+    public string? PaymentDue { get; set; }
+
+    /// <summary>
+    /// Con el crecimiento automático encendido, hasta cuántos bloques al mes compra solo; 0 si está apagado.
+    /// </summary>
+    [JsonPropertyName("auto_grow_max_blocks")]
+    public long AutoGrowMaxBlocks { get; set; }
 }
 
 /// <summary>
@@ -16861,6 +16927,12 @@ public sealed partial class CreateInvoiceBatchParamsInvoicesItem
     public string? Notes { get; set; }
 
     /// <summary>
+    /// La referencia con la que su cliente debe pagar esta factura por transferencia, tal cual, hasta 40 caracteres (lo que cabe en el concepto de un SPEI). Sale en el PDF, en la página de la factura, en el portal y en los recordatorios, en vez de la referencia de la cuenta bancaria del emisor. No va en el XML. Solo en facturas de ingreso (type I).
+    /// </summary>
+    [JsonPropertyName("payment_reference")]
+    public string? PaymentReference { get; set; }
+
+    /// <summary>
     /// Condiciones de pago (CondicionesDePago), hasta 1,000 caracteres sin «|»: «Crédito a 30 días», «50 % anticipo». Van en el XML y en el PDF; solo en ingresos y egresos. No cambian cuándo vence (due_date).
     /// </summary>
     [JsonPropertyName("payment_terms")]
@@ -20757,6 +20829,12 @@ public sealed partial class CreateRecurringInvoiceParamsInvoice
     /// </summary>
     [JsonPropertyName("notes")]
     public string? Notes { get; set; }
+
+    /// <summary>
+    /// La referencia con la que su cliente debe pagar esta factura por transferencia, tal cual, hasta 40 caracteres (lo que cabe en el concepto de un SPEI). Sale en el PDF, en la página de la factura, en el portal y en los recordatorios, en vez de la referencia de la cuenta bancaria del emisor. No va en el XML. Solo en facturas de ingreso (type I).
+    /// </summary>
+    [JsonPropertyName("payment_reference")]
+    public string? PaymentReference { get; set; }
 
     /// <summary>
     /// Condiciones de pago (CondicionesDePago), hasta 1,000 caracteres sin «|»: «Crédito a 30 días», «50 % anticipo». Van en el XML y en el PDF; solo en ingresos y egresos. No cambian cuándo vence (due_date).
@@ -40423,6 +40501,12 @@ public sealed partial class Invoice
     public string? Notes { get; set; }
 
     /// <summary>
+    /// La referencia de pago propia de esta factura; null: usa la de la cuenta bancaria del emisor. Se cambia después de timbrar con POST /v1/invoices/{id}.
+    /// </summary>
+    [JsonPropertyName("payment_reference")]
+    public string? PaymentReference { get; set; }
+
+    /// <summary>
     /// Moneda, clave ISO 4217 de c_Moneda (MXN, USD, EUR…). Por omisión MXN.
     /// </summary>
     [JsonPropertyName("currency")]
@@ -40673,6 +40757,12 @@ public sealed partial class InvoiceAdvanceApplication
     /// </summary>
     [JsonPropertyName("additional_advances")]
     public List<InvoiceAdvanceApplicationAdditionalAdvancesItem>? AdditionalAdvances { get; set; }
+
+    /// <summary>
+    /// Solo con remanente y varios anticipos, y solo si hizo falta: los centavos que se movió el descuento de los conceptos de una tasa para que el total de la factura cuadre, a lo más uno por anticipo. El saldo de cada anticipo no cambia.
+    /// </summary>
+    [JsonPropertyName("discount_adjustments")]
+    public List<InvoiceAdvanceApplicationDiscountAdjustmentsItem>? DiscountAdjustments { get; set; }
 }
 
 /// <summary>
@@ -40825,6 +40915,26 @@ public sealed partial class InvoiceAdvanceApplicationAppliedInInvoice
     /// </summary>
     [JsonPropertyName("currency")]
     public string Currency { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;InvoiceAdvanceApplicationDiscountAdjustmentsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class InvoiceAdvanceApplicationDiscountAdjustmentsItem
+{
+    /// <summary>
+    /// La tasa de los conceptos.
+    /// <br/>
+    /// Valores: 0.16, 0.08.
+    /// </summary>
+    [JsonPropertyName("iva")]
+    public string Iva { get; set; } = default!;
+
+    /// <summary>
+    /// Cuánto más se descontó que la suma de los anticipos antes de impuestos; negativo si fue menos.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
 }
 
 /// <summary>
@@ -41347,6 +41457,12 @@ public sealed partial class InvoiceCreate
     /// </summary>
     [JsonPropertyName("notes")]
     public string? Notes { get; set; }
+
+    /// <summary>
+    /// La referencia con la que su cliente debe pagar esta factura por transferencia, tal cual, hasta 40 caracteres (lo que cabe en el concepto de un SPEI). Sale en el PDF, en la página de la factura, en el portal y en los recordatorios, en vez de la referencia de la cuenta bancaria del emisor. No va en el XML. Solo en facturas de ingreso (type I).
+    /// </summary>
+    [JsonPropertyName("payment_reference")]
+    public string? PaymentReference { get; set; }
 
     /// <summary>
     /// Condiciones de pago (CondicionesDePago), hasta 1,000 caracteres sin «|»: «Crédito a 30 días», «50 % anticipo». Van en el XML y en el PDF; solo en ingresos y egresos. No cambian cuándo vence (due_date).
@@ -45962,6 +46078,12 @@ public sealed partial class InvoicePreviewAdvanceApplication
     /// </summary>
     [JsonPropertyName("additional_advances")]
     public List<InvoicePreviewAdvanceApplicationAdditionalAdvancesItem>? AdditionalAdvances { get; set; }
+
+    /// <summary>
+    /// Solo con remanente y varios anticipos, y solo si hizo falta: los centavos que se movió el descuento de los conceptos de una tasa para que el total de la factura cuadre, a lo más uno por anticipo. El saldo de cada anticipo no cambia.
+    /// </summary>
+    [JsonPropertyName("discount_adjustments")]
+    public List<InvoicePreviewAdvanceApplicationDiscountAdjustmentsItem>? DiscountAdjustments { get; set; }
 }
 
 /// <summary>
@@ -46094,6 +46216,26 @@ public sealed partial class InvoicePreviewAdvanceApplicationAppliedInInvoice
     /// </summary>
     [JsonPropertyName("currency")]
     public string Currency { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;InvoicePreviewAdvanceApplicationDiscountAdjustmentsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class InvoicePreviewAdvanceApplicationDiscountAdjustmentsItem
+{
+    /// <summary>
+    /// La tasa de los conceptos.
+    /// <br/>
+    /// Valores: 0.16, 0.08.
+    /// </summary>
+    [JsonPropertyName("iva")]
+    public string Iva { get; set; } = default!;
+
+    /// <summary>
+    /// Cuánto más se descontó que la suma de los anticipos antes de impuestos; negativo si fue menos.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
 }
 
 /// <summary>
@@ -46586,9 +46728,9 @@ public sealed partial class InvoiceUploadFilesItem
 public sealed partial class InvoiceUploadFilesItemError
 {
     /// <summary>
-    /// other_tax_id (ni la emitió ni la recibió este emisor), access_denied (es de otro RFC de la empresa, o quien creó la llave no ve las facturas de ese lado), not_stamped (sin folio fiscal), not_cfdi, unreadable, unsupported_version, too_large, cfdi_limit_reached (se llenó el límite de CFDI del plan) o try_again (no se pudo revisar ese límite: vuelva a mandarla).
+    /// other_tax_id (ni la emitió ni la recibió este emisor), access_denied (es de otro RFC de la empresa, o quien creó la llave no ve las facturas de ese lado), not_stamped (sin folio fiscal), not_cfdi, unreadable, unsupported_version, too_large, cfdi_limit_reached (se llenó el espacio para guardar CFDI de la cuenta o del plan), issuer_storage_full (el emisor llegó a su tope técnico) o try_again (no se pudo revisar ese límite: vuelva a mandarla).
     /// <br/>
-    /// Valores: too_large, not_cfdi, not_stamped, unreadable, unsupported_version, other_tax_id, access_denied, cfdi_limit_reached, try_again.
+    /// Valores: too_large, not_cfdi, not_stamped, unreadable, unsupported_version, other_tax_id, access_denied, cfdi_limit_reached, issuer_storage_full, try_again.
     /// </summary>
     [JsonPropertyName("code")]
     public string Code { get; set; } = default!;
@@ -46760,6 +46902,86 @@ public sealed partial class Issuer
     /// </summary>
     [JsonPropertyName("metadata")]
     public Dictionary<string, string> Metadata { get; set; } = default!;
+}
+
+/// <summary>
+/// Dónde le pagan a un emisor por transferencia: lo que sale en el PDF y en la página de sus facturas.
+/// </summary>
+public sealed partial class IssuerBankAccounts
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public StringOr<Issuer> Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// Cómo se agrupan los dígitos para leer la CLABE en el PDF.
+    /// <br/>
+    /// Valores: cuenta, tarjeta, tercias, partes.
+    /// </summary>
+    [JsonPropertyName("clabe_grouping")]
+    public string ClabeGrouping { get; set; } = default!;
+
+    /// <summary>
+    /// Sus cuentas, en el orden en que se muestran.
+    /// </summary>
+    [JsonPropertyName("accounts")]
+    public List<IssuerBankAccountsAccountsItem> Accounts { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;IssuerBankAccountsAccountsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class IssuerBankAccountsAccountsItem
+{
+    /// <summary>
+    /// La CLABE, 18 dígitos sin espacios.
+    /// </summary>
+    [JsonPropertyName("clabe")]
+    public string Clabe { get; set; } = default!;
+
+    /// <summary>
+    /// El banco como sale en el PDF.
+    /// </summary>
+    [JsonPropertyName("bank_name")]
+    public string? BankName { get; set; }
+
+    /// <summary>
+    /// A nombre de quién va la transferencia; null: la razón social del emisor.
+    /// </summary>
+    [JsonPropertyName("beneficiary")]
+    public string? Beneficiary { get; set; }
+
+    /// <summary>
+    /// Qué escribe el cliente en la transferencia, con sus variables sin llenar ({folio}); null: la serie y folio de cada factura.
+    /// </summary>
+    [JsonPropertyName("reference")]
+    public string? Reference { get; set; }
+
+    /// <summary>
+    /// Si se imprime en el PDF.
+    /// </summary>
+    [JsonPropertyName("on_pdf")]
+    public bool OnPdf { get; set; }
+
+    /// <summary>
+    /// Si lleva el logo del banco en el PDF.
+    /// </summary>
+    [JsonPropertyName("show_logo")]
+    public bool ShowLogo { get; set; }
 }
 
 /// <summary>
@@ -48738,7 +48960,7 @@ public sealed partial class ListEventsParams
     /// <summary>
     /// Solo de este tipo (invoice.stamped), o todos los de un recurso con un comodín (invoice.*).
     /// <br/>
-    /// Valores: invoice.stamped, invoice.failed, invoice.canceled, invoice.cancellation_pending, invoice.cancellation_rejected, invoice.cancellation_failed, invoice.paid, invoice.partially_paid, invoice.email_bounced, invoice.email_complained, invoice.draft_created, invoice.draft_updated, invoice.draft_deleted, retention.stamped, retention.failed, retention.canceled, invoice_batch.completed, payroll_batch.completed, retention_batch.completed, idse_lote.processed, idse_submission.failed, idse_emision.ready, idse_connection.failed, customer.created, customer.updated, customer.deleted, product.created, product.updated, product.deleted, customer_data_request.completed, sat_download.completed, sat_download.failed, sat_declaration.created, sat_declaration.updated, sat_refresh.completed, sat_refresh.failed, pos.shift_closed, ticket.invoiced, ticket.included_in_global, recurring_invoice.failed, quote.viewed, quote.accepted, quote.changes_requested, quote.rejected, quote.withdrawn, sales_order.confirmed, sales_order.customer_confirmed, sales_order.delivered, sales_order.paid, sales_order.canceled, purchase_order.created, purchase_order.approved, purchase_order.rejected, purchase_order.sent, purchase_order.partially_received, purchase_order.received, purchase_order.paid, purchase_order.closed, purchase_order.canceled, supplier_invoice.received, supplier_invoice.approved, supplier_invoice.rejected, supplier_invoice.scheduled, supplier_invoice.paid, portal_supplier.approved, payout.approved, payout.paid, payout.partially_paid, payout.failed, payout.canceled, payout_transfer.succeeded, payout_transfer.failed, payout_transfer.returned, issuer.ready, balance.low, usage.high, test_clock.ready, rule.matched, invoice.*, invoice_batch.*, payroll_batch.*, retention_batch.*, idse_lote.*, idse_submission.*, idse_emision.*, idse_connection.*, recurring_invoice.*, quote.*, sales_order.*, purchase_order.*, supplier_invoice.*, portal_supplier.*, payout.*, payout_transfer.*, pos.*, ticket.*, retention.*, customer.*, product.*, customer_data_request.*, sat_download.*, sat_declaration.*, sat_refresh.*, issuer.*, balance.*, usage.*, test_clock.*, rule.*.
+    /// Valores: invoice.stamped, invoice.failed, invoice.canceled, invoice.cancellation_pending, invoice.cancellation_rejected, invoice.cancellation_failed, invoice.paid, invoice.partially_paid, invoice.email_bounced, invoice.email_complained, invoice.draft_created, invoice.draft_updated, invoice.draft_deleted, retention.stamped, retention.failed, retention.canceled, invoice_batch.completed, payroll_batch.completed, retention_batch.completed, idse_lote.processed, idse_submission.failed, idse_emision.ready, idse_connection.failed, customer.created, customer.updated, customer.deleted, product.created, product.updated, product.deleted, customer_data_request.completed, sat_download.completed, sat_download.failed, sat_declaration.created, sat_declaration.updated, sat_refresh.completed, sat_refresh.failed, pos.shift_closed, ticket.invoiced, ticket.included_in_global, recurring_invoice.failed, quote.viewed, quote.accepted, quote.changes_requested, quote.rejected, quote.withdrawn, sales_order.confirmed, sales_order.customer_confirmed, sales_order.delivered, sales_order.paid, sales_order.canceled, purchase_order.created, purchase_order.approved, purchase_order.rejected, purchase_order.sent, purchase_order.partially_received, purchase_order.received, purchase_order.paid, purchase_order.closed, purchase_order.canceled, supplier_invoice.received, supplier_invoice.approved, supplier_invoice.rejected, supplier_invoice.scheduled, supplier_invoice.paid, portal_supplier.approved, payout.approved, payout.paid, payout.partially_paid, payout.failed, payout.canceled, payout_transfer.succeeded, payout_transfer.failed, payout_transfer.returned, issuer.ready, balance.low, storage.high, usage.high, test_clock.ready, rule.matched, invoice.*, invoice_batch.*, payroll_batch.*, retention_batch.*, idse_lote.*, idse_submission.*, idse_emision.*, idse_connection.*, recurring_invoice.*, quote.*, sales_order.*, purchase_order.*, supplier_invoice.*, portal_supplier.*, payout.*, payout_transfer.*, pos.*, ticket.*, retention.*, customer.*, product.*, customer_data_request.*, sat_download.*, sat_declaration.*, sat_refresh.*, issuer.*, balance.*, storage.*, usage.*, test_clock.*, rule.*.
     /// </summary>
     [JsonPropertyName("type")]
     public string? Type { get; set; }
@@ -62868,6 +63090,12 @@ public sealed partial class PreviewApplyAdvanceParams
     public string? Notes { get; set; }
 
     /// <summary>
+    /// La referencia con la que su cliente debe pagar esta factura por transferencia, tal cual, hasta 40 caracteres (lo que cabe en el concepto de un SPEI). Sale en el PDF, en la página de la factura, en el portal y en los recordatorios, en vez de la referencia de la cuenta bancaria del emisor. No va en el XML. Solo en facturas de ingreso (type I).
+    /// </summary>
+    [JsonPropertyName("payment_reference")]
+    public string? PaymentReference { get; set; }
+
+    /// <summary>
     /// Condiciones de pago (CondicionesDePago), hasta 1,000 caracteres sin «|»: «Crédito a 30 días», «50 % anticipo». Van en el XML y en el PDF; solo en ingresos y egresos. No cambian cuándo vence (due_date).
     /// </summary>
     [JsonPropertyName("payment_terms")]
@@ -73524,6 +73752,14 @@ public sealed partial class SatDownload
     public string? ErrorCause { get; set; }
 
     /// <summary>
+    /// El motivo en una clave, cuando la solución es suya: cfdi_limit_reached (no cabe completa en su espacio para CFDI), issuer_storage_full (el emisor llegó a su tope técnico), too_many_cfdis (el periodo pasa de 200,000 CFDI: pida menos días) o insufficient_balance (faltan timbres para su tamaño). null en los demás casos.
+    /// <br/>
+    /// Valores: cfdi_limit_reached, issuer_storage_full, too_many_cfdis, insufficient_balance.
+    /// </summary>
+    [JsonPropertyName("error_code")]
+    public string? ErrorCode { get; set; }
+
+    /// <summary>
     /// Cuándo se pidió.
     /// </summary>
     [JsonPropertyName("created_at")]
@@ -81884,7 +82120,7 @@ public sealed partial class TestWebhookEndpointParams
     /// <summary>
     /// El evento a mandar. Por omisión invoice.stamped.
     /// <br/>
-    /// Valores: invoice.stamped, invoice.failed, invoice.canceled, invoice.cancellation_pending, invoice.cancellation_rejected, invoice.cancellation_failed, invoice.paid, invoice.partially_paid, invoice.email_bounced, invoice.email_complained, invoice.draft_created, invoice.draft_updated, invoice.draft_deleted, retention.stamped, retention.failed, retention.canceled, invoice_batch.completed, payroll_batch.completed, retention_batch.completed, idse_lote.processed, idse_submission.failed, idse_emision.ready, idse_connection.failed, customer.created, customer.updated, customer.deleted, product.created, product.updated, product.deleted, customer_data_request.completed, sat_download.completed, sat_download.failed, sat_declaration.created, sat_declaration.updated, sat_refresh.completed, sat_refresh.failed, pos.shift_closed, ticket.invoiced, ticket.included_in_global, recurring_invoice.failed, quote.viewed, quote.accepted, quote.changes_requested, quote.rejected, quote.withdrawn, sales_order.confirmed, sales_order.customer_confirmed, sales_order.delivered, sales_order.paid, sales_order.canceled, purchase_order.created, purchase_order.approved, purchase_order.rejected, purchase_order.sent, purchase_order.partially_received, purchase_order.received, purchase_order.paid, purchase_order.closed, purchase_order.canceled, supplier_invoice.received, supplier_invoice.approved, supplier_invoice.rejected, supplier_invoice.scheduled, supplier_invoice.paid, portal_supplier.approved, payout.approved, payout.paid, payout.partially_paid, payout.failed, payout.canceled, payout_transfer.succeeded, payout_transfer.failed, payout_transfer.returned, issuer.ready, balance.low, usage.high, test_clock.ready, rule.matched.
+    /// Valores: invoice.stamped, invoice.failed, invoice.canceled, invoice.cancellation_pending, invoice.cancellation_rejected, invoice.cancellation_failed, invoice.paid, invoice.partially_paid, invoice.email_bounced, invoice.email_complained, invoice.draft_created, invoice.draft_updated, invoice.draft_deleted, retention.stamped, retention.failed, retention.canceled, invoice_batch.completed, payroll_batch.completed, retention_batch.completed, idse_lote.processed, idse_submission.failed, idse_emision.ready, idse_connection.failed, customer.created, customer.updated, customer.deleted, product.created, product.updated, product.deleted, customer_data_request.completed, sat_download.completed, sat_download.failed, sat_declaration.created, sat_declaration.updated, sat_refresh.completed, sat_refresh.failed, pos.shift_closed, ticket.invoiced, ticket.included_in_global, recurring_invoice.failed, quote.viewed, quote.accepted, quote.changes_requested, quote.rejected, quote.withdrawn, sales_order.confirmed, sales_order.customer_confirmed, sales_order.delivered, sales_order.paid, sales_order.canceled, purchase_order.created, purchase_order.approved, purchase_order.rejected, purchase_order.sent, purchase_order.partially_received, purchase_order.received, purchase_order.paid, purchase_order.closed, purchase_order.canceled, supplier_invoice.received, supplier_invoice.approved, supplier_invoice.rejected, supplier_invoice.scheduled, supplier_invoice.paid, portal_supplier.approved, payout.approved, payout.paid, payout.partially_paid, payout.failed, payout.canceled, payout_transfer.succeeded, payout_transfer.failed, payout_transfer.returned, issuer.ready, balance.low, storage.high, usage.high, test_clock.ready, rule.matched.
     /// </summary>
     [JsonPropertyName("type")]
     public string? Type { get; set; }
@@ -86192,6 +86428,12 @@ public sealed partial class UpdateInvoiceParams
     public string? Notes { get; set; }
 
     /// <summary>
+    /// La referencia con la que su cliente debe pagar esta factura por transferencia, tal cual, hasta 40 caracteres (lo que cabe en el concepto de un SPEI). Sale en el PDF, en la página de la factura, en el portal y en los recordatorios, en vez de la referencia de la cuenta bancaria del emisor. No va en el XML. Solo en facturas de ingreso (type I).
+    /// </summary>
+    [JsonPropertyName("payment_reference")]
+    public string? PaymentReference { get; set; }
+
+    /// <summary>
     /// Condiciones de pago (CondicionesDePago), hasta 1,000 caracteres sin «|»: «Crédito a 30 días», «50 % anticipo». Van en el XML y en el PDF; solo en ingresos y egresos. No cambian cuándo vence (due_date).
     /// </summary>
     [JsonPropertyName("payment_terms")]
@@ -89361,6 +89603,68 @@ public sealed partial class UpdateInvoiceParamsServicioParcialProperty
 }
 
 /// <summary>
+/// Los campos de «Cambiar las cuentas bancarias».
+/// </summary>
+public sealed partial class UpdateIssuerBankAccountsParams
+{
+    /// <summary>
+    /// Todas las cuentas del emisor, en el orden en que se muestran (hasta 6). Reemplaza la lista: la que no mande se quita, y [] las quita todas.
+    /// </summary>
+    [JsonPropertyName("accounts")]
+    public required List<UpdateIssuerBankAccountsParamsAccountsItem> Accounts { get; set; }
+
+    /// <summary>
+    /// Cómo se agrupan los dígitos para leer la CLABE en el PDF: cuenta (012 180 0012 3456 7899), tarjeta (de 4 en 4), tercias (de 3 en 3) o partes (banco, plaza, cuenta y verificador). Si no la manda se queda como está; null vuelve a cuenta.
+    /// <br/>
+    /// Valores: cuenta, tarjeta, tercias, partes.
+    /// </summary>
+    [JsonPropertyName("clabe_grouping")]
+    public string? ClabeGrouping { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;UpdateIssuerBankAccountsParamsAccountsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class UpdateIssuerBankAccountsParamsAccountsItem
+{
+    /// <summary>
+    /// La CLABE interbancaria, 18 dígitos (con o sin espacios). Se revisa su dígito verificador.
+    /// </summary>
+    [JsonPropertyName("clabe")]
+    public required string Clabe { get; set; }
+
+    /// <summary>
+    /// El banco como sale en el PDF. Si no lo manda, el de la CLABE; null: sin nombre.
+    /// </summary>
+    [JsonPropertyName("bank_name")]
+    public string? BankName { get; set; }
+
+    /// <summary>
+    /// A nombre de quién va la transferencia. null o sin mandarlo: la razón social del emisor.
+    /// </summary>
+    [JsonPropertyName("beneficiary")]
+    public string? Beneficiary { get; set; }
+
+    /// <summary>
+    /// Qué escribe su cliente en la transferencia. null o sin mandarla: la serie y folio de cada factura. Puede llevar {serie-folio}, {folio} y {rfc-cliente}, que se llenan con los de cada factura («Pago {folio}»). Una factura con payment_reference usa la suya.
+    /// </summary>
+    [JsonPropertyName("reference")]
+    public string? Reference { get; set; }
+
+    /// <summary>
+    /// Imprimirla en el PDF de sus facturas (hasta 3 cuentas). Sale cuando la forma de pago es 03 (transferencia) o 99 (por definir).
+    /// </summary>
+    [JsonPropertyName("on_pdf")]
+    public bool? OnPdf { get; set; }
+
+    /// <summary>
+    /// Con el logo del banco en el PDF, si lo tenemos.
+    /// </summary>
+    [JsonPropertyName("show_logo")]
+    public bool? ShowLogo { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Cambiar el diseño del PDF».
 /// </summary>
 public sealed partial class UpdateIssuerBrandingParams
@@ -91812,6 +92116,12 @@ public sealed partial class UpdateRecurringInvoiceParamsInvoice
     /// </summary>
     [JsonPropertyName("notes")]
     public string? Notes { get; set; }
+
+    /// <summary>
+    /// La referencia con la que su cliente debe pagar esta factura por transferencia, tal cual, hasta 40 caracteres (lo que cabe en el concepto de un SPEI). Sale en el PDF, en la página de la factura, en el portal y en los recordatorios, en vez de la referencia de la cuenta bancaria del emisor. No va en el XML. Solo en facturas de ingreso (type I).
+    /// </summary>
+    [JsonPropertyName("payment_reference")]
+    public string? PaymentReference { get; set; }
 
     /// <summary>
     /// Condiciones de pago (CondicionesDePago), hasta 1,000 caracteres sin «|»: «Crédito a 30 días», «50 % anticipo». Van en el XML y en el PDF; solo en ingresos y egresos. No cambian cuándo vence (due_date).
