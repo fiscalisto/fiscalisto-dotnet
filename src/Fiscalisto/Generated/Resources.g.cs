@@ -590,6 +590,11 @@ public sealed partial class FiscalistoClient
     /// <summary>Descargas del SAT.</summary>
     public SatDownloadsResource SatDownloads => _satDownloads ??= new SatDownloadsResource(this);
 
+    private InvoiceUploadsResource? _invoiceUploads;
+
+    /// <summary>Descargas del SAT.</summary>
+    public InvoiceUploadsResource InvoiceUploads => _invoiceUploads ??= new InvoiceUploadsResource(this);
+
     private SatInvoicesResource? _satInvoices;
 
     /// <summary>Descargas del SAT.</summary>
@@ -834,6 +839,11 @@ public sealed partial class FiscalistoClient
 
     /// <summary>Cotizaciones.</summary>
     public QuotesResource Quotes => _quotes ??= new QuotesResource(this);
+
+    private CrmResource? _crm;
+
+    /// <summary>CRM.</summary>
+    public CrmResource Crm => _crm ??= new CrmResource(this);
 
     private SalesOrdersResource? _salesOrders;
 
@@ -2513,7 +2523,7 @@ public sealed class AdvancesResource
     /// Timbrar un anticipo
     /// </summary>
     /// <remarks>
-    /// La factura del anticipo: un concepto «Anticipo del bien o servicio» (84111506, ACT). amount es lo que pagó el cliente con IVA.
+    /// La factura del anticipo: un concepto «Anticipo del bien o servicio» (84111506, ACT). amount es lo que pagó el cliente con IVA. Con folio la timbra con el suyo, como en POST /v1/invoices.
     /// <br/>
     /// <c>POST /v1/advances</c>
     /// <br/>
@@ -2541,7 +2551,7 @@ public sealed class AdvancesResource
     /// Aplicar un anticipo
     /// </summary>
     /// <remarks>
-    /// Timbra la factura de lo vendido (el cuerpo de POST /v1/invoices) relacionada 07 al anticipo. Con method egreso, también la nota de aplicación. La misma Idempotency-Key continúa donde se quedó.
+    /// Timbra la factura de lo vendido (el cuerpo de POST /v1/invoices) relacionada 07 al anticipo. Con method egreso, también la nota de aplicación. Mande en items lo vendido completo, sin restar el anticipo: con method remanente Fiscalisto lo descuenta de los conceptos con el mismo IVA y agrega «CFDI por remanente de un anticipo» a su descripción. Lo que falta se paga ahora (payment_form) o después (payment_method PPD). Para aplicar varios anticipos del mismo cliente en la misma factura, mande los demás en additional_advances. La misma Idempotency-Key continúa donde se quedó.
     /// <br/>
     /// <c>POST /v1/advances/{id}/apply</c>
     /// <br/>
@@ -2550,6 +2560,20 @@ public sealed class AdvancesResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<Invoice> ApplyAsync(string id, ApplyAdvanceParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<Invoice>("POST", $"/v1/advances/{Uri.EscapeDataString(id)}/apply", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Revisar la aplicación de un anticipo sin timbrar
+    /// </summary>
+    /// <remarks>
+    /// El mismo cuerpo y las mismas revisiones que POST /v1/advances/{id}/apply, sin timbrar, sin tomar nada del anticipo y sin usar timbres: devuelve la factura como se timbraría ahora, con el descuento de cada concepto, el IVA y el total que calcula Fiscalisto, el XML sin sellar y, en advance_application, cuánto se aplica de cada anticipo, cuánto le queda y cuánto debe el cliente (amount_due). No pide Idempotency-Key y sirve con una llave de solo lectura.
+    /// <br/>
+    /// <c>POST /v1/advances/{id}/apply/preview</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/anticipos/preview-apply-advance"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<InvoicePreview> PreviewApplyAsync(string id, PreviewApplyAdvanceParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<InvoicePreview>("POST", $"/v1/advances/{Uri.EscapeDataString(id)}/apply/preview", @params, null, options, true, cancellationToken);
 }
 
 /// <summary>
@@ -9779,6 +9803,30 @@ public sealed class SatDownloadsResource
 }
 
 /// <summary>
+/// Descargas del SAT: <c>fiscalisto.InvoiceUploads</c>.
+/// </summary>
+public sealed class InvoiceUploadsResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal InvoiceUploadsResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Subir el XML de facturas de otro proveedor
+    /// </summary>
+    /// <remarks>
+    /// Las facturas que el emisor timbró con otro proveedor, o que le hicieron, cuando tiene su XML y no quiere guardar la e.firma para descargarlas del SAT: como Subir XML en la app. Una vez dentro, un anticipo aparece en GET /v1/advances y se aplica con POST /v1/advances/{uuid}/apply. Cada archivo entra como emitido o recibido según el RFC del emisor; el de otro RFC no entra. Se puede repetir: un folio fiscal que ya estaba solo se cuenta. Entran sin verificar (sat_status null) y Fiscalisto consulta cada una en el SAT en segundo plano, normalmente en minutos: la cancelada queda marcada. En pruebas no se le pregunta al SAT y toda factura entra como active. Una llave restringida necesita sat_downloads con write; en un RFC de su empresa, quien creó la llave necesita el permiso sat:descargar. No usa timbres.
+    /// <br/>
+    /// <c>POST /v1/invoice_uploads</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/descargas-del-sat/create-invoice-upload"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<InvoiceUpload> CreateAsync(CreateInvoiceUploadParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<InvoiceUpload>("POST", "/v1/invoice_uploads", @params, null, options, true, cancellationToken);
+}
+
+/// <summary>
 /// Descargas del SAT: <c>fiscalisto.SatInvoices</c>.
 /// </summary>
 public sealed class SatInvoicesResource
@@ -13400,6 +13448,120 @@ public sealed class QuotesResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<byte[]> PdfAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestBytesAsync("GET", $"/v1/quotes/{Uri.EscapeDataString(id)}/pdf", null, null, options, false, cancellationToken);
+}
+
+/// <summary>
+/// CRM: <c>fiscalisto.Crm</c>.
+/// </summary>
+public sealed class CrmResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal CrmResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Ver las etapas del CRM
+    /// </summary>
+    /// <remarks>
+    /// Las de la empresa, en su orden; las últimas dos siempre son won (ganada) y lost (perdida). Se cambian en la app.
+    /// <br/>
+    /// <c>GET /v1/crm/stages</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/crm/list-crm-stages"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<CrmStageList> ListStagesAsync(ListCrmStagesParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<CrmStageList>("GET", "/v1/crm/stages", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Crear una oportunidad
+    /// </summary>
+    /// <remarks>
+    /// Una venta posible de un prospecto (account_name), de un cliente de su catálogo (customer) o de una cuenta que ya está en el CRM (account). Sin stage empieza en la primera etapa. No le llega nada al cliente. Con una Idempotency-Key, repetir la misma solicitud nunca crea otra: contesta la que ya se creó.
+    /// <br/>
+    /// <c>POST /v1/crm/opportunities</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/crm/create-crm-opportunity"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<CrmOpportunityDetail> CreateAsync(CreateCrmOpportunityParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<CrmOpportunityDetail>("POST", "/v1/crm/opportunities", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Listar oportunidades
+    /// </summary>
+    /// <remarks>
+    /// Las creadas más recientemente primero, cada una con su siguiente tarea. Las descartadas no salen, salvo con discarded=true. Para enterarse de lo que cambió, use updated[gte].
+    /// <br/>
+    /// <c>GET /v1/crm/opportunities</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/crm/list-crm-opportunities"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Page<CrmOpportunity>> ListAsync(ListCrmOpportunitiesParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAsync<CrmOpportunity>("/v1/crm/opportunities", @params, null, options, cancellationToken);
+
+    /// <summary>
+    /// Listar oportunidades: todos, página por página, con await foreach.
+    /// </summary>
+    public IAsyncEnumerable<CrmOpportunity> ListAutoPagingAsync(ListCrmOpportunitiesParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAllAsync<CrmOpportunity>("/v1/crm/opportunities", @params, options, cancellationToken);
+
+    /// <summary>
+    /// Ver una oportunidad
+    /// </summary>
+    /// <remarks>
+    /// Con sus contactos, sus tareas pendientes, lo último de su historial y sus cotizaciones.
+    /// <br/>
+    /// <c>GET /v1/crm/opportunities/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/crm/get-crm-opportunity"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<CrmOpportunityDetail> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<CrmOpportunityDetail>("GET", $"/v1/crm/opportunities/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Cambiar una oportunidad
+    /// </summary>
+    /// <remarks>
+    /// Solo lo que mande cambia. Mande la revision que leyó: si alguien la cambió después, contesta 409 opportunity_changed y no cambia nada. Al cambiar de etapa sin probability, toma la que sugiere la nueva. Para darla por perdida mande stage: lost y lost_reason.
+    /// <br/>
+    /// <c>POST /v1/crm/opportunities/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/crm/update-crm-opportunity"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<CrmOpportunityDetail> UpdateAsync(string id, UpdateCrmOpportunityParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<CrmOpportunityDetail>("POST", $"/v1/crm/opportunities/{Uri.EscapeDataString(id)}", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Registrar una actividad o programar una tarea
+    /// </summary>
+    /// <remarks>
+    /// Sin due_on registra algo que ya pasó (una llamada, una reunión, un mensaje, un correo o una nota); con due_on queda como tarea pendiente. Solo se guarda en el CRM: no llama ni le manda nada al cliente.
+    /// <br/>
+    /// <c>POST /v1/crm/opportunities/{id}/activities</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/crm/create-crm-activity"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<CrmOpportunityDetail> AddActivityAsync(string id, CreateCrmActivityParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<CrmOpportunityDetail>("POST", $"/v1/crm/opportunities/{Uri.EscapeDataString(id)}/activities", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Terminar una tarea
+    /// </summary>
+    /// <remarks>
+    /// Con lo que resultó y, si lo sabe, el siguiente paso en next_task. Si ya estaba terminada, 409 opportunity_changed.
+    /// <br/>
+    /// <c>POST /v1/crm/opportunities/{id}/tasks/{task}/complete</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/crm/complete-crm-task"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<CrmOpportunityDetail> CompleteTaskAsync(string id, string task, CompleteCrmTaskParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<CrmOpportunityDetail>("POST", $"/v1/crm/opportunities/{Uri.EscapeDataString(id)}/tasks/{Uri.EscapeDataString(task)}/complete", @params, null, options, true, cancellationToken);
 }
 
 /// <summary>

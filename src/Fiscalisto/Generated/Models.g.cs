@@ -575,6 +575,14 @@ public sealed partial class Advance
     /// </summary>
     [JsonPropertyName("exchange_rate")]
     public decimal? ExchangeRate { get; set; }
+
+    /// <summary>
+    /// Lo que dijo el SAT de él; null si aún no se verifica. Uno que timbró otro proveedor y quedó en not_found o data_mismatch no se puede aplicar.
+    /// <br/>
+    /// Valores: active, canceled, not_found, data_mismatch.
+    /// </summary>
+    [JsonPropertyName("sat_status")]
+    public string? SatStatus { get; set; }
 }
 
 /// <summary>
@@ -2828,7 +2836,7 @@ public sealed partial class ApiKeyList
 }
 
 /// <summary>
-/// El cuerpo de POST /v1/invoices (la factura de lo vendido) con method y remainder.
+/// El cuerpo de POST /v1/invoices (la factura de lo vendido) con method, amount, remainder y additional_advances. related se omite: la factura se relaciona sola con los anticipos que aplica.
 /// </summary>
 public sealed partial class ApplyAdvanceParams
 {
@@ -2851,6 +2859,12 @@ public sealed partial class ApplyAdvanceParams
     /// </summary>
     [JsonPropertyName("conversion_rate")]
     public decimal? ConversionRate { get; set; }
+
+    /// <summary>
+    /// Otros anticipos del mismo cliente para esta misma factura, hasta 9, en la moneda de la factura y sin retenciones. Se aplican en este orden, después del de la ruta, y se timbran todos o ninguno. Con egreso, cada uno lleva su nota de aplicación.
+    /// </summary>
+    [JsonPropertyName("additional_advances")]
+    public List<ApplyAdvanceParamsAdditionalAdvancesItem>? AdditionalAdvances { get; set; }
 
     /// <summary>
     /// Cómo se paga lo que falta del anticipo: ahora con su forma de pago, o después (PPD).
@@ -3121,7 +3135,7 @@ public sealed partial class ApplyAdvanceParams
     public Dictionary<string, string>? Metadata { get; set; }
 
     /// <summary>
-    /// Solo en POST /v1/invoices. true: la guarda como borrador (status draft) sin timbrar ni usar timbres, con las mismas revisiones que al timbrar (un error responde invoice_invalid; los avisos vienen en warnings). Se cambia con POST /v1/invoices/{id}, se timbra con POST /v1/invoices/{id}/stamp y se borra con DELETE /v1/invoices/{id}; también aparece en Pendientes de Fiscalisto. Idempotency-Key es opcional: con ella, repetir la solicitud devuelve el mismo borrador. En las demás rutas que reciben una factura no cambia nada.
+    /// Solo en POST /v1/invoices. true: la guarda como borrador (status draft) sin timbrar ni usar timbres, con las mismas revisiones que al timbrar (un error responde invoice_invalid; los avisos vienen en warnings). Se cambia con POST /v1/invoices/{id}, se timbra con POST /v1/invoices/{id}/stamp y se borra con DELETE /v1/invoices/{id}; también aparece en Pendientes de Fiscalisto. Idempotency-Key es opcional: con ella, repetir la solicitud devuelve el mismo borrador. En POST /v1/advances/{id}/apply responde 400, porque esa ruta timbra; en las demás rutas que reciben una factura no cambia nada.
     /// </summary>
     [JsonPropertyName("draft")]
     public bool? Draft { get; set; }
@@ -3131,6 +3145,24 @@ public sealed partial class ApplyAdvanceParams
     /// </summary>
     [JsonPropertyName("async")]
     public bool? Async { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;ApplyAdvanceParamsAdditionalAdvancesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class ApplyAdvanceParamsAdditionalAdvancesItem
+{
+    /// <summary>
+    /// El anticipo: su id (inv_…) o su folio fiscal (UUID).
+    /// </summary>
+    [JsonPropertyName("advance")]
+    public required string Advance { get; set; }
+
+    /// <summary>
+    /// Cuánto de este anticipo aplicar, con IVA. Por omisión, todo lo que le queda; con egreso, hasta donde quepa en la factura.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal? Amount { get; set; }
 }
 
 /// <summary>
@@ -12314,6 +12346,56 @@ public sealed partial class CompareSuaCedulaParams
 }
 
 /// <summary>
+/// Los campos de «Terminar una tarea».
+/// </summary>
+public sealed partial class CompleteCrmTaskParams
+{
+    /// <summary>
+    /// Qué resultó.
+    /// </summary>
+    [JsonPropertyName("outcome")]
+    public required string Outcome { get; set; }
+
+    /// <summary>
+    /// El siguiente paso, si ya lo sabe: queda como tarea pendiente.
+    /// </summary>
+    [JsonPropertyName("next_task")]
+    public CompleteCrmTaskParamsNextTask? NextTask { get; set; }
+}
+
+/// <summary>
+/// El siguiente paso, si ya lo sabe: queda como tarea pendiente.
+/// </summary>
+public sealed partial class CompleteCrmTaskParamsNextTask
+{
+    /// <summary>
+    /// Qué se hará: call (llamada), meeting (reunión), message (mensaje), email (correo) o task (otra tarea).
+    /// <br/>
+    /// Valores: call, meeting, message, email, task.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public required string Type { get; set; }
+
+    /// <summary>
+    /// Qué se acordó hacer.
+    /// </summary>
+    [JsonPropertyName("text")]
+    public required string Text { get; set; }
+
+    /// <summary>
+    /// Para qué día (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("due_on")]
+    public required string DueOn { get; set; }
+
+    /// <summary>
+    /// A qué hora (HH:MM). Sin ella, en cualquier momento del día.
+    /// </summary>
+    [JsonPropertyName("due_time")]
+    public string? DueTime { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Terminar una orden de producción».
 /// </summary>
 public sealed partial class CompleteProductionOrderParams
@@ -13819,6 +13901,18 @@ public sealed partial class CreateAdvanceParams
     public string? Series { get; set; }
 
     /// <summary>
+    /// Folio (Folio). Fiscalisto asigna el siguiente de la serie; mande uno solo si debe ser ese.
+    /// </summary>
+    [JsonPropertyName("folio")]
+    public JsonElement? Folio { get; set; }
+
+    /// <summary>
+    /// Con un folio elegido: true para que los siguientes sigan desde ese número.
+    /// </summary>
+    [JsonPropertyName("continue_sequence")]
+    public bool? ContinueSequence { get; set; }
+
+    /// <summary>
     /// Observaciones que aparecen en el PDF (no van en el XML).
     /// </summary>
     [JsonPropertyName("notes")]
@@ -14801,6 +14895,250 @@ public sealed partial class CreateCreditNoteParams
     /// </summary>
     [JsonPropertyName("metadata")]
     public Dictionary<string, string>? Metadata { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Registrar una actividad o programar una tarea».
+/// </summary>
+public sealed partial class CreateCrmActivityParams
+{
+    /// <summary>
+    /// call (llamada), meeting (reunión), message (mensaje), email (correo), note (nota; no lleva due_on) o task (otra tarea; pide due_on).
+    /// <br/>
+    /// Valores: call, meeting, message, email, note, task.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public required string Type { get; set; }
+
+    /// <summary>
+    /// Qué pasó y qué se acordó (hasta 2,000 caracteres) o, con due_on, qué hay que hacer (hasta 500).
+    /// </summary>
+    [JsonPropertyName("text")]
+    public required string Text { get; set; }
+
+    /// <summary>
+    /// Para qué día (AAAA-MM-DD): queda como tarea pendiente. Sin due_on, se registra como algo que ya pasó.
+    /// </summary>
+    [JsonPropertyName("due_on")]
+    public string? DueOn { get; set; }
+
+    /// <summary>
+    /// A qué hora (HH:MM). Solo con due_on.
+    /// </summary>
+    [JsonPropertyName("due_time")]
+    public string? DueTime { get; set; }
+
+    /// <summary>
+    /// El siguiente paso, si ya lo sabe: queda como tarea pendiente. Solo sin due_on.
+    /// </summary>
+    [JsonPropertyName("next_task")]
+    public CreateCrmActivityParamsNextTask? NextTask { get; set; }
+}
+
+/// <summary>
+/// El siguiente paso, si ya lo sabe: queda como tarea pendiente. Solo sin due_on.
+/// </summary>
+public sealed partial class CreateCrmActivityParamsNextTask
+{
+    /// <summary>
+    /// Qué se hará: call (llamada), meeting (reunión), message (mensaje), email (correo) o task (otra tarea).
+    /// <br/>
+    /// Valores: call, meeting, message, email, task.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public required string Type { get; set; }
+
+    /// <summary>
+    /// Qué se acordó hacer.
+    /// </summary>
+    [JsonPropertyName("text")]
+    public required string Text { get; set; }
+
+    /// <summary>
+    /// Para qué día (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("due_on")]
+    public required string DueOn { get; set; }
+
+    /// <summary>
+    /// A qué hora (HH:MM). Sin ella, en cualquier momento del día.
+    /// </summary>
+    [JsonPropertyName("due_time")]
+    public string? DueTime { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Crear una oportunidad».
+/// </summary>
+public sealed partial class CreateCrmOpportunityParams
+{
+    /// <summary>
+    /// Emisor (iss_…). Si la llave tiene un solo emisor o la cuenta tiene uno solo, puede omitirse.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Qué le quiere vender.
+    /// </summary>
+    [JsonPropertyName("title")]
+    public required string Title { get; set; }
+
+    /// <summary>
+    /// Una cuenta que ya está en el CRM (cra_…). Mande account, customer o account_name.
+    /// </summary>
+    [JsonPropertyName("account")]
+    public string? Account { get; set; }
+
+    /// <summary>
+    /// El nombre del prospecto, si aún no es cliente. Con customer, cómo se llamará su cuenta.
+    /// </summary>
+    [JsonPropertyName("account_name")]
+    public string? AccountName { get; set; }
+
+    /// <summary>
+    /// Un cliente de su catálogo (cus_…). Si ya tiene una cuenta en el CRM en esa sucursal, se usa esa.
+    /// </summary>
+    [JsonPropertyName("customer")]
+    public string? Customer { get; set; }
+
+    /// <summary>
+    /// La sucursal que la atiende: brn_… o "matriz" (por omisión). Con account, la de esa cuenta.
+    /// </summary>
+    [JsonPropertyName("branch")]
+    public string? Branch { get; set; }
+
+    /// <summary>
+    /// La persona con quien se habla: se agrega a la cuenta.
+    /// </summary>
+    [JsonPropertyName("contact")]
+    public CreateCrmOpportunityParamsContact? Contact { get; set; }
+
+    /// <summary>
+    /// La etapa: un id de GET /v1/crm/stages.
+    /// </summary>
+    [JsonPropertyName("stage")]
+    public string? Stage { get; set; }
+
+    /// <summary>
+    /// Cuánto calcula que valdrá la venta, sin impuestos.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal? Amount { get; set; }
+
+    /// <summary>
+    /// La moneda de amount. Al crear, MXN por omisión.
+    /// <br/>
+    /// Valores: MXN, USD, EUR, CAD, GBP.
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string? Currency { get; set; }
+
+    /// <summary>
+    /// Qué tan probable es ganarla, de 0 a 100. Por omisión, la que sugiere su etapa.
+    /// </summary>
+    [JsonPropertyName("probability")]
+    public long? Probability { get; set; }
+
+    /// <summary>
+    /// Cuándo espera cerrarla (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("expected_on")]
+    public string? ExpectedOn { get; set; }
+
+    /// <summary>
+    /// Quién la atiende: un miembro (mem_…) que pueda editar el CRM en ese RFC y sucursal. Al crear, por omisión quien creó la llave.
+    /// </summary>
+    [JsonPropertyName("owner")]
+    public string? Owner { get; set; }
+
+    /// <summary>
+    /// De dónde llegó: referral (recomendación), message (mensaje), web (sitio web), call (teléfono), email (correo), social (redes sociales), repeat (recompra), event (evento), imported (importación) u other (otro).
+    /// <br/>
+    /// Valores: referral, message, web, call, email, social, repeat, event, imported, other.
+    /// </summary>
+    [JsonPropertyName("source")]
+    public string? Source { get; set; }
+
+    /// <summary>
+    /// Marcarla como prioritaria.
+    /// </summary>
+    [JsonPropertyName("priority")]
+    public bool? Priority { get; set; }
+
+    /// <summary>
+    /// El siguiente paso, si ya lo sabe: queda como tarea pendiente.
+    /// </summary>
+    [JsonPropertyName("next_task")]
+    public CreateCrmOpportunityParamsNextTask? NextTask { get; set; }
+}
+
+/// <summary>
+/// La persona con quien se habla: se agrega a la cuenta.
+/// </summary>
+public sealed partial class CreateCrmOpportunityParamsContact
+{
+    /// <summary>
+    /// Cómo se llama.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public required string Name { get; set; }
+
+    /// <summary>
+    /// Su puesto o su papel en la compra.
+    /// </summary>
+    [JsonPropertyName("role")]
+    public string? Role { get; set; }
+
+    /// <summary>
+    /// Correo a donde se envía (varios separados por comas). Solo se usa si se pide enviarlo.
+    /// </summary>
+    [JsonPropertyName("email")]
+    public string? Email { get; set; }
+
+    /// <summary>
+    /// Su teléfono: 10 dígitos en México, o con la clave de su país (+1…).
+    /// </summary>
+    [JsonPropertyName("phone")]
+    public string? Phone { get; set; }
+
+    /// <summary>
+    /// true si pidió que no lo contacten.
+    /// </summary>
+    [JsonPropertyName("do_not_contact")]
+    public bool? DoNotContact { get; set; }
+}
+
+/// <summary>
+/// El siguiente paso, si ya lo sabe: queda como tarea pendiente.
+/// </summary>
+public sealed partial class CreateCrmOpportunityParamsNextTask
+{
+    /// <summary>
+    /// Qué se hará: call (llamada), meeting (reunión), message (mensaje), email (correo) o task (otra tarea).
+    /// <br/>
+    /// Valores: call, meeting, message, email, task.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public required string Type { get; set; }
+
+    /// <summary>
+    /// Qué se acordó hacer.
+    /// </summary>
+    [JsonPropertyName("text")]
+    public required string Text { get; set; }
+
+    /// <summary>
+    /// Para qué día (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("due_on")]
+    public required string DueOn { get; set; }
+
+    /// <summary>
+    /// A qué hora (HH:MM). Sin ella, en cualquier momento del día.
+    /// </summary>
+    [JsonPropertyName("due_time")]
+    public string? DueTime { get; set; }
 }
 
 /// <summary>
@@ -16591,7 +16929,7 @@ public sealed partial class CreateInvoiceBatchParamsInvoicesItem
     public Dictionary<string, string>? Metadata { get; set; }
 
     /// <summary>
-    /// Solo en POST /v1/invoices. true: la guarda como borrador (status draft) sin timbrar ni usar timbres, con las mismas revisiones que al timbrar (un error responde invoice_invalid; los avisos vienen en warnings). Se cambia con POST /v1/invoices/{id}, se timbra con POST /v1/invoices/{id}/stamp y se borra con DELETE /v1/invoices/{id}; también aparece en Pendientes de Fiscalisto. Idempotency-Key es opcional: con ella, repetir la solicitud devuelve el mismo borrador. En las demás rutas que reciben una factura no cambia nada.
+    /// Solo en POST /v1/invoices. true: la guarda como borrador (status draft) sin timbrar ni usar timbres, con las mismas revisiones que al timbrar (un error responde invoice_invalid; los avisos vienen en warnings). Se cambia con POST /v1/invoices/{id}, se timbra con POST /v1/invoices/{id}/stamp y se borra con DELETE /v1/invoices/{id}; también aparece en Pendientes de Fiscalisto. Idempotency-Key es opcional: con ella, repetir la solicitud devuelve el mismo borrador. En POST /v1/advances/{id}/apply responde 400, porque esa ruta timbra; en las demás rutas que reciben una factura no cambia nada.
     /// </summary>
     [JsonPropertyName("draft")]
     public bool? Draft { get; set; }
@@ -16619,6 +16957,48 @@ public sealed partial class CreateInvoiceShareLinkParams
     /// </summary>
     [JsonPropertyName("days")]
     public long? Days { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Subir el XML de facturas de otro proveedor».
+/// </summary>
+public sealed partial class CreateInvoiceUploadParams
+{
+    /// <summary>
+    /// El emisor (iss_…) que emitió o recibió las facturas. Por omisión, su único emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// De 1 a 200 archivos, con hasta 4 millones de caracteres de XML entre todos. Cada uno lleva xml o content_base64.
+    /// </summary>
+    [JsonPropertyName("files")]
+    public required List<CreateInvoiceUploadParamsFilesItem> Files { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CreateInvoiceUploadParamsFilesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CreateInvoiceUploadParamsFilesItem
+{
+    /// <summary>
+    /// El nombre del archivo o su referencia: vuelve igual en la respuesta.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; set; }
+
+    /// <summary>
+    /// El XML timbrado, como texto. Hasta 2 millones de caracteres.
+    /// </summary>
+    [JsonPropertyName("xml")]
+    public string? Xml { get; set; }
+
+    /// <summary>
+    /// El archivo XML en base64, en lugar de xml. Úselo si no quiere pasar el archivo a texto.
+    /// </summary>
+    [JsonPropertyName("content_base64")]
+    public string? ContentBase64 { get; set; }
 }
 
 /// <summary>
@@ -20447,7 +20827,7 @@ public sealed partial class CreateRecurringInvoiceParamsInvoice
     public Dictionary<string, string>? Metadata { get; set; }
 
     /// <summary>
-    /// Solo en POST /v1/invoices. true: la guarda como borrador (status draft) sin timbrar ni usar timbres, con las mismas revisiones que al timbrar (un error responde invoice_invalid; los avisos vienen en warnings). Se cambia con POST /v1/invoices/{id}, se timbra con POST /v1/invoices/{id}/stamp y se borra con DELETE /v1/invoices/{id}; también aparece en Pendientes de Fiscalisto. Idempotency-Key es opcional: con ella, repetir la solicitud devuelve el mismo borrador. En las demás rutas que reciben una factura no cambia nada.
+    /// Solo en POST /v1/invoices. true: la guarda como borrador (status draft) sin timbrar ni usar timbres, con las mismas revisiones que al timbrar (un error responde invoice_invalid; los avisos vienen en warnings). Se cambia con POST /v1/invoices/{id}, se timbra con POST /v1/invoices/{id}/stamp y se borra con DELETE /v1/invoices/{id}; también aparece en Pendientes de Fiscalisto. Idempotency-Key es opcional: con ella, repetir la solicitud devuelve el mismo borrador. En POST /v1/advances/{id}/apply responde 400, porque esa ruta timbra; en las demás rutas que reciben una factura no cambia nada.
     /// </summary>
     [JsonPropertyName("draft")]
     public bool? Draft { get; set; }
@@ -25644,6 +26024,670 @@ public sealed partial class CreateWebhookEndpointParams
 }
 
 /// <summary>
+/// Algo del historial de una oportunidad.
+/// </summary>
+public sealed partial class CrmActivity
+{
+    /// <summary>
+    /// El id en el historial (act_…).
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// call (llamada), meeting (reunión), message (mensaje), email (correo), task (tarea terminada), note (nota) o change (lo que cambió en la oportunidad).
+    /// <br/>
+    /// Valores: call, meeting, message, email, task, note, change.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public string Type { get; set; } = default!;
+
+    /// <summary>
+    /// Qué pasó, o qué había que hacer.
+    /// </summary>
+    [JsonPropertyName("text")]
+    public string Text { get; set; } = default!;
+
+    /// <summary>
+    /// Qué resultó de una tarea terminada, o null.
+    /// </summary>
+    [JsonPropertyName("outcome")]
+    public string? Outcome { get; set; }
+
+    /// <summary>
+    /// Para qué día era la tarea (AAAA-MM-DD), o null si no era una tarea.
+    /// </summary>
+    [JsonPropertyName("due_on")]
+    public string? DueOn { get; set; }
+
+    /// <summary>
+    /// A qué hora era la tarea (HH:MM), o null.
+    /// </summary>
+    [JsonPropertyName("due_time")]
+    public string? DueTime { get; set; }
+
+    /// <summary>
+    /// Cuándo se registró o se terminó.
+    /// </summary>
+    [JsonPropertyName("done_at")]
+    public string? DoneAt { get; set; }
+
+    /// <summary>
+    /// Quién lo registró o la terminó, o null si no fue una persona.
+    /// </summary>
+    [JsonPropertyName("author")]
+    public string? Author { get; set; }
+}
+
+/// <summary>
+/// Una venta posible: de quién es, en qué etapa va y qué sigue.
+/// </summary>
+public sealed partial class CrmOpportunity
+{
+    /// <summary>
+    /// Identificador del objeto, con su prefijo (iss_, inv_, ret_, cus_, prd_, emp_, bat_, brn_, whs_, stm_, adj_, evt_, whe_).
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public StringOr<Issuer> Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// Qué se le quiere vender.
+    /// </summary>
+    [JsonPropertyName("title")]
+    public string Title { get; set; } = default!;
+
+    /// <summary>
+    /// De quién es: un prospecto o un cliente.
+    /// </summary>
+    [JsonPropertyName("account")]
+    public CrmOpportunityAccount Account { get; set; } = default!;
+
+    /// <summary>
+    /// La sucursal que la atiende: brn_… o "matriz".
+    /// </summary>
+    [JsonPropertyName("branch")]
+    public string Branch { get; set; } = default!;
+
+    /// <summary>
+    /// open (abierta), won (ganada) o lost (perdida).
+    /// <br/>
+    /// Valores: open, won, lost.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+
+    /// <summary>
+    /// Su etapa: un id de GET /v1/crm/stages.
+    /// </summary>
+    [JsonPropertyName("stage")]
+    public string Stage { get; set; } = default!;
+
+    /// <summary>
+    /// El nombre de su etapa.
+    /// </summary>
+    [JsonPropertyName("stage_name")]
+    public string StageName { get; set; } = default!;
+
+    /// <summary>
+    /// Cuánto se calcula que valdrá la venta, sin impuestos, o null.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal? Amount { get; set; }
+
+    /// <summary>
+    /// La moneda de amount.
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string Currency { get; set; } = default!;
+
+    /// <summary>
+    /// Qué tan probable es ganarla, de 0 a 100.
+    /// </summary>
+    [JsonPropertyName("probability")]
+    public long Probability { get; set; }
+
+    /// <summary>
+    /// Si está marcada como prioritaria.
+    /// </summary>
+    [JsonPropertyName("priority")]
+    public bool Priority { get; set; }
+
+    /// <summary>
+    /// De dónde llegó: referral, message, web, call, email, social, repeat, event, imported u other.
+    /// </summary>
+    [JsonPropertyName("source")]
+    public string Source { get; set; } = default!;
+
+    /// <summary>
+    /// Cuándo se espera cerrarla (AAAA-MM-DD), o null.
+    /// </summary>
+    [JsonPropertyName("expected_on")]
+    public string? ExpectedOn { get; set; }
+
+    /// <summary>
+    /// Qué día se ganó o se perdió (AAAA-MM-DD), o null si sigue abierta.
+    /// </summary>
+    [JsonPropertyName("closed_on")]
+    public string? ClosedOn { get; set; }
+
+    /// <summary>
+    /// Por qué se perdió, o null.
+    /// </summary>
+    [JsonPropertyName("lost_reason")]
+    public string? LostReason { get; set; }
+
+    /// <summary>
+    /// Quién la atiende (mem_…), o null si ya no está en la empresa o la creó un emisor sin equipo.
+    /// </summary>
+    [JsonPropertyName("owner")]
+    public string? Owner { get; set; }
+
+    /// <summary>
+    /// El nombre de quien la atiende, o null.
+    /// </summary>
+    [JsonPropertyName("owner_name")]
+    public string? OwnerName { get; set; }
+
+    /// <summary>
+    /// Su tarea pendiente más próxima, o null si no tiene.
+    /// </summary>
+    [JsonPropertyName("next_task")]
+    public CrmTask? NextTask { get; set; }
+
+    /// <summary>
+    /// Cuándo se descartó por error o por repetida, o null. Se descarta y se restaura en la app.
+    /// </summary>
+    [JsonPropertyName("discarded_at")]
+    public string? DiscardedAt { get; set; }
+
+    /// <summary>
+    /// Sube con cada cambio. Mándela al cambiar la oportunidad.
+    /// </summary>
+    [JsonPropertyName("revision")]
+    public long Revision { get; set; }
+
+    /// <summary>
+    /// Cuándo se creó, ISO 8601 con la hora de la Ciudad de México (-06:00).
+    /// </summary>
+    [JsonPropertyName("created_at")]
+    public string? CreatedAt { get; set; }
+
+    /// <summary>
+    /// Cuándo cambió por última vez.
+    /// </summary>
+    [JsonPropertyName("updated_at")]
+    public string? UpdatedAt { get; set; }
+}
+
+/// <summary>
+/// De quién es: un prospecto o un cliente.
+/// </summary>
+public sealed partial class CrmOpportunityAccount
+{
+    /// <summary>
+    /// El id de la cuenta (cra_…), para crearle otra oportunidad.
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// El nombre de la cuenta en el CRM.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+
+    /// <summary>
+    /// Su cliente en el catálogo (cus_…), o null si aún no lo es o la llave no puede ver los clientes.
+    /// </summary>
+    [JsonPropertyName("customer")]
+    public StringOr<Customer>? Customer { get; set; }
+
+    /// <summary>
+    /// El RFC de ese cliente, o null.
+    /// </summary>
+    [JsonPropertyName("tax_id")]
+    public string? TaxId { get; set; }
+}
+
+/// <summary>
+/// Una oportunidad con sus contactos, sus tareas, su historial y sus cotizaciones.
+/// </summary>
+public sealed partial class CrmOpportunityDetail
+{
+    /// <summary>
+    /// Identificador del objeto, con su prefijo (iss_, inv_, ret_, cus_, prd_, emp_, bat_, brn_, whs_, stm_, adj_, evt_, whe_).
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public StringOr<Issuer> Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// Qué se le quiere vender.
+    /// </summary>
+    [JsonPropertyName("title")]
+    public string Title { get; set; } = default!;
+
+    /// <summary>
+    /// De quién es: un prospecto o un cliente.
+    /// </summary>
+    [JsonPropertyName("account")]
+    public CrmOpportunityDetailAccount Account { get; set; } = default!;
+
+    /// <summary>
+    /// La sucursal que la atiende: brn_… o "matriz".
+    /// </summary>
+    [JsonPropertyName("branch")]
+    public string Branch { get; set; } = default!;
+
+    /// <summary>
+    /// open (abierta), won (ganada) o lost (perdida).
+    /// <br/>
+    /// Valores: open, won, lost.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+
+    /// <summary>
+    /// Su etapa: un id de GET /v1/crm/stages.
+    /// </summary>
+    [JsonPropertyName("stage")]
+    public string Stage { get; set; } = default!;
+
+    /// <summary>
+    /// El nombre de su etapa.
+    /// </summary>
+    [JsonPropertyName("stage_name")]
+    public string StageName { get; set; } = default!;
+
+    /// <summary>
+    /// Cuánto se calcula que valdrá la venta, sin impuestos, o null.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal? Amount { get; set; }
+
+    /// <summary>
+    /// La moneda de amount.
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string Currency { get; set; } = default!;
+
+    /// <summary>
+    /// Qué tan probable es ganarla, de 0 a 100.
+    /// </summary>
+    [JsonPropertyName("probability")]
+    public long Probability { get; set; }
+
+    /// <summary>
+    /// Si está marcada como prioritaria.
+    /// </summary>
+    [JsonPropertyName("priority")]
+    public bool Priority { get; set; }
+
+    /// <summary>
+    /// De dónde llegó: referral, message, web, call, email, social, repeat, event, imported u other.
+    /// </summary>
+    [JsonPropertyName("source")]
+    public string Source { get; set; } = default!;
+
+    /// <summary>
+    /// Cuándo se espera cerrarla (AAAA-MM-DD), o null.
+    /// </summary>
+    [JsonPropertyName("expected_on")]
+    public string? ExpectedOn { get; set; }
+
+    /// <summary>
+    /// Qué día se ganó o se perdió (AAAA-MM-DD), o null si sigue abierta.
+    /// </summary>
+    [JsonPropertyName("closed_on")]
+    public string? ClosedOn { get; set; }
+
+    /// <summary>
+    /// Por qué se perdió, o null.
+    /// </summary>
+    [JsonPropertyName("lost_reason")]
+    public string? LostReason { get; set; }
+
+    /// <summary>
+    /// Quién la atiende (mem_…), o null si ya no está en la empresa o la creó un emisor sin equipo.
+    /// </summary>
+    [JsonPropertyName("owner")]
+    public string? Owner { get; set; }
+
+    /// <summary>
+    /// El nombre de quien la atiende, o null.
+    /// </summary>
+    [JsonPropertyName("owner_name")]
+    public string? OwnerName { get; set; }
+
+    /// <summary>
+    /// Su tarea pendiente más próxima, o null si no tiene.
+    /// </summary>
+    [JsonPropertyName("next_task")]
+    public CrmTask? NextTask { get; set; }
+
+    /// <summary>
+    /// Cuándo se descartó por error o por repetida, o null. Se descarta y se restaura en la app.
+    /// </summary>
+    [JsonPropertyName("discarded_at")]
+    public string? DiscardedAt { get; set; }
+
+    /// <summary>
+    /// Sube con cada cambio. Mándela al cambiar la oportunidad.
+    /// </summary>
+    [JsonPropertyName("revision")]
+    public long Revision { get; set; }
+
+    /// <summary>
+    /// Cuándo se creó, ISO 8601 con la hora de la Ciudad de México (-06:00).
+    /// </summary>
+    [JsonPropertyName("created_at")]
+    public string? CreatedAt { get; set; }
+
+    /// <summary>
+    /// Cuándo cambió por última vez.
+    /// </summary>
+    [JsonPropertyName("updated_at")]
+    public string? UpdatedAt { get; set; }
+
+    /// <summary>
+    /// Las personas de la cuenta.
+    /// </summary>
+    [JsonPropertyName("contacts")]
+    public List<CrmOpportunityDetailContactsItem> Contacts { get; set; } = default!;
+
+    /// <summary>
+    /// Todas sus tareas pendientes, de la más próxima a la más lejana.
+    /// </summary>
+    [JsonPropertyName("tasks")]
+    public List<CrmTask> Tasks { get; set; } = default!;
+
+    /// <summary>
+    /// Lo último de su historial (hasta 20), de lo más reciente a lo más antiguo.
+    /// </summary>
+    [JsonPropertyName("activities")]
+    public List<CrmActivity> Activities { get; set; } = default!;
+
+    /// <summary>
+    /// true si el historial tiene más: se ve completo en la app.
+    /// </summary>
+    [JsonPropertyName("has_more_activities")]
+    public bool HasMoreActivities { get; set; }
+
+    /// <summary>
+    /// Sus cotizaciones (quo_…), o null si quien creó la llave no puede ver cotizaciones.
+    /// </summary>
+    [JsonPropertyName("quotes")]
+    public List<string>? Quotes { get; set; }
+}
+
+/// <summary>
+/// De quién es: un prospecto o un cliente.
+/// </summary>
+public sealed partial class CrmOpportunityDetailAccount
+{
+    /// <summary>
+    /// El id de la cuenta (cra_…), para crearle otra oportunidad.
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// El nombre de la cuenta en el CRM.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+
+    /// <summary>
+    /// Su cliente en el catálogo (cus_…), o null si aún no lo es o la llave no puede ver los clientes.
+    /// </summary>
+    [JsonPropertyName("customer")]
+    public StringOr<Customer>? Customer { get; set; }
+
+    /// <summary>
+    /// El RFC de ese cliente, o null.
+    /// </summary>
+    [JsonPropertyName("tax_id")]
+    public string? TaxId { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CrmOpportunityDetailContactsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CrmOpportunityDetailContactsItem
+{
+    /// <summary>
+    /// El id del contacto (cct_…).
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// Cómo se llama.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+
+    /// <summary>
+    /// Su puesto o su papel en la compra, o null.
+    /// </summary>
+    [JsonPropertyName("role")]
+    public string? Role { get; set; }
+
+    /// <summary>
+    /// Su correo, o null.
+    /// </summary>
+    [JsonPropertyName("email")]
+    public string? Email { get; set; }
+
+    /// <summary>
+    /// Su teléfono con la clave del país (+52…), o null.
+    /// </summary>
+    [JsonPropertyName("phone")]
+    public string? Phone { get; set; }
+
+    /// <summary>
+    /// true si pidió que no lo contacten: no le escriba ni le llame.
+    /// </summary>
+    [JsonPropertyName("do_not_contact")]
+    public bool DoNotContact { get; set; }
+
+    /// <summary>
+    /// true si se dio de baja de los correos de la empresa.
+    /// </summary>
+    [JsonPropertyName("email_opted_out")]
+    public bool EmailOptedOut { get; set; }
+
+    /// <summary>
+    /// true si se dio de baja de los mensajes de WhatsApp de la empresa.
+    /// </summary>
+    [JsonPropertyName("whatsapp_opted_out")]
+    public bool WhatsappOptedOut { get; set; }
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class CrmOpportunityList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<CrmOpportunity> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
+}
+
+/// <summary>
+/// Una etapa del CRM de la empresa, en su orden.
+/// </summary>
+public sealed partial class CrmStage
+{
+    /// <summary>
+    /// El id de la etapa, para stage de una oportunidad: new, qualified, proposal, negotiation, won, lost o el de una etapa suya.
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Cómo se llama en su CRM.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+
+    /// <summary>
+    /// La probabilidad de ganar que sugiere, de 0 a 100. Cada venta puede llevar otra.
+    /// </summary>
+    [JsonPropertyName("probability")]
+    public long Probability { get; set; }
+
+    /// <summary>
+    /// open mientras se negocia; won (ganada) y lost (perdida) son las finales.
+    /// <br/>
+    /// Valores: open, won, lost.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class CrmStageList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<CrmStage> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
+}
+
+/// <summary>
+/// Una tarea pendiente de una oportunidad.
+/// </summary>
+public sealed partial class CrmTask
+{
+    /// <summary>
+    /// El id de la tarea (act_…), para terminarla.
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// call (llamada), meeting (reunión), message (mensaje), email (correo) o task (otra tarea).
+    /// <br/>
+    /// Valores: call, meeting, message, email, task.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public string Type { get; set; } = default!;
+
+    /// <summary>
+    /// Qué hay que hacer.
+    /// </summary>
+    [JsonPropertyName("text")]
+    public string Text { get; set; } = default!;
+
+    /// <summary>
+    /// Para qué día (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("due_on")]
+    public string DueOn { get; set; } = default!;
+
+    /// <summary>
+    /// A qué hora (HH:MM), o null si es en cualquier momento del día.
+    /// </summary>
+    [JsonPropertyName("due_time")]
+    public string? DueTime { get; set; }
+}
+
+/// <summary>
 /// Los CFDI que forman una cifra del cruce de un mes (invoiced): cada uno con lo que aporta, y el ajuste que Impuestos agrega encima.
 /// </summary>
 public sealed partial class CrossCheckCfdi
@@ -26055,7 +27099,7 @@ public sealed partial class CrossChecksMonthsItemChecksItem
     public string Key { get; set; } = default!;
 
     /// <summary>
-    /// matches (hasta $2 de diferencia), differs, not_filed (no hay declaración del mes, o en una retención ninguna declaración del mes la trae) o unreadable (la declaración no trae la cifra en un renglón reconocible).
+    /// matches (hasta $2 de diferencia), differs, not_filed (no hay declaración del mes, o en una retención ninguna declaración del mes la trae) o unreadable (la declaración no trae la cifra en un renglón reconocible, o el SAT no dejó consultar su servicio anterior, Declaraciones y pagos, donde podría estar).
     /// <br/>
     /// Valores: matches, differs, not_filed, unreadable.
     /// </summary>
@@ -39579,12 +40623,22 @@ public sealed partial class InvoiceAdvanceApplication
     public string AdvanceUuid { get; set; } = default!;
 
     /// <summary>
-    /// egreso (la factura completa y después una nota de crédito por el anticipo, opción A) o remanente (la factura solo por lo que falta, opción B).
-    /// <br/>
-    /// Valores: egreso, remanente.
+    /// La parte del anticipo que se aplicó, en la moneda del anticipo: antes de impuestos y con IVA.
     /// </summary>
-    [JsonPropertyName("method")]
-    public string Method { get; set; } = default!;
+    [JsonPropertyName("applied")]
+    public InvoiceAdvanceApplicationApplied? Applied { get; set; }
+
+    /// <summary>
+    /// Esa parte como se timbró, en la moneda de la factura (la nota de aplicación o el descuento del remanente). En otra moneda, se pasa a pesos con el tipo de cambio del anticipo y de pesos a la moneda de la factura con el de la factura, redondeando hacia abajo.
+    /// </summary>
+    [JsonPropertyName("applied_in_invoice")]
+    public InvoiceAdvanceApplicationAppliedInInvoice? AppliedInInvoice { get; set; }
+
+    /// <summary>
+    /// Lo que le queda al anticipo después de esta aplicación, en su moneda; 0 si ya se aplicó completo.
+    /// </summary>
+    [JsonPropertyName("remaining")]
+    public decimal? Remaining { get; set; }
 
     /// <summary>
     /// done (listo) o credit_note_pending (falta timbrar la nota de aplicación: repita la solicitud con la misma Idempotency-Key).
@@ -39607,22 +40661,122 @@ public sealed partial class InvoiceAdvanceApplication
     public string? CreditNoteError { get; set; }
 
     /// <summary>
+    /// egreso (la factura completa y después una nota de crédito por el anticipo, opción A) o remanente (la factura solo por lo que falta, opción B).
+    /// <br/>
+    /// Valores: egreso, remanente.
+    /// </summary>
+    [JsonPropertyName("method")]
+    public string Method { get; set; } = default!;
+
+    /// <summary>
+    /// Los otros anticipos de la misma factura (los de additional_advances), en el orden en que se mandaron.
+    /// </summary>
+    [JsonPropertyName("additional_advances")]
+    public List<InvoiceAdvanceApplicationAdditionalAdvancesItem>? AdditionalAdvances { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;InvoiceAdvanceApplicationAdditionalAdvancesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class InvoiceAdvanceApplicationAdditionalAdvancesItem
+{
+    /// <summary>
+    /// El anticipo, como factura (inv_…).
+    /// </summary>
+    [JsonPropertyName("advance")]
+    public StringOr<Invoice>? Advance { get; set; }
+
+    /// <summary>
+    /// El folio fiscal del anticipo.
+    /// </summary>
+    [JsonPropertyName("advance_uuid")]
+    public string AdvanceUuid { get; set; } = default!;
+
+    /// <summary>
     /// La parte del anticipo que se aplicó, en la moneda del anticipo: antes de impuestos y con IVA.
     /// </summary>
     [JsonPropertyName("applied")]
-    public InvoiceAdvanceApplicationApplied? Applied { get; set; }
+    public InvoiceAdvanceApplicationAdditionalAdvancesItemApplied? Applied { get; set; }
 
     /// <summary>
     /// Esa parte como se timbró, en la moneda de la factura (la nota de aplicación o el descuento del remanente). En otra moneda, se pasa a pesos con el tipo de cambio del anticipo y de pesos a la moneda de la factura con el de la factura, redondeando hacia abajo.
     /// </summary>
     [JsonPropertyName("applied_in_invoice")]
-    public InvoiceAdvanceApplicationAppliedInInvoice? AppliedInInvoice { get; set; }
+    public InvoiceAdvanceApplicationAdditionalAdvancesItemAppliedInInvoice? AppliedInInvoice { get; set; }
 
     /// <summary>
     /// Lo que le queda al anticipo después de esta aplicación, en su moneda; 0 si ya se aplicó completo.
     /// </summary>
     [JsonPropertyName("remaining")]
     public decimal? Remaining { get; set; }
+
+    /// <summary>
+    /// Estado del objeto.
+    /// <br/>
+    /// Valores: done, credit_note_pending.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+
+    /// <summary>
+    /// La nota de aplicación del anticipo (inv_…), con method egreso.
+    /// </summary>
+    [JsonPropertyName("credit_note")]
+    public StringOr<Invoice>? CreditNote { get; set; }
+
+    /// <summary>
+    /// Por qué no se timbró la nota de aplicación (repita con la misma Idempotency-Key).
+    /// </summary>
+    [JsonPropertyName("credit_note_error")]
+    public string? CreditNoteError { get; set; }
+}
+
+/// <summary>
+/// La parte del anticipo que se aplicó, en la moneda del anticipo: antes de impuestos y con IVA.
+/// </summary>
+public sealed partial class InvoiceAdvanceApplicationAdditionalAdvancesItemApplied
+{
+    /// <summary>
+    /// Importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// Total en la moneda del comprobante (Total).
+    /// </summary>
+    [JsonPropertyName("total")]
+    public decimal Total { get; set; }
+
+    /// <summary>
+    /// Moneda, clave ISO 4217 de c_Moneda (MXN, USD, EUR…). Por omisión MXN.
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string Currency { get; set; } = default!;
+}
+
+/// <summary>
+/// Esa parte como se timbró, en la moneda de la factura (la nota de aplicación o el descuento del remanente). En otra moneda, se pasa a pesos con el tipo de cambio del anticipo y de pesos a la moneda de la factura con el de la factura, redondeando hacia abajo.
+/// </summary>
+public sealed partial class InvoiceAdvanceApplicationAdditionalAdvancesItemAppliedInInvoice
+{
+    /// <summary>
+    /// Importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// Total en la moneda del comprobante (Total).
+    /// </summary>
+    [JsonPropertyName("total")]
+    public decimal Total { get; set; }
+
+    /// <summary>
+    /// Moneda, clave ISO 4217 de c_Moneda (MXN, USD, EUR…). Por omisión MXN.
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string Currency { get; set; } = default!;
 }
 
 /// <summary>
@@ -40263,7 +41417,7 @@ public sealed partial class InvoiceCreate
     public Dictionary<string, string>? Metadata { get; set; }
 
     /// <summary>
-    /// Solo en POST /v1/invoices. true: la guarda como borrador (status draft) sin timbrar ni usar timbres, con las mismas revisiones que al timbrar (un error responde invoice_invalid; los avisos vienen en warnings). Se cambia con POST /v1/invoices/{id}, se timbra con POST /v1/invoices/{id}/stamp y se borra con DELETE /v1/invoices/{id}; también aparece en Pendientes de Fiscalisto. Idempotency-Key es opcional: con ella, repetir la solicitud devuelve el mismo borrador. En las demás rutas que reciben una factura no cambia nada.
+    /// Solo en POST /v1/invoices. true: la guarda como borrador (status draft) sin timbrar ni usar timbres, con las mismas revisiones que al timbrar (un error responde invoice_invalid; los avisos vienen en warnings). Se cambia con POST /v1/invoices/{id}, se timbra con POST /v1/invoices/{id}/stamp y se borra con DELETE /v1/invoices/{id}; también aparece en Pendientes de Fiscalisto. Idempotency-Key es opcional: con ella, repetir la solicitud devuelve el mismo borrador. En POST /v1/advances/{id}/apply responde 400, porque esa ruta timbra; en las demás rutas que reciben una factura no cambia nada.
     /// </summary>
     [JsonPropertyName("draft")]
     public bool? Draft { get; set; }
@@ -44746,6 +45900,200 @@ public sealed partial class InvoicePreview
     /// </summary>
     [JsonPropertyName("unsigned_xml")]
     public string UnsignedXml { get; set; } = default!;
+
+    /// <summary>
+    /// Solo en POST /v1/advances/{id}/apply/preview: cuánto se aplicaría de cada anticipo.
+    /// </summary>
+    [JsonPropertyName("advance_application")]
+    public InvoicePreviewAdvanceApplication? AdvanceApplication { get; set; }
+}
+
+/// <summary>
+/// Solo en POST /v1/advances/{id}/apply/preview: cuánto se aplicaría de cada anticipo.
+/// </summary>
+public sealed partial class InvoicePreviewAdvanceApplication
+{
+    /// <summary>
+    /// El anticipo, como factura (inv_…).
+    /// </summary>
+    [JsonPropertyName("advance")]
+    public StringOr<Invoice>? Advance { get; set; }
+
+    /// <summary>
+    /// El folio fiscal del anticipo.
+    /// </summary>
+    [JsonPropertyName("advance_uuid")]
+    public string AdvanceUuid { get; set; } = default!;
+
+    /// <summary>
+    /// La parte del anticipo que se aplicó, en la moneda del anticipo: antes de impuestos y con IVA.
+    /// </summary>
+    [JsonPropertyName("applied")]
+    public InvoicePreviewAdvanceApplicationApplied Applied { get; set; } = default!;
+
+    /// <summary>
+    /// Esa parte como se timbró, en la moneda de la factura (la nota de aplicación o el descuento del remanente). En otra moneda, se pasa a pesos con el tipo de cambio del anticipo y de pesos a la moneda de la factura con el de la factura, redondeando hacia abajo.
+    /// </summary>
+    [JsonPropertyName("applied_in_invoice")]
+    public InvoicePreviewAdvanceApplicationAppliedInInvoice AppliedInInvoice { get; set; } = default!;
+
+    /// <summary>
+    /// Lo que le queda al anticipo después de esta aplicación, en su moneda; 0 si ya se aplicó completo.
+    /// </summary>
+    [JsonPropertyName("remaining")]
+    public decimal Remaining { get; set; }
+
+    /// <summary>
+    /// egreso (la factura completa y después una nota de crédito por el anticipo, opción A) o remanente (la factura solo por lo que falta, opción B).
+    /// <br/>
+    /// Valores: egreso, remanente.
+    /// </summary>
+    [JsonPropertyName("method")]
+    public string Method { get; set; } = default!;
+
+    /// <summary>
+    /// Lo que el cliente todavía debe de esta factura: con remanente, su total; con egreso, el total menos las notas de aplicación.
+    /// </summary>
+    [JsonPropertyName("amount_due")]
+    public decimal AmountDue { get; set; }
+
+    /// <summary>
+    /// Los otros anticipos de la misma factura, en el orden en que se mandaron.
+    /// </summary>
+    [JsonPropertyName("additional_advances")]
+    public List<InvoicePreviewAdvanceApplicationAdditionalAdvancesItem>? AdditionalAdvances { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;InvoicePreviewAdvanceApplicationAdditionalAdvancesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class InvoicePreviewAdvanceApplicationAdditionalAdvancesItem
+{
+    /// <summary>
+    /// El anticipo, como factura (inv_…).
+    /// </summary>
+    [JsonPropertyName("advance")]
+    public StringOr<Invoice>? Advance { get; set; }
+
+    /// <summary>
+    /// El folio fiscal del anticipo.
+    /// </summary>
+    [JsonPropertyName("advance_uuid")]
+    public string AdvanceUuid { get; set; } = default!;
+
+    /// <summary>
+    /// La parte del anticipo que se aplicó, en la moneda del anticipo: antes de impuestos y con IVA.
+    /// </summary>
+    [JsonPropertyName("applied")]
+    public InvoicePreviewAdvanceApplicationAdditionalAdvancesItemApplied Applied { get; set; } = default!;
+
+    /// <summary>
+    /// Esa parte como se timbró, en la moneda de la factura (la nota de aplicación o el descuento del remanente). En otra moneda, se pasa a pesos con el tipo de cambio del anticipo y de pesos a la moneda de la factura con el de la factura, redondeando hacia abajo.
+    /// </summary>
+    [JsonPropertyName("applied_in_invoice")]
+    public InvoicePreviewAdvanceApplicationAdditionalAdvancesItemAppliedInInvoice AppliedInInvoice { get; set; } = default!;
+
+    /// <summary>
+    /// Lo que le queda al anticipo después de esta aplicación, en su moneda; 0 si ya se aplicó completo.
+    /// </summary>
+    [JsonPropertyName("remaining")]
+    public decimal Remaining { get; set; }
+}
+
+/// <summary>
+/// La parte del anticipo que se aplicó, en la moneda del anticipo: antes de impuestos y con IVA.
+/// </summary>
+public sealed partial class InvoicePreviewAdvanceApplicationAdditionalAdvancesItemApplied
+{
+    /// <summary>
+    /// Importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// Total en la moneda del comprobante (Total).
+    /// </summary>
+    [JsonPropertyName("total")]
+    public decimal Total { get; set; }
+
+    /// <summary>
+    /// Moneda, clave ISO 4217 de c_Moneda (MXN, USD, EUR…). Por omisión MXN.
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string Currency { get; set; } = default!;
+}
+
+/// <summary>
+/// Esa parte como se timbró, en la moneda de la factura (la nota de aplicación o el descuento del remanente). En otra moneda, se pasa a pesos con el tipo de cambio del anticipo y de pesos a la moneda de la factura con el de la factura, redondeando hacia abajo.
+/// </summary>
+public sealed partial class InvoicePreviewAdvanceApplicationAdditionalAdvancesItemAppliedInInvoice
+{
+    /// <summary>
+    /// Importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// Total en la moneda del comprobante (Total).
+    /// </summary>
+    [JsonPropertyName("total")]
+    public decimal Total { get; set; }
+
+    /// <summary>
+    /// Moneda, clave ISO 4217 de c_Moneda (MXN, USD, EUR…). Por omisión MXN.
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string Currency { get; set; } = default!;
+}
+
+/// <summary>
+/// La parte del anticipo que se aplicó, en la moneda del anticipo: antes de impuestos y con IVA.
+/// </summary>
+public sealed partial class InvoicePreviewAdvanceApplicationApplied
+{
+    /// <summary>
+    /// Importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// Total en la moneda del comprobante (Total).
+    /// </summary>
+    [JsonPropertyName("total")]
+    public decimal Total { get; set; }
+
+    /// <summary>
+    /// Moneda, clave ISO 4217 de c_Moneda (MXN, USD, EUR…). Por omisión MXN.
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string Currency { get; set; } = default!;
+}
+
+/// <summary>
+/// Esa parte como se timbró, en la moneda de la factura (la nota de aplicación o el descuento del remanente). En otra moneda, se pasa a pesos con el tipo de cambio del anticipo y de pesos a la moneda de la factura con el de la factura, redondeando hacia abajo.
+/// </summary>
+public sealed partial class InvoicePreviewAdvanceApplicationAppliedInInvoice
+{
+    /// <summary>
+    /// Importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// Total en la moneda del comprobante (Total).
+    /// </summary>
+    [JsonPropertyName("total")]
+    public decimal Total { get; set; }
+
+    /// <summary>
+    /// Moneda, clave ISO 4217 de c_Moneda (MXN, USD, EUR…). Por omisión MXN.
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string Currency { get; set; } = default!;
 }
 
 /// <summary>
@@ -45112,6 +46460,144 @@ public sealed partial class InvoiceTicketParamsForeign
     /// </summary>
     [JsonPropertyName("tax_id")]
     public string? TaxId { get; set; }
+}
+
+/// <summary>
+/// El resultado de subir el XML de facturas timbradas con otro proveedor: qué pasó con cada archivo.
+/// </summary>
+public sealed partial class InvoiceUpload
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor de las facturas.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// Cuántas entraron.
+    /// </summary>
+    [JsonPropertyName("added")]
+    public long Added { get; set; }
+
+    /// <summary>
+    /// Cuántas ya estaban, o venían repetidas en la solicitud.
+    /// </summary>
+    [JsonPropertyName("already")]
+    public long Already { get; set; }
+
+    /// <summary>
+    /// Cuántas no entraron.
+    /// </summary>
+    [JsonPropertyName("rejected")]
+    public long Rejected { get; set; }
+
+    /// <summary>
+    /// Cada archivo, en el orden en que los mandó.
+    /// </summary>
+    [JsonPropertyName("files")]
+    public List<InvoiceUploadFilesItem> Files { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;InvoiceUploadFilesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class InvoiceUploadFilesItem
+{
+    /// <summary>
+    /// El name que mandó con el archivo, o null.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; set; }
+
+    /// <summary>
+    /// added (quedó guardada), already (el emisor ya tenía ese folio fiscal, o vino dos veces en la solicitud: no se duplica ni cambia) o rejected (no entró; el motivo en error).
+    /// <br/>
+    /// Valores: added, already, rejected.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+
+    /// <summary>
+    /// Su folio fiscal, o null si no se pudo leer.
+    /// </summary>
+    [JsonPropertyName("uuid")]
+    public string? Uuid { get; set; }
+
+    /// <summary>
+    /// invoice (un CFDI: factura, pago, nota de crédito, nómina o traslado) o retention (una constancia de retenciones, que queda en GET /v1/sat_retentions).
+    /// <br/>
+    /// Valores: invoice, retention.
+    /// </summary>
+    [JsonPropertyName("document")]
+    public string? Document { get; set; }
+
+    /// <summary>
+    /// El tipo de comprobante: I, E, P, T o N. null en una constancia.
+    /// <br/>
+    /// Valores: I, E, P, T, N.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public string? Type { get; set; }
+
+    /// <summary>
+    /// issued si la emitió el emisor, received si se la hicieron. null si no entró.
+    /// <br/>
+    /// Valores: issued, received.
+    /// </summary>
+    [JsonPropertyName("direction")]
+    public string? Direction { get; set; }
+
+    /// <summary>
+    /// La factura guardada (sat_…), para GET /v1/sat_invoices/{id}. null en una constancia o si no entró.
+    /// </summary>
+    [JsonPropertyName("sat_invoice")]
+    public StringOr<SatInvoice>? SatInvoice { get; set; }
+
+    /// <summary>
+    /// Lo que dijo el SAT de ella: active, canceled, not_found (no la tiene) o data_mismatch (la tiene con otros datos). null: sin verificar todavía, como entra toda factura nueva en producción. Las constancias no se verifican aquí.
+    /// <br/>
+    /// Valores: active, canceled, not_found, data_mismatch.
+    /// </summary>
+    [JsonPropertyName("sat_status")]
+    public string? SatStatus { get; set; }
+
+    /// <summary>
+    /// Por qué no entró: su código y su mensaje, o null.
+    /// </summary>
+    [JsonPropertyName("error")]
+    public InvoiceUploadFilesItemError? Error { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;InvoiceUploadFilesItemError&lt;/c&gt;.
+/// </summary>
+public sealed partial class InvoiceUploadFilesItemError
+{
+    /// <summary>
+    /// other_tax_id (ni la emitió ni la recibió este emisor), access_denied (es de otro RFC de la empresa, o quien creó la llave no ve las facturas de ese lado), not_stamped (sin folio fiscal), not_cfdi, unreadable, unsupported_version, too_large, cfdi_limit_reached (se llenó el límite de CFDI del plan) o try_again (no se pudo revisar ese límite: vuelva a mandarla).
+    /// <br/>
+    /// Valores: too_large, not_cfdi, not_stamped, unreadable, unsupported_version, other_tax_id, access_denied, cfdi_limit_reached, try_again.
+    /// </summary>
+    [JsonPropertyName("code")]
+    public string Code { get; set; } = default!;
+
+    /// <summary>
+    /// Qué pasó y cómo corregirlo, para una persona.
+    /// </summary>
+    [JsonPropertyName("message")]
+    public string Message { get; set; } = default!;
 }
 
 /// <summary>
@@ -46844,6 +48330,128 @@ public sealed partial class ListCostCentersParams
     /// </summary>
     [JsonPropertyName("metadata")]
     public Dictionary<string, string>? Metadata { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Listar oportunidades».
+/// </summary>
+public sealed partial class ListCrmOpportunitiesParams
+{
+    /// <summary>
+    /// Cuántos por página, de 1 a 100. Por omisión 10.
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public long? Limit { get; set; }
+
+    /// <summary>
+    /// El id del último de la página anterior, para la siguiente.
+    /// </summary>
+    [JsonPropertyName("starting_after")]
+    public string? StartingAfter { get; set; }
+
+    /// <summary>
+    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// open (abiertas), won (ganadas) o lost (perdidas).
+    /// <br/>
+    /// Valores: open, won, lost.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string? Status { get; set; }
+
+    /// <summary>
+    /// Solo las de esta etapa (un id de GET /v1/crm/stages).
+    /// </summary>
+    [JsonPropertyName("stage")]
+    public string? Stage { get; set; }
+
+    /// <summary>
+    /// Solo las que atiende este miembro (mem_…).
+    /// </summary>
+    [JsonPropertyName("owner")]
+    public string? Owner { get; set; }
+
+    /// <summary>
+    /// Solo las de esta sucursal: brn_… o "matriz".
+    /// </summary>
+    [JsonPropertyName("branch")]
+    public string? Branch { get; set; }
+
+    /// <summary>
+    /// Palabras del título, de la cuenta o de un contacto (nombre, correo o teléfono).
+    /// </summary>
+    [JsonPropertyName("query")]
+    public string? Query { get; set; }
+
+    /// <summary>
+    /// Cambiadas desde, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("updated[gte]")]
+    public string? UpdatedGte { get; set; }
+
+    /// <summary>
+    /// Cambiadas después de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("updated[gt]")]
+    public string? UpdatedGt { get; set; }
+
+    /// <summary>
+    /// Cambiadas hasta, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("updated[lte]")]
+    public string? UpdatedLte { get; set; }
+
+    /// <summary>
+    /// Cambiadas antes de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("updated[lt]")]
+    public string? UpdatedLt { get; set; }
+
+    /// <summary>
+    /// true para ver solo las descartadas. Por omisión false.
+    /// </summary>
+    [JsonPropertyName("discarded")]
+    public bool? Discarded { get; set; }
+
+    /// <summary>
+    /// Creados desde, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gte]")]
+    public string? CreatedGte { get; set; }
+
+    /// <summary>
+    /// Creados después de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gt]")]
+    public string? CreatedGt { get; set; }
+
+    /// <summary>
+    /// Creados hasta, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lte]")]
+    public string? CreatedLte { get; set; }
+
+    /// <summary>
+    /// Creados antes de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lt]")]
+    public string? CreatedLt { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Ver las etapas del CRM».
+/// </summary>
+public sealed partial class ListCrmStagesParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
 }
 
 /// <summary>
@@ -61026,6 +62634,354 @@ public sealed partial class PrepaidExpenseScheduleItem
     /// </summary>
     [JsonPropertyName("posted")]
     public bool Posted { get; set; }
+}
+
+/// <summary>
+/// El cuerpo de POST /v1/invoices (la factura de lo vendido) con method, amount, remainder y additional_advances. related se omite: la factura se relaciona sola con los anticipos que aplica.
+/// </summary>
+public sealed partial class PreviewApplyAdvanceParams
+{
+    /// <summary>
+    /// egreso (la factura completa y después una nota de crédito por el anticipo, opción A) o remanente (la factura solo por lo que falta, opción B).
+    /// <br/>
+    /// Valores: egreso, remanente.
+    /// </summary>
+    [JsonPropertyName("method")]
+    public string? Method { get; set; }
+
+    /// <summary>
+    /// Cuánto del anticipo aplicar, con IVA y en la moneda del anticipo; el resto queda abierto para otra factura. Por omisión, lo que le queda; con egreso, si no cabe en la factura, lo que cabe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal? Amount { get; set; }
+
+    /// <summary>
+    /// Tipo de cambio opcional (pesos por unidad de moneda extranjera, hasta 6 decimales) para convertir la parte del anticipo cuando una moneda es MXN y la otra es extranjera. Por omisión se usa el tipo de cambio histórico del anticipo y el exchange_rate de la factura; los CFDI siguen llevando el exchange_rate de la factura.
+    /// </summary>
+    [JsonPropertyName("conversion_rate")]
+    public decimal? ConversionRate { get; set; }
+
+    /// <summary>
+    /// Otros anticipos del mismo cliente para esta misma factura, hasta 9, en la moneda de la factura y sin retenciones. Se aplican en este orden, después del de la ruta, y se timbran todos o ninguno. Con egreso, cada uno lleva su nota de aplicación.
+    /// </summary>
+    [JsonPropertyName("additional_advances")]
+    public List<PreviewApplyAdvanceParamsAdditionalAdvancesItem>? AdditionalAdvances { get; set; }
+
+    /// <summary>
+    /// Cómo se paga lo que falta del anticipo: ahora con su forma de pago, o después (PPD).
+    /// </summary>
+    [JsonPropertyName("remainder")]
+    public PreviewApplyAdvanceParamsRemainder? Remainder { get; set; }
+
+    /// <summary>
+    /// Emisor (iss_…). Si la llave tiene un solo emisor o la cuenta tiene uno solo, puede omitirse.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Sucursal (brn_…) desde donde se factura: su código postal va en LugarExpedicion, su dirección en el PDF y, si las tiene, sus series. Sin ella, el domicilio fiscal del emisor (la Matriz).
+    /// </summary>
+    [JsonPropertyName("branch")]
+    public string? Branch { get; set; }
+
+    /// <summary>
+    /// Su centro de costo (ccn_…): la obra, proyecto, sucursal o área a la que pertenece, para ver ingresos y gastos por centro en Reportes. No cambia el CFDI. Sus notas de crédito lo toman solas.
+    /// </summary>
+    [JsonPropertyName("cost_center")]
+    public string? CostCenter { get; set; }
+
+    /// <summary>
+    /// Almacén (whs_…) de donde salen sus productos con track_stock. Por omisión, el de su sucursal (o el de la Matriz).
+    /// </summary>
+    [JsonPropertyName("warehouse")]
+    public string? Warehouse { get; set; }
+
+    /// <summary>
+    /// El cliente (Receptor): el id de uno de su catálogo (cus_…) o sus datos. Obligatorio salvo en un traslado (type T), cuyo receptor es el propio emisor.
+    /// </summary>
+    [JsonPropertyName("customer")]
+    public StringOr<InvoiceCreateCustomer>? Customer { get; set; }
+
+    /// <summary>
+    /// Conceptos (Conceptos), al menos uno.
+    /// </summary>
+    [JsonPropertyName("items")]
+    public required List<InvoiceCreateItemsItem> Items { get; set; }
+
+    /// <summary>
+    /// I ingreso (por omisión; con global, factura global) o T traslado. Notas de crédito: POST /v1/credit_notes. Pagos: POST /v1/payments.
+    /// <br/>
+    /// Valores: I, T.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public string? Type { get; set; }
+
+    /// <summary>
+    /// Complemento Carta Porte 3.1 (traslado de mercancías).
+    /// </summary>
+    [JsonPropertyName("carta_porte")]
+    public InvoiceCreateCartaPorte? CartaPorte { get; set; }
+
+    /// <summary>
+    /// Solo en un traslado (type T) sin carta_porte: la regla de la RMF 2026 que lo permite. 2.7.7.2.1 mercancías propias en un traslado local (no medicamentos, hidrocarburos ni mercancías para despacho aduanero); 2.7.7.2.2 paquetería o mensajería en primera o última milla, un concepto por paquete con su número de guía en sku; 2.7.7.2.3 grúa de arrastre o salvamento local, relacionando con related (05) la factura de ingreso del servicio. Mandarlo es declarar que el traslado no transita por ningún tramo de jurisdicción federal. Los conceptos van con unit_price 0 y taxability 01 (por omisión en un traslado).
+    /// <br/>
+    /// Valores: 2.7.7.2.1, 2.7.7.2.2, 2.7.7.2.3.
+    /// </summary>
+    [JsonPropertyName("carta_porte_exemption")]
+    public string? CartaPorteExemption { get; set; }
+
+    /// <summary>
+    /// Complemento Notarios Públicos 1.0 (enajenación o adquisición de bienes inmuebles).
+    /// </summary>
+    [JsonPropertyName("notarios")]
+    public InvoiceCreateNotarios? Notarios { get; set; }
+
+    /// <summary>
+    /// Complemento Aerolíneas 1.0 (TUA y otros cargos de transporte aéreo).
+    /// </summary>
+    [JsonPropertyName("aerolineas")]
+    public InvoiceCreateAerolineas? Aerolineas { get; set; }
+
+    /// <summary>
+    /// Complemento Compra-Venta de Divisas 1.0 (centros cambiarios y casas de cambio).
+    /// </summary>
+    [JsonPropertyName("divisas")]
+    public InvoiceCreateDivisas? Divisas { get; set; }
+
+    /// <summary>
+    /// Complemento Detallista 1.3.1 (sector retail, esquema AMC 8.1).
+    /// </summary>
+    [JsonPropertyName("detallista")]
+    public InvoiceCreateDetallista? Detallista { get; set; }
+
+    /// <summary>
+    /// Complemento Obras de Arte y Antigüedades 1.0.
+    /// </summary>
+    [JsonPropertyName("obras_arte")]
+    public InvoiceCreateObrasArte? ObrasArte { get; set; }
+
+    /// <summary>
+    /// Complemento Pago en Especie 1.0 (donación de obras de artistas plásticos).
+    /// </summary>
+    [JsonPropertyName("pago_en_especie")]
+    public InvoiceCreatePagoEnEspecie? PagoEnEspecie { get; set; }
+
+    /// <summary>
+    /// Complemento Servicios Parciales de Construcción 1.0 (inmuebles destinados a casa habitación).
+    /// </summary>
+    [JsonPropertyName("servicio_parcial")]
+    public InvoiceCreateServicioParcial? ServicioParcial { get; set; }
+
+    /// <summary>
+    /// Complemento INE (procesos electorales).
+    /// </summary>
+    [JsonPropertyName("ine")]
+    public InvoiceCreateIne? Ine { get; set; }
+
+    /// <summary>
+    /// Complemento de leyendas fiscales.
+    /// </summary>
+    [JsonPropertyName("leyendas")]
+    public List<InvoiceCreateLeyendasItem>? Leyendas { get; set; }
+
+    /// <summary>
+    /// Complemento de donatarias: un recibo de donativo. El emisor debe ser donataria (tax_system 603) con su oficio en donation_authorization (POST /v1/issuers/{id}).
+    /// </summary>
+    [JsonPropertyName("donation")]
+    public InvoiceCreateDonation? Donation { get; set; }
+
+    /// <summary>
+    /// Impuestos locales (complemento implocal): traslados y retenciones estatales.
+    /// </summary>
+    [JsonPropertyName("local_taxes")]
+    public List<InvoiceCreateLocalTaxesItem>? LocalTaxes { get; set; }
+
+    /// <summary>
+    /// Exportación (Exportacion), c_Exportacion: 01 no aplica (por omisión), 02 definitiva con clave A1 (lleva comercio_exterior), 03 temporal (sin él), 04 definitiva con clave distinta a A1 o sin enajenación (con o sin comercio_exterior; con él, incoterm opcional).
+    /// <br/>
+    /// Valores: 01, 02, 03, 04.
+    /// </summary>
+    [JsonPropertyName("export")]
+    public string? Export { get; set; }
+
+    /// <summary>
+    /// Complemento de comercio exterior 2.0.
+    /// </summary>
+    [JsonPropertyName("comercio_exterior")]
+    public InvoiceCreateComercioExterior? ComercioExterior { get; set; }
+
+    /// <summary>
+    /// Factura global a público en general (InformacionGlobal): periodicidad, meses y año.
+    /// </summary>
+    [JsonPropertyName("global")]
+    public InvoiceCreateGlobal? Global { get; set; }
+
+    /// <summary>
+    /// Uso del CFDI (UsoCFDI), clave de c_UsoCFDI. Por omisión G03, o S01 con régimen 616.
+    /// </summary>
+    [JsonPropertyName("use")]
+    public string? Use { get; set; }
+
+    /// <summary>
+    /// Forma de pago (FormaPago), clave de c_FormaPago: 01 efectivo, 03 transferencia, 04 tarjeta de crédito, 28 débito, 99 por definir… Obligatoria con PUE; con PPD es 99.
+    /// </summary>
+    [JsonPropertyName("payment_form")]
+    public string? PaymentForm { get; set; }
+
+    /// <summary>
+    /// Método de pago (MetodoPago): PUE (una sola exhibición, por omisión) o PPD (en parcialidades o diferido, se cobra con complementos de pago).
+    /// <br/>
+    /// Valores: PUE, PPD.
+    /// </summary>
+    [JsonPropertyName("payment_method")]
+    public string? PaymentMethod { get; set; }
+
+    /// <summary>
+    /// Con PUE: true si aún no le pagan («Por cobrar» en la app) aunque se pagará este mes.
+    /// </summary>
+    [JsonPropertyName("paid_later")]
+    public bool? PaidLater { get; set; }
+
+    /// <summary>
+    /// Solo con PPD: el día en que vence esta factura (AAAA-MM-DD), no antes de su fecha, en lugar de su fecha más los días de crédito del cliente. Es solo de esta factura: no cambia los días de crédito del cliente. Sin él, vence según esos días.
+    /// </summary>
+    [JsonPropertyName("due_date")]
+    public string? DueDate { get; set; }
+
+    /// <summary>
+    /// Moneda, clave ISO 4217 de c_Moneda (MXN, USD, EUR…). Por omisión MXN.
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string? Currency { get; set; }
+
+    /// <summary>
+    /// Serie (Serie), hasta 25 caracteres. Cada serie lleva sus propios folios.
+    /// </summary>
+    [JsonPropertyName("series")]
+    public string? Series { get; set; }
+
+    /// <summary>
+    /// Observaciones que aparecen en el PDF (no van en el XML).
+    /// </summary>
+    [JsonPropertyName("notes")]
+    public string? Notes { get; set; }
+
+    /// <summary>
+    /// Condiciones de pago (CondicionesDePago), hasta 1,000 caracteres sin «|»: «Crédito a 30 días», «50 % anticipo». Van en el XML y en el PDF; solo en ingresos y egresos. No cambian cuándo vence (due_date).
+    /// </summary>
+    [JsonPropertyName("payment_terms")]
+    public string? PaymentTerms { get; set; }
+
+    /// <summary>
+    /// Idioma del PDF: es (por omisión) o en.
+    /// <br/>
+    /// Valores: es, en, bi.
+    /// </summary>
+    [JsonPropertyName("pdf_language")]
+    public string? PdfLanguage { get; set; }
+
+    /// <summary>
+    /// Addenda del receptor (Walmart, Soriana…), con sus propios campos.
+    /// </summary>
+    [JsonPropertyName("addenda")]
+    public InvoiceCreateAddenda? Addenda { get; set; }
+
+    /// <summary>
+    /// CFDI relacionados (CfdiRelacionados): tipo de relación de c_TipoRelacion y los UUID.
+    /// </summary>
+    [JsonPropertyName("related")]
+    public InvoiceCreateRelated? Related { get; set; }
+
+    /// <summary>
+    /// Tipo de cambio a pesos (TipoCambio). Obligatorio si la moneda no es MXN; use el del DOF del día anterior.
+    /// </summary>
+    [JsonPropertyName("exchange_rate")]
+    public decimal? ExchangeRate { get; set; }
+
+    /// <summary>
+    /// Folio (Folio) de esta factura en vez del siguiente de la serie: ese número toma su lugar en la numeración. También acepta un texto de hasta 40 caracteres sin «|» ("TIME002", "000120"), como lo acepta el SAT (Anexo 20): va solo en esta factura y la numeración no cambia; "120" es el folio 120. Si otro CFDI del RFC y la serie ya lo tiene, se rechaza.
+    /// </summary>
+    [JsonPropertyName("folio")]
+    public long? Folio { get; set; }
+
+    /// <summary>
+    /// Con un folio elegido: true para que los siguientes sigan desde ese número.
+    /// </summary>
+    [JsonPropertyName("continue_sequence")]
+    public bool? ContinueSequence { get; set; }
+
+    /// <summary>
+    /// Fecha de emisión (Fecha) si no es ahora, AAAA-MM-DDTHH:MM:SS hora de la Ciudad de México: hasta 72 horas antes.
+    /// </summary>
+    [JsonPropertyName("date")]
+    public string? Date { get; set; }
+
+    /// <summary>
+    /// true para mandar el PDF y el XML por correo al timbrar, con el diseño de Fiscalisto. Por omisión no se envía. A un cliente con «Enviar al timbrar: Nunca» no se le envía aunque sea true: warnings lo dice y POST /v1/invoices/{id}/send sí se la manda.
+    /// </summary>
+    [JsonPropertyName("send_email")]
+    public bool? SendEmail { get; set; }
+
+    /// <summary>
+    /// Correos con copia, separados por comas.
+    /// </summary>
+    [JsonPropertyName("email_cc")]
+    public string? EmailCc { get; set; }
+
+    /// <summary>
+    /// Sus propios datos: hasta 50 llaves de 40 caracteres con valores de texto de hasta 500. No van al CFDI; vuelven en el objeto y en los webhooks.
+    /// </summary>
+    [JsonPropertyName("metadata")]
+    public Dictionary<string, string>? Metadata { get; set; }
+
+    /// <summary>
+    /// Solo en POST /v1/invoices. true: la guarda como borrador (status draft) sin timbrar ni usar timbres, con las mismas revisiones que al timbrar (un error responde invoice_invalid; los avisos vienen en warnings). Se cambia con POST /v1/invoices/{id}, se timbra con POST /v1/invoices/{id}/stamp y se borra con DELETE /v1/invoices/{id}; también aparece en Pendientes de Fiscalisto. Idempotency-Key es opcional: con ella, repetir la solicitud devuelve el mismo borrador. En POST /v1/advances/{id}/apply responde 400, porque esa ruta timbra; en las demás rutas que reciben una factura no cambia nada.
+    /// </summary>
+    [JsonPropertyName("draft")]
+    public bool? Draft { get; set; }
+
+    /// <summary>
+    /// Solo en POST /v1/invoices. true: responde 202 en cuanto la factura queda guardada con su folio (status processing) y la timbra después de responder; invoice.stamped o invoice.failed dicen cómo terminó. En las demás rutas que reciben una factura no cambia nada.
+    /// </summary>
+    [JsonPropertyName("async")]
+    public bool? Async { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;PreviewApplyAdvanceParamsAdditionalAdvancesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class PreviewApplyAdvanceParamsAdditionalAdvancesItem
+{
+    /// <summary>
+    /// El anticipo: su id (inv_…) o su folio fiscal (UUID).
+    /// </summary>
+    [JsonPropertyName("advance")]
+    public required string Advance { get; set; }
+
+    /// <summary>
+    /// Cuánto de este anticipo aplicar, con IVA. Por omisión, todo lo que le queda; con egreso, hasta donde quepa en la factura.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal? Amount { get; set; }
+}
+
+/// <summary>
+/// Cómo se paga lo que falta del anticipo: ahora con su forma de pago, o después (PPD).
+/// </summary>
+public sealed partial class PreviewApplyAdvanceParamsRemainder
+{
+    /// <summary>
+    /// true si lo que falta se paga ahora (PUE); false si después (PPD).
+    /// </summary>
+    [JsonPropertyName("paid_now")]
+    public required bool PaidNow { get; set; }
+
+    /// <summary>
+    /// Forma de pago (FormaPago), clave de c_FormaPago: 01 efectivo, 03 transferencia, 04 tarjeta de crédito, 28 débito, 99 por definir… Obligatoria con PUE; con PPD es 99.
+    /// </summary>
+    [JsonPropertyName("payment_form")]
+    public string? PaymentForm { get; set; }
 }
 
 /// <summary>
@@ -82753,6 +84709,126 @@ public sealed partial class UpdateCostCenterParams
 }
 
 /// <summary>
+/// Los campos de «Cambiar una oportunidad».
+/// </summary>
+public sealed partial class UpdateCrmOpportunityParams
+{
+    /// <summary>
+    /// La revision de la oportunidad que leyó. Si alguien la cambió después, contesta 409 opportunity_changed y no cambia nada.
+    /// </summary>
+    [JsonPropertyName("revision")]
+    public required long Revision { get; set; }
+
+    /// <summary>
+    /// Qué le quiere vender.
+    /// </summary>
+    [JsonPropertyName("title")]
+    public string? Title { get; set; }
+
+    /// <summary>
+    /// La etapa: un id de GET /v1/crm/stages.
+    /// </summary>
+    [JsonPropertyName("stage")]
+    public string? Stage { get; set; }
+
+    /// <summary>
+    /// Cuánto calcula que valdrá la venta, sin impuestos.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal? Amount { get; set; }
+
+    /// <summary>
+    /// La moneda de amount. Al crear, MXN por omisión.
+    /// <br/>
+    /// Valores: MXN, USD, EUR, CAD, GBP.
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string? Currency { get; set; }
+
+    /// <summary>
+    /// Qué tan probable es ganarla, de 0 a 100. Por omisión, la que sugiere su etapa.
+    /// </summary>
+    [JsonPropertyName("probability")]
+    public long? Probability { get; set; }
+
+    /// <summary>
+    /// Cuándo espera cerrarla (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("expected_on")]
+    public string? ExpectedOn { get; set; }
+
+    /// <summary>
+    /// Quién la atiende: un miembro (mem_…) que pueda editar el CRM en ese RFC y sucursal. Al crear, por omisión quien creó la llave.
+    /// </summary>
+    [JsonPropertyName("owner")]
+    public string? Owner { get; set; }
+
+    /// <summary>
+    /// De dónde llegó: referral (recomendación), message (mensaje), web (sitio web), call (teléfono), email (correo), social (redes sociales), repeat (recompra), event (evento), imported (importación) u other (otro).
+    /// <br/>
+    /// Valores: referral, message, web, call, email, social, repeat, event, imported, other.
+    /// </summary>
+    [JsonPropertyName("source")]
+    public string? Source { get; set; }
+
+    /// <summary>
+    /// Marcarla como prioritaria.
+    /// </summary>
+    [JsonPropertyName("priority")]
+    public bool? Priority { get; set; }
+
+    /// <summary>
+    /// Por qué se perdió. Obligatorio al pasarla a lost.
+    /// </summary>
+    [JsonPropertyName("lost_reason")]
+    public string? LostReason { get; set; }
+
+    /// <summary>
+    /// Qué día se ganó o se perdió (AAAA-MM-DD, no futuro), al pasarla a won o lost. Por omisión, hoy.
+    /// </summary>
+    [JsonPropertyName("closed_on")]
+    public string? ClosedOn { get; set; }
+
+    /// <summary>
+    /// El siguiente paso, si ya lo sabe: queda como tarea pendiente.
+    /// </summary>
+    [JsonPropertyName("next_task")]
+    public UpdateCrmOpportunityParamsNextTask? NextTask { get; set; }
+}
+
+/// <summary>
+/// El siguiente paso, si ya lo sabe: queda como tarea pendiente.
+/// </summary>
+public sealed partial class UpdateCrmOpportunityParamsNextTask
+{
+    /// <summary>
+    /// Qué se hará: call (llamada), meeting (reunión), message (mensaje), email (correo) o task (otra tarea).
+    /// <br/>
+    /// Valores: call, meeting, message, email, task.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public required string Type { get; set; }
+
+    /// <summary>
+    /// Qué se acordó hacer.
+    /// </summary>
+    [JsonPropertyName("text")]
+    public required string Text { get; set; }
+
+    /// <summary>
+    /// Para qué día (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("due_on")]
+    public required string DueOn { get; set; }
+
+    /// <summary>
+    /// A qué hora (HH:MM). Sin ella, en cualquier momento del día.
+    /// </summary>
+    [JsonPropertyName("due_time")]
+    public string? DueTime { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Pausar o quitar los recordatorios de un cliente».
 /// </summary>
 public sealed partial class UpdateCustomerCollectionParams
@@ -84184,7 +86260,7 @@ public sealed partial class UpdateInvoiceParams
     public Dictionary<string, string>? Metadata { get; set; }
 
     /// <summary>
-    /// Solo en POST /v1/invoices. true: la guarda como borrador (status draft) sin timbrar ni usar timbres, con las mismas revisiones que al timbrar (un error responde invoice_invalid; los avisos vienen en warnings). Se cambia con POST /v1/invoices/{id}, se timbra con POST /v1/invoices/{id}/stamp y se borra con DELETE /v1/invoices/{id}; también aparece en Pendientes de Fiscalisto. Idempotency-Key es opcional: con ella, repetir la solicitud devuelve el mismo borrador. En las demás rutas que reciben una factura no cambia nada.
+    /// Solo en POST /v1/invoices. true: la guarda como borrador (status draft) sin timbrar ni usar timbres, con las mismas revisiones que al timbrar (un error responde invoice_invalid; los avisos vienen en warnings). Se cambia con POST /v1/invoices/{id}, se timbra con POST /v1/invoices/{id}/stamp y se borra con DELETE /v1/invoices/{id}; también aparece en Pendientes de Fiscalisto. Idempotency-Key es opcional: con ella, repetir la solicitud devuelve el mismo borrador. En POST /v1/advances/{id}/apply responde 400, porque esa ruta timbra; en las demás rutas que reciben una factura no cambia nada.
     /// </summary>
     [JsonPropertyName("draft")]
     public bool? Draft { get; set; }
@@ -89806,7 +91882,7 @@ public sealed partial class UpdateRecurringInvoiceParamsInvoice
     public Dictionary<string, string>? Metadata { get; set; }
 
     /// <summary>
-    /// Solo en POST /v1/invoices. true: la guarda como borrador (status draft) sin timbrar ni usar timbres, con las mismas revisiones que al timbrar (un error responde invoice_invalid; los avisos vienen en warnings). Se cambia con POST /v1/invoices/{id}, se timbra con POST /v1/invoices/{id}/stamp y se borra con DELETE /v1/invoices/{id}; también aparece en Pendientes de Fiscalisto. Idempotency-Key es opcional: con ella, repetir la solicitud devuelve el mismo borrador. En las demás rutas que reciben una factura no cambia nada.
+    /// Solo en POST /v1/invoices. true: la guarda como borrador (status draft) sin timbrar ni usar timbres, con las mismas revisiones que al timbrar (un error responde invoice_invalid; los avisos vienen en warnings). Se cambia con POST /v1/invoices/{id}, se timbra con POST /v1/invoices/{id}/stamp y se borra con DELETE /v1/invoices/{id}; también aparece en Pendientes de Fiscalisto. Idempotency-Key es opcional: con ella, repetir la solicitud devuelve el mismo borrador. En POST /v1/advances/{id}/apply responde 400, porque esa ruta timbra; en las demás rutas que reciben una factura no cambia nada.
     /// </summary>
     [JsonPropertyName("draft")]
     public bool? Draft { get; set; }
