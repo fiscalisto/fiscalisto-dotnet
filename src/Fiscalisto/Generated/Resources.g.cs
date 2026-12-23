@@ -907,7 +907,7 @@ public sealed class TestDataResource
     /// Reiniciar los datos de prueba
     /// </summary>
     /// <remarks>
-    /// Deja el modo de pruebas como nuevo: cada emisor de pruebas conserva su RFC y su CSD de pruebas pero pierde sus facturas, clientes, productos, lotes, ligas y descargas, y se borran los eventos y el registro de solicitudes de pruebas. Las llaves y los webhooks se quedan. Con seed (por omisión) deja 2 clientes y 3 productos de ejemplo. Solo con una llave fk_test_; producción nunca se toca.
+    /// Deja el modo de pruebas como nuevo: cada emisor de pruebas conserva su RFC y su CSD de pruebas pero pierde sus facturas, clientes, productos, lotes, enlaces y descargas, y se borran los eventos y el registro de solicitudes de pruebas. Las llaves y los webhooks se quedan. Con seed (por omisión) deja 2 clientes y 3 productos de ejemplo. Solo con una llave fk_test_; producción nunca se toca.
     /// <br/>
     /// <c>POST /v1/test_data/reset</c>
     /// <br/>
@@ -1258,10 +1258,10 @@ public sealed class IssuersResource
         => _client.RequestAsync<Issuer>("DELETE", $"/v1/issuers/{Uri.EscapeDataString(id)}/efirma", null, null, options, false, cancellationToken);
 
     /// <summary>
-    /// Crear una liga de alta
+    /// Crear un enlace de alta
     /// </summary>
     /// <remarks>
-    /// Una página en fiscalisto.com donde el dueño del emisor sube su CSD y firma el contrato con el PAC con su e.firma, sin que esos archivos ni sus contraseñas pasen por su plataforma. Con keep_efirma: true la página también le pide autorización para guardar su e.firma cifrada, para consultar el SAT (descargas, declaraciones, opinión, constancia y buzón); con efirma_only: true pide solo la e.firma, sin el CSD. Mande a su cliente a url; al terminar vuelve a return_url y llega issuer.ready. Cada liga sirve para un emisor, hasta que vence.
+    /// Una página en fiscalisto.com donde el dueño del emisor sube su CSD y firma el contrato con el PAC con su e.firma, sin que esos archivos ni sus contraseñas pasen por su plataforma. Con keep_efirma: true la página también le pide autorización para guardar su e.firma cifrada, para consultar el SAT (descargas, declaraciones, opinión, constancia y buzón); con efirma_only: true pide solo la e.firma, sin el CSD. Mande a su cliente a url; al terminar vuelve a return_url y llega issuer.ready. Cada enlace sirve para un emisor, hasta que vence.
     /// <br/>
     /// <c>POST /v1/issuers/{id}/onboarding_links</c>
     /// <br/>
@@ -2323,7 +2323,7 @@ public sealed class PurchaseReceiptsResource
     /// Guardar un ticket de compra
     /// </summary>
     /// <remarks>
-    /// La foto o el PDF de un ticket que el emisor pagó sin factura, en base64, con los datos que usted tenga: la tienda, su RFC, la fecha, el total, la forma de pago, el folio, los datos que pide su portal y la liga de facturación. Si qr_text es la liga de una tienda que factura con Fiscalisto, el folio y el total se llenan solos. El mismo archivo dos veces devuelve el ticket que ya estaba. Si llega una factura de esa tienda por el mismo total con las descargas del SAT, el ticket queda invoiced solo.
+    /// La foto o el PDF de un ticket que el emisor pagó sin factura, en base64, con los datos que usted tenga: la tienda, su RFC, la fecha, el total, la forma de pago, el folio, los datos que pide su portal y el enlace de facturación. Si qr_text es el enlace de una tienda que factura con Fiscalisto, el folio y el total se llenan solos. El mismo archivo dos veces devuelve el ticket que ya estaba. Si llega una factura de esa tienda por el mismo total con las descargas del SAT, el ticket queda invoiced solo.
     /// <br/>
     /// <c>POST /v1/purchase_receipts</c>
     /// <br/>
@@ -6905,7 +6905,7 @@ public sealed class CustomerDataRequestsResource
     /// Pedirle sus datos fiscales a un cliente
     /// </summary>
     /// <remarks>
-    /// Una liga (url) que usted le manda a su cliente: la abre en fiscalisto.com y da su RFC, nombre, régimen, código postal y uso, escritos o leídos de su constancia, revisados antes de aceptarlos. Al mandarlos llega customer_data_request.completed. Un cliente nuevo queda en el catálogo del emisor; si ya existía con otros datos, los nuevos vienen en submission para que usted los aplique.
+    /// Un enlace (url) que usted le manda a su cliente: lo abre en fiscalisto.com y da su RFC, nombre, régimen, código postal y uso, escritos o leídos de su constancia, revisados antes de aceptarlos. Al mandarlos llega customer_data_request.completed. Un cliente nuevo queda en el catálogo del emisor; si ya existía con otros datos, los nuevos vienen en submission para que usted los aplique.
     /// <br/>
     /// <c>POST /v1/customer_data_requests</c>
     /// <br/>
@@ -6919,7 +6919,7 @@ public sealed class CustomerDataRequestsResource
     /// Listar solicitudes de datos
     /// </summary>
     /// <remarks>
-    /// Las ligas para pedir datos fiscales, las más recientes primero, con su estado.
+    /// Los enlaces para pedir datos fiscales, los más recientes primero, con su estado.
     /// <br/>
     /// <c>GET /v1/customer_data_requests</c>
     /// <br/>
@@ -6939,7 +6939,7 @@ public sealed class CustomerDataRequestsResource
     /// Ver una solicitud de datos
     /// </summary>
     /// <remarks>
-    /// Una solicitud de datos: su liga y, si el cliente ya contestó, sus datos fiscales y el cliente que se guardó.
+    /// Una solicitud de datos: su enlace y, si el cliente ya contestó, sus datos fiscales y el cliente que se guardó.
     /// <br/>
     /// <c>GET /v1/customer_data_requests/{id}</c>
     /// <br/>
@@ -6953,7 +6953,7 @@ public sealed class CustomerDataRequestsResource
     /// Cancelar una solicitud de datos
     /// </summary>
     /// <remarks>
-    /// La liga deja de funcionar. Una que el cliente ya contestó no se cancela.
+    /// El enlace deja de funcionar. Uno que el cliente ya contestó no se cancela.
     /// <br/>
     /// <c>DELETE /v1/customer_data_requests/{id}</c>
     /// <br/>
@@ -10835,7 +10835,7 @@ public sealed class PosResource
     /// Abrir un turno de caja
     /// </summary>
     /// <remarks>
-    /// Abre el turno de una caja con su fondo inicial, como «Abrir caja» en el punto de venta. La llave cobra como la persona que la creó: necesita su permiso de Punto de venta y su RFC, y si esa persona es un cajero (Configurar caja › Cajeros y PIN), solo en sus cajas; una caja con PIN de cajero obligatorio solo la abre uno de sus cajeros. Su corte muestra quién lo abrió, marcado «vía API». En una empresa, un turno nuevo sigue su plan: sin un plan de pago, o si la sucursal pasa de las que cubre su Punto de venta, responde `403` `feature_not_in_plan`. Un turno ya abierto siempre se termina.
+    /// Abre el turno de una caja con su fondo inicial, como «Abrir caja» en el punto de venta. La llave cobra como la persona que la creó: necesita su permiso de Punto de venta y su RFC, y si esa persona es un cajero (Configurar caja › Corte y cajeros), solo en sus cajas; una caja con NIP de cajero obligatorio solo la abre uno de sus cajeros. Su corte muestra quién lo abrió, marcado «vía API». En una empresa, un turno nuevo sigue su plan: sin un plan de pago, o si la sucursal pasa de las que cubre su Punto de venta, responde `403` `feature_not_in_plan`. Un turno ya abierto siempre se termina.
     /// <br/>
     /// <c>POST /v1/pos/sessions</c>
     /// <br/>
@@ -10863,7 +10863,7 @@ public sealed class PosResource
     /// Cobrar una venta
     /// </summary>
     /// <remarks>
-    /// Cobra una venta en un turno abierto, como en la caja: los precios, promociones, impuestos y descuentos los calcula Fiscalisto con las reglas de la caja, descuenta existencias del almacén del turno y crea su ticket, que el cliente factura en el portal de autofactura o entra en la factura global. Un descuento o precio que la caja pide autorizar con PIN de supervisor solo lo da una llave de un administrador.
+    /// Cobra una venta en un turno abierto, como en la caja: los precios, promociones, impuestos y descuentos los calcula Fiscalisto con las reglas de la caja, descuenta existencias del almacén del turno y crea su ticket, que el cliente factura en el portal de autofactura o entra en la factura global. Un descuento o precio que la caja pide autorizar con NIP de supervisor solo lo da una llave de un administrador.
     /// <br/>
     /// <c>POST /v1/pos/sessions/{id}/sales</c>
     /// <br/>
@@ -13293,7 +13293,7 @@ public sealed class QuotesResource
     /// Cambiar una cotización
     /// </summary>
     /// <remarks>
-    /// Solo lo que mande cambia. Un borrador cambia ahí mismo; una que ya se envió (también si venció, se rechazó o se retiró) se vuelve una versión nueva en borrador (mismo número, version + 1) que el cliente ve al mandarla; mientras, su liga muestra la anterior. Una aceptada o facturada ya no cambia.
+    /// Solo lo que mande cambia. Un borrador cambia ahí mismo; una que ya se envió (también si venció, se rechazó o se retiró) se vuelve una versión nueva en borrador (mismo número, version + 1) que el cliente ve al mandarla; mientras, su enlace muestra la anterior. Una aceptada o facturada ya no cambia.
     /// <br/>
     /// <c>POST /v1/quotes/{id}</c>
     /// <br/>
@@ -13321,7 +13321,7 @@ public sealed class QuotesResource
     /// Mandar una cotización
     /// </summary>
     /// <remarks>
-    /// La manda por correo con su PDF y la liga donde el cliente la ve, la acepta, pide cambios o la rechaza. Con send_email: false solo se marca enviada y contesta url, para que usted la mande por WhatsApp o su propio correo.
+    /// La manda por correo con su PDF y el enlace donde el cliente la ve, la acepta, pide cambios o la rechaza. Con send_email: false solo se marca enviada y contesta url, para que usted la mande por WhatsApp o su propio correo.
     /// <br/>
     /// <c>POST /v1/quotes/{id}/send</c>
     /// <br/>
@@ -13349,7 +13349,7 @@ public sealed class QuotesResource
     /// Retirar una cotización
     /// </summary>
     /// <remarks>
-    /// Usted ya no la ofrece: su liga dice que se retiró y el cliente ya no la puede aceptar (status withdrawn, decided_by user). Llega quote.withdrawn. Para ofrecerla de nuevo, cámbiela con POST /v1/quotes/{id} (una versión nueva) y mándela. Una que nunca se envió se borra: 400 quote_not_sent.
+    /// Usted ya no la ofrece: su enlace dice que se retiró y el cliente ya no la puede aceptar (status withdrawn, decided_by user). Llega quote.withdrawn. Para ofrecerla de nuevo, cámbiela con POST /v1/quotes/{id} (una versión nueva) y mándela. Una que nunca se envió se borra: 400 quote_not_sent.
     /// <br/>
     /// <c>POST /v1/quotes/{id}/withdraw</c>
     /// <br/>
@@ -13547,7 +13547,7 @@ public sealed class SalesOrdersResource
     /// Mandar un pedido
     /// </summary>
     /// <remarks>
-    /// Por correo, con su PDF y la liga donde su cliente lo confirma (llega sales_order.customer_confirmed), firma cada entrega y abre sus facturas. Con send_email: false solo contesta url. En borrador, 400 sales_order_draft.
+    /// Por correo, con su PDF y el enlace donde su cliente lo confirma (llega sales_order.customer_confirmed), firma cada entrega y abre sus facturas. Con send_email: false solo contesta url. En borrador, 400 sales_order_draft.
     /// <br/>
     /// <c>POST /v1/sales_orders/{id}/send</c>
     /// <br/>

@@ -144,7 +144,7 @@ public static class ErrorCode
     /// <summary>Llegó al tope del día de algo que no se paga con timbres: comprobantes en pruebas (1,000), RFC revisados en las listas del SAT o constancias consultadas. Retry-After dice cuántos segundos faltan para la medianoche de la Ciudad de México.</summary>
     public const string DailyLimit = "daily_limit";
 
-    /// <summary>El cliente ya mandó sus datos con esa liga: una solicitud completada no se cancela.</summary>
+    /// <summary>El cliente ya mandó sus datos con ese enlace: una solicitud completada no se cancela.</summary>
     public const string DataRequestCompleted = "data_request_completed";
 
     /// <summary>El mes no tiene pagos a proveedores: esa DIOT se presenta sin operaciones desde el portal del SAT.</summary>
@@ -156,7 +156,7 @@ public static class ErrorCode
     /// <summary>El borrador (hecho en la app o con draft: true) no está completo para timbrarse. Complételo con POST /v1/invoices/{id}, con la factura completa.</summary>
     public const string DraftIncomplete = "draft_incomplete";
 
-    /// <summary>La e.firma no sirve: no es una e.firma (es un CSD), es de otro RFC, está vencida o la contraseña no abre la llave.</summary>
+    /// <summary>La e.firma no sirve: no es una e.firma (es un CSD), es de otro RFC, está vencida, el SAT la revocó o la contraseña no abre la llave.</summary>
     public const string EfirmaInvalid = "efirma_invalid";
 
     /// <summary>Para pedirle al SAT las facturas de un emisor en producción, guarde antes su e.firma: POST /v1/issuers/{id}/efirma con keep_for_downloads: true. También si la guardada venció.</summary>

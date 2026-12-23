@@ -14827,7 +14827,7 @@ public sealed partial class CreateCustomerDataRequestParams
     public string? Description { get; set; }
 
     /// <summary>
-    /// Días que la liga sirve, de 1 a 60. Por omisión 60.
+    /// Días que el enlace sirve, de 1 a 60. Por omisión 60.
     /// </summary>
     [JsonPropertyName("expires_in_days")]
     public long? ExpiresInDays { get; set; }
@@ -16622,7 +16622,7 @@ public sealed partial class CreateInvoiceShareLinkParams
 }
 
 /// <summary>
-/// Los campos de «Crear una liga de alta».
+/// Los campos de «Crear un enlace de alta».
 /// </summary>
 public sealed partial class CreateIssuerOnboardingLinkParams
 {
@@ -16633,7 +16633,7 @@ public sealed partial class CreateIssuerOnboardingLinkParams
     public string? ReturnUrl { get; set; }
 
     /// <summary>
-    /// Horas que la liga sirve, de 1 a 168 (7 días). Por omisión 24.
+    /// Horas que el enlace sirve, de 1 a 168 (7 días). Por omisión 24.
     /// </summary>
     [JsonPropertyName("expires_in_hours")]
     public long? ExpiresInHours { get; set; }
@@ -18665,7 +18665,7 @@ public sealed partial class CreatePosSaleParams
     public long? LoyaltyRedeemPoints { get; set; }
 
     /// <summary>
-    /// Manda el ticket a este correo con su liga para facturarlo. En pruebas solo a las personas de su cuenta.
+    /// Manda el ticket a este correo con su enlace para facturarlo. En pruebas solo a las personas de su cuenta.
     /// </summary>
     [JsonPropertyName("receipt_email")]
     public string? ReceiptEmail { get; set; }
@@ -19489,7 +19489,7 @@ public sealed partial class CreatePurchaseReceiptParams
     public required string FileType { get; set; }
 
     /// <summary>
-    /// Lo que dice el código QR del ticket, si ya lo leyó (suele ser la liga del portal).
+    /// Lo que dice el código QR del ticket, si ya lo leyó (suele ser el enlace del portal).
     /// </summary>
     [JsonPropertyName("qr_text")]
     public string? QrText { get; set; }
@@ -19539,7 +19539,7 @@ public sealed partial class CreatePurchaseReceiptParams
     public List<CreatePurchaseReceiptParamsFieldsItem>? Fields { get; set; }
 
     /// <summary>
-    /// La dirección del portal de facturación de la tienda (o la liga de autofactura de su QR).
+    /// La dirección del portal de facturación de la tienda (o el enlace de autofactura de su QR).
     /// </summary>
     [JsonPropertyName("portal_url")]
     public string? PortalUrl { get; set; }
@@ -26398,7 +26398,7 @@ public sealed partial class CustomerCollection
 }
 
 /// <summary>
-/// Una liga para que un cliente dé sus datos fiscales.
+/// Un enlace para que un cliente dé sus datos fiscales.
 /// </summary>
 public sealed partial class CustomerDataRequest
 {
@@ -26427,7 +26427,7 @@ public sealed partial class CustomerDataRequest
     public string Issuer { get; set; } = default!;
 
     /// <summary>
-    /// open (la liga espera), completed (el cliente mandó sus datos), expired (venció) o canceled.
+    /// open (el enlace espera), completed (el cliente mandó sus datos), expired (venció) o canceled.
     /// <br/>
     /// Valores: open, completed, expired, canceled.
     /// </summary>
@@ -26435,7 +26435,7 @@ public sealed partial class CustomerDataRequest
     public string Status { get; set; } = default!;
 
     /// <summary>
-    /// La liga para su cliente, en fiscalisto.com. null cuando ya no está abierta.
+    /// El enlace para su cliente, en fiscalisto.com. null cuando ya no está abierto.
     /// </summary>
     [JsonPropertyName("url")]
     public string? Url { get; set; }
@@ -26453,7 +26453,7 @@ public sealed partial class CustomerDataRequest
     public string? Description { get; set; }
 
     /// <summary>
-    /// Cuándo deja de servir la liga.
+    /// Cuándo deja de servir el enlace.
     /// </summary>
     [JsonPropertyName("expires_at")]
     public string? ExpiresAt { get; set; }
@@ -45441,7 +45441,7 @@ public sealed partial class IssuerList
 }
 
 /// <summary>
-/// Una liga para que el dueño de un emisor suba su CSD y firme con su e.firma (y, con keep_efirma, la guarde para consultar el SAT).
+/// Un enlace para que el dueño de un emisor suba su CSD y firme con su e.firma (y, con keep_efirma, la guarde para consultar el SAT).
 /// </summary>
 public sealed partial class IssuerOnboardingLink
 {
@@ -45488,7 +45488,7 @@ public sealed partial class IssuerOnboardingLink
     public bool EfirmaOnly { get; set; }
 
     /// <summary>
-    /// Cuándo deja de servir la liga. Pida otra cuando quiera.
+    /// Cuándo deja de servir el enlace. Pida otro cuando quiera.
     /// </summary>
     [JsonPropertyName("expires_at")]
     public string? ExpiresAt { get; set; }
@@ -53981,7 +53981,7 @@ public sealed partial class OrgChartPeopleItem
 }
 
 /// <summary>
-/// Un cliente que llegó con su liga o su código: solo su alias, nunca su nombre, RFC ni correo.
+/// Un cliente que llegó con su enlace o su código: solo su alias, nunca su nombre, RFC ni correo.
 /// </summary>
 public sealed partial class PartnerClient
 {
@@ -54012,7 +54012,7 @@ public sealed partial class PartnerClient
     public string Status { get; set; } = default!;
 
     /// <summary>
-    /// Cómo llegó: link (su liga), code_signup (su código al registrarse), code_checkout (su código al pagar) o manual_operator (lo asignó Fiscalisto).
+    /// Cómo llegó: link (su enlace), code_signup (su código al registrarse), code_checkout (su código al pagar) o manual_operator (lo asignó Fiscalisto).
     /// <br/>
     /// Valores: link, code_signup, code_checkout, manual_operator.
     /// </summary>
@@ -54026,7 +54026,7 @@ public sealed partial class PartnerClient
     public long RateBps { get; set; }
 
     /// <summary>
-    /// Cuándo llegó con su liga o su código, ISO 8601.
+    /// Cuándo llegó con su enlace o su código, ISO 8601.
     /// </summary>
     [JsonPropertyName("attributed_at")]
     public string AttributedAt { get; set; } = default!;
@@ -54474,7 +54474,7 @@ public sealed partial class PartnerSummaryBalances
 public sealed partial class PartnerSummaryClients
 {
     /// <summary>
-    /// Llegaron con su liga o código y aún no hacen su primer pago.
+    /// Llegaron con su enlace o código y aún no hacen su primer pago.
     /// </summary>
     [JsonPropertyName("pending_first_payment")]
     public long PendingFirstPayment { get; set; }
@@ -55590,7 +55590,7 @@ public sealed partial class PayoutTransfer
     public string? TrackingKey { get; set; }
 
     /// <summary>
-    /// La liga al CEP de Banxico, o null mientras no llega.
+    /// El enlace al CEP de Banxico, o null mientras no llega.
     /// </summary>
     [JsonPropertyName("cep_url")]
     public string? CepUrl { get; set; }
@@ -59582,13 +59582,13 @@ public sealed partial class PosClosedShift
     public string? BranchName { get; set; }
 
     /// <summary>
-    /// Cajero con PIN que abrió el turno.
+    /// Cajero con NIP que abrió el turno.
     /// </summary>
     [JsonPropertyName("opened_by_cashier_id")]
     public string? OpenedByCashierId { get; set; }
 
     /// <summary>
-    /// Cajero con PIN que cerró el turno.
+    /// Cajero con NIP que cerró el turno.
     /// </summary>
     [JsonPropertyName("closed_by_cashier_id")]
     public string? ClosedByCashierId { get; set; }
@@ -60604,7 +60604,7 @@ public sealed partial class PosSale
     public decimal Change { get; set; }
 
     /// <summary>
-    /// La liga para que el cliente facture el ticket en el portal de autofactura, o null si el emisor no lo tiene.
+    /// El enlace para que el cliente facture el ticket en el portal de autofactura, o null si el emisor no lo tiene.
     /// </summary>
     [JsonPropertyName("self_invoice_url")]
     public string? SelfInvoiceUrl { get; set; }
@@ -63942,7 +63942,7 @@ public sealed partial class PurchaseReceipt
     public string Status { get; set; } = default!;
 
     /// <summary>
-    /// La tienda: name, tax_id (su RFC), email, portal_url (su portal o la liga del QR) y on_fiscalisto (factura con Fiscalisto: method fiscalisto la timbra al momento).
+    /// La tienda: name, tax_id (su RFC), email, portal_url (su portal o el enlace del QR) y on_fiscalisto (factura con Fiscalisto: method fiscalisto la timbra al momento).
     /// </summary>
     [JsonPropertyName("store")]
     public PurchaseReceiptStore Store { get; set; } = default!;
@@ -64119,7 +64119,7 @@ public sealed partial class PurchaseReceiptRequested
 }
 
 /// <summary>
-/// La tienda: name, tax_id (su RFC), email, portal_url (su portal o la liga del QR) y on_fiscalisto (factura con Fiscalisto: method fiscalisto la timbra al momento).
+/// La tienda: name, tax_id (su RFC), email, portal_url (su portal o el enlace del QR) y on_fiscalisto (factura con Fiscalisto: method fiscalisto la timbra al momento).
 /// </summary>
 public sealed partial class PurchaseReceiptStore
 {
@@ -64142,7 +64142,7 @@ public sealed partial class PurchaseReceiptStore
     public string? Email { get; set; }
 
     /// <summary>
-    /// Su portal de facturación o la liga del QR, o null.
+    /// Su portal de facturación o el enlace del QR, o null.
     /// </summary>
     [JsonPropertyName("portal_url")]
     public string? PortalUrl { get; set; }
@@ -64479,7 +64479,7 @@ public sealed partial class QueuedInvoiceList
 }
 
 /// <summary>
-/// Una cotización: su cliente la ve en una liga, la acepta, pide cambios o la rechaza, y se factura.
+/// Una cotización: su cliente la ve en un enlace, la acepta, pide cambios o la rechaza, y se factura.
 /// </summary>
 public sealed partial class Quote
 {
@@ -64520,7 +64520,7 @@ public sealed partial class Quote
     public long Version { get; set; }
 
     /// <summary>
-    /// draft, sent, viewed (el cliente abrió la liga), accepted, rejected, withdrawn (usted la retiró), expired (pasó valid_until) o invoiced.
+    /// draft, sent, viewed (el cliente abrió el enlace), accepted, rejected, withdrawn (usted la retiró), expired (pasó valid_until) o invoiced.
     /// <br/>
     /// Valores: draft, sent, viewed, accepted, rejected, withdrawn, expired, invoiced.
     /// </summary>
@@ -64528,7 +64528,7 @@ public sealed partial class Quote
     public string Status { get; set; } = default!;
 
     /// <summary>
-    /// La liga donde el cliente la ve, descarga su PDF, la acepta, pide cambios o la rechaza; null mientras sea borrador.
+    /// El enlace donde el cliente la ve, descarga su PDF, la acepta, pide cambios o la rechaza; null mientras sea borrador.
     /// </summary>
     [JsonPropertyName("url")]
     public string? Url { get; set; }
@@ -64606,7 +64606,7 @@ public sealed partial class Quote
     public string? SentAt { get; set; }
 
     /// <summary>
-    /// Cuándo el cliente abrió la liga por primera vez.
+    /// Cuándo el cliente abrió el enlace por primera vez.
     /// </summary>
     [JsonPropertyName("viewed_at")]
     public string? ViewedAt { get; set; }
@@ -64618,7 +64618,7 @@ public sealed partial class Quote
     public string? DecidedAt { get; set; }
 
     /// <summary>
-    /// customer (en su liga) o user (usted: POST /v1/quotes/{id}/accept, /reject o /withdraw, o desde la app).
+    /// customer (en su enlace) o user (usted: POST /v1/quotes/{id}/accept, /reject o /withdraw, o desde la app).
     /// <br/>
     /// Valores: customer, user.
     /// </summary>
@@ -69904,7 +69904,7 @@ public sealed partial class SalesOrder
     public string? Stage { get; set; }
 
     /// <summary>
-    /// La liga donde su cliente ve el pedido, lo confirma, firma cada entrega y abre sus facturas. null mientras sea borrador o no se haya mandado.
+    /// El enlace donde su cliente ve el pedido, lo confirma, firma cada entrega y abre sus facturas. null mientras sea borrador o no se haya mandado.
     /// </summary>
     [JsonPropertyName("url")]
     public string? Url { get; set; }
@@ -70020,7 +70020,7 @@ public sealed partial class SalesOrder
     public List<SalesOrderInvoicesItem> Invoices { get; set; } = default!;
 
     /// <summary>
-    /// Cuándo su cliente lo confirmó en su liga, o null.
+    /// Cuándo su cliente lo confirmó en su enlace, o null.
     /// </summary>
     [JsonPropertyName("customer_confirmed_at")]
     public string? CustomerConfirmedAt { get; set; }
@@ -70032,7 +70032,7 @@ public sealed partial class SalesOrder
     public string? SentAt { get; set; }
 
     /// <summary>
-    /// Cuándo su cliente abrió la liga por primera vez, o null.
+    /// Cuándo su cliente abrió el enlace por primera vez, o null.
     /// </summary>
     [JsonPropertyName("viewed_at")]
     public string? ViewedAt { get; set; }
@@ -70178,7 +70178,7 @@ public sealed partial class SalesOrderDelivery
     public string? Note { get; set; }
 
     /// <summary>
-    /// Quién recibió (lo firmó en la liga o lo anotó usted), o null.
+    /// Quién recibió (lo firmó en el enlace o lo anotó usted), o null.
     /// </summary>
     [JsonPropertyName("received_by")]
     public string? ReceivedBy { get; set; }
@@ -75692,7 +75692,7 @@ public sealed partial class SendPurchaseOrderParams
 public sealed partial class SendQuoteParams
 {
     /// <summary>
-    /// Mandarla por correo, con su PDF y la liga (por omisión true). Con false solo se marca enviada y contesta url, para que usted la mande.
+    /// Mandarla por correo, con su PDF y el enlace (por omisión true). Con false solo se marca enviada y contesta url, para que usted la mande.
     /// </summary>
     [JsonPropertyName("send_email")]
     public bool? SendEmail { get; set; }
@@ -79878,7 +79878,7 @@ public sealed partial class TestDataReset
     public long Issuers { get; set; }
 
     /// <summary>
-    /// Cuántos registros se borraron: facturas, clientes, productos, lotes, ligas, descargas…
+    /// Cuántos registros se borraron: facturas, clientes, productos, lotes, enlaces, descargas…
     /// </summary>
     [JsonPropertyName("deleted_rows")]
     public long DeletedRows { get; set; }
@@ -79984,7 +79984,7 @@ public sealed partial class Ticket
     public string Status { get; set; } = default!;
 
     /// <summary>
-    /// La página del portal con el código (c) y el total (t) del ticket: el portal lo encuentra solo y el comprador solo da sus datos. Quien tenga la liga puede facturar el ticket: désela solo al comprador (como el ticket impreso). Puede incrustarla con fiscalisto.js. null si ya no está pendiente.
+    /// La página del portal con el código (c) y el total (t) del ticket: el portal lo encuentra solo y el comprador solo da sus datos. Quien tenga el enlace puede facturar el ticket: déselo solo al comprador (como el ticket impreso). Puede incrustarlo con fiscalisto.js. null si ya no está pendiente.
     /// </summary>
     [JsonPropertyName("url")]
     public string? Url { get; set; }
@@ -88864,7 +88864,7 @@ public sealed partial class UpdatePurchaseReceiptParams
     public List<UpdatePurchaseReceiptParamsFieldsItem>? Fields { get; set; }
 
     /// <summary>
-    /// La dirección del portal de facturación de la tienda (o la liga de autofactura de su QR).
+    /// La dirección del portal de facturación de la tienda (o el enlace de autofactura de su QR).
     /// </summary>
     [JsonPropertyName("portal_url")]
     public string? PortalUrl { get; set; }
