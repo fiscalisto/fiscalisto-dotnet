@@ -869,6 +869,12 @@ public sealed partial class AnnualReturn
     public decimal NominalIncome { get; set; }
 
     /// <summary>
+    /// Las notas de crédito emitidas en el ejercicio, sin las que aplican un anticipo: no bajan `taxable_income` y ya están en `deductions` (artículo 25, fracción I).
+    /// </summary>
+    [JsonPropertyName("credit_notes")]
+    public decimal CreditNotes { get; set; }
+
+    /// <summary>
     /// Las deducciones autorizadas, después del límite del artículo 78-B.
     /// </summary>
     [JsonPropertyName("deductions")]
@@ -959,6 +965,12 @@ public sealed partial class AnnualReturn
     public decimal Balance { get; set; }
 
     /// <summary>
+    /// Lo que sus libros sugieren revisar antes de declarar, en español: compras deducidas sin inventario final, ISR retenido por el banco sin constancia, anticipos a socios sin capturar, donativos o activos fijos vendidos. No cambia ningún importe. Vacío si no hay nada.
+    /// </summary>
+    [JsonPropertyName("notices")]
+    public List<string> Notices { get; set; } = default!;
+
+    /// <summary>
     /// El coeficiente de utilidad para los pagos provisionales del año siguiente (artículo 14), al diezmilésimo. null sin utilidad fiscal: se usa el del último ejercicio que la tuvo, de hasta cinco años atrás. De 2027 a 2030 la utilidad fiscal con que se calcula suma la deducción inmediata del Plan México (immediate_deduction).
     /// </summary>
     [JsonPropertyName("profit_ratio")]
@@ -989,6 +1001,24 @@ public sealed partial class AnnualReturn
     public decimal DividendTaxCredited { get; set; }
 
     /// <summary>
+    /// El ISR pagado en el extranjero (artículo 5), capturado con foreign_tax.
+    /// </summary>
+    [JsonPropertyName("foreign_tax")]
+    public AnnualReturnForeignTax ForeignTax { get; set; } = default!;
+
+    /// <summary>
+    /// Si es una declaración complementaria (CFF, artículo 32), la diferencia con lo ya pagado; null si es la normal.
+    /// </summary>
+    [JsonPropertyName("amendment")]
+    public AnnualReturnAmendment? Amendment { get; set; }
+
+    /// <summary>
+    /// Lo que se paga el día payment_date si la anual ya venció; null sin payment_date, a tiempo o sin saldo a cargo. Es un estimado: el portal del SAT da la cifra final.
+    /// </summary>
+    [JsonPropertyName("late_payment")]
+    public AnnualReturnLatePayment? LatePayment { get; set; }
+
+    /// <summary>
     /// Los estímulos fiscales capturados con tax_incentives: deducciones adicionales (LISR art. 186, Plan México, LIF 2026 art. 20 apartado A fr. VIII), estímulos de la LIF acreditables contra el ISR del ejercicio y créditos del Título VII.
     /// </summary>
     [JsonPropertyName("tax_incentives")]
@@ -1017,6 +1047,30 @@ public sealed partial class AnnualReturn
     /// </summary>
     [JsonPropertyName("captured")]
     public AnnualReturnCaptured Captured { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;AnnualReturnAmendment&lt;/c&gt;.
+/// </summary>
+public sealed partial class AnnualReturnAmendment
+{
+    /// <summary>
+    /// El ISR ya pagado con las declaraciones anteriores.
+    /// </summary>
+    [JsonPropertyName("paid")]
+    public decimal Paid { get; set; }
+
+    /// <summary>
+    /// El saldo a favor ya devuelto o compensado.
+    /// </summary>
+    [JsonPropertyName("refunded")]
+    public decimal Refunded { get; set; }
+
+    /// <summary>
+    /// balance menos paid más refunded. Positivo: por pagar, más actualización y recargos desde el vencimiento de la anual (CFF, artículos 17-A y 21). Negativo: a favor.
+    /// </summary>
+    [JsonPropertyName("difference")]
+    public decimal Difference { get; set; }
 }
 
 /// <summary>
@@ -1071,6 +1125,120 @@ public sealed partial class AnnualReturnCaptured
     /// </summary>
     [JsonPropertyName("tax_incentives")]
     public AnnualReturnCapturedTaxIncentives TaxIncentives { get; set; } = default!;
+
+    /// <summary>
+    /// El ISR pagado en el extranjero capturado.
+    /// </summary>
+    [JsonPropertyName("foreign_tax")]
+    public AnnualReturnCapturedForeignTax ForeignTax { get; set; } = default!;
+
+    /// <summary>
+    /// Lo capturado de las declaraciones anteriores del ejercicio; null si es la normal.
+    /// </summary>
+    [JsonPropertyName("amendment")]
+    public AnnualReturnCapturedAmendment? Amendment { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;AnnualReturnCapturedAmendment&lt;/c&gt;.
+/// </summary>
+public sealed partial class AnnualReturnCapturedAmendment
+{
+    /// <summary>
+    /// El ISR ya pagado con las declaraciones anteriores.
+    /// </summary>
+    [JsonPropertyName("paid")]
+    public decimal Paid { get; set; }
+
+    /// <summary>
+    /// El saldo a favor ya devuelto o compensado.
+    /// </summary>
+    [JsonPropertyName("refunded")]
+    public decimal Refunded { get; set; }
+}
+
+/// <summary>
+/// El ISR pagado en el extranjero capturado.
+/// </summary>
+public sealed partial class AnnualReturnCapturedForeignTax
+{
+    /// <summary>
+    /// Los renglones capturados.
+    /// </summary>
+    [JsonPropertyName("countries")]
+    public List<AnnualReturnCapturedForeignTaxCountriesItem> Countries { get; set; } = default!;
+
+    /// <summary>
+    /// Lo pendiente de años anteriores.
+    /// </summary>
+    [JsonPropertyName("pending")]
+    public List<AnnualReturnCapturedForeignTaxPendingItem> Pending { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;AnnualReturnCapturedForeignTaxCountriesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class AnnualReturnCapturedForeignTaxCountriesItem
+{
+    /// <summary>
+    /// El país.
+    /// </summary>
+    [JsonPropertyName("country")]
+    public string Country { get; set; } = default!;
+
+    /// <summary>
+    /// Los ingresos de ese país.
+    /// </summary>
+    [JsonPropertyName("income")]
+    public decimal Income { get; set; }
+
+    /// <summary>
+    /// Las deducciones solo de ese ingreso.
+    /// </summary>
+    [JsonPropertyName("deductions")]
+    public decimal Deductions { get; set; }
+
+    /// <summary>
+    /// Las deducciones comunes con otros ingresos.
+    /// </summary>
+    [JsonPropertyName("shared_deductions")]
+    public decimal SharedDeductions { get; set; }
+
+    /// <summary>
+    /// El ISR retenido o pagado allá.
+    /// </summary>
+    [JsonPropertyName("tax_paid")]
+    public decimal TaxPaid { get; set; }
+
+    /// <summary>
+    /// El ISR de las sociedades extranjeras que corresponde a sus dividendos, que también es ingreso acumulable.
+    /// </summary>
+    [JsonPropertyName("corporate_tax")]
+    public decimal CorporateTax { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;AnnualReturnCapturedForeignTaxPendingItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class AnnualReturnCapturedForeignTaxPendingItem
+{
+    /// <summary>
+    /// El ejercicio en que nació.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long Year { get; set; }
+
+    /// <summary>
+    /// Lo que queda por aplicar, actualizado hasta updated_to.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// AAAA-MM de su última actualización.
+    /// </summary>
+    [JsonPropertyName("updated_to")]
+    public string UpdatedTo { get; set; } = default!;
 }
 
 /// <summary>
@@ -1556,6 +1724,180 @@ public sealed partial class AnnualReturnCarryForwardPendingDeductionsItem
 }
 
 /// <summary>
+/// El ISR pagado en el extranjero (artículo 5), capturado con foreign_tax.
+/// </summary>
+public sealed partial class AnnualReturnForeignTax
+{
+    /// <summary>
+    /// Lo acreditado contra el ISR del ejercicio, con lo pendiente de años anteriores; ya restado en balance.
+    /// </summary>
+    [JsonPropertyName("credited")]
+    public decimal Credited { get; set; }
+
+    /// <summary>
+    /// Lo que pasa de los límites: no se acredita ni se deduce, y resta de la utilidad fiscal neta (artículo 77).
+    /// </summary>
+    [JsonPropertyName("not_creditable")]
+    public decimal NotCreditable { get; set; }
+
+    /// <summary>
+    /// Un renglón por país: el límite de uno no se usa en otro.
+    /// </summary>
+    [JsonPropertyName("countries")]
+    public List<AnnualReturnForeignTaxCountriesItem> Countries { get; set; } = default!;
+
+    /// <summary>
+    /// Lo pendiente de los diez ejercicios anteriores.
+    /// </summary>
+    [JsonPropertyName("pending")]
+    public List<AnnualReturnForeignTaxPendingItem> Pending { get; set; } = default!;
+
+    /// <summary>
+    /// Los requisitos y lo que revisar.
+    /// </summary>
+    [JsonPropertyName("notices")]
+    public List<string> Notices { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;AnnualReturnForeignTaxCountriesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class AnnualReturnForeignTaxCountriesItem
+{
+    /// <summary>
+    /// El país.
+    /// </summary>
+    [JsonPropertyName("country")]
+    public string Country { get; set; } = default!;
+
+    /// <summary>
+    /// Los ingresos de ese país.
+    /// </summary>
+    [JsonPropertyName("income")]
+    public decimal Income { get; set; }
+
+    /// <summary>
+    /// Las deducciones de ese ingreso, con la parte proporcional de las comunes.
+    /// </summary>
+    [JsonPropertyName("deductions")]
+    public decimal Deductions { get; set; }
+
+    /// <summary>
+    /// income menos deductions.
+    /// </summary>
+    [JsonPropertyName("tax_profit")]
+    public decimal TaxProfit { get; set; }
+
+    /// <summary>
+    /// El ISR retenido o pagado allá.
+    /// </summary>
+    [JsonPropertyName("tax_paid")]
+    public decimal TaxPaid { get; set; }
+
+    /// <summary>
+    /// El 30% de tax_profit: hasta ahí se acredita tax_paid (artículo 5, sexto párrafo).
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public decimal Limit { get; set; }
+
+    /// <summary>
+    /// El ISR de las sociedades extranjeras que corresponde a sus dividendos, que también es ingreso acumulable.
+    /// </summary>
+    [JsonPropertyName("corporate_tax")]
+    public decimal CorporateTax { get; set; }
+
+    /// <summary>
+    /// El límite de corporate_tax: el 30% del dividendo más ese ISR, menos lo acreditable de tax_paid (artículo 5, séptimo párrafo).
+    /// </summary>
+    [JsonPropertyName("corporate_tax_limit")]
+    public decimal CorporateTaxLimit { get; set; }
+
+    /// <summary>
+    /// Lo que queda dentro de los límites.
+    /// </summary>
+    [JsonPropertyName("creditable")]
+    public decimal Creditable { get; set; }
+
+    /// <summary>
+    /// Lo que pasa de los límites.
+    /// </summary>
+    [JsonPropertyName("not_creditable")]
+    public decimal NotCreditable { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;AnnualReturnForeignTaxPendingItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class AnnualReturnForeignTaxPendingItem
+{
+    /// <summary>
+    /// El ejercicio en que nació.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long Year { get; set; }
+
+    /// <summary>
+    /// Lo que quedaba, actualizado hasta updated_to.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// AAAA-MM de su última actualización.
+    /// </summary>
+    [JsonPropertyName("updated_to")]
+    public string UpdatedTo { get; set; } = default!;
+
+    /// <summary>
+    /// El factor de actualización hasta junio del año (artículo 57, cuarto párrafo, o 109, fracción I; CFF 17-A), al diezmilésimo y nunca menor que 1; 1 si el año no aplica nada.
+    /// </summary>
+    [JsonPropertyName("factor")]
+    public decimal Factor { get; set; }
+
+    /// <summary>
+    /// amount por factor.
+    /// </summary>
+    [JsonPropertyName("updated_amount")]
+    public decimal UpdatedAmount { get; set; }
+
+    /// <summary>
+    /// Lo aplicado este año.
+    /// </summary>
+    [JsonPropertyName("applied")]
+    public decimal Applied { get; set; }
+
+    /// <summary>
+    /// Lo que queda para los años siguientes.
+    /// </summary>
+    [JsonPropertyName("remaining")]
+    public decimal Remaining { get; set; }
+
+    /// <summary>
+    /// AAAA-MM hasta el que está remaining.
+    /// </summary>
+    [JsonPropertyName("remaining_updated_to")]
+    public string RemainingUpdatedTo { get; set; } = default!;
+
+    /// <summary>
+    /// El último ejercicio en que se puede aplicar.
+    /// </summary>
+    [JsonPropertyName("last_year")]
+    public long LastYear { get; set; }
+
+    /// <summary>
+    /// true si pasó su plazo: se perdió.
+    /// </summary>
+    [JsonPropertyName("expired")]
+    public bool Expired { get; set; }
+
+    /// <summary>
+    /// true si algún INPC aún no se publica.
+    /// </summary>
+    [JsonPropertyName("estimated")]
+    public bool Estimated { get; set; }
+}
+
+/// <summary>
 /// &lt;c&gt;AnnualReturnInterestLimit&lt;/c&gt;.
 /// </summary>
 public sealed partial class AnnualReturnInterestLimit
@@ -1650,6 +1992,72 @@ public sealed partial class AnnualReturnItemsItem
 }
 
 /// <summary>
+/// &lt;c&gt;AnnualReturnLatePayment&lt;/c&gt;.
+/// </summary>
+public sealed partial class AnnualReturnLatePayment
+{
+    /// <summary>
+    /// El día en que venció la anual (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("due_date")]
+    public string DueDate { get; set; } = default!;
+
+    /// <summary>
+    /// El payment_date que mandó.
+    /// </summary>
+    [JsonPropertyName("payment_date")]
+    public string PaymentDate { get; set; } = default!;
+
+    /// <summary>
+    /// El impuesto que falta pagar; en una complementaria, la diferencia contra lo ya pagado.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// INPC del mes anterior al del pago entre el del mes anterior al del vencimiento, al diezmilésimo y nunca menor que 1 (artículo 17-A del CFF). Si ese INPC no se ha publicado, el último publicado.
+    /// </summary>
+    [JsonPropertyName("inflation_factor")]
+    public decimal InflationFactor { get; set; }
+
+    /// <summary>
+    /// La actualización de amount.
+    /// </summary>
+    [JsonPropertyName("inflation_adjustment")]
+    public decimal InflationAdjustment { get; set; }
+
+    /// <summary>
+    /// Los meses o fracciones de retraso, hasta 60 (cinco años).
+    /// </summary>
+    [JsonPropertyName("months")]
+    public long Months { get; set; }
+
+    /// <summary>
+    /// La suma de las tasas de cada mes: 0.0147 hasta 2025 y 0.0207 desde 2026 (artículo 21 del CFF y Ley de Ingresos).
+    /// </summary>
+    [JsonPropertyName("surcharge_rate")]
+    public decimal SurchargeRate { get; set; }
+
+    /// <summary>
+    /// Los recargos sobre el monto actualizado.
+    /// </summary>
+    [JsonPropertyName("surcharges")]
+    public decimal Surcharges { get; set; }
+
+    /// <summary>
+    /// amount más la actualización y los recargos.
+    /// </summary>
+    [JsonPropertyName("total")]
+    public decimal Total { get; set; }
+
+    /// <summary>
+    /// En una complementaria, lo que le devolvieron o compensó de más. No está en total: sus recargos corren desde el día de esa devolución (artículo 22 del CFF).
+    /// </summary>
+    [JsonPropertyName("refund_to_return")]
+    public decimal RefundToReturn { get; set; }
+}
+
+/// <summary>
 /// &lt;c&gt;AnnualReturnLimit78b&lt;/c&gt;.
 /// </summary>
 public sealed partial class AnnualReturnLimit78b
@@ -1717,7 +2125,7 @@ public sealed partial class AnnualReturnLimit78bPendingDeductionsItem
     public string UpdatedTo { get; set; } = default!;
 
     /// <summary>
-    /// El factor de actualización hasta junio del año (artículo 57, cuarto párrafo; CFF 17-A), al diezmilésimo y nunca menor que 1; 1 si el año no aplica nada.
+    /// El factor de actualización hasta junio del año (artículo 57, cuarto párrafo, o 109, fracción I; CFF 17-A), al diezmilésimo y nunca menor que 1; 1 si el año no aplica nada.
     /// </summary>
     [JsonPropertyName("factor")]
     public decimal Factor { get; set; }
@@ -1819,7 +2227,7 @@ public sealed partial class AnnualReturnLossesRowsItem
     public string UpdatedTo { get; set; } = default!;
 
     /// <summary>
-    /// El factor de actualización hasta junio del año (artículo 57, cuarto párrafo; CFF 17-A), al diezmilésimo y nunca menor que 1; 1 si el año no aplica nada.
+    /// El factor de actualización hasta junio del año (artículo 57, cuarto párrafo, o 109, fracción I; CFF 17-A), al diezmilésimo y nunca menor que 1; 1 si el año no aplica nada.
     /// </summary>
     [JsonPropertyName("factor")]
     public decimal Factor { get; set; }
@@ -1933,6 +2341,12 @@ public sealed partial class AnnualReturnNextYear
     public List<AnnualReturnNextYearPendingDeductionsItem> PendingDeductions { get; set; } = default!;
 
     /// <summary>
+    /// El ISR del extranjero dentro del límite que queda por acreditar, hasta diez ejercicios.
+    /// </summary>
+    [JsonPropertyName("foreign_tax")]
+    public List<AnnualReturnNextYearForeignTaxItem> ForeignTax { get; set; } = default!;
+
+    /// <summary>
     /// Lo que queda de los créditos del Título VII.
     /// </summary>
     [JsonPropertyName("tax_credits")]
@@ -1943,6 +2357,30 @@ public sealed partial class AnnualReturnNextYear
     /// </summary>
     [JsonPropertyName("prior_year_income_tax")]
     public decimal PriorYearIncomeTax { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;AnnualReturnNextYearForeignTaxItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class AnnualReturnNextYearForeignTaxItem
+{
+    /// <summary>
+    /// El ejercicio en que nació.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long Year { get; set; }
+
+    /// <summary>
+    /// Lo que queda por aplicar, actualizado hasta updated_to.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// AAAA-MM de su última actualización.
+    /// </summary>
+    [JsonPropertyName("updated_to")]
+    public string UpdatedTo { get; set; } = default!;
 }
 
 /// <summary>
@@ -2443,7 +2881,7 @@ public sealed partial class AnnualReturnTaxIncentives
 public sealed partial class AnnualReturnTaxIncentivesAdditionalDeductions
 {
     /// <summary>
-    /// Hasta cuánto se aplican: los ingresos acumulables menos las deducciones autorizadas (0 si no hay utilidad).
+    /// Hasta cuánto se aplican las de Plan México (training, innovation): los ingresos acumulables menos las deducciones autorizadas y las demás de esta lista, que no tienen tope (0 si no queda diferencia).
     /// </summary>
     [JsonPropertyName("cap")]
     public decimal Cap { get; set; }
@@ -2461,7 +2899,7 @@ public sealed partial class AnnualReturnTaxIncentivesAdditionalDeductions
     public decimal Applied { get; set; }
 
     /// <summary>
-    /// Lo que no cupo; no pasa a otros ejercicios.
+    /// Lo de Plan México que no cupo en cap; no pasa a otros ejercicios.
     /// </summary>
     [JsonPropertyName("not_applied")]
     public decimal NotApplied { get; set; }
@@ -2909,6 +3347,12 @@ public sealed partial class ApplyAdvanceParams
     public required List<InvoiceCreateItemsItem> Items { get; set; }
 
     /// <summary>
+    /// true: los conceptos con product y sin unit_price toman el precio del cliente (su lista de precios o la de su grupo, a esa cantidad) y su descuento, como en la app. Por omisión false: el precio del catálogo. No va en lotes ni en facturas recurrentes.
+    /// </summary>
+    [JsonPropertyName("use_price_list")]
+    public bool? UsePriceList { get; set; }
+
+    /// <summary>
     /// I ingreso (por omisión; con global, factura global) o T traslado. Notas de crédito: POST /v1/credit_notes. Pagos: POST /v1/payments.
     /// <br/>
     /// Valores: I, T.
@@ -3017,7 +3461,7 @@ public sealed partial class ApplyAdvanceParams
     public InvoiceCreateGlobal? Global { get; set; }
 
     /// <summary>
-    /// Uso del CFDI (UsoCFDI), clave de c_UsoCFDI. Por omisión G03, o S01 con régimen 616.
+    /// Uso del CFDI (UsoCFDI), clave de c_UsoCFDI. Por omisión G03, o S01 si el régimen del cliente no lo admite, como 605 y 616.
     /// </summary>
     [JsonPropertyName("use")]
     public string? Use { get; set; }
@@ -5987,7 +6431,7 @@ public sealed partial class AttendanceSite
     public AttendanceSiteCalculationRules CalculationRules { get; set; } = default!;
 
     /// <summary>
-    /// El enlace de su checador (tableta), o null si no tiene.
+    /// El enlace de su checador (tableta), o null si no tiene o si quien creó la llave no puede editar Nómina.
     /// </summary>
     [JsonPropertyName("kiosk_url")]
     public string? KioskUrl { get; set; }
@@ -6502,7 +6946,7 @@ public sealed partial class BalancePlanTimbres
 }
 
 /// <summary>
-/// Los depósitos que se agregaron.
+/// Los depósitos que se agregaron (data) y los retiros (withdrawals).
 /// </summary>
 public sealed partial class BankImport
 {
@@ -6535,6 +6979,24 @@ public sealed partial class BankImport
     /// </summary>
     [JsonPropertyName("duplicates")]
     public long Duplicates { get; set; }
+
+    /// <summary>
+    /// Cuántos retiros se agregaron.
+    /// </summary>
+    [JsonPropertyName("withdrawals_added")]
+    public long WithdrawalsAdded { get; set; }
+
+    /// <summary>
+    /// Cuántos retiros ya estaban y se omitieron.
+    /// </summary>
+    [JsonPropertyName("withdrawals_duplicates")]
+    public long WithdrawalsDuplicates { get; set; }
+
+    /// <summary>
+    /// Los retiros que se agregaron (bwd_…): se ven y se registran en /v1/accounting/bank_movements.
+    /// </summary>
+    [JsonPropertyName("withdrawals")]
+    public List<string> Withdrawals { get; set; } = default!;
 
     /// <summary>
     /// Los depósitos agregados.
@@ -7612,6 +8074,26 @@ public sealed partial class CancelSalesOrderParams
 }
 
 /// <summary>
+/// Los campos de «Cancelar una factura que timbró otro proveedor».
+/// </summary>
+public sealed partial class CancelSatInvoiceParams
+{
+    /// <summary>
+    /// Motivo (c_MotivoCancelacion): 01 con errores y ya hay una que la sustituye (substitution), 02 con errores sin sustituirla, 03 no se hizo la operación, 04 una venta de una factura global que se facturó a nombre del cliente.
+    /// <br/>
+    /// Valores: 01, 02, 03, 04.
+    /// </summary>
+    [JsonPropertyName("motive")]
+    public string? Motive { get; set; }
+
+    /// <summary>
+    /// Con motive 01, la factura que la sustituye: su inv_…, su sat_… o su UUID.
+    /// </summary>
+    [JsonPropertyName("substitution")]
+    public string? Substitution { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Cancelar una constancia de retenciones emitida».
 /// </summary>
 public sealed partial class CancelSatRetentionParams
@@ -7990,6 +8472,18 @@ public sealed partial class CarryForwardAnnualReturnParams
 }
 
 /// <summary>
+/// Los campos de «Llevar las pérdidas de una persona física al año siguiente».
+/// </summary>
+public sealed partial class CarryForwardIndividualAnnualReturnParams
+{
+    /// <summary>
+    /// El emisor; por omisión, el de la llave.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+}
+
+/// <summary>
 /// El estado de flujos de efectivo (NIF B-2, método indirecto) del mes o de enero al mes, leído de la balanza: cada cuenta va a operación, inversión o financiamiento por su código agrupador.
 /// </summary>
 public sealed partial class CashFlow
@@ -8073,6 +8567,716 @@ public sealed partial class CashFlow
     /// </summary>
     [JsonPropertyName("difference")]
     public decimal Difference { get; set; }
+}
+
+/// <summary>
+/// El borrador de la declaración anual de una persona moral del sector primario (622), un coordinado (624) o una cooperativa de producción (620), con flujo de efectivo.
+/// </summary>
+public sealed partial class CashFlowAnnualReturn
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// El ejercicio.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long Year { get; set; }
+
+    /// <summary>
+    /// primary_sector (régimen 622, artículo 74), transport_coordinator (624, artículos 72 y 73) o production_cooperative (620, artículos 194 y 195).
+    /// <br/>
+    /// Valores: primary_sector, transport_coordinator, production_cooperative.
+    /// </summary>
+    [JsonPropertyName("activity")]
+    public string Activity { get; set; } = default!;
+
+    /// <summary>
+    /// Hasta qué mes van las cifras: 12 en un año cerrado; en el año en curso, el mes actual o el de through_month.
+    /// </summary>
+    [JsonPropertyName("through_month")]
+    public long ThroughMonth { get; set; }
+
+    /// <summary>
+    /// true si el ejercicio no está completo (through_month menor a 12): es una estimación de enero a ese mes, no la anual.
+    /// </summary>
+    [JsonPropertyName("estimated")]
+    public bool Estimated { get; set; }
+
+    /// <summary>
+    /// Los ingresos cobrados en el año, sin IVA, con other_income.
+    /// </summary>
+    [JsonPropertyName("income")]
+    public decimal Income { get; set; }
+
+    /// <summary>
+    /// 622: los ingresos exentos, 20 UMA anuales por socio hasta 200 (artículo 74, décimo primer párrafo).
+    /// </summary>
+    [JsonPropertyName("exempt_income")]
+    public decimal ExemptIncome { get; set; }
+
+    /// <summary>
+    /// 622: hasta dónde llega la exención con sus socios.
+    /// </summary>
+    [JsonPropertyName("exemption_limit")]
+    public decimal ExemptionLimit { get; set; }
+
+    /// <summary>
+    /// Las deducciones autorizadas pagadas en el año, con las inversiones.
+    /// </summary>
+    [JsonPropertyName("deductions")]
+    public decimal Deductions { get; set; }
+
+    /// <summary>
+    /// 622: la parte de las deducciones de los ingresos exentos, que no se resta (reglas 3.8.1 y 3.8.2 de la RMF).
+    /// </summary>
+    [JsonPropertyName("exempt_income_deductions")]
+    public decimal ExemptIncomeDeductions { get; set; }
+
+    /// <summary>
+    /// La deducción de inversiones.
+    /// </summary>
+    [JsonPropertyName("investments")]
+    public CashFlowAnnualReturnInvestments Investments { get; set; } = default!;
+
+    /// <summary>
+    /// Lo que se dedujo sin requisitos fiscales, por la Resolución de Facilidades Administrativas 2026.
+    /// </summary>
+    [JsonPropertyName("unreceipted_deduction")]
+    public decimal UnreceiptedDeduction { get; set; }
+
+    /// <summary>
+    /// 622: la facilidad de la regla 1.2; null si no la capturó.
+    /// </summary>
+    [JsonPropertyName("primary_sector_unreceipted")]
+    public CashFlowAnnualReturnPrimarySectorUnreceipted? PrimarySectorUnreceipted { get; set; }
+
+    /// <summary>
+    /// 624: la facilidad de las reglas 2.2, 3.3 y 4.2; null si no la capturó.
+    /// </summary>
+    [JsonPropertyName("transport_unreceipted")]
+    public CashFlowAnnualReturnTransportUnreceipted? TransportUnreceipted { get; set; }
+
+    /// <summary>
+    /// La utilidad fiscal: ingresos gravados menos deducciones, no menos de cero (artículo 109).
+    /// </summary>
+    [JsonPropertyName("tax_profit")]
+    public decimal TaxProfit { get; set; }
+
+    /// <summary>
+    /// La pérdida fiscal del año, con la PTU pagada sumada (artículo 109).
+    /// </summary>
+    [JsonPropertyName("loss")]
+    public decimal Loss { get; set; }
+
+    /// <summary>
+    /// La pérdida de este año actualizada al último mes del ejercicio, lista para el siguiente.
+    /// </summary>
+    [JsonPropertyName("new_loss")]
+    public CashFlowAnnualReturnNewLoss? NewLoss { get; set; }
+
+    /// <summary>
+    /// La PTU pagada en el año.
+    /// </summary>
+    [JsonPropertyName("profit_sharing_paid")]
+    public decimal ProfitSharingPaid { get; set; }
+
+    /// <summary>
+    /// Las pérdidas de años anteriores aplicadas.
+    /// </summary>
+    [JsonPropertyName("prior_losses_applied")]
+    public decimal PriorLossesApplied { get; set; }
+
+    /// <summary>
+    /// Cada pérdida capturada, actualizada y aplicada (artículo 109).
+    /// </summary>
+    [JsonPropertyName("prior_losses")]
+    public List<CashFlowAnnualReturnPriorLossesItem> PriorLosses { get; set; } = default!;
+
+    /// <summary>
+    /// La utilidad gravable: tax_profit menos la PTU y las pérdidas.
+    /// </summary>
+    [JsonPropertyName("taxable_profit")]
+    public decimal TaxableProfit { get; set; }
+
+    /// <summary>
+    /// false si el ISR no se calcula: en una cooperativa es de cada socio (artículo 194), o cumple por sus integrantes y sus partes no suman 100. Las cifras de ISR van en 0.
+    /// </summary>
+    [JsonPropertyName("income_tax_determined")]
+    public bool IncomeTaxDetermined { get; set; }
+
+    /// <summary>
+    /// El ISR antes de la reducción: 30%, o la suma del de sus integrantes.
+    /// </summary>
+    [JsonPropertyName("income_tax_before_reduction")]
+    public decimal IncomeTaxBeforeReduction { get; set; }
+
+    /// <summary>
+    /// 622: la reducción del 30% del ISR (artículo 74, párrafos décimo segundo a décimo cuarto).
+    /// </summary>
+    [JsonPropertyName("reduction")]
+    public decimal Reduction { get; set; }
+
+    /// <summary>
+    /// 622: hasta qué ingresos llega la reducción, 423 UMA anuales o 4,230 en una sociedad de productores.
+    /// </summary>
+    [JsonPropertyName("reduction_income_limit")]
+    public decimal ReductionIncomeLimit { get; set; }
+
+    /// <summary>
+    /// El ISR del ejercicio.
+    /// </summary>
+    [JsonPropertyName("income_tax")]
+    public decimal IncomeTax { get; set; }
+
+    /// <summary>
+    /// Con files_for_members, el ISR de cada integrante (artículos 72 y 74, fracción II).
+    /// </summary>
+    [JsonPropertyName("members")]
+    public List<CashFlowAnnualReturnMembersItem> Members { get; set; } = default!;
+
+    /// <summary>
+    /// Los estímulos de diésel y peajes acreditados contra income_tax (artículo 20, apartado A de la LIF 2026).
+    /// </summary>
+    [JsonPropertyName("tax_incentives")]
+    public decimal TaxIncentives { get; set; }
+
+    /// <summary>
+    /// Los pagos provisionales de ISR del año.
+    /// </summary>
+    [JsonPropertyName("provisional_payments")]
+    public decimal ProvisionalPayments { get; set; }
+
+    /// <summary>
+    /// El ISR que le retuvieron.
+    /// </summary>
+    [JsonPropertyName("withholdings")]
+    public decimal Withholdings { get; set; }
+
+    /// <summary>
+    /// income_tax menos estímulos, pagos provisionales y retenciones: positivo a cargo, negativo a favor.
+    /// </summary>
+    [JsonPropertyName("balance")]
+    public decimal Balance { get; set; }
+
+    /// <summary>
+    /// AAAA-MM-DD en que vence: marzo, o abril si todos sus integrantes son personas físicas y cumple por ellos. null en una cooperativa.
+    /// </summary>
+    [JsonPropertyName("due_date")]
+    public string? DueDate { get; set; }
+
+    /// <summary>
+    /// El cálculo renglón por renglón.
+    /// </summary>
+    [JsonPropertyName("lines")]
+    public List<CashFlowAnnualReturnLinesItem> Lines { get; set; } = default!;
+
+    /// <summary>
+    /// Avisos: datos que faltan, topes aplicados y requisitos que revisar.
+    /// </summary>
+    [JsonPropertyName("warnings")]
+    public List<string> Warnings { get; set; } = default!;
+
+    /// <summary>
+    /// Lo capturado con POST /v1/accounting/cash_flow_annual_returns/{year}; null en lo que no se capturó.
+    /// </summary>
+    [JsonPropertyName("captured")]
+    public CashFlowAnnualReturnCaptured Captured { get; set; } = default!;
+}
+
+/// <summary>
+/// Lo capturado con POST /v1/accounting/cash_flow_annual_returns/{year}; null en lo que no se capturó.
+/// </summary>
+public sealed partial class CashFlowAnnualReturnCaptured
+{
+    /// <summary>
+    /// Los socios capturados.
+    /// </summary>
+    [JsonPropertyName("members_count")]
+    public long? MembersCount { get; set; }
+
+    /// <summary>
+    /// true si es ejido o comunidad.
+    /// </summary>
+    [JsonPropertyName("ejido")]
+    public bool Ejido { get; set; }
+
+    /// <summary>
+    /// true si es sociedad o asociación de productores.
+    /// </summary>
+    [JsonPropertyName("producers_association")]
+    public bool ProducersAssociation { get; set; }
+
+    /// <summary>
+    /// true si cumple por cuenta de sus integrantes.
+    /// </summary>
+    [JsonPropertyName("files_for_members")]
+    public bool FilesForMembers { get; set; }
+
+    /// <summary>
+    /// true si marcó que todos son personas físicas.
+    /// </summary>
+    [JsonPropertyName("all_members_individuals")]
+    public bool AllMembersIndividuals { get; set; }
+
+    /// <summary>
+    /// Los integrantes capturados.
+    /// </summary>
+    [JsonPropertyName("members")]
+    public List<CashFlowAnnualReturnCapturedMembersItem> Members { get; set; } = default!;
+
+    /// <summary>
+    /// Los ingresos sin CFDI.
+    /// </summary>
+    [JsonPropertyName("other_income")]
+    public decimal? OtherIncome { get; set; }
+
+    /// <summary>
+    /// Las deducciones sin CFDI.
+    /// </summary>
+    [JsonPropertyName("other_deductions")]
+    public decimal? OtherDeductions { get; set; }
+
+    /// <summary>
+    /// Los ingresos que no son de la actividad.
+    /// </summary>
+    [JsonPropertyName("unrelated_income")]
+    public decimal? UnrelatedIncome { get; set; }
+
+    /// <summary>
+    /// Las deducciones de esos ingresos.
+    /// </summary>
+    [JsonPropertyName("unrelated_deductions")]
+    public decimal? UnrelatedDeductions { get; set; }
+
+    /// <summary>
+    /// La PTU capturada.
+    /// </summary>
+    [JsonPropertyName("profit_sharing_paid")]
+    public decimal? ProfitSharingPaid { get; set; }
+
+    /// <summary>
+    /// Los pagos provisionales capturados.
+    /// </summary>
+    [JsonPropertyName("provisional_payments")]
+    public decimal? ProvisionalPayments { get; set; }
+
+    /// <summary>
+    /// 624: los gastos sin requisitos fiscales.
+    /// </summary>
+    [JsonPropertyName("transport_unreceipted_expenses")]
+    public decimal? TransportUnreceiptedExpenses { get; set; }
+
+    /// <summary>
+    /// 624: los pagos provisionales del 16%.
+    /// </summary>
+    [JsonPropertyName("transport_unreceipted_payments")]
+    public decimal? TransportUnreceiptedPayments { get; set; }
+
+    /// <summary>
+    /// 622: la mano de obra de eventuales del campo.
+    /// </summary>
+    [JsonPropertyName("casual_field_labor")]
+    public decimal? CasualFieldLabor { get; set; }
+
+    /// <summary>
+    /// 622: la alimentación de ganado.
+    /// </summary>
+    [JsonPropertyName("livestock_feed")]
+    public decimal? LivestockFeed { get; set; }
+
+    /// <summary>
+    /// 622: los gastos menores.
+    /// </summary>
+    [JsonPropertyName("minor_expenses")]
+    public decimal? MinorExpenses { get; set; }
+
+    /// <summary>
+    /// 622: el porcentaje de gastos menores del año pasado.
+    /// </summary>
+    [JsonPropertyName("prior_minor_expenses_share")]
+    public decimal? PriorMinorExpensesShare { get; set; }
+
+    /// <summary>
+    /// El estímulo de diésel en maquinaria.
+    /// </summary>
+    [JsonPropertyName("diesel_machinery")]
+    public decimal? DieselMachinery { get; set; }
+
+    /// <summary>
+    /// El estímulo de diésel en transporte.
+    /// </summary>
+    [JsonPropertyName("diesel_transport")]
+    public decimal? DieselTransport { get; set; }
+
+    /// <summary>
+    /// Los peajes pagados.
+    /// </summary>
+    [JsonPropertyName("tolls")]
+    public decimal? Tolls { get; set; }
+
+    /// <summary>
+    /// Las pérdidas capturadas.
+    /// </summary>
+    [JsonPropertyName("losses")]
+    public List<CashFlowAnnualReturnCapturedLossesItem> Losses { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;CashFlowAnnualReturnCapturedLossesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CashFlowAnnualReturnCapturedLossesItem
+{
+    /// <summary>
+    /// El ejercicio en que nació.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long Year { get; set; }
+
+    /// <summary>
+    /// Lo que queda por aplicar, actualizado hasta updated_to.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// AAAA-MM de su última actualización.
+    /// </summary>
+    [JsonPropertyName("updated_to")]
+    public string UpdatedTo { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;CashFlowAnnualReturnCapturedMembersItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CashFlowAnnualReturnCapturedMembersItem
+{
+    /// <summary>
+    /// Su nombre, si lo capturó.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; set; }
+
+    /// <summary>
+    /// Persona física o moral.
+    /// <br/>
+    /// Valores: individual, legal_entity.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public string Type { get; set; } = default!;
+
+    /// <summary>
+    /// Su parte de la utilidad, en porcentaje.
+    /// </summary>
+    [JsonPropertyName("share")]
+    public decimal Share { get; set; }
+
+    /// <summary>
+    /// 624: true si eligió la tasa máxima de la tarifa (artículo 72, fracción II).
+    /// </summary>
+    [JsonPropertyName("maximum_rate")]
+    public bool MaximumRate { get; set; }
+}
+
+/// <summary>
+/// La deducción de inversiones.
+/// </summary>
+public sealed partial class CashFlowAnnualReturnInvestments
+{
+    /// <summary>
+    /// Las inversiones que van en deductions.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// 622: true si se restan completas como gasto, por no pasar del límite de ingresos de la reducción (artículo 74, fracción II, último párrafo).
+    /// </summary>
+    [JsonPropertyName("expensed")]
+    public bool Expensed { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CashFlowAnnualReturnLinesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CashFlowAnnualReturnLinesItem
+{
+    /// <summary>
+    /// El archivo .key en base64 (puede traer el prefijo data:).
+    /// <br/>
+    /// Valores: income, exempt_income, deductions, exempt_income_deductions, unreceipted_deduction, tax_profit, profit_sharing, prior_losses_applied, taxable_profit, income_tax_before_reduction, reduction, tax_incentives, provisional_payments, withholdings.
+    /// </summary>
+    [JsonPropertyName("key")]
+    public string Key { get; set; } = default!;
+
+    /// <summary>
+    /// Concepto del pago (ConceptoPago), c_TipoContribuyenteSujetoRetencion.
+    /// </summary>
+    [JsonPropertyName("concept")]
+    public string Concept { get; set; } = default!;
+
+    /// <summary>
+    /// Lo que se resta va negativo.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// El artículo o la regla.
+    /// </summary>
+    [JsonPropertyName("legal_basis")]
+    public string LegalBasis { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;CashFlowAnnualReturnMembersItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CashFlowAnnualReturnMembersItem
+{
+    /// <summary>
+    /// Su nombre, si lo capturó.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; set; }
+
+    /// <summary>
+    /// Persona física o moral.
+    /// <br/>
+    /// Valores: individual, legal_entity.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public string Type { get; set; } = default!;
+
+    /// <summary>
+    /// Su parte de la utilidad, en porcentaje.
+    /// </summary>
+    [JsonPropertyName("share")]
+    public decimal Share { get; set; }
+
+    /// <summary>
+    /// 624: true si eligió la tasa máxima de la tarifa (artículo 72, fracción II).
+    /// </summary>
+    [JsonPropertyName("maximum_rate")]
+    public bool MaximumRate { get; set; }
+
+    /// <summary>
+    /// Su parte de la utilidad gravable.
+    /// </summary>
+    [JsonPropertyName("taxable_profit")]
+    public decimal TaxableProfit { get; set; }
+
+    /// <summary>
+    /// Su ISR antes de la reducción.
+    /// </summary>
+    [JsonPropertyName("income_tax_before_reduction")]
+    public decimal IncomeTaxBeforeReduction { get; set; }
+
+    /// <summary>
+    /// 622: su reducción.
+    /// </summary>
+    [JsonPropertyName("reduction")]
+    public decimal Reduction { get; set; }
+
+    /// <summary>
+    /// Su ISR.
+    /// </summary>
+    [JsonPropertyName("income_tax")]
+    public decimal IncomeTax { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CashFlowAnnualReturnNewLoss&lt;/c&gt;.
+/// </summary>
+public sealed partial class CashFlowAnnualReturnNewLoss
+{
+    /// <summary>
+    /// El ejercicio en que nació.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long Year { get; set; }
+
+    /// <summary>
+    /// Lo que queda por aplicar, actualizado hasta updated_to.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// AAAA-MM de su última actualización.
+    /// </summary>
+    [JsonPropertyName("updated_to")]
+    public string UpdatedTo { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;CashFlowAnnualReturnPrimarySectorUnreceipted&lt;/c&gt;.
+/// </summary>
+public sealed partial class CashFlowAnnualReturnPrimarySectorUnreceipted
+{
+    /// <summary>
+    /// Lo capturado de los tres conceptos.
+    /// </summary>
+    [JsonPropertyName("expenses")]
+    public decimal Expenses { get; set; }
+
+    /// <summary>
+    /// El 10% de los ingresos propios, hasta $800,000.
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public decimal Limit { get; set; }
+
+    /// <summary>
+    /// Lo que se dedujo.
+    /// </summary>
+    [JsonPropertyName("deducted")]
+    public decimal Deducted { get; set; }
+
+    /// <summary>
+    /// De deducted, los gastos menores.
+    /// </summary>
+    [JsonPropertyName("deducted_minor_expenses")]
+    public decimal DeductedMinorExpenses { get; set; }
+
+    /// <summary>
+    /// De deducted, la mano de obra de eventuales y la alimentación de ganado.
+    /// </summary>
+    [JsonPropertyName("deducted_labor_and_feed")]
+    public decimal DeductedLaborAndFeed { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CashFlowAnnualReturnPriorLossesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CashFlowAnnualReturnPriorLossesItem
+{
+    /// <summary>
+    /// El ejercicio en que nació.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long Year { get; set; }
+
+    /// <summary>
+    /// Lo que quedaba, actualizado hasta updated_to.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// AAAA-MM de su última actualización.
+    /// </summary>
+    [JsonPropertyName("updated_to")]
+    public string UpdatedTo { get; set; } = default!;
+
+    /// <summary>
+    /// El factor de actualización hasta junio del año (artículo 57, cuarto párrafo, o 109, fracción I; CFF 17-A), al diezmilésimo y nunca menor que 1; 1 si el año no aplica nada.
+    /// </summary>
+    [JsonPropertyName("factor")]
+    public decimal Factor { get; set; }
+
+    /// <summary>
+    /// amount por factor.
+    /// </summary>
+    [JsonPropertyName("updated_amount")]
+    public decimal UpdatedAmount { get; set; }
+
+    /// <summary>
+    /// Lo aplicado este año.
+    /// </summary>
+    [JsonPropertyName("applied")]
+    public decimal Applied { get; set; }
+
+    /// <summary>
+    /// Lo que queda para los años siguientes.
+    /// </summary>
+    [JsonPropertyName("remaining")]
+    public decimal Remaining { get; set; }
+
+    /// <summary>
+    /// AAAA-MM hasta el que está remaining.
+    /// </summary>
+    [JsonPropertyName("remaining_updated_to")]
+    public string RemainingUpdatedTo { get; set; } = default!;
+
+    /// <summary>
+    /// El último ejercicio en que se puede aplicar.
+    /// </summary>
+    [JsonPropertyName("last_year")]
+    public long LastYear { get; set; }
+
+    /// <summary>
+    /// true si pasó su plazo: se perdió.
+    /// </summary>
+    [JsonPropertyName("expired")]
+    public bool Expired { get; set; }
+
+    /// <summary>
+    /// true si algún INPC aún no se publica.
+    /// </summary>
+    [JsonPropertyName("estimated")]
+    public bool Estimated { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CashFlowAnnualReturnTransportUnreceipted&lt;/c&gt;.
+/// </summary>
+public sealed partial class CashFlowAnnualReturnTransportUnreceipted
+{
+    /// <summary>
+    /// Los gastos capturados.
+    /// </summary>
+    [JsonPropertyName("expenses")]
+    public decimal Expenses { get; set; }
+
+    /// <summary>
+    /// El 8% de los ingresos propios, hasta $1,000,000.
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public decimal Limit { get; set; }
+
+    /// <summary>
+    /// Lo que se dedujo.
+    /// </summary>
+    [JsonPropertyName("deducted")]
+    public decimal Deducted { get; set; }
+
+    /// <summary>
+    /// El ISR definitivo del 16%, que no se acredita ni se deduce.
+    /// </summary>
+    [JsonPropertyName("income_tax")]
+    public decimal IncomeTax { get; set; }
+
+    /// <summary>
+    /// Los estímulos de la LIF acreditados contra ese 16%.
+    /// </summary>
+    [JsonPropertyName("tax_incentives")]
+    public decimal TaxIncentives { get; set; }
+
+    /// <summary>
+    /// Los pagos provisionales de ese 16%.
+    /// </summary>
+    [JsonPropertyName("provisional_payments")]
+    public decimal ProvisionalPayments { get; set; }
+
+    /// <summary>
+    /// Lo que falta pagar de ese 16% (negativo si pagó de más). Va aparte del balance del ISR.
+    /// </summary>
+    [JsonPropertyName("balance")]
+    public decimal Balance { get; set; }
 }
 
 /// <summary>
@@ -8165,7 +9369,7 @@ public sealed partial class CashFlowInvestingLinesItem
 public sealed partial class CashFlowOperating
 {
     /// <summary>
-    /// Lo que se suma porque no salió efectivo: depreciación (171), deterioro (172) y amortización (183).
+    /// Lo que se suma porque no salió efectivo: depreciación (171), deterioro (172) y amortización (183); y los intereses (701, 702) y el resultado de vender activos (703, 704), que van en su actividad.
     /// </summary>
     [JsonPropertyName("non_cash")]
     public List<CashFlowOperatingNonCashItem> NonCash { get; set; } = default!;
@@ -8285,7 +9489,7 @@ public sealed partial class CashForecast
     public decimal MinimumBalance { get; set; }
 
     /// <summary>
-    /// El saldo de sus últimos estados de cuenta en Conciliación (60 días), solo como sugerencia; null sin ellos.
+    /// El saldo de sus últimos estados de cuenta en Conciliación (60 días), solo como sugerencia; null sin ellos o si quien creó la llave no puede ver los movimientos del banco.
     /// </summary>
     [JsonPropertyName("suggested_starting_balance")]
     public CashForecastSuggestedStartingBalance? SuggestedStartingBalance { get; set; }
@@ -10049,7 +11253,7 @@ public sealed partial class ClimateSurveyResults
     public long MinGroup { get; set; }
 
     /// <summary>
-    /// true con menos de min_group respuestas: no se muestra nada, para que no se distinga lo que contestó cada quien.
+    /// true mientras la encuesta sigue abierta o con menos de min_group respuestas: no se muestra nada, para que no se distinga lo que contestó cada quien.
     /// </summary>
     [JsonPropertyName("hidden")]
     public bool Hidden { get; set; }
@@ -10067,7 +11271,7 @@ public sealed partial class ClimateSurveyResults
     public List<ClimateSurveyResultsClimateItem>? Climate { get; set; }
 
     /// <summary>
-    /// Guía I: cuántos dijeron «Sí» (los nombres, en traumatic_events).
+    /// Guía I: cuántos dijeron «Sí» (los nombres, en traumatic_events); null si la encuesta no la lleva o, si quien creó la llave no puede editar Nómina, hasta que se cierra con min_group respuestas o más.
     /// </summary>
     [JsonPropertyName("traumatic")]
     public ClimateSurveyResultsTraumatic? Traumatic { get; set; }
@@ -10157,7 +11361,7 @@ public sealed partial class ClimateSurveyResultsNom035
     public List<ClimateSurveyResultsNom035DepartmentsItem> Departments { get; set; } = default!;
 
     /// <summary>
-    /// Departamentos con menos de min_group respuestas, que no se muestran.
+    /// Departamentos que no se muestran: con menos de min_group respuestas, o los que harían deducir por resta lo que contestaron los demás.
     /// </summary>
     [JsonPropertyName("hidden_departments")]
     public long HiddenDepartments { get; set; }
@@ -11889,10 +13093,10 @@ public sealed partial class CompanyReportYearsItem
     public decimal? DaysToPay { get; set; }
 
     /// <summary>
-    /// Nómina que timbró: lo que percibieron sus trabajadores, antes de deducciones.
+    /// Nómina que timbró: lo que percibieron sus trabajadores, antes de deducciones. null si quien pregunta no tiene permiso de ver Nómina.
     /// </summary>
     [JsonPropertyName("payroll_paid")]
-    public decimal PayrollPaid { get; set; }
+    public decimal? PayrollPaid { get; set; }
 
     /// <summary>
     /// Sueldos que recibió de sus patrones (recibos de nómina a su RFC), antes de deducciones: lo que gana una persona física asalariada.
@@ -11907,10 +13111,10 @@ public sealed partial class CompanyReportYearsItem
     public decimal PayrollReceivedNet { get; set; }
 
     /// <summary>
-    /// Ingresos menos gastos y nómina.
+    /// Ingresos menos gastos y nómina. null si payroll_paid es null.
     /// </summary>
     [JsonPropertyName("profit")]
-    public decimal Profit { get; set; }
+    public decimal? Profit { get; set; }
 
     /// <summary>
     /// Lo que queda, por ciento de ingresos.
@@ -12405,7 +13609,7 @@ public sealed partial class CompareSuaCedulaParams
     public string? Issuer { get; set; }
 
     /// <summary>
-    /// La cédula de determinación de cuotas del mes (la mensual, del IMSS) en PDF como la imprimió el SUA, en base64; hasta 10 MB.
+    /// La cédula de determinación de cuotas del mes (la mensual, del IMSS) en PDF como la imprimió el SUA, en base64. El cuerpo de la solicitud llega a 10 MB: hasta unos 7 MB de archivo.
     /// </summary>
     [JsonPropertyName("file")]
     public required string File { get; set; }
@@ -13923,7 +15127,7 @@ public sealed partial class CreateAdvanceParams
     public required StringOr<CreateAdvanceParamsCustomer> Customer { get; set; }
 
     /// <summary>
-    /// Uso del CFDI (UsoCFDI), clave de c_UsoCFDI. Por omisión G03, o S01 con régimen 616.
+    /// Uso del CFDI (UsoCFDI), clave de c_UsoCFDI. Por omisión G03, o S01 si el régimen del cliente no lo admite, como 605 y 616.
     /// </summary>
     [JsonPropertyName("use")]
     public string? Use { get; set; }
@@ -14358,7 +15562,7 @@ public sealed partial class CreateAttendanceSiteParams
 }
 
 /// <summary>
-/// Los campos de «Mandar depósitos».
+/// Los campos de «Mandar movimientos de banco».
 /// </summary>
 public sealed partial class CreateBankTransactionsParams
 {
@@ -14375,7 +15579,7 @@ public sealed partial class CreateBankTransactionsParams
     public string? Account { get; set; }
 
     /// <summary>
-    /// Los depósitos, hasta 1,000 por solicitud.
+    /// Los movimientos, hasta 1,000 por solicitud.
     /// </summary>
     [JsonPropertyName("transactions")]
     public required List<CreateBankTransactionsParamsTransactionsItem> Transactions { get; set; }
@@ -14387,16 +15591,24 @@ public sealed partial class CreateBankTransactionsParams
 public sealed partial class CreateBankTransactionsParamsTransactionsItem
 {
     /// <summary>
-    /// El día del depósito (AAAA-MM-DD).
+    /// El día del movimiento (AAAA-MM-DD).
     /// </summary>
     [JsonPropertyName("date")]
     public required string Date { get; set; }
 
     /// <summary>
-    /// Lo depositado, en pesos. Los retiros no se mandan.
+    /// El importe, en pesos y siempre positivo.
     /// </summary>
     [JsonPropertyName("amount")]
     public required decimal Amount { get; set; }
+
+    /// <summary>
+    /// deposit (por omisión) o withdrawal: un retiro, que va a los movimientos de banco de la contabilidad (GET /v1/accounting/bank_movements).
+    /// <br/>
+    /// Valores: deposit, withdrawal.
+    /// </summary>
+    [JsonPropertyName("direction")]
+    public string? Direction { get; set; }
 
     /// <summary>
     /// El concepto del banco, como viene (SPEI, nombre del ordenante…).
@@ -14411,7 +15623,7 @@ public sealed partial class CreateBankTransactionsParamsTransactionsItem
     public string? Reference { get; set; }
 
     /// <summary>
-    /// El RFC de quien depositó, si lo sabe (ayuda a sugerir la factura).
+    /// El RFC de quien depositó, si lo sabe (ayuda a sugerir la factura); en un retiro, el de quien lo recibió.
     /// </summary>
     [JsonPropertyName("payer_tax_id")]
     public string? PayerTaxId { get; set; }
@@ -15385,7 +16597,7 @@ public sealed partial class CreateCustomerParams
     public string? Email { get; set; }
 
     /// <summary>
-    /// Uso del CFDI (UsoCFDI), clave de c_UsoCFDI. Por omisión G03, o S01 con régimen 616.
+    /// Uso del CFDI (UsoCFDI), clave de c_UsoCFDI. Por omisión G03, o S01 si el régimen del cliente no lo admite, como 605 y 616.
     /// </summary>
     [JsonPropertyName("use")]
     public string? Use { get; set; }
@@ -15425,6 +16637,12 @@ public sealed partial class CreateCustomerParams
     /// </summary>
     [JsonPropertyName("credit_days")]
     public long? CreditDays { get; set; }
+
+    /// <summary>
+    /// Su límite de crédito, en pesos: la app avisa al pasarlo y el punto de venta no le fía más; POST /v1/invoices no lo revisa. null: sin límite.
+    /// </summary>
+    [JsonPropertyName("credit_limit")]
+    public decimal? CreditLimit { get; set; }
 
     /// <summary>
     /// Días que vale una cotización nueva para este cliente (valid_until); null: los de su grupo o los de la empresa (Ajustes › Horarios).
@@ -15671,6 +16889,266 @@ public sealed partial class CreateEmployeeDeductionParams
     /// </summary>
     [JsonPropertyName("extraordinary")]
     public bool? Extraordinary { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Importar empleados».
+/// </summary>
+public sealed partial class CreateEmployeeImportParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Los empleados, con los campos de POST /v1/employees (sin end_date ni exit_reason).
+    /// </summary>
+    [JsonPropertyName("employees")]
+    public required List<CreateEmployeeImportParamsEmployeesItem> Employees { get; set; }
+
+    /// <summary>
+    /// true: a quien ya existe (mismo RFC o CURP) le cambia los campos que mande; false: lo deja como está.
+    /// </summary>
+    [JsonPropertyName("update_existing")]
+    public bool? UpdateExisting { get; set; }
+
+    /// <summary>
+    /// true: deja por presentar el alta ante el IMSS de cada empleado nuevo, como POST /v1/employees. Por omisión false: el personal que viene de otro sistema ya está dado de alta.
+    /// </summary>
+    [JsonPropertyName("record_imss_alta")]
+    public bool? RecordImssAlta { get; set; }
+
+    /// <summary>
+    /// El día de los vacation_balance_days; por omisión, hoy.
+    /// </summary>
+    [JsonPropertyName("vacation_as_of")]
+    public string? VacationAsOf { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CreateEmployeeImportParamsEmployeesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CreateEmployeeImportParamsEmployeesItem
+{
+    /// <summary>
+    /// Nombre completo del empleado, como en su constancia de situación fiscal.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public required string Name { get; set; }
+
+    /// <summary>
+    /// RFC (Rfc), 12 caracteres una persona moral y 13 una física.
+    /// </summary>
+    [JsonPropertyName("tax_id")]
+    public required string TaxId { get; set; }
+
+    /// <summary>
+    /// CURP, 18 caracteres.
+    /// </summary>
+    [JsonPropertyName("curp")]
+    public required string Curp { get; set; }
+
+    /// <summary>
+    /// Número de seguridad social (NumSeguridadSocial), 11 dígitos.
+    /// </summary>
+    [JsonPropertyName("social_security_number")]
+    public required string SocialSecurityNumber { get; set; }
+
+    /// <summary>
+    /// Código postal del domicilio fiscal, 5 dígitos, como en la constancia de situación fiscal. El de un emisor es el lugar de expedición (LugarExpedicion) de sus comprobantes.
+    /// </summary>
+    [JsonPropertyName("zip")]
+    public required string Zip { get; set; }
+
+    /// <summary>
+    /// Correo del empleado, a donde van sus recibos con send_email.
+    /// </summary>
+    [JsonPropertyName("email")]
+    public string? Email { get; set; }
+
+    /// <summary>
+    /// Fecha de inicio de la relación laboral (FechaInicioRelLaboral), AAAA-MM-DD.
+    /// </summary>
+    [JsonPropertyName("start_date")]
+    public required string StartDate { get; set; }
+
+    /// <summary>
+    /// Salario diario.
+    /// </summary>
+    [JsonPropertyName("daily_salary")]
+    public required decimal DailySalary { get; set; }
+
+    /// <summary>
+    /// Salario diario integrado (SalarioDiarioIntegrado): no menor al salario diario.
+    /// </summary>
+    [JsonPropertyName("integrated_daily_salary")]
+    public required decimal IntegratedDailySalary { get; set; }
+
+    /// <summary>
+    /// Días de aguinaldo al año: al menos 15 (LFT art. 87), que es el valor por omisión.
+    /// </summary>
+    [JsonPropertyName("aguinaldo_days")]
+    public decimal? AguinaldoDays { get; set; }
+
+    /// <summary>
+    /// Prima vacacional como fracción del salario de sus vacaciones: al menos 0.25 (LFT art. 80), el valor por omisión.
+    /// </summary>
+    [JsonPropertyName("vacation_premium")]
+    public decimal? VacationPremium { get; set; }
+
+    /// <summary>
+    /// Vales de despensa al mes (percepción 029), por los días pagados de cada recibo ordinario: exentos como previsión social con el límite del artículo 93 de la LISR. 0 por omisión.
+    /// </summary>
+    [JsonPropertyName("pantry_vouchers")]
+    public decimal? PantryVouchers { get; set; }
+
+    /// <summary>
+    /// Fondo de ahorro: fracción del sueldo de cada recibo que aporta la empresa y el trabajador por igual, hasta 0.13 (LISR art. 27 fr. XI). Va como percepción 005 y como deducciones 004 (claves FAT y FAE) de ambas aportaciones. 0 por omisión.
+    /// </summary>
+    [JsonPropertyName("savings_fund_rate")]
+    public decimal? SavingsFundRate { get; set; }
+
+    /// <summary>
+    /// Tipo de contrato (TipoContrato), c_TipoContrato. Por omisión 01, por tiempo indeterminado.
+    /// <br/>
+    /// Valores: 01, 02, 03, 04, 05, 06, 07, 08.
+    /// </summary>
+    [JsonPropertyName("contract_type")]
+    public string? ContractType { get; set; }
+
+    /// <summary>
+    /// Tipo de jornada (TipoJornada), c_TipoJornada. Por omisión 01, diurna.
+    /// </summary>
+    [JsonPropertyName("workday_type")]
+    public string? WorkdayType { get; set; }
+
+    /// <summary>
+    /// Periodicidad del pago (PeriodicidadPago): 02 semanal, 03 catorcenal, 04 quincenal (por omisión), 05 mensual.
+    /// </summary>
+    [JsonPropertyName("periodicity")]
+    public string? Periodicity { get; set; }
+
+    /// <summary>
+    /// Clase de riesgo del puesto ante el IMSS (RiesgoPuesto), 1 a 5. Por omisión 1.
+    /// </summary>
+    [JsonPropertyName("risk_class")]
+    public string? RiskClass { get; set; }
+
+    /// <summary>
+    /// Entidad federativa donde trabaja (ClaveEntFed): JAL, CMX, NLE…
+    /// </summary>
+    [JsonPropertyName("state")]
+    public required string State { get; set; }
+
+    /// <summary>
+    /// true si trabaja en la zona libre de la frontera norte (salario mínimo de frontera).
+    /// </summary>
+    [JsonPropertyName("border_zone")]
+    public bool? BorderZone { get; set; }
+
+    /// <summary>
+    /// true si es sindicalizado (Sindicalizado).
+    /// </summary>
+    [JsonPropertyName("unionized")]
+    public bool? Unionized { get; set; }
+
+    /// <summary>
+    /// Departamento (Departamento).
+    /// </summary>
+    [JsonPropertyName("department")]
+    public string? Department { get; set; }
+
+    /// <summary>
+    /// Puesto (Puesto).
+    /// </summary>
+    [JsonPropertyName("position")]
+    public string? Position { get; set; }
+
+    /// <summary>
+    /// CLABE de 18 dígitos de la cuenta del empleado: a donde le paga el archivo para el banco (POST /v1/payroll_bank_files).
+    /// </summary>
+    [JsonPropertyName("clabe")]
+    public string? Clabe { get; set; }
+
+    /// <summary>
+    /// Nombre(s), como en su CURP. Con first_surname y second_surname, los archivos del IMSS (IDSE y SUA) escriben el nombre en sus tres partes; sin ellos, Fiscalisto lo separa con la CURP.
+    /// </summary>
+    [JsonPropertyName("given_names")]
+    public string? GivenNames { get; set; }
+
+    /// <summary>
+    /// Primer apellido, como en su CURP.
+    /// </summary>
+    [JsonPropertyName("first_surname")]
+    public string? FirstSurname { get; set; }
+
+    /// <summary>
+    /// Segundo apellido (vacío si tiene uno).
+    /// </summary>
+    [JsonPropertyName("second_surname")]
+    public string? SecondSurname { get; set; }
+
+    /// <summary>
+    /// Tipo de trabajador del IMSS: 1 permanente, 2 eventual de la ciudad, 3 eventual de la construcción, 4 eventual del campo. Por omisión 1.
+    /// <br/>
+    /// Valores: 1, 2, 3, 4.
+    /// </summary>
+    [JsonPropertyName("imss_worker_type")]
+    public string? ImssWorkerType { get; set; }
+
+    /// <summary>
+    /// Tipo de salario del IMSS: 0 fijo, 1 variable, 2 mixto. Por omisión 0.
+    /// <br/>
+    /// Valores: 0, 1, 2.
+    /// </summary>
+    [JsonPropertyName("imss_salary_type")]
+    public string? ImssSalaryType { get; set; }
+
+    /// <summary>
+    /// Semana o jornada reducida: 0 normal, 1 a 5 los días que trabaja a la semana, 6 jornada de menos de 8 horas. Por omisión 0.
+    /// <br/>
+    /// Valores: 0, 1, 2, 3, 4, 5, 6.
+    /// </summary>
+    [JsonPropertyName("imss_reduced_week")]
+    public string? ImssReducedWeek { get; set; }
+
+    /// <summary>
+    /// Unidad de medicina familiar (UMF) del IMSS, opcional.
+    /// </summary>
+    [JsonPropertyName("family_medicine_unit")]
+    public string? FamilyMedicineUnit { get; set; }
+
+    /// <summary>
+    /// Registro patronal del IMSS al que pertenece el empleado (11 caracteres). Si se omite o es null, usa el registro patronal principal del emisor.
+    /// </summary>
+    [JsonPropertyName("employer_registration")]
+    public string? EmployerRegistration { get; set; }
+
+    /// <summary>
+    /// Sus propios datos: hasta 50 llaves de 40 caracteres con valores de texto de hasta 500. No van al CFDI; vuelven en el objeto y en los webhooks.
+    /// </summary>
+    [JsonPropertyName("metadata")]
+    public Dictionary<string, string>? Metadata { get; set; }
+
+    /// <summary>
+    /// Su número de empleado; sin él, el que ya tenía o el siguiente disponible.
+    /// </summary>
+    [JsonPropertyName("number")]
+    public string? Number { get; set; }
+
+    /// <summary>
+    /// Días de vacaciones de años cumplidos que tenía pendientes en vacation_as_of.
+    /// </summary>
+    [JsonPropertyName("vacation_balance_days")]
+    public decimal? VacationBalanceDays { get; set; }
+
+    /// <summary>
+    /// Si no es el record_imss_alta de la importación.
+    /// </summary>
+    [JsonPropertyName("record_imss_alta")]
+    public bool? RecordImssAlta { get; set; }
 }
 
 /// <summary>
@@ -16087,7 +17565,7 @@ public sealed partial class CreateExpenseItemParams
     public string? ForeignCurrency { get; set; }
 
     /// <summary>
-    /// En alimentos, cuántas personas comieron: el tope es por persona.
+    /// En alimentos, cuántas personas comieron; en hospedaje, cuántas noches ampara, y en auto, cuántos días: el tope es por cada una.
     /// </summary>
     [JsonPropertyName("people")]
     public long? People { get; set; }
@@ -16411,9 +17889,9 @@ public sealed partial class CreateExtraordinaryPayrollReceiptParams
     public string? IsrMethod { get; set; }
 
     /// <summary>
-    /// finiquito: resignation (renuncia, común acuerdo o fin de contrato, por omisión; prima de antigüedad solo con 15 años o más), dismissal (despido sin causa: suma 3 meses de salario integrado y la prima de antigüedad), justified_dismissal (despido por una causa del art. 47 de la LFT: sin indemnización, con prima de antigüedad), worker_rescission (el trabajador rescinde por una causa del art. 51: 3 meses, 20 días por año y prima de antigüedad) o death (fallecimiento: prima de antigüedad a sus beneficiarios, sin importar los años).
+    /// finiquito: resignation (renuncia, común acuerdo o fin de contrato, por omisión; prima de antigüedad solo con 15 años o más), dismissal (despido sin causa: suma 3 meses de salario integrado y la prima de antigüedad), justified_dismissal (despido por una causa del art. 47 de la LFT: sin indemnización, con prima de antigüedad), worker_rescission (el trabajador rescinde por una causa del art. 51: 3 meses, 20 días por año y prima de antigüedad), business_closure (la empresa o el establecimiento cierra o termina sus trabajos, art. 434: 3 meses y prima de antigüedad, art. 436), workforce_reduction (reducción de personal por maquinaria o procedimientos nuevos, art. 439: 4 meses, 20 días por año y prima de antigüedad), disability (incapacidad que no viene del trabajo, art. 54: 1 mes de salario y 12 días por año, sin importar los años) o death (fallecimiento: prima de antigüedad a sus beneficiarios, sin importar los años).
     /// <br/>
-    /// Valores: resignation, dismissal, justified_dismissal, worker_rescission, death.
+    /// Valores: resignation, dismissal, justified_dismissal, worker_rescission, business_closure, workforce_reduction, disability, death.
     /// </summary>
     [JsonPropertyName("exit_reason")]
     public string? ExitReason { get; set; }
@@ -16435,6 +17913,12 @@ public sealed partial class CreateExtraordinaryPayrollReceiptParams
     /// </summary>
     [JsonPropertyName("vacation_days_owed")]
     public decimal? VacationDaysOwed { get; set; }
+
+    /// <summary>
+    /// aguinaldo y finiquito: lo que el empleado gana en comisiones por día, en promedio del último año (LFT art. 289); se suma a su salario diario en todo el cálculo. Por omisión, el promedio de las comisiones (028) de sus recibos timbrados; 0 las deja fuera.
+    /// </summary>
+    [JsonPropertyName("daily_commissions")]
+    public decimal? DailyCommissions { get; set; }
 
     /// <summary>
     /// true para mandar el PDF y el XML por correo al timbrar, con el diseño de Fiscalisto. Por omisión no se envía. A un cliente con «Enviar al timbrar: Nunca» no se le envía aunque sea true: warnings lo dice y POST /v1/invoices/{id}/send sí se la manda.
@@ -16500,6 +17984,68 @@ public sealed partial class CreateFixedAssetParams
 }
 
 /// <summary>
+/// Los campos de «Crear un proveedor extranjero».
+/// </summary>
+public sealed partial class CreateForeignSupplierParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Por omisión, su único emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Su número de identificación fiscal en su país.
+    /// </summary>
+    [JsonPropertyName("tax_number")]
+    public required string TaxNumber { get; set; }
+
+    /// <summary>
+    /// Su nombre o razón social.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public required string Name { get; set; }
+
+    /// <summary>
+    /// Su país de residencia fiscal, con la clave de tres letras de la DIOT (USA, IRL…); ZZZ para otro.
+    /// </summary>
+    [JsonPropertyName("country")]
+    public required string Country { get; set; }
+
+    /// <summary>
+    /// Su jurisdicción fiscal. Solo con country ZZZ, que la pide.
+    /// </summary>
+    [JsonPropertyName("jurisdiction")]
+    public string? Jurisdiction { get; set; }
+
+    /// <summary>
+    /// El tipo de operación de la DIOT: goods_sale (02, enajenación de bienes), professional_services (03, servicios profesionales) o import (07, importación de bienes o servicios).
+    /// <br/>
+    /// Valores: goods_sale, professional_services, import.
+    /// </summary>
+    [JsonPropertyName("operation")]
+    public required string Operation { get; set; }
+
+    /// <summary>
+    /// Su RFC en México, si está inscrito.
+    /// </summary>
+    [JsonPropertyName("rfc")]
+    public string? Rfc { get; set; }
+
+    /// <summary>
+    /// true: plataforma de servicios digitales inscrita en el RFC, que cobra el IVA en su comprobante (artículo 18-D de la Ley del IVA); pide rfc. Las de la lista del SAT quedan en true por su RFC.
+    /// </summary>
+    [JsonPropertyName("digital_services")]
+    public bool? DigitalServices { get; set; }
+
+    /// <summary>
+    /// El número de cuenta de su catálogo en que se registran sus operaciones; null: Gastos sin categoría.
+    /// </summary>
+    [JsonPropertyName("account")]
+    public string? Account { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Registrar la revaluación cambiaria de un mes».
 /// </summary>
 public sealed partial class CreateFxRevaluationParams
@@ -16515,6 +18061,44 @@ public sealed partial class CreateFxRevaluationParams
     /// </summary>
     [JsonPropertyName("rates")]
     public required Dictionary<string, JsonElement> Rates { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Generar una factura global».
+/// </summary>
+public sealed partial class CreateGlobalInvoiceParams
+{
+    /// <summary>
+    /// El emisor (iss_…) que vendió. Por omisión, su único emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Un día del periodo (AAAA-MM-DD), ya terminado: Fiscalisto toma el día, la semana (de lunes a domingo, sin salir del mes) o el mes al que pertenece, según `periodicity`.
+    /// </summary>
+    [JsonPropertyName("period_start")]
+    public required string PeriodStart { get; set; }
+
+    /// <summary>
+    /// c_Periodicidad: 01 diaria, 02 semanal o 04 mensual. Por omisión, la de la autofactura del emisor (`global_periodicity`).
+    /// <br/>
+    /// Valores: 01, 02, 04.
+    /// </summary>
+    [JsonPropertyName("periodicity")]
+    public string? Periodicity { get; set; }
+
+    /// <summary>
+    /// La moneda de los tickets, si el periodo tiene varias: cada una va en su propia factura global. Por omisión MXN, o la que haya.
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string? Currency { get; set; }
+
+    /// <summary>
+    /// La sucursal (brn_…) que la expide, o null la Matriz. Las ventas con IVA 8% de una sucursal en la región fronteriza van en una factura global propia, con el código postal de esa sucursal; todas las demás, en la de la Matriz. Por omisión, la primera pendiente: primero la de la Matriz.
+    /// </summary>
+    [JsonPropertyName("branch")]
+    public string? Branch { get; set; }
 }
 
 /// <summary>
@@ -16728,7 +18312,7 @@ public sealed partial class CreateInvoiceBatchParams
 }
 
 /// <summary>
-/// Una factura del lote: el cuerpo de POST /v1/invoices, sin issuer, type, global ni metadata (el lote es de un emisor y de facturas de ingreso), con su reference.
+/// Una factura del lote: el cuerpo de POST /v1/invoices, sin issuer, type ni global (el lote es de un emisor y de facturas de ingreso), con su reference. Su metadata queda en la factura timbrada y vuelve en sus eventos.
 /// </summary>
 public sealed partial class CreateInvoiceBatchParamsInvoicesItem
 {
@@ -16767,6 +18351,12 @@ public sealed partial class CreateInvoiceBatchParamsInvoicesItem
     /// </summary>
     [JsonPropertyName("items")]
     public required List<InvoiceCreateItemsItem> Items { get; set; }
+
+    /// <summary>
+    /// true: los conceptos con product y sin unit_price toman el precio del cliente (su lista de precios o la de su grupo, a esa cantidad) y su descuento, como en la app. Por omisión false: el precio del catálogo. No va en lotes ni en facturas recurrentes.
+    /// </summary>
+    [JsonPropertyName("use_price_list")]
+    public bool? UsePriceList { get; set; }
 
     /// <summary>
     /// I ingreso (por omisión; con global, factura global) o T traslado. Notas de crédito: POST /v1/credit_notes. Pagos: POST /v1/payments.
@@ -16877,7 +18467,7 @@ public sealed partial class CreateInvoiceBatchParamsInvoicesItem
     public InvoiceCreateGlobal? Global { get; set; }
 
     /// <summary>
-    /// Uso del CFDI (UsoCFDI), clave de c_UsoCFDI. Por omisión G03, o S01 con régimen 616.
+    /// Uso del CFDI (UsoCFDI), clave de c_UsoCFDI. Por omisión G03, o S01 si el régimen del cliente no lo admite, como 605 y 616.
     /// </summary>
     [JsonPropertyName("use")]
     public string? Use { get; set; }
@@ -17205,7 +18795,7 @@ public sealed partial class CreateIssuerParamsEmployerRegistrationsItem
     public string? ImssGuide { get; set; }
 
     /// <summary>
-    /// Prima de riesgo de trabajo de este registro (como fracción).
+    /// Prima de riesgo de trabajo de este registro, como fracción: 0.5% es 0.005. De 0.005 a 0.15.
     /// </summary>
     [JsonPropertyName("risk_premium")]
     public decimal? RiskPremium { get; set; }
@@ -17558,6 +19148,72 @@ public sealed partial class CreateManualEntryParamsLinesItem
 }
 
 /// <summary>
+/// Los campos de «Armar el expediente de materialidad».
+/// </summary>
+public sealed partial class CreateMaterialityDossierParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Por omisión, su único emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// El RFC del proveedor.
+    /// </summary>
+    [JsonPropertyName("supplier_tax_id")]
+    public required string SupplierTaxId { get; set; }
+
+    /// <summary>
+    /// Desde qué día (incluido), por la fecha de las facturas.
+    /// </summary>
+    [JsonPropertyName("from")]
+    public required string From { get; set; }
+
+    /// <summary>
+    /// Hasta qué día (incluido).
+    /// </summary>
+    [JsonPropertyName("to")]
+    public required string To { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Pedir evidencia a un proveedor».
+/// </summary>
+public sealed partial class CreateMaterialityEvidenceRequestParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Por omisión, su único emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// El RFC del proveedor que emitió las facturas.
+    /// </summary>
+    [JsonPropertyName("supplier_tax_id")]
+    public required string SupplierTaxId { get; set; }
+
+    /// <summary>
+    /// Los UUID de las facturas recibidas (ingresos) de ese proveedor, los de GET /v1/materiality_invoices.
+    /// </summary>
+    [JsonPropertyName("invoices")]
+    public required List<string> Invoices { get; set; }
+
+    /// <summary>
+    /// Qué se le pide: contract (contrato), delivery (entregables o recepción), photo (fotos) o payment (comprobante de pago).
+    /// </summary>
+    [JsonPropertyName("kinds")]
+    public required List<string> Kinds { get; set; }
+
+    /// <summary>
+    /// Un mensaje para el proveedor.
+    /// </summary>
+    [JsonPropertyName("note")]
+    public string? Note { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Hacer órdenes de compra de requisiciones».
 /// </summary>
 public sealed partial class CreateOrdersFromRequisitionsParams
@@ -17675,6 +19331,12 @@ public sealed partial class CreatePaymentParams
     /// </summary>
     [JsonPropertyName("series")]
     public string? Series { get; set; }
+
+    /// <summary>
+    /// El complemento de pago que este sustituye (inv_… o su UUID): se timbra el corregido relacionado 04, con su parcialidad y el saldo de antes, y después se cancela el anterior con motivo 01.
+    /// </summary>
+    [JsonPropertyName("replaces")]
+    public string? Replaces { get; set; }
 
     /// <summary>
     /// Las facturas que paga (DoctoRelacionado).
@@ -17937,14 +19599,14 @@ public sealed partial class CreatePayrollApprovalParamsReceiptsItem
     public long? DisabilityDays { get; set; }
 
     /// <summary>
-    /// Incidencias del periodo, como en Nómina › Emitir recibos: horas extra, domingos, descansos y festivos trabajados, vacaciones, premios y comisiones. Fiscalisto calcula sus importes, su parte exenta y el ISR con el sueldo.
+    /// Incidencias del periodo, como en Nómina › Emitir recibos: horas extra, domingos, descansos y festivos trabajados, vacaciones, incapacidad que paga la empresa, retroactivo, premios y comisiones. Fiscalisto calcula sus importes, su parte exenta y el ISR con el sueldo.
     /// </summary>
     [JsonPropertyName("incidents")]
     public CreatePayrollApprovalParamsReceiptsItemIncidents? Incidents { get; set; }
 }
 
 /// <summary>
-/// Incidencias del periodo, como en Nómina › Emitir recibos: horas extra, domingos, descansos y festivos trabajados, vacaciones, premios y comisiones. Fiscalisto calcula sus importes, su parte exenta y el ISR con el sueldo.
+/// Incidencias del periodo, como en Nómina › Emitir recibos: horas extra, domingos, descansos y festivos trabajados, vacaciones, incapacidad que paga la empresa, retroactivo, premios y comisiones. Fiscalisto calcula sus importes, su parte exenta y el ISR con el sueldo.
 /// </summary>
 public sealed partial class CreatePayrollApprovalParamsReceiptsItemIncidents
 {
@@ -18067,7 +19729,7 @@ public sealed partial class CreatePayrollApprovalParamsReceiptsItemIncidentsRetr
     public required string From { get; set; }
 
     /// <summary>
-    /// Salario diario que tenía el empleado antes del aumento. El de ahora es el del empleado: cámbielo antes con PATCH /v1/employees/{id}.
+    /// Salario diario que tenía el empleado antes del aumento. El de ahora es el del empleado: cámbielo antes con POST /v1/employees/{id}.
     /// </summary>
     [JsonPropertyName("previous_salary")]
     public required decimal PreviousSalary { get; set; }
@@ -18159,7 +19821,7 @@ public sealed partial class CreatePayrollBatchParams
     public bool? SendEmail { get; set; }
 
     /// <summary>
-    /// Los recibos que Fiscalisto calcula: un empleado (emp_…) en cada uno, como en POST /v1/payroll_receipts.
+    /// Los recibos que Fiscalisto calcula: un empleado (emp_…) en cada uno, con sus días e incidencias, como en POST /v1/payroll_receipts.
     /// </summary>
     [JsonPropertyName("receipts")]
     public List<CreatePayrollBatchParamsReceiptsItem>? Receipts { get; set; }
@@ -18227,7 +19889,7 @@ public sealed partial class CreatePayrollBatchParamsExternalReceiptsItem
     public decimal? DisabilityDays { get; set; }
 
     /// <summary>
-    /// El patrón (Emisor del complemento): registro patronal y CURP si es persona física.
+    /// Datos del patrón en el complemento (Emisor).
     /// </summary>
     [JsonPropertyName("employer")]
     public ExternalPayrollReceiptCreateEmployer? Employer { get; set; }
@@ -18239,7 +19901,7 @@ public sealed partial class CreatePayrollBatchParamsExternalReceiptsItem
     public required ExternalPayrollReceiptCreateEmployee Employee { get; set; }
 
     /// <summary>
-    /// Percepciones (Percepcion): sueldo y demás, gravado y exento.
+    /// Percepciones, tal como se timbran.
     /// </summary>
     [JsonPropertyName("perceptions")]
     public List<ExternalPayrollReceiptCreatePerceptionsItem>? Perceptions { get; set; }
@@ -18257,13 +19919,13 @@ public sealed partial class CreatePayrollBatchParamsExternalReceiptsItem
     public ExternalPayrollReceiptCreateRetirement? Retirement { get; set; }
 
     /// <summary>
-    /// Deducciones (Deduccion): ISR, cuotas IMSS y demás.
+    /// Deducciones, tal como se timbran.
     /// </summary>
     [JsonPropertyName("deductions")]
     public List<ExternalPayrollReceiptCreateDeductionsItem>? Deductions { get; set; }
 
     /// <summary>
-    /// Otros pagos (OtroPago): subsidio para el empleo.
+    /// Otros pagos (OtrosPagos), tal como se timbran.
     /// </summary>
     [JsonPropertyName("other_payments")]
     public List<ExternalPayrollReceiptCreateOtherPaymentsItem>? OtherPayments { get; set; }
@@ -18293,7 +19955,7 @@ public sealed partial class CreatePayrollBatchParamsExternalReceiptsItem
     public string? Replaces { get; set; }
 
     /// <summary>
-    /// true para mandar el PDF y el XML por correo al timbrar, con el diseño de Fiscalisto. Por omisión no se envía. A un cliente con «Enviar al timbrar: Nunca» no se le envía aunque sea true: warnings lo dice y POST /v1/invoices/{id}/send sí se la manda.
+    /// true manda el recibo a employee.email al timbrarse.
     /// </summary>
     [JsonPropertyName("send_email")]
     public bool? SendEmail { get; set; }
@@ -18371,6 +20033,12 @@ public sealed partial class CreatePayrollBatchParamsReceiptsItem
     public long? DisabilityDays { get; set; }
 
     /// <summary>
+    /// Incidencias del periodo, como en Nómina › Emitir recibos: horas extra, domingos, descansos y festivos trabajados, vacaciones, incapacidad que paga la empresa, retroactivo, premios y comisiones. Fiscalisto calcula sus importes, su parte exenta y el ISR con el sueldo.
+    /// </summary>
+    [JsonPropertyName("incidents")]
+    public CreatePayrollBatchParamsReceiptsItemIncidents? Incidents { get; set; }
+
+    /// <summary>
     /// Mandarle su recibo por correo; sin él, lo que diga send_email del lote. Con true el empleado debe tener correo.
     /// </summary>
     [JsonPropertyName("send_email")]
@@ -18381,6 +20049,142 @@ public sealed partial class CreatePayrollBatchParamsReceiptsItem
     /// </summary>
     [JsonPropertyName("reference")]
     public string? Reference { get; set; }
+}
+
+/// <summary>
+/// Incidencias del periodo, como en Nómina › Emitir recibos: horas extra, domingos, descansos y festivos trabajados, vacaciones, incapacidad que paga la empresa, retroactivo, premios y comisiones. Fiscalisto calcula sus importes, su parte exenta y el ISR con el sueldo.
+/// </summary>
+public sealed partial class CreatePayrollBatchParamsReceiptsItemIncidents
+{
+    /// <summary>
+    /// Horas extra dobles (pagadas al doble), horas completas: hasta 9 por semana en 2026 y 2027, 10 en 2028, 11 en 2029 y 12 desde 2030 (LFT arts. 66 y transitorio cuarto del decreto DOF 01-05-2026). Exentas la mitad, hasta 5 UMA por semana; todas si gana el salario mínimo (LISR art. 93 fr. I).
+    /// </summary>
+    [JsonPropertyName("double_hours")]
+    public long? DoubleHours { get; set; }
+
+    /// <summary>
+    /// Horas extra triples, las que pasan de las dobles de la semana (LFT art. 68). Gravadas.
+    /// </summary>
+    [JsonPropertyName("triple_hours")]
+    public long? TripleHours { get; set; }
+
+    /// <summary>
+    /// Días en que se trabajaron las horas extra (nodo HorasExtra); uno por cada 3 horas si no lo manda.
+    /// </summary>
+    [JsonPropertyName("overtime_days")]
+    public long? OvertimeDays { get; set; }
+
+    /// <summary>
+    /// Domingos trabajados: prima dominical del 25% del salario diario por cada uno (LFT art. 71), exenta hasta 1 UMA por domingo.
+    /// </summary>
+    [JsonPropertyName("sundays")]
+    public long? Sundays { get; set; }
+
+    /// <summary>
+    /// Días de descanso semanal que trabajó sin descansar otro en su lugar: salario doble por cada uno además del día (LFT art. 73). Exentos con las horas extra: la mitad, hasta 5 UMA por semana entre ambos; todo si gana el salario mínimo (LISR art. 93 fr. I).
+    /// </summary>
+    [JsonPropertyName("rest_days_worked")]
+    public long? RestDaysWorked { get; set; }
+
+    /// <summary>
+    /// Días de descanso obligatorio que trabajó (1 de enero, 1 de mayo, 16 de septiembre, 25 de diciembre, los lunes del art. 74 y la jornada electoral): salario doble por cada uno además del día (LFT art. 75), exento como rest_days_worked.
+    /// </summary>
+    [JsonPropertyName("holidays_worked")]
+    public long? HolidaysWorked { get; set; }
+
+    /// <summary>
+    /// Días de vacaciones que disfrutó en el periodo (se pagan como sueldo dentro de days): su prima vacacional con el porcentaje del empleado, exenta hasta 15 UMA en el año.
+    /// </summary>
+    [JsonPropertyName("vacation_days")]
+    public decimal? VacationDays { get; set; }
+
+    /// <summary>
+    /// Si la empresa paga los disability_days del recibo: percepción 014 con su nodo Incapacidad. Exenta como previsión social con el límite de 7 UMA al año (art. 93 de la LISR); la de un riesgo de trabajo, toda.
+    /// </summary>
+    [JsonPropertyName("disability_pay")]
+    public CreatePayrollBatchParamsReceiptsItemIncidentsDisabilityPay? DisabilityPay { get; set; }
+
+    /// <summary>
+    /// Retroactivo de un aumento: la diferencia de salario de los días ya pagados con el anterior, como percepción 001 (clave RET) gravada, que paga ISR con el sueldo del periodo (art. 96 de la LISR). Las cuotas IMSS de la diferencia las cubre la modificación de salario con su fecha en el SUA; el recibo no retiene la parte del trabajador (art. 38 de la LSS).
+    /// </summary>
+    [JsonPropertyName("retroactive")]
+    public CreatePayrollBatchParamsReceiptsItemIncidentsRetroactive? Retroactive { get; set; }
+
+    /// <summary>
+    /// Premios, comisiones y bonos del periodo, gravados.
+    /// </summary>
+    [JsonPropertyName("bonuses")]
+    public List<CreatePayrollBatchParamsReceiptsItemIncidentsBonusesItem>? Bonuses { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CreatePayrollBatchParamsReceiptsItemIncidentsBonusesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CreatePayrollBatchParamsReceiptsItemIncidentsBonusesItem
+{
+    /// <summary>
+    /// 010 premio de puntualidad, 049 premio de asistencia, 028 comisiones, 038 otro bono (c_TipoPercepcion).
+    /// <br/>
+    /// Valores: 010, 049, 028, 038.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public required string Type { get; set; }
+
+    /// <summary>
+    /// Importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public required decimal Amount { get; set; }
+
+    /// <summary>
+    /// Concepto del pago (ConceptoPago), c_TipoContribuyenteSujetoRetencion.
+    /// </summary>
+    [JsonPropertyName("concept")]
+    public string? Concept { get; set; }
+}
+
+/// <summary>
+/// Si la empresa paga los disability_days del recibo: percepción 014 con su nodo Incapacidad. Exenta como previsión social con el límite de 7 UMA al año (art. 93 de la LISR); la de un riesgo de trabajo, toda.
+/// </summary>
+public sealed partial class CreatePayrollBatchParamsReceiptsItemIncidentsDisabilityPay
+{
+    /// <summary>
+    /// Tipo de incapacidad (c_TipoIncapacidad): 01 riesgo de trabajo, 02 enfermedad general, 03 maternidad, 04 licencia por cuidados médicos de hijos con cáncer.
+    /// <br/>
+    /// Valores: 01, 02, 03, 04.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public required string Type { get; set; }
+
+    /// <summary>
+    /// Lo que paga la empresa de cada día de incapacidad, como fracción del salario diario: 1 todo; 0.4 lo que completa el 60% que paga el IMSS.
+    /// </summary>
+    [JsonPropertyName("rate")]
+    public required decimal Rate { get; set; }
+}
+
+/// <summary>
+/// Retroactivo de un aumento: la diferencia de salario de los días ya pagados con el anterior, como percepción 001 (clave RET) gravada, que paga ISR con el sueldo del periodo (art. 96 de la LISR). Las cuotas IMSS de la diferencia las cubre la modificación de salario con su fecha en el SUA; el recibo no retiene la parte del trabajador (art. 38 de la LSS).
+/// </summary>
+public sealed partial class CreatePayrollBatchParamsReceiptsItemIncidentsRetroactive
+{
+    /// <summary>
+    /// Día desde el que rige el aumento (YYYY-MM-DD), antes del periodo y hasta un año antes.
+    /// </summary>
+    [JsonPropertyName("from")]
+    public required string From { get; set; }
+
+    /// <summary>
+    /// Salario diario que tenía el empleado antes del aumento. El de ahora es el del empleado: cámbielo antes con POST /v1/employees/{id}.
+    /// </summary>
+    [JsonPropertyName("previous_salary")]
+    public required decimal PreviousSalary { get; set; }
+
+    /// <summary>
+    /// Días que se pagaron con el salario anterior desde from. Si no lo manda, los de los periodos ya pagados desde ese día.
+    /// </summary>
+    [JsonPropertyName("days")]
+    public decimal? Days { get; set; }
 }
 
 /// <summary>
@@ -18521,7 +20325,7 @@ public sealed partial class CreatePayrollReceiptParams
     public long? DisabilityDays { get; set; }
 
     /// <summary>
-    /// Incidencias del periodo, como en Nómina › Emitir recibos: horas extra, domingos, descansos y festivos trabajados, vacaciones, premios y comisiones. Fiscalisto calcula sus importes, su parte exenta y el ISR con el sueldo.
+    /// Incidencias del periodo, como en Nómina › Emitir recibos: horas extra, domingos, descansos y festivos trabajados, vacaciones, incapacidad que paga la empresa, retroactivo, premios y comisiones. Fiscalisto calcula sus importes, su parte exenta y el ISR con el sueldo.
     /// </summary>
     [JsonPropertyName("incidents")]
     public CreatePayrollReceiptParamsIncidents? Incidents { get; set; }
@@ -18552,7 +20356,7 @@ public sealed partial class CreatePayrollReceiptParams
 }
 
 /// <summary>
-/// Incidencias del periodo, como en Nómina › Emitir recibos: horas extra, domingos, descansos y festivos trabajados, vacaciones, premios y comisiones. Fiscalisto calcula sus importes, su parte exenta y el ISR con el sueldo.
+/// Incidencias del periodo, como en Nómina › Emitir recibos: horas extra, domingos, descansos y festivos trabajados, vacaciones, incapacidad que paga la empresa, retroactivo, premios y comisiones. Fiscalisto calcula sus importes, su parte exenta y el ISR con el sueldo.
 /// </summary>
 public sealed partial class CreatePayrollReceiptParamsIncidents
 {
@@ -18675,7 +20479,7 @@ public sealed partial class CreatePayrollReceiptParamsIncidentsRetroactive
     public required string From { get; set; }
 
     /// <summary>
-    /// Salario diario que tenía el empleado antes del aumento. El de ahora es el del empleado: cámbielo antes con PATCH /v1/employees/{id}.
+    /// Salario diario que tenía el empleado antes del aumento. El de ahora es el del empleado: cámbielo antes con POST /v1/employees/{id}.
     /// </summary>
     [JsonPropertyName("previous_salary")]
     public required decimal PreviousSalary { get; set; }
@@ -18976,6 +20780,144 @@ public sealed partial class CreatePosLoyaltyAccountParams
 }
 
 /// <summary>
+/// Los campos de «Crear una caja».
+/// </summary>
+public sealed partial class CreatePosRegisterParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Por omisión, su único emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Su nombre, único por emisor.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public required string Name { get; set; }
+
+    /// <summary>
+    /// El giro, con sus ajustes de partida al crearla: `retail` (por omisión), `restaurant`, `boutique`, `services` o `wholesale`.
+    /// <br/>
+    /// Valores: retail, restaurant, boutique, services, wholesale.
+    /// </summary>
+    [JsonPropertyName("preset")]
+    public string? Preset { get; set; }
+
+    /// <summary>
+    /// Su sucursal (brn_…). `null`: la Matriz.
+    /// </summary>
+    [JsonPropertyName("branch")]
+    public string? Branch { get; set; }
+
+    /// <summary>
+    /// El almacén (whs_…) del que sale lo que vende, o `null`.
+    /// </summary>
+    [JsonPropertyName("warehouse")]
+    public string? Warehouse { get; set; }
+
+    /// <summary>
+    /// El corte: `open` (muestra lo esperado), `blind_reveal` (ciego, se muestra al cerrar) o `blind_strict` (ciego: la diferencia solo la ve un supervisor).
+    /// <br/>
+    /// Valores: open, blind_reveal, blind_strict.
+    /// </summary>
+    [JsonPropertyName("close_mode")]
+    public string? CloseMode { get; set; }
+
+    /// <summary>
+    /// El NIP de cajero: `off`, `optional` o `required`. Con `required`, una llave solo cobra si su persona es cajera de esta caja.
+    /// <br/>
+    /// Valores: off, optional, required.
+    /// </summary>
+    [JsonPropertyName("cashier_pin")]
+    public string? CashierPin { get; set; }
+
+    /// <summary>
+    /// Las formas de pago que acepta: 01, 03, 04, 08, 28, `store_credit`, `credit` (fiado) y `online_qr`. Reemplazan a las que tenía.
+    /// </summary>
+    [JsonPropertyName("payment_methods")]
+    public List<string>? PaymentMethods { get; set; }
+
+    /// <summary>
+    /// El fondo inicial que propone al abrir turno, en pesos.
+    /// </summary>
+    [JsonPropertyName("default_opening_cash")]
+    public decimal? DefaultOpeningCash { get; set; }
+
+    /// <summary>
+    /// La diferencia de corte, en pesos, que no se avisa.
+    /// </summary>
+    [JsonPropertyName("variance_tolerance")]
+    public decimal? VarianceTolerance { get; set; }
+
+    /// <summary>
+    /// El descuento máximo (%) que da un cajero sin un supervisor.
+    /// </summary>
+    [JsonPropertyName("max_cashier_discount_pct")]
+    public decimal? MaxCashierDiscountPct { get; set; }
+
+    /// <summary>
+    /// Si acepta propinas.
+    /// </summary>
+    [JsonPropertyName("tips_enabled")]
+    public bool? TipsEnabled { get; set; }
+
+    /// <summary>
+    /// Si una venta se puede pagar con varias formas.
+    /// </summary>
+    [JsonPropertyName("split_payments_enabled")]
+    public bool? SplitPaymentsEnabled { get; set; }
+
+    /// <summary>
+    /// Si vende conceptos libres, fuera del catálogo.
+    /// </summary>
+    [JsonPropertyName("free_items_enabled")]
+    public bool? FreeItemsEnabled { get; set; }
+
+    /// <summary>
+    /// Si permite descuentos por renglón.
+    /// </summary>
+    [JsonPropertyName("line_discounts_enabled")]
+    public bool? LineDiscountsEnabled { get; set; }
+
+    /// <summary>
+    /// Si permite un descuento a toda la venta.
+    /// </summary>
+    [JsonPropertyName("global_discounts_enabled")]
+    public bool? GlobalDiscountsEnabled { get; set; }
+
+    /// <summary>
+    /// Si vende fiado.
+    /// </summary>
+    [JsonPropertyName("credit_sales_enabled")]
+    public bool? CreditSalesEnabled { get; set; }
+
+    /// <summary>
+    /// Si hace apartados.
+    /// </summary>
+    [JsonPropertyName("layaways_enabled")]
+    public bool? LayawaysEnabled { get; set; }
+
+    /// <summary>
+    /// Si cobra sin internet y sincroniza después (y acepta `sold_at` en POST /v1/pos/sessions/{id}/sales).
+    /// </summary>
+    [JsonPropertyName("offline_enabled")]
+    public bool? OfflineEnabled { get; set; }
+
+    /// <summary>
+    /// Si manda comandas a la pantalla de cocina.
+    /// </summary>
+    [JsonPropertyName("kds_enabled")]
+    public bool? KdsEnabled { get; set; }
+
+    /// <summary>
+    /// `false` la desactiva: ya no se abre turno en ella.
+    /// </summary>
+    [JsonPropertyName("active")]
+    public bool? Active { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Registrar una devolución».
 /// </summary>
 public sealed partial class CreatePosReturnParams
@@ -19117,6 +21059,12 @@ public sealed partial class CreatePosSaleParams
     public long? LoyaltyRedeemPoints { get; set; }
 
     /// <summary>
+    /// Cuándo se vendió (ISO 8601, o la hora de la Ciudad de México sin zona), para una venta que se cobró sin internet y se manda después: entre la apertura del turno y ahora. Pide una caja con `offline_enabled`, no revisa existencias y no acepta saldo a favor ni canje de puntos. Por omisión, ahora.
+    /// </summary>
+    [JsonPropertyName("sold_at")]
+    public string? SoldAt { get; set; }
+
+    /// <summary>
     /// Manda el ticket a este correo con su enlace para facturarlo. En pruebas solo a las personas de su cuenta.
     /// </summary>
     [JsonPropertyName("receipt_email")]
@@ -19149,13 +21097,19 @@ public sealed partial class CreatePosSaleParamsGlobalDiscount
 public sealed partial class CreatePosSaleParamsItemsItem
 {
     /// <summary>
-    /// Un producto del catálogo: su descripción, claves, impuestos y precio (o su lista de precios) son los del catálogo.
+    /// Un producto (prd_…) del catálogo: su descripción, claves, impuestos y precio (o su lista de precios) son los del catálogo.
+    /// </summary>
+    [JsonPropertyName("product")]
+    public string? Product { get; set; }
+
+    /// <summary>
+    /// Use `product`. El número interno del producto.
     /// </summary>
     [JsonPropertyName("product_id")]
     public long? ProductId { get; set; }
 
     /// <summary>
-    /// Sin product_id (concepto libre): qué se vende.
+    /// Sin `product` (concepto libre): qué se vende.
     /// </summary>
     [JsonPropertyName("description")]
     public string? Description { get; set; }
@@ -19167,7 +21121,7 @@ public sealed partial class CreatePosSaleParamsItemsItem
     public required decimal Quantity { get; set; }
 
     /// <summary>
-    /// Sin product_id, o de un producto de precio abierto: el precio unitario, con impuestos salvo que price_includes_tax sea false.
+    /// Sin `product`, o de un producto de precio abierto: el precio unitario, con impuestos salvo que price_includes_tax sea false.
     /// </summary>
     [JsonPropertyName("unit_price")]
     public decimal? UnitPrice { get; set; }
@@ -19199,6 +21153,26 @@ public sealed partial class CreatePosSaleParamsItemsItem
     public string? Iva { get; set; }
 
     /// <summary>
+    /// Concepto libre: impuestos locales, como el ISH 3.5% de hospedaje. Un producto lleva los suyos.
+    /// </summary>
+    [JsonPropertyName("local_taxes")]
+    public List<CreatePosSaleParamsItemsItemLocalTaxesItem>? LocalTaxes { get; set; }
+
+    /// <summary>
+    /// Concepto libre: su IEPS, una tasa de c_TasaOCuota como 0.08 o, con `ieps_factor` `Cuota`, pesos por unidad. Un producto lleva el suyo.
+    /// </summary>
+    [JsonPropertyName("ieps")]
+    public decimal? Ieps { get; set; }
+
+    /// <summary>
+    /// `Tasa` (por omisión) o `Cuota` (pesos por unidad).
+    /// <br/>
+    /// Valores: Tasa, Cuota.
+    /// </summary>
+    [JsonPropertyName("ieps_factor")]
+    public string? IepsFactor { get; set; }
+
+    /// <summary>
     /// Descuento del renglón, en porcentaje.
     /// </summary>
     [JsonPropertyName("discount_pct")]
@@ -19227,6 +21201,30 @@ public sealed partial class CreatePosSaleParamsItemsItem
     /// </summary>
     [JsonPropertyName("note")]
     public string? Note { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CreatePosSaleParamsItemsItemLocalTaxesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CreatePosSaleParamsItemsItemLocalTaxesItem
+{
+    /// <summary>
+    /// `false`: un traslado local que se suma (el ISH). `true`: una retención local que el cliente resta (el cedular); la factura global, a público en general, no la lleva.
+    /// </summary>
+    [JsonPropertyName("retention")]
+    public required bool Retention { get; set; }
+
+    /// <summary>
+    /// Su nombre en el CFDI (ImpLocTrasladado o ImpLocRetenido), como «ISH».
+    /// </summary>
+    [JsonPropertyName("name")]
+    public required string Name { get; set; }
+
+    /// <summary>
+    /// La tasa en porcentaje: 3.5 es 3.5%.
+    /// </summary>
+    [JsonPropertyName("rate")]
+    public required decimal Rate { get; set; }
 }
 
 /// <summary>
@@ -20175,6 +22173,12 @@ public sealed partial class CreateQuoteParams
     public required List<CreateQuoteParamsItemsItem> Items { get; set; }
 
     /// <summary>
+    /// true: los conceptos con product y sin unit_price toman el precio del cliente (su lista de precios o la de su grupo, a esa cantidad) y su descuento, como en la app. Por omisión false: el precio del catálogo. No va en lotes ni en facturas recurrentes.
+    /// </summary>
+    [JsonPropertyName("use_price_list")]
+    public bool? UsePriceList { get; set; }
+
+    /// <summary>
     /// Moneda, clave ISO 4217 de c_Moneda (MXN, USD, EUR…). Por omisión MXN.
     /// </summary>
     [JsonPropertyName("currency")]
@@ -20207,7 +22211,7 @@ public sealed partial class CreateQuoteParams
     public bool? PaidLater { get; set; }
 
     /// <summary>
-    /// Uso del CFDI (UsoCFDI), clave de c_UsoCFDI. Por omisión G03, o S01 con régimen 616.
+    /// Uso del CFDI (UsoCFDI), clave de c_UsoCFDI. Por omisión G03, o S01 si el régimen del cliente no lo admite, como 605 y 616.
     /// </summary>
     [JsonPropertyName("use")]
     public string? Use { get; set; }
@@ -20223,6 +22227,12 @@ public sealed partial class CreateQuoteParams
     /// </summary>
     [JsonPropertyName("metadata")]
     public Dictionary<string, string>? Metadata { get; set; }
+
+    /// <summary>
+    /// La sucursal que vende (brn_…): su factura sale con su código postal y, si es de la frontera, con su IVA. null u omitido: la Matriz.
+    /// </summary>
+    [JsonPropertyName("branch")]
+    public string? Branch { get; set; }
 
     /// <summary>
     /// Hasta cuándo es válida (AAAA-MM-DD, hasta un año). Por omisión, en 15 días.
@@ -20391,6 +22401,12 @@ public sealed partial class CreateQuoteParamsItemsItem
     /// </summary>
     [JsonPropertyName("addenda")]
     public Dictionary<string, string>? Addenda { get; set; }
+
+    /// <summary>
+    /// unit_price y discount van con IVA incluido: el concepto suma exactamente cantidad × unit_price − discount, y Fiscalisto calcula el precio sin impuestos y el IVA que van en el CFDI. Con un product que lleva ISH, también lo incluye. No va en un concepto con IEPS.
+    /// </summary>
+    [JsonPropertyName("price_includes_tax")]
+    public bool? PriceIncludesTax { get; set; }
 }
 
 /// <summary>
@@ -20673,6 +22689,12 @@ public sealed partial class CreateRecurringInvoiceParamsInvoice
     public required List<InvoiceCreateItemsItem> Items { get; set; }
 
     /// <summary>
+    /// true: los conceptos con product y sin unit_price toman el precio del cliente (su lista de precios o la de su grupo, a esa cantidad) y su descuento, como en la app. Por omisión false: el precio del catálogo. No va en lotes ni en facturas recurrentes.
+    /// </summary>
+    [JsonPropertyName("use_price_list")]
+    public bool? UsePriceList { get; set; }
+
+    /// <summary>
     /// I ingreso (por omisión; con global, factura global) o T traslado. Notas de crédito: POST /v1/credit_notes. Pagos: POST /v1/payments.
     /// <br/>
     /// Valores: I, T.
@@ -20781,7 +22803,7 @@ public sealed partial class CreateRecurringInvoiceParamsInvoice
     public InvoiceCreateGlobal? Global { get; set; }
 
     /// <summary>
-    /// Uso del CFDI (UsoCFDI), clave de c_UsoCFDI. Por omisión G03, o S01 con régimen 616.
+    /// Uso del CFDI (UsoCFDI), clave de c_UsoCFDI. Por omisión G03, o S01 si el régimen del cliente no lo admite, como 605 y 616.
     /// </summary>
     [JsonPropertyName("use")]
     public string? Use { get; set; }
@@ -21785,7 +23807,7 @@ public sealed partial class CreateRetentionBatchParamsRetentionsItemPlatformServ
     public required decimal Amount { get; set; }
 
     /// <summary>
-    /// Entidad federativa donde trabaja (ClaveEntFed): JAL, CMX, NLE…
+    /// Entidad federativa de la contribución (catRetenciones): 01 Aguascalientes a 32 Zacatecas, en orden alfabético.
     /// </summary>
     [JsonPropertyName("state")]
     public required string State { get; set; }
@@ -22687,7 +24709,7 @@ public sealed partial class CreateRetentionParamsPlatformServicesItemContributio
     public required decimal Amount { get; set; }
 
     /// <summary>
-    /// Entidad federativa donde trabaja (ClaveEntFed): JAL, CMX, NLE…
+    /// Entidad federativa de la contribución (catRetenciones): 01 Aguascalientes a 32 Zacatecas, en orden alfabético.
     /// </summary>
     [JsonPropertyName("state")]
     public required string State { get; set; }
@@ -23193,7 +25215,7 @@ public sealed partial class CreateReviewCycleParamsRules
     public required decimal ObjectivesWeight { get; set; }
 
     /// <summary>
-    /// Compañeros o personas a su cargo con menos respuestas no cuentan, para que no se sepa quién contestó qué.
+    /// De 2 a 20. Compañeros o personas a su cargo con menos respuestas no cuentan, para que no se sepa quién contestó qué.
     /// </summary>
     [JsonPropertyName("anonymous_min")]
     public required long AnonymousMin { get; set; }
@@ -24181,6 +26203,12 @@ public sealed partial class CreateRuleParamsFollowUpsItemActionsItemColumns
 public sealed partial class CreateSalesOrderDeliveryParams
 {
     /// <summary>
+    /// El almacén del que sale (whs_…). Por omisión, el del pedido.
+    /// </summary>
+    [JsonPropertyName("warehouse")]
+    public string? Warehouse { get; set; }
+
+    /// <summary>
     /// Cuánto sale de cada concepto. Por omisión, todo lo que falta por entregar.
     /// </summary>
     [JsonPropertyName("items")]
@@ -24233,6 +26261,36 @@ public sealed partial class CreateSalesOrderDeliveryParamsItemsItem
     /// </summary>
     [JsonPropertyName("quantity")]
     public required decimal Quantity { get; set; }
+
+    /// <summary>
+    /// De qué lotes sale, por su código; deben sumar quantity. Por omisión, los que caducan o entraron primero.
+    /// </summary>
+    [JsonPropertyName("lots")]
+    public List<CreateSalesOrderDeliveryParamsItemsItemLotsItem>? Lots { get; set; }
+
+    /// <summary>
+    /// Qué números de serie salen, uno por unidad.
+    /// </summary>
+    [JsonPropertyName("serials")]
+    public List<string>? Serials { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CreateSalesOrderDeliveryParamsItemsItemLotsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CreateSalesOrderDeliveryParamsItemsItemLotsItem
+{
+    /// <summary>
+    /// Lote del medicamento (LoteMedicamento).
+    /// </summary>
+    [JsonPropertyName("lot")]
+    public required string Lot { get; set; }
+
+    /// <summary>
+    /// Cantidad (Cantidad). Por omisión 1.
+    /// </summary>
+    [JsonPropertyName("quantity")]
+    public required decimal Quantity { get; set; }
 }
 
 /// <summary>
@@ -24277,6 +26335,12 @@ public sealed partial class CreateSalesOrderParams
     public Dictionary<string, string>? Metadata { get; set; }
 
     /// <summary>
+    /// true: los conceptos con product y sin unit_price toman el precio del cliente (su lista de precios o la de su grupo, a esa cantidad) y su descuento, como en la app. Por omisión false: el precio del catálogo. No va en lotes ni en facturas recurrentes.
+    /// </summary>
+    [JsonPropertyName("use_price_list")]
+    public bool? UsePriceList { get; set; }
+
+    /// <summary>
     /// Moneda, clave ISO 4217 de c_Moneda (MXN, USD, EUR…). Por omisión MXN.
     /// </summary>
     [JsonPropertyName("currency")]
@@ -24309,7 +26373,7 @@ public sealed partial class CreateSalesOrderParams
     public bool? PaidLater { get; set; }
 
     /// <summary>
-    /// Uso del CFDI (UsoCFDI), clave de c_UsoCFDI. Por omisión G03, o S01 con régimen 616.
+    /// Uso del CFDI (UsoCFDI), clave de c_UsoCFDI. Por omisión G03, o S01 si el régimen del cliente no lo admite, como 605 y 616.
     /// </summary>
     [JsonPropertyName("use")]
     public string? Use { get; set; }
@@ -24357,6 +26421,18 @@ public sealed partial class CreateSalesOrderParams
     /// </summary>
     [JsonPropertyName("ship_to")]
     public string? ShipTo { get; set; }
+
+    /// <summary>
+    /// La sucursal que vende (brn_…): sus facturas salen con su código postal y, si es de la frontera, con su IVA. null u omitido: la Matriz.
+    /// </summary>
+    [JsonPropertyName("branch")]
+    public string? Branch { get; set; }
+
+    /// <summary>
+    /// El almacén del que sale (whs_…): ahí se aparta lo pedido al confirmarlo. null u omitido: el de su sucursal.
+    /// </summary>
+    [JsonPropertyName("warehouse")]
+    public string? Warehouse { get; set; }
 
     /// <summary>
     /// Condiciones del pedido.
@@ -24585,6 +26661,12 @@ public sealed partial class CreateSalesOrderParamsItemsItem
     /// </summary>
     [JsonPropertyName("addenda")]
     public Dictionary<string, string>? Addenda { get; set; }
+
+    /// <summary>
+    /// unit_price y discount van con IVA incluido: el concepto suma exactamente cantidad × unit_price − discount, y Fiscalisto calcula el precio sin impuestos y el IVA que van en el CFDI. Con un product que lleva ISH, también lo incluye. No va en un concepto con IEPS.
+    /// </summary>
+    [JsonPropertyName("price_includes_tax")]
+    public bool? PriceIncludesTax { get; set; }
 }
 
 /// <summary>
@@ -25513,6 +27595,38 @@ public sealed partial class CreateTaxDeterminationParams
     /// </summary>
     [JsonPropertyName("isr")]
     public required decimal Isr { get; set; }
+
+    /// <summary>
+    /// Cuánto del IVA del mes paga con saldos a favor de meses anteriores (artículo 6 de la Ley del IVA), de 0 a vat. Sin él, suggested_vat_balance.
+    /// </summary>
+    [JsonPropertyName("vat_balance_applied")]
+    public decimal? VatBalanceApplied { get; set; }
+
+    /// <summary>
+    /// Cuánto IEPS a favor de meses anteriores compensa de cada clase de bienes (artículo 5 de la Ley del IEPS). De una clase que no mande, su suggested_balance.
+    /// </summary>
+    [JsonPropertyName("ieps_by_class")]
+    public List<CreateTaxDeterminationParamsIepsByClassItem>? IepsByClass { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CreateTaxDeterminationParamsIepsByClassItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CreateTaxDeterminationParamsIepsByClassItem
+{
+    /// <summary>
+    /// La clase de bienes, como viene en ieps_by_class al consultar (null: sin clase identificada).
+    /// <br/>
+    /// Valores: alcoholic_beverages, beer, alcohol_and_molasses, tobacco, motor_fuels, energy_drinks, flavored_drinks, fossil_fuels, pesticides, high_calorie_foods.
+    /// </summary>
+    [JsonPropertyName("class")]
+    public string? Class { get; set; }
+
+    /// <summary>
+    /// Cuánto del IEPS a cargo de esa clase paga con su IEPS a favor de meses anteriores, de 0 a su ieps.
+    /// </summary>
+    [JsonPropertyName("balance_applied")]
+    public required decimal BalanceApplied { get; set; }
 }
 
 /// <summary>
@@ -25521,7 +27635,7 @@ public sealed partial class CreateTaxDeterminationParams
 public sealed partial class CreateTestClockParams
 {
     /// <summary>
-    /// Dónde empieza el reloj; si no la manda, ahora.
+    /// Dónde empieza el reloj: la hora real o después, no el pasado. Si no la manda, ahora.
     /// </summary>
     [JsonPropertyName("frozen_time")]
     public string? FrozenTime { get; set; }
@@ -25569,7 +27683,7 @@ public sealed partial class CreateTicketParams
     public decimal? Tip { get; set; }
 
     /// <summary>
-    /// c_FormaPago de la venta: 01 efectivo, 04 tarjeta de crédito…
+    /// c_FormaPago de la venta: 01 efectivo, 04 tarjeta de crédito… Si se pagó con varias, la de mayor monto (Guía de llenado del CFDI, FormaPago); con montos iguales, la que usted elija.
     /// </summary>
     [JsonPropertyName("payment_form")]
     public required string PaymentForm { get; set; }
@@ -27383,7 +29497,7 @@ public sealed partial class Customer
     public string? Email { get; set; }
 
     /// <summary>
-    /// Uso del CFDI (UsoCFDI), clave de c_UsoCFDI. Por omisión G03, o S01 con régimen 616.
+    /// Uso del CFDI (UsoCFDI), clave de c_UsoCFDI. Por omisión G03, o S01 si el régimen del cliente no lo admite, como 605 y 616.
     /// </summary>
     [JsonPropertyName("use")]
     public string? Use { get; set; }
@@ -27405,6 +29519,12 @@ public sealed partial class Customer
     /// </summary>
     [JsonPropertyName("credit_days")]
     public long? CreditDays { get; set; }
+
+    /// <summary>
+    /// Su límite de crédito, en pesos; null: sin límite.
+    /// </summary>
+    [JsonPropertyName("credit_limit")]
+    public decimal? CreditLimit { get; set; }
 
     /// <summary>
     /// Días que vale una cotización nueva (1 a 366). En un cliente o grupo, null usa los de su grupo o los de la empresa (Ajustes › Horarios).
@@ -27453,6 +29573,48 @@ public sealed partial class Customer
     /// </summary>
     [JsonPropertyName("updated_at")]
     public string? UpdatedAt { get; set; }
+}
+
+/// <summary>
+/// La addenda que pide un cliente, con sus datos fijos.
+/// </summary>
+public sealed partial class CustomerAddenda
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// El cliente (cus_…).
+    /// </summary>
+    [JsonPropertyName("customer")]
+    public StringOr<Customer> Customer { get; set; } = default!;
+
+    /// <summary>
+    /// Qué addenda pide (walmart, soriana, pemex…); null: ninguna.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public string? Type { get; set; }
+
+    /// <summary>
+    /// Sus datos fijos, como el número de proveedor.
+    /// </summary>
+    [JsonPropertyName("values")]
+    public Dictionary<string, string> Values { get; set; } = default!;
 }
 
 /// <summary>
@@ -28253,7 +30415,7 @@ public sealed partial class DeleteCostCenterParams
 public sealed partial class DeleteCostOfSalesParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -28265,7 +30427,7 @@ public sealed partial class DeleteCostOfSalesParams
 public sealed partial class DeleteFxRevaluationParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -28277,7 +30439,7 @@ public sealed partial class DeleteFxRevaluationParams
 public sealed partial class DeleteLedgerAccountParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -28301,7 +30463,7 @@ public sealed partial class DeleteMemberParams
 public sealed partial class DeleteOrgChartAreaParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -28313,7 +30475,7 @@ public sealed partial class DeleteOrgChartAreaParams
 public sealed partial class DeletePaymentPlanTemplateParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -28325,7 +30487,7 @@ public sealed partial class DeletePaymentPlanTemplateParams
 public sealed partial class DeletePayrollProvisionParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -28337,7 +30499,7 @@ public sealed partial class DeletePayrollProvisionParams
 public sealed partial class DeleteRoleParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -28349,7 +30511,7 @@ public sealed partial class DeleteRoleParams
 public sealed partial class DeleteTaxDeterminationParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -28771,6 +30933,96 @@ public sealed partial class DisposeFixedAssetParams
     /// </summary>
     [JsonPropertyName("note")]
     public string? Note { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Repartir la PTU».
+/// </summary>
+public sealed partial class DistributePtuParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// La PTU a repartir, en pesos: el 10% de la renta gravable de la declaración anual (LFT arts. 117 y 120).
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public required decimal Amount { get; set; }
+
+    /// <summary>
+    /// El año de las utilidades; por omisión, el anterior a payment_date.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long? Year { get; set; }
+
+    /// <summary>
+    /// El día en que se pagará; por omisión, hoy.
+    /// </summary>
+    [JsonPropertyName("payment_date")]
+    public string? PaymentDate { get; set; }
+
+    /// <summary>
+    /// true: los ingresos del patrón vienen solo de su trabajo, o se dedica a cuidar bienes que dan rentas o a cobrar créditos e intereses. A nadie le toca más de un mes de salario (LFT art. 127 fr. III).
+    /// </summary>
+    [JsonPropertyName("one_month_cap")]
+    public bool? OneMonthCap { get; set; }
+
+    /// <summary>
+    /// Solo a quienes hay que corregirles algo: los demás participan con los días y el salario de sus recibos de ese año.
+    /// </summary>
+    [JsonPropertyName("employees")]
+    public List<DistributePtuParamsEmployeesItem>? Employees { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;DistributePtuParamsEmployeesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class DistributePtuParamsEmployeesItem
+{
+    /// <summary>
+    /// El empleado (emp_…) del emisor.
+    /// </summary>
+    [JsonPropertyName("employee")]
+    public required string Employee { get; set; }
+
+    /// <summary>
+    /// Días que trabajó en el año, si no son los de sus recibos. Cuentan como trabajados los de maternidad y los de riesgo de trabajo, no los de enfermedad general (LFT art. 127 fr. IV).
+    /// </summary>
+    [JsonPropertyName("days_worked")]
+    public decimal? DaysWorked { get; set; }
+
+    /// <summary>
+    /// Salario del año en cuota diaria, sin horas extra, gratificaciones ni otras prestaciones (LFT art. 124), si no es el de sus recibos.
+    /// </summary>
+    [JsonPropertyName("salary")]
+    public decimal? Salary { get; set; }
+
+    /// <summary>
+    /// true: es director, administrador o gerente general y no participa (LFT art. 127 fr. I).
+    /// </summary>
+    [JsonPropertyName("excluded")]
+    public bool? Excluded { get; set; }
+
+    /// <summary>
+    /// true: es trabajador de confianza. Su salario cuenta hasta el del sindicalizado mejor pagado (o, si no hay, el del trabajador de planta mejor pagado) más 20% (LFT art. 127 fr. II).
+    /// </summary>
+    [JsonPropertyName("trust")]
+    public bool? Trust { get; set; }
+
+    /// <summary>
+    /// Solo para el contrato por hora (07): true si es eventual; participa con 60 días trabajados o más (LFT art. 127 fr. VII). Los contratos 02 a 05 ya cuentan como eventuales.
+    /// </summary>
+    [JsonPropertyName("temporary")]
+    public bool? Temporary { get; set; }
+
+    /// <summary>
+    /// El promedio de la PTU que recibió en los últimos tres años: su tope si le conviene más que tres meses de salario (LFT art. 127 fr. VIII).
+    /// </summary>
+    [JsonPropertyName("average_ptu")]
+    public decimal? AveragePtu { get; set; }
 }
 
 /// <summary>
@@ -29296,6 +31548,104 @@ public sealed partial class EmployeeDeductionList
 }
 
 /// <summary>
+/// Una importación de empleados: qué pasó con cada uno.
+/// </summary>
+public sealed partial class EmployeeImport
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// iss_…
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public StringOr<Issuer> Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// Cuántos empleados se dieron de alta.
+    /// </summary>
+    [JsonPropertyName("created")]
+    public long Created { get; set; }
+
+    /// <summary>
+    /// Cuántos ya existían y se cambiaron (update_existing).
+    /// </summary>
+    [JsonPropertyName("updated")]
+    public long Updated { get; set; }
+
+    /// <summary>
+    /// Cuántos se dejaron como estaban: ya existían o venían repetidos.
+    /// </summary>
+    [JsonPropertyName("skipped")]
+    public long Skipped { get; set; }
+
+    /// <summary>
+    /// Cuántos no se guardaron (cada uno con su error).
+    /// </summary>
+    [JsonPropertyName("failed")]
+    public long Failed { get; set; }
+
+    /// <summary>
+    /// Cuántos saldos de vacaciones se guardaron.
+    /// </summary>
+    [JsonPropertyName("vacation_balances_saved")]
+    public long VacationBalancesSaved { get; set; }
+
+    /// <summary>
+    /// Qué pasó con cada empleado, en el orden en que los mandó.
+    /// </summary>
+    [JsonPropertyName("employees")]
+    public List<EmployeeImportEmployeesItem> Employees { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;EmployeeImportEmployeesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class EmployeeImportEmployeesItem
+{
+    /// <summary>
+    /// Su posición en employees, desde 0.
+    /// </summary>
+    [JsonPropertyName("index")]
+    public long Index { get; set; }
+
+    /// <summary>
+    /// El RFC que mandó.
+    /// </summary>
+    [JsonPropertyName("tax_id")]
+    public string TaxId { get; set; } = default!;
+
+    /// <summary>
+    /// created (nuevo), updated (ya existía y se cambió), skipped (ya existía o venía repetido) o failed (no se guardó).
+    /// <br/>
+    /// Valores: created, updated, skipped, failed.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+
+    /// <summary>
+    /// El empleado (emp_…), también el que ya existía, o null.
+    /// </summary>
+    [JsonPropertyName("employee")]
+    public StringOr<Employee>? Employee { get; set; }
+
+    /// <summary>
+    /// Por qué no se guardó, o qué parte suya no se guardó (su saldo de vacaciones).
+    /// </summary>
+    [JsonPropertyName("error")]
+    public string? Error { get; set; }
+}
+
+/// <summary>
 /// Una página de la lista.
 /// </summary>
 public sealed partial class EmployeeList
@@ -29427,7 +31777,7 @@ public sealed partial class EmployeePortal
     public StringOr<Employee> Employee { get; set; } = default!;
 
     /// <summary>
-    /// Su enlace personal (sin cuenta) para ver, descargar y firmar de recibido sus recibos y pedir vacaciones; null si está apagado.
+    /// Su enlace personal (sin cuenta) para ver, descargar y firmar de recibido sus recibos y pedir vacaciones; null si está apagado o si quien creó la llave no puede editar Nómina.
     /// </summary>
     [JsonPropertyName("url")]
     public string? Url { get; set; }
@@ -30539,7 +32889,7 @@ public sealed partial class ExpenseItem
     public string? ForeignCurrency { get; set; }
 
     /// <summary>
-    /// Cuántas personas comieron (en alimentos el tope es por persona).
+    /// Cuántas personas comieron, noches de hospedaje o días de renta de auto (el tope es por cada una).
     /// </summary>
     [JsonPropertyName("people")]
     public long People { get; set; }
@@ -31325,6 +33675,12 @@ public sealed partial class Export
     public string? To { get; set; }
 
     /// <summary>
+    /// El RFC del proveedor, en un expediente de materialidad (POST /v1/materiality_dossiers); null en las demás.
+    /// </summary>
+    [JsonPropertyName("materiality_supplier")]
+    public string? MaterialitySupplier { get; set; }
+
+    /// <summary>
     /// Tipo de comprobante (TipoDeComprobante): I ingreso, E egreso, P pago, T traslado, N nómina.
     /// <br/>
     /// Valores: I, E, P, T, N.
@@ -31463,7 +33819,7 @@ public sealed partial class ExternalPayrollReceiptCreate
     public decimal? DisabilityDays { get; set; }
 
     /// <summary>
-    /// El patrón (Emisor del complemento): registro patronal y CURP si es persona física.
+    /// Datos del patrón en el complemento (Emisor).
     /// </summary>
     [JsonPropertyName("employer")]
     public ExternalPayrollReceiptCreateEmployer? Employer { get; set; }
@@ -31475,7 +33831,7 @@ public sealed partial class ExternalPayrollReceiptCreate
     public required ExternalPayrollReceiptCreateEmployee Employee { get; set; }
 
     /// <summary>
-    /// Percepciones (Percepcion): sueldo y demás, gravado y exento.
+    /// Percepciones, tal como se timbran.
     /// </summary>
     [JsonPropertyName("perceptions")]
     public List<ExternalPayrollReceiptCreatePerceptionsItem>? Perceptions { get; set; }
@@ -31493,13 +33849,13 @@ public sealed partial class ExternalPayrollReceiptCreate
     public ExternalPayrollReceiptCreateRetirement? Retirement { get; set; }
 
     /// <summary>
-    /// Deducciones (Deduccion): ISR, cuotas IMSS y demás.
+    /// Deducciones, tal como se timbran.
     /// </summary>
     [JsonPropertyName("deductions")]
     public List<ExternalPayrollReceiptCreateDeductionsItem>? Deductions { get; set; }
 
     /// <summary>
-    /// Otros pagos (OtroPago): subsidio para el empleo.
+    /// Otros pagos (OtrosPagos), tal como se timbran.
     /// </summary>
     [JsonPropertyName("other_payments")]
     public List<ExternalPayrollReceiptCreateOtherPaymentsItem>? OtherPayments { get; set; }
@@ -31529,7 +33885,7 @@ public sealed partial class ExternalPayrollReceiptCreate
     public string? Replaces { get; set; }
 
     /// <summary>
-    /// true para mandar el PDF y el XML por correo al timbrar, con el diseño de Fiscalisto. Por omisión no se envía. A un cliente con «Enviar al timbrar: Nunca» no se le envía aunque sea true: warnings lo dice y POST /v1/invoices/{id}/send sí se la manda.
+    /// true manda el recibo a employee.email al timbrarse.
     /// </summary>
     [JsonPropertyName("send_email")]
     public bool? SendEmail { get; set; }
@@ -31553,13 +33909,13 @@ public sealed partial class ExternalPayrollReceiptCreateDeductionsItem
     public required string Type { get; set; }
 
     /// <summary>
-    /// El archivo .key en base64 (puede traer el prefijo data:).
+    /// Clave del patrón (3 a 15 caracteres).
     /// </summary>
     [JsonPropertyName("key")]
     public required string Key { get; set; }
 
     /// <summary>
-    /// Concepto de los egresos (IntegracEgresos/ConceptoS), hasta 100 caracteres.
+    /// Concepto de la deducción, como sale en el recibo.
     /// </summary>
     [JsonPropertyName("concept")]
     public required string Concept { get; set; }
@@ -31577,13 +33933,13 @@ public sealed partial class ExternalPayrollReceiptCreateDeductionsItem
 public sealed partial class ExternalPayrollReceiptCreateDisabilitiesItem
 {
     /// <summary>
-    /// Días pagados (NumDiasPagados). Por omisión, todos los del periodo que le tocan.
+    /// Días de la incapacidad (DiasIncapacidad).
     /// </summary>
     [JsonPropertyName("days")]
     public required decimal Days { get; set; }
 
     /// <summary>
-    /// Tipo de comprobante (TipoDeComprobante): I ingreso, E egreso, P pago, T traslado, N nómina.
+    /// TipoIncapacidad (c_TipoIncapacidad): 01 riesgo de trabajo, 02 enfermedad en general, 03 maternidad, 04 licencia por cuidados médicos de hijos con cáncer.
     /// </summary>
     [JsonPropertyName("type")]
     public required string Type { get; set; }
@@ -31607,19 +33963,19 @@ public sealed partial class ExternalPayrollReceiptCreateEmployee
     public required string TaxId { get; set; }
 
     /// <summary>
-    /// Nombre.
+    /// Nombre como sale en su Constancia de Situación Fiscal.
     /// </summary>
     [JsonPropertyName("name")]
     public required string Name { get; set; }
 
     /// <summary>
-    /// Código postal del domicilio fiscal, 5 dígitos, como en la constancia de situación fiscal. El de un emisor es el lugar de expedición (LugarExpedicion) de sus comprobantes.
+    /// Código postal de su domicilio fiscal.
     /// </summary>
     [JsonPropertyName("zip")]
     public required string Zip { get; set; }
 
     /// <summary>
-    /// CURP, 18 caracteres.
+    /// CURP del empleado (18 caracteres).
     /// </summary>
     [JsonPropertyName("curp")]
     public required string Curp { get; set; }
@@ -31637,7 +33993,7 @@ public sealed partial class ExternalPayrollReceiptCreateEmployee
     public string? Email { get; set; }
 
     /// <summary>
-    /// Número de seguridad social (NumSeguridadSocial), 11 dígitos.
+    /// Número de seguridad social del IMSS (NumSeguridadSocial).
     /// </summary>
     [JsonPropertyName("social_security_number")]
     public string? SocialSecurityNumber { get; set; }
@@ -31655,43 +34011,43 @@ public sealed partial class ExternalPayrollReceiptCreateEmployee
     public string? Seniority { get; set; }
 
     /// <summary>
-    /// Tipo de contrato (TipoContrato), c_TipoContrato. Por omisión 01, por tiempo indeterminado.
+    /// TipoContrato (c_TipoContrato): 01 tiempo indeterminado…
     /// </summary>
     [JsonPropertyName("contract_type")]
     public required string ContractType { get; set; }
 
     /// <summary>
-    /// Tipo de régimen (TipoRegimen): 02 sueldos y salarios.
+    /// TipoRegimen (c_TipoRegimen): 02 sueldos, 09 asimilados honorarios…
     /// </summary>
     [JsonPropertyName("regime_type")]
     public required string RegimeType { get; set; }
 
     /// <summary>
-    /// true si es sindicalizado (Sindicalizado).
+    /// Si es trabajador sindicalizado (Sindicalizado).
     /// </summary>
     [JsonPropertyName("unionized")]
     public bool? Unionized { get; set; }
 
     /// <summary>
-    /// Tipo de jornada (TipoJornada), c_TipoJornada. Por omisión 01, diurna.
+    /// TipoJornada (c_TipoJornada): 01 diurna…
     /// </summary>
     [JsonPropertyName("workday_type")]
     public string? WorkdayType { get; set; }
 
     /// <summary>
-    /// Clase de riesgo del puesto ante el IMSS (RiesgoPuesto), 1 a 5. Por omisión 1.
+    /// RiesgoPuesto (c_RiesgoPuesto): 1 clase I a 5 clase V, 99 no aplica.
     /// </summary>
     [JsonPropertyName("risk_class")]
     public string? RiskClass { get; set; }
 
     /// <summary>
-    /// Departamento (Departamento).
+    /// Departamento.
     /// </summary>
     [JsonPropertyName("department")]
     public string? Department { get; set; }
 
     /// <summary>
-    /// Puesto (Puesto).
+    /// Puesto.
     /// </summary>
     [JsonPropertyName("position")]
     public string? Position { get; set; }
@@ -31739,7 +34095,7 @@ public sealed partial class ExternalPayrollReceiptCreateEmployee
 public sealed partial class ExternalPayrollReceiptCreateEmployeeSubcontractingItem
 {
     /// <summary>
-    /// RFC (Rfc), 12 caracteres una persona moral y 13 una física.
+    /// RFC de la persona a quien le prestó el servicio (RfcLabora).
     /// </summary>
     [JsonPropertyName("tax_id")]
     public required string TaxId { get; set; }
@@ -31752,7 +34108,7 @@ public sealed partial class ExternalPayrollReceiptCreateEmployeeSubcontractingIt
 }
 
 /// <summary>
-/// El patrón (Emisor del complemento): registro patronal y CURP si es persona física.
+/// Datos del patrón en el complemento (Emisor).
 /// </summary>
 public sealed partial class ExternalPayrollReceiptCreateEmployer
 {
@@ -31811,13 +34167,13 @@ public sealed partial class ExternalPayrollReceiptCreateOtherPaymentsItem
     public required string Type { get; set; }
 
     /// <summary>
-    /// El archivo .key en base64 (puede traer el prefijo data:).
+    /// Clave del patrón (3 a 15 caracteres).
     /// </summary>
     [JsonPropertyName("key")]
     public required string Key { get; set; }
 
     /// <summary>
-    /// Concepto del pago (ConceptoPago), c_TipoContribuyenteSujetoRetencion.
+    /// Concepto del otro pago, como sale en el recibo.
     /// </summary>
     [JsonPropertyName("concept")]
     public required string Concept { get; set; }
@@ -31853,7 +34209,7 @@ public sealed partial class ExternalPayrollReceiptCreateOtherPaymentsItemBalance
     public required decimal Balance { get; set; }
 
     /// <summary>
-    /// Año (Ejercicio).
+    /// Año del saldo a favor (Año).
     /// </summary>
     [JsonPropertyName("year")]
     public required decimal Year { get; set; }
@@ -31883,7 +34239,7 @@ public sealed partial class ExternalPayrollReceiptCreatePerceptionsItem
     public required string Key { get; set; }
 
     /// <summary>
-    /// Concepto del pago (ConceptoPago), c_TipoContribuyenteSujetoRetencion.
+    /// Concepto de la percepción, como sale en el recibo.
     /// </summary>
     [JsonPropertyName("concept")]
     public required string Concept { get; set; }
@@ -31973,19 +34329,19 @@ public sealed partial class ExternalPayrollReceiptCreatePerceptionsItemStockOpti
 public sealed partial class ExternalPayrollReceiptCreatePeriod
 {
     /// <summary>
-    /// Primer día del periodo (FechaInicialPago), AAAA-MM-DD.
+    /// Primer día del periodo pagado (FechaInicialPago).
     /// </summary>
     [JsonPropertyName("start")]
     public required string Start { get; set; }
 
     /// <summary>
-    /// Último día del periodo (FechaFinalPago), AAAA-MM-DD.
+    /// Último día del periodo pagado (FechaFinalPago).
     /// </summary>
     [JsonPropertyName("end")]
     public required string End { get; set; }
 
     /// <summary>
-    /// Fecha de pago (FechaPago), AAAA-MM-DD. Por omisión el último día del periodo.
+    /// Día en que se pagó (FechaPago).
     /// </summary>
     [JsonPropertyName("payment_date")]
     public required string PaymentDate { get; set; }
@@ -32295,6 +34651,12 @@ public sealed partial class ExtraordinaryPayrollReceiptPreview
     /// </summary>
     [JsonPropertyName("simulation")]
     public bool Simulation { get; set; }
+
+    /// <summary>
+    /// Lo que conviene saber antes de timbrarlo; no impide hacerlo. Vacío si no hay nada.
+    /// </summary>
+    [JsonPropertyName("warnings")]
+    public List<ExtraordinaryPayrollReceiptPreviewWarningsItem> Warnings { get; set; } = default!;
 
     /// <summary>
     /// El empleado (emp_…).
@@ -32761,6 +35123,26 @@ public sealed partial class ExtraordinaryPayrollReceiptPreviewTotals
     /// </summary>
     [JsonPropertyName("net")]
     public decimal Net { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;ExtraordinaryPayrollReceiptPreviewWarningsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class ExtraordinaryPayrollReceiptPreviewWarningsItem
+{
+    /// <summary>
+    /// payroll_rates_pending: se paga con la tarifa del ISR o el subsidio que la ley mantiene en vigor, aún sin confirmar en el DOF para su fecha de pago.
+    /// <br/>
+    /// Valores: payroll_rates_pending.
+    /// </summary>
+    [JsonPropertyName("code")]
+    public string Code { get; set; } = default!;
+
+    /// <summary>
+    /// Qué pasó y cómo corregirlo, para una persona.
+    /// </summary>
+    [JsonPropertyName("message")]
+    public string Message { get; set; } = default!;
 }
 
 /// <summary>
@@ -33846,6 +36228,392 @@ public sealed partial class FixedAssetList
 }
 
 /// <summary>
+/// Lo que un emisor pagó en un mes a un proveedor extranjero: entra a su DIOT, su IVA, su ISR y su contabilidad.
+/// </summary>
+public sealed partial class ForeignOperation
+{
+    /// <summary>
+    /// Identificador del objeto, con su prefijo (iss_, inv_, ret_, cus_, prd_, emp_, bat_, brn_, whs_, stm_, adj_, evt_, whe_).
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// El emisor que la pagó y la declara.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// El proveedor extranjero (fsu_…).
+    /// </summary>
+    [JsonPropertyName("supplier")]
+    public string Supplier { get; set; } = default!;
+
+    /// <summary>
+    /// El mes en que se pagó (AAAA-MM).
+    /// </summary>
+    [JsonPropertyName("month")]
+    public string Month { get; set; } = default!;
+
+    /// <summary>
+    /// Bienes tangibles importados.
+    /// </summary>
+    [JsonPropertyName("goods")]
+    public ForeignOperationGoods Goods { get; set; } = default!;
+
+    /// <summary>
+    /// Servicios e intangibles.
+    /// </summary>
+    [JsonPropertyName("services")]
+    public ForeignOperationServices Services { get; set; } = default!;
+
+    /// <summary>
+    /// Importaciones exentas.
+    /// </summary>
+    [JsonPropertyName("exempt")]
+    public decimal Exempt { get; set; }
+
+    /// <summary>
+    /// Actos no objeto del IVA.
+    /// </summary>
+    [JsonPropertyName("not_subject")]
+    public decimal NotSubject { get; set; }
+
+    /// <summary>
+    /// La moneda en que se capturó. Los importes de arriba siempre son pesos.
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string Currency { get; set; } = default!;
+
+    /// <summary>
+    /// Pesos por unidad; null en pesos.
+    /// </summary>
+    [JsonPropertyName("exchange_rate")]
+    public decimal? ExchangeRate { get; set; }
+
+    /// <summary>
+    /// El día en que se pagó; null en pesos.
+    /// </summary>
+    [JsonPropertyName("paid_on")]
+    public string? PaidOn { get; set; }
+
+    /// <summary>
+    /// Los importes en su moneda, como se capturaron; null en pesos.
+    /// </summary>
+    [JsonPropertyName("original_amounts")]
+    public ForeignOperationOriginalAmounts? OriginalAmounts { get; set; }
+
+    /// <summary>
+    /// Su nota, o null.
+    /// </summary>
+    [JsonPropertyName("note")]
+    public string? Note { get; set; }
+}
+
+/// <summary>
+/// Bienes tangibles importados.
+/// </summary>
+public sealed partial class ForeignOperationGoods
+{
+    /// <summary>
+    /// El valor, sin IVA.
+    /// </summary>
+    [JsonPropertyName("value")]
+    public decimal Value { get; set; }
+
+    /// <summary>
+    /// Devoluciones, descuentos y bonificaciones.
+    /// </summary>
+    [JsonPropertyName("returns")]
+    public decimal Returns { get; set; }
+
+    /// <summary>
+    /// El IVA pagado.
+    /// </summary>
+    [JsonPropertyName("iva")]
+    public decimal Iva { get; set; }
+
+    /// <summary>
+    /// La parte de ese IVA que no se acredita.
+    /// </summary>
+    [JsonPropertyName("iva_not_creditable")]
+    public decimal IvaNotCreditable { get; set; }
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class ForeignOperationList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<ForeignOperation> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;ForeignOperationOriginalAmounts&lt;/c&gt;.
+/// </summary>
+public sealed partial class ForeignOperationOriginalAmounts
+{
+    /// <summary>
+    /// Bienes tangibles importados.
+    /// </summary>
+    [JsonPropertyName("goods")]
+    public ForeignOperationOriginalAmountsGoods Goods { get; set; } = default!;
+
+    /// <summary>
+    /// Servicios e intangibles.
+    /// </summary>
+    [JsonPropertyName("services")]
+    public ForeignOperationOriginalAmountsServices Services { get; set; } = default!;
+
+    /// <summary>
+    /// Importaciones exentas.
+    /// </summary>
+    [JsonPropertyName("exempt")]
+    public decimal Exempt { get; set; }
+
+    /// <summary>
+    /// Actos no objeto del IVA.
+    /// </summary>
+    [JsonPropertyName("not_subject")]
+    public decimal NotSubject { get; set; }
+}
+
+/// <summary>
+/// Bienes tangibles importados.
+/// </summary>
+public sealed partial class ForeignOperationOriginalAmountsGoods
+{
+    /// <summary>
+    /// El valor, sin IVA.
+    /// </summary>
+    [JsonPropertyName("value")]
+    public decimal Value { get; set; }
+
+    /// <summary>
+    /// Devoluciones, descuentos y bonificaciones.
+    /// </summary>
+    [JsonPropertyName("returns")]
+    public decimal Returns { get; set; }
+
+    /// <summary>
+    /// El IVA pagado.
+    /// </summary>
+    [JsonPropertyName("iva")]
+    public decimal Iva { get; set; }
+
+    /// <summary>
+    /// La parte de ese IVA que no se acredita.
+    /// </summary>
+    [JsonPropertyName("iva_not_creditable")]
+    public decimal IvaNotCreditable { get; set; }
+}
+
+/// <summary>
+/// Servicios e intangibles.
+/// </summary>
+public sealed partial class ForeignOperationOriginalAmountsServices
+{
+    /// <summary>
+    /// El valor, sin IVA.
+    /// </summary>
+    [JsonPropertyName("value")]
+    public decimal Value { get; set; }
+
+    /// <summary>
+    /// Devoluciones, descuentos y bonificaciones.
+    /// </summary>
+    [JsonPropertyName("returns")]
+    public decimal Returns { get; set; }
+
+    /// <summary>
+    /// El IVA pagado.
+    /// </summary>
+    [JsonPropertyName("iva")]
+    public decimal Iva { get; set; }
+
+    /// <summary>
+    /// La parte de ese IVA que no se acredita.
+    /// </summary>
+    [JsonPropertyName("iva_not_creditable")]
+    public decimal IvaNotCreditable { get; set; }
+}
+
+/// <summary>
+/// Servicios e intangibles.
+/// </summary>
+public sealed partial class ForeignOperationServices
+{
+    /// <summary>
+    /// El valor, sin IVA.
+    /// </summary>
+    [JsonPropertyName("value")]
+    public decimal Value { get; set; }
+
+    /// <summary>
+    /// Devoluciones, descuentos y bonificaciones.
+    /// </summary>
+    [JsonPropertyName("returns")]
+    public decimal Returns { get; set; }
+
+    /// <summary>
+    /// El IVA pagado.
+    /// </summary>
+    [JsonPropertyName("iva")]
+    public decimal Iva { get; set; }
+
+    /// <summary>
+    /// La parte de ese IVA que no se acredita.
+    /// </summary>
+    [JsonPropertyName("iva_not_creditable")]
+    public decimal IvaNotCreditable { get; set; }
+}
+
+/// <summary>
+/// Un proveedor del extranjero, sin CFDI, de los de la DIOT (tipo de tercero 05).
+/// </summary>
+public sealed partial class ForeignSupplier
+{
+    /// <summary>
+    /// Identificador del objeto, con su prefijo (iss_, inv_, ret_, cus_, prd_, emp_, bat_, brn_, whs_, stm_, adj_, evt_, whe_).
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// El emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// Su número de identificación fiscal en su país.
+    /// </summary>
+    [JsonPropertyName("tax_number")]
+    public string TaxNumber { get; set; } = default!;
+
+    /// <summary>
+    /// Su nombre o razón social.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+
+    /// <summary>
+    /// Su país, con la clave de tres letras de la DIOT.
+    /// </summary>
+    [JsonPropertyName("country")]
+    public string Country { get; set; } = default!;
+
+    /// <summary>
+    /// Su jurisdicción fiscal, solo con country ZZZ.
+    /// </summary>
+    [JsonPropertyName("jurisdiction")]
+    public string? Jurisdiction { get; set; }
+
+    /// <summary>
+    /// El tipo de operación de la DIOT: goods_sale (02), professional_services (03) o import (07).
+    /// <br/>
+    /// Valores: goods_sale, professional_services, import.
+    /// </summary>
+    [JsonPropertyName("operation")]
+    public string Operation { get; set; } = default!;
+
+    /// <summary>
+    /// Su RFC en México, o null.
+    /// </summary>
+    [JsonPropertyName("rfc")]
+    public string? Rfc { get; set; }
+
+    /// <summary>
+    /// Plataforma de servicios digitales inscrita en el RFC: el IVA de su comprobante se acredita.
+    /// </summary>
+    [JsonPropertyName("digital_services")]
+    public bool DigitalServices { get; set; }
+
+    /// <summary>
+    /// La cuenta en que se registran sus operaciones; null: Gastos sin categoría.
+    /// </summary>
+    [JsonPropertyName("account")]
+    public string? Account { get; set; }
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class ForeignSupplierList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<ForeignSupplier> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
+}
+
+/// <summary>
 /// La revaluación cambiaria de un mes (NIF B-15): las facturas PPD en otra moneda que seguían pendientes al cierre, lo que se debe por moneda con el tipo de cambio de cierre que sugerimos (el FIX del DOF) y la póliza de ajuste que registra la diferencia, si ya se registró.
 /// </summary>
 public sealed partial class FxRevaluation
@@ -33903,6 +36671,12 @@ public sealed partial class FxRevaluation
     /// </summary>
     [JsonPropertyName("manual_entry")]
     public string? ManualEntry { get; set; }
+
+    /// <summary>
+    /// true si la póliza registrada ya no coincide con las facturas pendientes y los saldos de banco al cierre, por ejemplo porque después se canceló una factura. Regístrela de nuevo, o quítela si ya no queda nada que revaluar.
+    /// </summary>
+    [JsonPropertyName("outdated")]
+    public bool Outdated { get; set; }
 }
 
 /// <summary>
@@ -34217,7 +36991,7 @@ public sealed partial class GeneralLedgerAccountsItemMovementsItem
 public sealed partial class GetAccountingSettingsParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -34229,7 +37003,7 @@ public sealed partial class GetAccountingSettingsParams
 public sealed partial class GetAnnualAdjustmentParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -34247,7 +37021,7 @@ public sealed partial class GetAnnualAdjustmentParams
 public sealed partial class GetAnnualReturnParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -34257,6 +37031,12 @@ public sealed partial class GetAnnualReturnParams
     /// </summary>
     [JsonPropertyName("through_month")]
     public long? ThroughMonth { get; set; }
+
+    /// <summary>
+    /// El día en que se paga (AAAA-MM-DD). Si ya venció la anual y hay algo que pagar, late_payment trae la actualización, los recargos y el total (artículos 17-A y 21 del CFF); en una complementaria, sobre la diferencia.
+    /// </summary>
+    [JsonPropertyName("payment_date")]
+    public string? PaymentDate { get; set; }
 }
 
 /// <summary>
@@ -34265,7 +37045,7 @@ public sealed partial class GetAnnualReturnParams
 public sealed partial class GetApprovalPolicyParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -34277,7 +37057,7 @@ public sealed partial class GetApprovalPolicyParams
 public sealed partial class GetAttendanceCalendarParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -34301,7 +37081,7 @@ public sealed partial class GetAttendanceCalendarParams
 public sealed partial class GetAttendanceParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -34331,7 +37111,7 @@ public sealed partial class GetAttendanceParams
 public sealed partial class GetAttendanceSettingsParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -34343,7 +37123,7 @@ public sealed partial class GetAttendanceSettingsParams
 public sealed partial class GetAutomaticEntryParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -34367,7 +37147,7 @@ public sealed partial class GetBooksExportParams
     public string? ToMonth { get; set; }
 
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -34379,7 +37159,7 @@ public sealed partial class GetBooksExportParams
 public sealed partial class GetBudgetParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -34395,6 +37175,24 @@ public sealed partial class GetBudgetParams
     /// </summary>
     [JsonPropertyName("month")]
     public long? Month { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Calcular la declaración anual del sector primario, coordinados o cooperativas».
+/// </summary>
+public sealed partial class GetCashFlowAnnualReturnParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// El último mes, de 1 a 12, para estimar el año en curso. Por omisión 12 en un año pasado y el mes actual en el año en curso.
+    /// </summary>
+    [JsonPropertyName("through_month")]
+    public long? ThroughMonth { get; set; }
 }
 
 /// <summary>
@@ -34417,7 +37215,7 @@ public sealed partial class GetCashFlowParams
     public string? Period { get; set; }
 
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -34429,7 +37227,7 @@ public sealed partial class GetCashFlowParams
 public sealed partial class GetCashForecastParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -34471,7 +37269,7 @@ public sealed partial class GetCashForecastParams
 public sealed partial class GetClimateParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -34489,7 +37287,7 @@ public sealed partial class GetClosedPeriodChangesParams
     public required string Month { get; set; }
 
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -34501,7 +37299,7 @@ public sealed partial class GetClosedPeriodChangesParams
 public sealed partial class GetClosedPeriodParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -34525,7 +37323,7 @@ public sealed partial class GetCollectionSettingsParams
 public sealed partial class GetCompanyReportParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -34571,7 +37369,7 @@ public sealed partial class GetComparativeStatementsParams
     public string? CompareTo { get; set; }
 
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -34595,7 +37393,7 @@ public sealed partial class GetConsolidatedStatementsParams
     public required string Month { get; set; }
 
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -34607,7 +37405,7 @@ public sealed partial class GetConsolidatedStatementsParams
 public sealed partial class GetCostCenterResultsParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -34619,7 +37417,7 @@ public sealed partial class GetCostCenterResultsParams
 public sealed partial class GetCostOfSalesParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -34645,7 +37443,7 @@ public sealed partial class GetCrossCheckCfdiParams
     public required string Key { get; set; }
 
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -34663,7 +37461,7 @@ public sealed partial class GetCrossChecksParams
     public long? Year { get; set; }
 
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -34675,7 +37473,7 @@ public sealed partial class GetCrossChecksParams
 public sealed partial class GetDepreciationReconciliationParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -34699,7 +37497,7 @@ public sealed partial class GetDiotFileParams
     public bool? GroupSmallSuppliers { get; set; }
 
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -34717,7 +37515,7 @@ public sealed partial class GetDiotParams
     public required string Month { get; set; }
 
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -34777,7 +37575,7 @@ public sealed partial class GetElectronicAccountingParams
     public string? ProcedureNumber { get; set; }
 
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -34795,7 +37593,7 @@ public sealed partial class GetElectronicAccountingReceiptsParams
     public required long Year { get; set; }
 
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -34807,7 +37605,7 @@ public sealed partial class GetElectronicAccountingReceiptsParams
 public sealed partial class GetEmployeeNoticeSettingsParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -34873,7 +37671,7 @@ public sealed partial class GetEquityChangesParams
     public required string Month { get; set; }
 
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -34885,7 +37683,7 @@ public sealed partial class GetEquityChangesParams
 public sealed partial class GetExpensePolicyParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -34903,7 +37701,7 @@ public sealed partial class GetFinancialRatiosParams
     public required string Month { get; set; }
 
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -34921,7 +37719,7 @@ public sealed partial class GetFinancialStatementsParams
     public required string Month { get; set; }
 
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -34933,7 +37731,7 @@ public sealed partial class GetFinancialStatementsParams
 public sealed partial class GetFxRevaluationParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -34969,7 +37767,7 @@ public sealed partial class GetGeneralLedgerParams
     public string? GroupingCode { get; set; }
 
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -34981,7 +37779,7 @@ public sealed partial class GetGeneralLedgerParams
 public sealed partial class GetHiringParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -35007,7 +37805,7 @@ public sealed partial class GetIepsCustomersFileParams
     public required string Quarter { get; set; }
 
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -35033,7 +37831,19 @@ public sealed partial class GetIepsCustomersParams
     public string? Quarter { get; set; }
 
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Ver los ajustes del ISR de un ejercicio».
+/// </summary>
+public sealed partial class GetIncomeTaxSettingsParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -35045,10 +37855,16 @@ public sealed partial class GetIepsCustomersParams
 public sealed partial class GetIndividualAnnualReturnParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
+
+    /// <summary>
+    /// El día en que se paga (AAAA-MM-DD). Si ya venció la anual y hay algo que pagar, late_payment trae la actualización, los recargos y el total (artículos 17-A y 21 del CFF); en una complementaria, sobre la diferencia.
+    /// </summary>
+    [JsonPropertyName("payment_date")]
+    public string? PaymentDate { get; set; }
 }
 
 /// <summary>
@@ -35057,7 +37873,7 @@ public sealed partial class GetIndividualAnnualReturnParams
 public sealed partial class GetInflationAdjustmentParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -35089,7 +37905,7 @@ public sealed partial class GetInventoryReportParams
     public required string Type { get; set; }
 
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -35119,7 +37935,7 @@ public sealed partial class GetInventoryReportParams
 public sealed partial class GetInventorySettingsParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -35185,7 +38001,7 @@ public sealed partial class GetInvoiceXmlParams
 public sealed partial class GetNonprofitAnnualReturnParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -35215,7 +38031,7 @@ public sealed partial class GetOnlinePaymentSettingsParams
 public sealed partial class GetOpeningBalancesParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -35227,7 +38043,7 @@ public sealed partial class GetOpeningBalancesParams
 public sealed partial class GetOrgChartParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -35239,7 +38055,7 @@ public sealed partial class GetOrgChartParams
 public sealed partial class GetPayoutsPauseParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -35251,7 +38067,7 @@ public sealed partial class GetPayoutsPauseParams
 public sealed partial class GetPayrollAccumulatedParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -35275,7 +38091,7 @@ public sealed partial class GetPayrollAccumulatedParams
 public sealed partial class GetPayrollCalendarParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -35299,7 +38115,7 @@ public sealed partial class GetPayrollCalendarParams
 public sealed partial class GetPayrollCostParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -35317,7 +38133,7 @@ public sealed partial class GetPayrollCostParams
 public sealed partial class GetPayrollOrgChartParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -35335,7 +38151,7 @@ public sealed partial class GetPayrollOrgChartParams
 public sealed partial class GetPayrollProvisionParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -35347,7 +38163,7 @@ public sealed partial class GetPayrollProvisionParams
 public sealed partial class GetPayrollTaxParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -35365,7 +38181,7 @@ public sealed partial class GetPayrollTaxParams
 public sealed partial class GetPosReportParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -35391,7 +38207,7 @@ public sealed partial class GetPosReportParams
 public sealed partial class GetPrepaidExpenseParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -35403,7 +38219,7 @@ public sealed partial class GetPrepaidExpenseParams
 public sealed partial class GetPurchaseApprovalStepsParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -35415,7 +38231,7 @@ public sealed partial class GetPurchaseApprovalStepsParams
 public sealed partial class GetRepseProfileParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -35427,7 +38243,7 @@ public sealed partial class GetRepseProfileParams
 public sealed partial class GetRepseReturnParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -35439,7 +38255,7 @@ public sealed partial class GetRepseReturnParams
 public sealed partial class GetResicoAnnualReturnParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -35449,6 +38265,12 @@ public sealed partial class GetResicoAnnualReturnParams
     /// </summary>
     [JsonPropertyName("through_month")]
     public long? ThroughMonth { get; set; }
+
+    /// <summary>
+    /// El día en que se paga (AAAA-MM-DD). Si ya venció la anual y hay algo que pagar, late_payment trae la actualización, los recargos y el total (artículos 17-A y 21 del CFF); en una complementaria, sobre la diferencia.
+    /// </summary>
+    [JsonPropertyName("payment_date")]
+    public string? PaymentDate { get; set; }
 }
 
 /// <summary>
@@ -35511,7 +38333,7 @@ public sealed partial class GetRetentionXmlParams
 public sealed partial class GetSatAnnualPreloadParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -35547,7 +38369,7 @@ public sealed partial class GetSatCatalogParams
 public sealed partial class GetSatDeclarationCalendarParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -35565,7 +38387,7 @@ public sealed partial class GetSatDeclarationCalendarParams
 public sealed partial class GetSatRiskCheckParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -35577,7 +38399,7 @@ public sealed partial class GetSatRiskCheckParams
 public sealed partial class GetScheduleSettingsParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -35589,7 +38411,7 @@ public sealed partial class GetScheduleSettingsParams
 public sealed partial class GetSupplierPortalSettingsParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -35609,7 +38431,7 @@ public sealed partial class GetTaxDeadlinesParams
     public string? Pending { get; set; }
 
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -35621,7 +38443,7 @@ public sealed partial class GetTaxDeadlinesParams
 public sealed partial class GetTaxDeterminationParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -35633,7 +38455,7 @@ public sealed partial class GetTaxDeterminationParams
 public sealed partial class GetTaxDiscrepancyParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -35669,7 +38491,7 @@ public sealed partial class GetTrainingCertificatesPdfParams
 public sealed partial class GetTrainingParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -35687,7 +38509,7 @@ public sealed partial class GetTrialBalanceParams
     public required string Month { get; set; }
 
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -35699,7 +38521,7 @@ public sealed partial class GetTrialBalanceParams
 public sealed partial class GetVariableSalaryParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -35723,10 +38545,138 @@ public sealed partial class GetVatRefundParams
     public string? Month { get; set; }
 
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
+}
+
+/// <summary>
+/// Una factura global de tickets: el CFDI a público en general con las ventas de un periodo que nadie facturó.
+/// </summary>
+public sealed partial class GlobalInvoice
+{
+    /// <summary>
+    /// Identificador del objeto, con su prefijo (iss_, inv_, ret_, cus_, prd_, emp_, bat_, brn_, whs_, stm_, adj_, evt_, whe_).
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// El emisor de los tickets.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// stamping (se está timbrando), stamped, failed (el SAT la rechazó: vea error; sus tickets siguen pendientes), unknown (no llegó la respuesta: reintente) o canceled.
+    /// <br/>
+    /// Valores: stamping, stamped, failed, unknown, canceled.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+
+    /// <summary>
+    /// El primer día de su periodo (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("period_start")]
+    public string PeriodStart { get; set; } = default!;
+
+    /// <summary>
+    /// El último día de su periodo (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("period_end")]
+    public string PeriodEnd { get; set; } = default!;
+
+    /// <summary>
+    /// c_Periodicidad: 01 diaria, 02 semanal o 04 mensual.
+    /// </summary>
+    [JsonPropertyName("periodicity")]
+    public string Periodicity { get; set; } = default!;
+
+    /// <summary>
+    /// La moneda de sus tickets (c_Moneda).
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string Currency { get; set; } = default!;
+
+    /// <summary>
+    /// La sucursal de la frontera que la expide; null, la Matriz.
+    /// </summary>
+    [JsonPropertyName("branch")]
+    public string? Branch { get; set; }
+
+    /// <summary>
+    /// Cuántos tickets tomó.
+    /// </summary>
+    [JsonPropertyName("ticket_count")]
+    public long TicketCount { get; set; }
+
+    /// <summary>
+    /// Lo que suman, impuestos incluidos.
+    /// </summary>
+    [JsonPropertyName("total")]
+    public decimal Total { get; set; }
+
+    /// <summary>
+    /// Su CFDI (inv_…), o null si no se timbró.
+    /// </summary>
+    [JsonPropertyName("invoice")]
+    public StringOr<Invoice>? Invoice { get; set; }
+
+    /// <summary>
+    /// Por qué no se timbró, o null.
+    /// </summary>
+    [JsonPropertyName("error")]
+    public string? Error { get; set; }
+
+    /// <summary>
+    /// Cuándo se generó.
+    /// </summary>
+    [JsonPropertyName("created_at")]
+    public string? CreatedAt { get; set; }
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class GlobalInvoiceList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<GlobalInvoice> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
 }
 
 /// <summary>
@@ -37230,6 +40180,48 @@ public sealed partial class IepsCustomersQuartersItemCustomersItem
 }
 
 /// <summary>
+/// Los campos de «Importar un catálogo de cuentas».
+/// </summary>
+public sealed partial class ImportLedgerAccountsParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Por omisión, su único emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Las cuentas de su catálogo, hasta 5,000 por solicitud.
+    /// </summary>
+    [JsonPropertyName("accounts")]
+    public required List<ImportLedgerAccountsParamsAccountsItem> Accounts { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;ImportLedgerAccountsParamsAccountsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class ImportLedgerAccountsParamsAccountsItem
+{
+    /// <summary>
+    /// Su número en el catálogo, por ejemplo 210-01-01. No se repite.
+    /// </summary>
+    [JsonPropertyName("number")]
+    public required string Number { get; set; }
+
+    /// <summary>
+    /// Su nombre.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public required string Name { get; set; }
+
+    /// <summary>
+    /// Una subcuenta del código agrupador del SAT (Anexo 24), por ejemplo 210.01.
+    /// </summary>
+    [JsonPropertyName("grouping_code")]
+    public required string GroupingCode { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Importar pólizas de otro sistema».
 /// </summary>
 public sealed partial class ImportManualEntriesParams
@@ -37760,6 +40752,162 @@ public sealed partial class ImssMovementList
 }
 
 /// <summary>
+/// Lo que el ISR de un ejercicio necesita y los CFDI no dicen, como «Ajustes del cálculo» en Impuestos.
+/// </summary>
+public sealed partial class IncomeTaxSettings
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// El ejercicio.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long Year { get; set; }
+
+    /// <summary>
+    /// El régimen con que se calcula; null si aún no se sabe (no hay constancia ni se ha guardado).
+    /// <br/>
+    /// Valores: corporation, business_activity, rental, resico, resico_corporation, primary_sector, transport_coordinator.
+    /// </summary>
+    [JsonPropertyName("regime")]
+    public string? Regime { get; set; }
+
+    /// <summary>
+    /// Coeficiente de utilidad (persona moral).
+    /// </summary>
+    [JsonPropertyName("profit_coefficient")]
+    public decimal ProfitCoefficient { get; set; }
+
+    /// <summary>
+    /// PTU pagada en el año.
+    /// </summary>
+    [JsonPropertyName("profit_sharing_paid")]
+    public decimal ProfitSharingPaid { get; set; }
+
+    /// <summary>
+    /// Pérdidas fiscales por amortizar.
+    /// </summary>
+    [JsonPropertyName("tax_losses")]
+    public decimal TaxLosses { get; set; }
+
+    /// <summary>
+    /// Primer ejercicio de una persona moral.
+    /// </summary>
+    [JsonPropertyName("first_year")]
+    public bool FirstYear { get; set; }
+
+    /// <summary>
+    /// true: las prestaciones exentas no bajaron, y se deduce el 53% de ellas.
+    /// </summary>
+    [JsonPropertyName("payroll_exemptions_not_reduced")]
+    public bool PayrollExemptionsNotReduced { get; set; }
+
+    /// <summary>
+    /// El ISR provisional ya pagado, por mes (1 a 12).
+    /// </summary>
+    [JsonPropertyName("payments")]
+    public Dictionary<string, JsonElement> Payments { get; set; } = default!;
+
+    /// <summary>
+    /// Solo con regime rental; null en los demás.
+    /// </summary>
+    [JsonPropertyName("rental")]
+    public IncomeTaxSettingsRental? Rental { get; set; }
+
+    /// <summary>
+    /// RESICO persona física que vive solo de actividades del campo o la pesca.
+    /// </summary>
+    [JsonPropertyName("agricultural_only")]
+    public bool AgriculturalOnly { get; set; }
+
+    /// <summary>
+    /// primary_sector: paga ISR, IVA y retenciones por semestre.
+    /// </summary>
+    [JsonPropertyName("semiannual_payments")]
+    public bool SemiannualPayments { get; set; }
+
+    /// <summary>
+    /// Dictamina sus estados financieros ese ejercicio.
+    /// </summary>
+    [JsonPropertyName("audited_statements")]
+    public bool AuditedStatements { get; set; }
+
+    /// <summary>
+    /// El porcentaje de ingresos en la región fronteriza, o null sin el estímulo.
+    /// </summary>
+    [JsonPropertyName("border_region_percent")]
+    public decimal? BorderRegionPercent { get; set; }
+
+    /// <summary>
+    /// Si las deducciones de su última declaración anual pasaron de 96.67% de sus ingresos, o null.
+    /// <br/>
+    /// Valores: up_to_limit, over_limit.
+    /// </summary>
+    [JsonPropertyName("deductions_limit")]
+    public string? DeductionsLimit { get; set; }
+
+    /// <summary>
+    /// Si acredita el IEPS que le trasladan; null: se presume.
+    /// </summary>
+    [JsonPropertyName("ieps_creditable")]
+    public bool? IepsCreditable { get; set; }
+
+    /// <summary>
+    /// Lo mismo por clase de bien (A, beer, B, C, D, F, G, H, I, J).
+    /// </summary>
+    [JsonPropertyName("ieps_creditable_classes")]
+    public Dictionary<string, JsonElement> IepsCreditableClasses { get; set; } = default!;
+
+    /// <summary>
+    /// La actividad en que usa su otra maquinaria y equipo, o null.
+    /// </summary>
+    [JsonPropertyName("machinery_activity")]
+    public string? MachineryActivity { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;IncomeTaxSettingsRental&lt;/c&gt;.
+/// </summary>
+public sealed partial class IncomeTaxSettingsRental
+{
+    /// <summary>
+    /// flat_35, actual o null si aún no la elige.
+    /// <br/>
+    /// Valores: flat_35, actual.
+    /// </summary>
+    [JsonPropertyName("deduction")]
+    public string? Deduction { get; set; }
+
+    /// <summary>
+    /// Paga cada trimestre.
+    /// </summary>
+    [JsonPropertyName("quarterly")]
+    public bool Quarterly { get; set; }
+
+    /// <summary>
+    /// El predial pagado, por mes.
+    /// </summary>
+    [JsonPropertyName("property_tax")]
+    public Dictionary<string, JsonElement> PropertyTax { get; set; } = default!;
+}
+
+/// <summary>
 /// Si los ingresos de un año de una persona física llegaron a $4,000,000 (regla 2.8.1.17).
 /// </summary>
 public sealed partial class IncomeUpTo4m
@@ -37869,6 +41017,18 @@ public sealed partial class IndividualAnnualReturn
     public List<IndividualAnnualReturnChaptersItem> Chapters { get; set; } = default!;
 
     /// <summary>
+    /// El cálculo de cada venta de asset_sales, en el mismo orden; null en la que no lleva calculation. gain y years_held capturados se usan en lugar de los calculados.
+    /// </summary>
+    [JsonPropertyName("asset_sale_calculations")]
+    public List<IndividualAnnualReturnAssetSaleCalculationsItem?> AssetSaleCalculations { get; set; } = default!;
+
+    /// <summary>
+    /// Las pérdidas fiscales de la actividad empresarial y profesional (artículo 109, fracción I).
+    /// </summary>
+    [JsonPropertyName("business_losses")]
+    public IndividualAnnualReturnBusinessLosses BusinessLosses { get; set; } = default!;
+
+    /// <summary>
     /// Todos los ingresos, exentos incluidos: la base del tope de 15% del artículo 151.
     /// </summary>
     [JsonPropertyName("total_income")]
@@ -37953,6 +41113,18 @@ public sealed partial class IndividualAnnualReturn
     public IndividualAnnualReturnInstallments? Installments { get; set; }
 
     /// <summary>
+    /// La complementaria contra la declaración que corrige (artículo 32 del CFF), si capturó lo ya pagado o devuelto. balance_due y balance_in_favor no cambian.
+    /// </summary>
+    [JsonPropertyName("amended_return")]
+    public IndividualAnnualReturnAmendedReturn? AmendedReturn { get; set; }
+
+    /// <summary>
+    /// Lo que se paga el día payment_date si la anual ya venció; null sin payment_date, a tiempo o sin saldo a cargo. Es un estimado: el portal del SAT da la cifra final.
+    /// </summary>
+    [JsonPropertyName("late_payment")]
+    public IndividualAnnualReturnLatePayment? LatePayment { get; set; }
+
+    /// <summary>
     /// Acciones vendidas en bolsa o mercado reconocido (art. 129), si las capturó o hay constancia.
     /// </summary>
     [JsonPropertyName("stock_exchange")]
@@ -37999,6 +41171,336 @@ public sealed partial class IndividualAnnualReturn
     /// </summary>
     [JsonPropertyName("captured")]
     public IndividualAnnualReturnCapture Captured { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;IndividualAnnualReturnAmendedReturn&lt;/c&gt;.
+/// </summary>
+public sealed partial class IndividualAnnualReturnAmendedReturn
+{
+    /// <summary>
+    /// El ISR que ya pagó con la declaración que corrige.
+    /// </summary>
+    [JsonPropertyName("previously_paid")]
+    public decimal PreviouslyPaid { get; set; }
+
+    /// <summary>
+    /// El saldo a favor de esa declaración que ya le devolvieron o compensó.
+    /// </summary>
+    [JsonPropertyName("previously_refunded")]
+    public decimal PreviouslyRefunded { get; set; }
+
+    /// <summary>
+    /// Lo que falta pagar, antes de actualización y recargos: balance_due más el ISR definitivo que se paga con la anual y lo devuelto de más, menos previously_paid.
+    /// </summary>
+    [JsonPropertyName("remaining_due")]
+    public decimal RemainingDue { get; set; }
+
+    /// <summary>
+    /// Lo que pagó de más, que puede pedir como pago de lo indebido (artículo 22 del CFF).
+    /// </summary>
+    [JsonPropertyName("overpaid")]
+    public decimal Overpaid { get; set; }
+
+    /// <summary>
+    /// De balance_in_favor, lo que aún no le devuelven ni ha compensado.
+    /// </summary>
+    [JsonPropertyName("remaining_in_favor")]
+    public decimal RemainingInFavor { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;IndividualAnnualReturnAssetSaleCalculationsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class IndividualAnnualReturnAssetSaleCalculationsItem
+{
+    /// <summary>
+    /// La parte del precio exenta: la casa habitación, hasta 700,000 UDIS (artículo 93, fracción XIX, inciso a).
+    /// </summary>
+    [JsonPropertyName("exempt")]
+    public decimal Exempt { get; set; }
+
+    /// <summary>
+    /// La parte gravada del precio.
+    /// </summary>
+    [JsonPropertyName("taxable_price")]
+    public decimal TaxablePrice { get; set; }
+
+    /// <summary>
+    /// El costo de adquisición actualizado; si es un inmueble, al menos el 10% del precio.
+    /// </summary>
+    [JsonPropertyName("updated_cost")]
+    public decimal UpdatedCost { get; set; }
+
+    /// <summary>
+    /// Se usó el mínimo del 10% del precio.
+    /// </summary>
+    [JsonPropertyName("minimum_cost_applied")]
+    public bool MinimumCostApplied { get; set; }
+
+    /// <summary>
+    /// Mejoras y construcción posterior a la compra, actualizadas.
+    /// </summary>
+    [JsonPropertyName("updated_improvements")]
+    public decimal UpdatedImprovements { get; set; }
+
+    /// <summary>
+    /// Gastos de compra, actualizados, y gastos de venta.
+    /// </summary>
+    [JsonPropertyName("updated_expenses")]
+    public decimal UpdatedExpenses { get; set; }
+
+    /// <summary>
+    /// La parte de lo anterior que se resta del precio gravado.
+    /// </summary>
+    [JsonPropertyName("deductions")]
+    public decimal Deductions { get; set; }
+
+    /// <summary>
+    /// La ganancia; negativa si es pérdida.
+    /// </summary>
+    [JsonPropertyName("gain")]
+    public decimal Gain { get; set; }
+
+    /// <summary>
+    /// Años completos entre la compra y la venta, al menos 1.
+    /// </summary>
+    [JsonPropertyName("years_held")]
+    public long YearsHeld { get; set; }
+
+    /// <summary>
+    /// Terreno y construcción por separado, si se construyó después de comprar (artículo 200 del Reglamento); null si no.
+    /// </summary>
+    [JsonPropertyName("parts")]
+    public IndividualAnnualReturnAssetSaleCalculationsItemParts? Parts { get; set; }
+
+    /// <summary>
+    /// Lo que se suma a los demás ingresos del año: la ganancia entre los años, hasta 20 (artículo 120).
+    /// </summary>
+    [JsonPropertyName("accumulable")]
+    public decimal Accumulable { get; set; }
+
+    /// <summary>
+    /// El factor de actualización desde el mes de compra.
+    /// </summary>
+    [JsonPropertyName("inflation_factor")]
+    public decimal InflationFactor { get; set; }
+
+    /// <summary>
+    /// Lo que hay que revisar, en español.
+    /// </summary>
+    [JsonPropertyName("notices")]
+    public List<string> Notices { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;IndividualAnnualReturnAssetSaleCalculationsItemParts&lt;/c&gt;.
+/// </summary>
+public sealed partial class IndividualAnnualReturnAssetSaleCalculationsItemParts
+{
+    /// <summary>
+    /// El terreno.
+    /// </summary>
+    [JsonPropertyName("land")]
+    public IndividualAnnualReturnAssetSaleCalculationsItemPartsLand Land { get; set; } = default!;
+
+    /// <summary>
+    /// La construcción, con las mejoras.
+    /// </summary>
+    [JsonPropertyName("construction")]
+    public IndividualAnnualReturnAssetSaleCalculationsItemPartsConstruction Construction { get; set; } = default!;
+}
+
+/// <summary>
+/// La construcción, con las mejoras.
+/// </summary>
+public sealed partial class IndividualAnnualReturnAssetSaleCalculationsItemPartsConstruction
+{
+    /// <summary>
+    /// Su ganancia; negativa si es pérdida.
+    /// </summary>
+    [JsonPropertyName("gain")]
+    public decimal Gain { get; set; }
+
+    /// <summary>
+    /// Años completos, al menos 1.
+    /// </summary>
+    [JsonPropertyName("years_held")]
+    public long YearsHeld { get; set; }
+}
+
+/// <summary>
+/// El terreno.
+/// </summary>
+public sealed partial class IndividualAnnualReturnAssetSaleCalculationsItemPartsLand
+{
+    /// <summary>
+    /// Su ganancia; negativa si es pérdida.
+    /// </summary>
+    [JsonPropertyName("gain")]
+    public decimal Gain { get; set; }
+
+    /// <summary>
+    /// Años completos, al menos 1.
+    /// </summary>
+    [JsonPropertyName("years_held")]
+    public long YearsHeld { get; set; }
+}
+
+/// <summary>
+/// Las pérdidas fiscales de la actividad empresarial y profesional (artículo 109, fracción I).
+/// </summary>
+public sealed partial class IndividualAnnualReturnBusinessLosses
+{
+    /// <summary>
+    /// Lo que se restó este año.
+    /// </summary>
+    [JsonPropertyName("applied")]
+    public decimal Applied { get; set; }
+
+    /// <summary>
+    /// Lo que queda de los años anteriores después de este.
+    /// </summary>
+    [JsonPropertyName("remaining")]
+    public decimal Remaining { get; set; }
+
+    /// <summary>
+    /// Cada pérdida de prior_losses_by_year y lo que este año hizo con ella; vacío si solo hay un monto sin año.
+    /// </summary>
+    [JsonPropertyName("rows")]
+    public List<IndividualAnnualReturnBusinessLossesRowsItem> Rows { get; set; } = default!;
+
+    /// <summary>
+    /// La pérdida de este año, actualizada de julio a diciembre; null si no hubo.
+    /// </summary>
+    [JsonPropertyName("new_loss")]
+    public IndividualAnnualReturnBusinessLossesNewLoss? NewLoss { get; set; }
+
+    /// <summary>
+    /// Con lo que empieza el año siguiente, sin las que ya vencen. carry_forward lo pone ahí.
+    /// </summary>
+    [JsonPropertyName("next_year")]
+    public List<IndividualAnnualReturnBusinessLossesNextYearItem> NextYear { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;IndividualAnnualReturnBusinessLossesNewLoss&lt;/c&gt;.
+/// </summary>
+public sealed partial class IndividualAnnualReturnBusinessLossesNewLoss
+{
+    /// <summary>
+    /// El ejercicio en que nació.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long Year { get; set; }
+
+    /// <summary>
+    /// Lo que queda por aplicar, actualizado hasta updated_to.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// AAAA-MM de su última actualización.
+    /// </summary>
+    [JsonPropertyName("updated_to")]
+    public string UpdatedTo { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;IndividualAnnualReturnBusinessLossesNextYearItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class IndividualAnnualReturnBusinessLossesNextYearItem
+{
+    /// <summary>
+    /// El ejercicio en que nació.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long Year { get; set; }
+
+    /// <summary>
+    /// Lo que queda por aplicar, actualizado hasta updated_to.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// AAAA-MM de su última actualización.
+    /// </summary>
+    [JsonPropertyName("updated_to")]
+    public string UpdatedTo { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;IndividualAnnualReturnBusinessLossesRowsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class IndividualAnnualReturnBusinessLossesRowsItem
+{
+    /// <summary>
+    /// El ejercicio en que nació.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long Year { get; set; }
+
+    /// <summary>
+    /// Lo que quedaba, actualizado hasta updated_to.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// AAAA-MM de su última actualización.
+    /// </summary>
+    [JsonPropertyName("updated_to")]
+    public string UpdatedTo { get; set; } = default!;
+
+    /// <summary>
+    /// El factor de actualización hasta junio del año (artículo 57, cuarto párrafo, o 109, fracción I; CFF 17-A), al diezmilésimo y nunca menor que 1; 1 si el año no aplica nada.
+    /// </summary>
+    [JsonPropertyName("factor")]
+    public decimal Factor { get; set; }
+
+    /// <summary>
+    /// amount por factor.
+    /// </summary>
+    [JsonPropertyName("updated_amount")]
+    public decimal UpdatedAmount { get; set; }
+
+    /// <summary>
+    /// Lo aplicado este año.
+    /// </summary>
+    [JsonPropertyName("applied")]
+    public decimal Applied { get; set; }
+
+    /// <summary>
+    /// Lo que queda para los años siguientes.
+    /// </summary>
+    [JsonPropertyName("remaining")]
+    public decimal Remaining { get; set; }
+
+    /// <summary>
+    /// AAAA-MM hasta el que está remaining.
+    /// </summary>
+    [JsonPropertyName("remaining_updated_to")]
+    public string RemainingUpdatedTo { get; set; } = default!;
+
+    /// <summary>
+    /// El último ejercicio en que se puede aplicar.
+    /// </summary>
+    [JsonPropertyName("last_year")]
+    public long LastYear { get; set; }
+
+    /// <summary>
+    /// true si pasó su plazo: se perdió.
+    /// </summary>
+    [JsonPropertyName("expired")]
+    public bool Expired { get; set; }
+
+    /// <summary>
+    /// true si algún INPC aún no se publica.
+    /// </summary>
+    [JsonPropertyName("estimated")]
+    public bool Estimated { get; set; }
 }
 
 /// <summary>
@@ -38079,6 +41581,12 @@ public sealed partial class IndividualAnnualReturnCapture
     public IndividualAnnualReturnCaptureOtherIncome? OtherIncome { get; set; }
 
     /// <summary>
+    /// Si ya presentó la anual de este año y la va a corregir (artículo 32 del CFF): lo que ya pagó o ya le devolvieron, para saber cuánto falta.
+    /// </summary>
+    [JsonPropertyName("amended_return")]
+    public IndividualAnnualReturnCaptureAmendedReturn? AmendedReturn { get; set; }
+
+    /// <summary>
     /// Ventas de bienes: inmuebles, acciones fuera de bolsa (capítulo IV).
     /// </summary>
     [JsonPropertyName("asset_sales")]
@@ -38131,6 +41639,24 @@ public sealed partial class IndividualAnnualReturnCapture
     /// </summary>
     [JsonPropertyName("installments")]
     public long? Installments { get; set; }
+}
+
+/// <summary>
+/// Si ya presentó la anual de este año y la va a corregir (artículo 32 del CFF): lo que ya pagó o ya le devolvieron, para saber cuánto falta.
+/// </summary>
+public sealed partial class IndividualAnnualReturnCaptureAmendedReturn
+{
+    /// <summary>
+    /// ISR que ya pagó con la declaración que corrige, sin actualización, recargos ni financiamiento de parcialidades; incluye el 10% de acciones en bolsa y el 16% de autotransporte que pagó con ella, y no el de la anual de RESICO. Es el campo «Monto pagado con anterioridad» del SAT.
+    /// </summary>
+    [JsonPropertyName("previously_paid")]
+    public decimal? PreviouslyPaid { get; set; }
+
+    /// <summary>
+    /// Saldo a favor de la declaración que corrige que ya le devolvieron o ya compensó, sin actualización ni intereses.
+    /// </summary>
+    [JsonPropertyName("previously_refunded")]
+    public decimal? PreviouslyRefunded { get; set; }
 }
 
 /// <summary>
@@ -38197,16 +41723,16 @@ public sealed partial class IndividualAnnualReturnCaptureAssetSalesItem
     public decimal SalePrice { get; set; }
 
     /// <summary>
-    /// Precio menos las deducciones del artículo 121 (costo actualizado, mejoras, gastos notariales, impuestos y derechos, avalúo y comisiones); negativo si fue pérdida (artículo 122, solo inmuebles o acciones).
+    /// Sin gain, la de calculation. Precio menos las deducciones del artículo 121 (costo actualizado, mejoras, gastos notariales, impuestos y derechos, avalúo y comisiones); negativo si fue pérdida (artículo 122, solo inmuebles o acciones).
     /// </summary>
     [JsonPropertyName("gain")]
-    public decimal Gain { get; set; }
+    public decimal? Gain { get; set; }
 
     /// <summary>
-    /// Años completos que tuvo el bien, para el artículo 120.
+    /// Años completos que tuvo el bien, para el artículo 120. Sin years_held, los de calculation.
     /// </summary>
     [JsonPropertyName("years_held")]
-    public long YearsHeld { get; set; }
+    public long? YearsHeld { get; set; }
 
     /// <summary>
     /// El pago provisional que hizo el notario (artículo 126), con el 5% que enteró a la entidad federativa (artículo 127): ese 5% se acredita contra él.
@@ -38255,6 +41781,144 @@ public sealed partial class IndividualAnnualReturnCaptureAssetSalesItem
     /// </summary>
     [JsonPropertyName("term_months")]
     public long? TermMonths { get; set; }
+
+    /// <summary>
+    /// Lo que se sabe de la venta, para calcular la parte exenta, el costo actualizado, la ganancia y los años (artículos 93, 121, 123 y 124). Lo que mande en gain o years_held se queda. Para inmuebles y acciones.
+    /// </summary>
+    [JsonPropertyName("calculation")]
+    public IndividualAnnualReturnCaptureAssetSalesItemCalculation? Calculation { get; set; }
+}
+
+/// <summary>
+/// Lo que se sabe de la venta, para calcular la parte exenta, el costo actualizado, la ganancia y los años (artículos 93, 121, 123 y 124). Lo que mande en gain o years_held se queda. Para inmuebles y acciones.
+/// </summary>
+public sealed partial class IndividualAnnualReturnCaptureAssetSalesItemCalculation
+{
+    /// <summary>
+    /// El día de la compra (AAAA-MM-DD). Si lo heredó o se lo donaron, el día en que lo compró quien se lo dejó (artículo 124).
+    /// </summary>
+    [JsonPropertyName("acquired_on")]
+    public string AcquiredOn { get; set; } = default!;
+
+    /// <summary>
+    /// El día de la venta (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("sold_on")]
+    public string SoldOn { get; set; } = default!;
+
+    /// <summary>
+    /// Lo que se pagó por el bien, sin intereses. En acciones, su costo promedio ajustado (artículo 22), ya actualizado. Con later_construction, solo el terreno.
+    /// </summary>
+    [JsonPropertyName("cost")]
+    public decimal Cost { get; set; }
+
+    /// <summary>
+    /// De cost, lo del terreno: de la escritura, del avalúo o del valor catastral de la compra. Sin él, 20% (artículo 124, fracción I; artículo 209 del Reglamento).
+    /// </summary>
+    [JsonPropertyName("land_cost")]
+    public decimal? LandCost { get; set; }
+
+    /// <summary>
+    /// Vendió solo un terreno: no baja 3% por año.
+    /// </summary>
+    [JsonPropertyName("land_only")]
+    public bool? LandOnly { get; set; }
+
+    /// <summary>
+    /// Si construyó después de comprar el terreno: la ganancia de cada uno va por separado, con sus años (artículo 200 del Reglamento).
+    /// </summary>
+    [JsonPropertyName("later_construction")]
+    public IndividualAnnualReturnCaptureAssetSalesItemCalculationLaterConstruction? LaterConstruction { get; set; }
+
+    /// <summary>
+    /// Construcciones, mejoras y ampliaciones; no el mantenimiento (artículo 121, fracción II).
+    /// </summary>
+    [JsonPropertyName("improvements")]
+    public List<IndividualAnnualReturnCaptureAssetSalesItemCalculationImprovementsItem>? Improvements { get; set; }
+
+    /// <summary>
+    /// Notario, impuestos, derechos, avalúo y comisiones de la compra (artículo 121, fracciones III y IV).
+    /// </summary>
+    [JsonPropertyName("purchase_expenses")]
+    public decimal? PurchaseExpenses { get; set; }
+
+    /// <summary>
+    /// Los mismos gastos, de la venta, que pagó quien vende.
+    /// </summary>
+    [JsonPropertyName("sale_expenses")]
+    public decimal? SaleExpenses { get; set; }
+
+    /// <summary>
+    /// Era su casa habitación y la venta es ante notario: exento hasta 700,000 UDIS (artículo 93, fracción XIX, inciso a). Necesita udi_value.
+    /// </summary>
+    [JsonPropertyName("was_home")]
+    public bool? WasHome { get; set; }
+
+    /// <summary>
+    /// Del precio, el porcentaje de la casa; el resto es un local o terreno de más de tres veces lo construido (artículo 154 del Reglamento). Por omisión 100.
+    /// </summary>
+    [JsonPropertyName("home_percent")]
+    public decimal? HomePercent { get; set; }
+
+    /// <summary>
+    /// Ya usó esa exención en los tres años anteriores a la venta: no se aplica otra vez.
+    /// </summary>
+    [JsonPropertyName("exemption_used")]
+    public bool? ExemptionUsed { get; set; }
+
+    /// <summary>
+    /// El valor de la UDI del día de la venta, que publica Banxico.
+    /// </summary>
+    [JsonPropertyName("udi_value")]
+    public decimal? UdiValue { get; set; }
+
+    /// <summary>
+    /// El INPC del mes de compra si fue antes de 2000, en la base actual del INEGI. Sin él, ese costo no se actualiza.
+    /// </summary>
+    [JsonPropertyName("acquisition_inpc")]
+    public decimal? AcquisitionInpc { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;IndividualAnnualReturnCaptureAssetSalesItemCalculationImprovementsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class IndividualAnnualReturnCaptureAssetSalesItemCalculationImprovementsItem
+{
+    /// <summary>
+    /// Lo que costó.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// El día en que se hizo.
+    /// </summary>
+    [JsonPropertyName("date")]
+    public string Date { get; set; } = default!;
+}
+
+/// <summary>
+/// Si construyó después de comprar el terreno: la ganancia de cada uno va por separado, con sus años (artículo 200 del Reglamento).
+/// </summary>
+public sealed partial class IndividualAnnualReturnCaptureAssetSalesItemCalculationLaterConstruction
+{
+    /// <summary>
+    /// El día en que terminó la construcción.
+    /// </summary>
+    [JsonPropertyName("built_on")]
+    public string BuiltOn { get; set; } = default!;
+
+    /// <summary>
+    /// Lo que costó construir, con comprobantes.
+    /// </summary>
+    [JsonPropertyName("cost")]
+    public decimal Cost { get; set; }
+
+    /// <summary>
+    /// Del precio de venta, lo que es de la construcción.
+    /// </summary>
+    [JsonPropertyName("sale_price")]
+    public decimal SalePrice { get; set; }
 }
 
 /// <summary>
@@ -38281,7 +41945,7 @@ public sealed partial class IndividualAnnualReturnCaptureBusinessActivity
     public decimal? ProfitSharingPaid { get; set; }
 
     /// <summary>
-    /// Pérdidas de ejercicios anteriores por amortizar.
+    /// Pérdidas de ejercicios anteriores por amortizar en un solo monto, que se resta tal como está; con prior_losses_by_year no se usa.
     /// </summary>
     [JsonPropertyName("prior_losses")]
     public decimal? PriorLosses { get; set; }
@@ -38329,6 +41993,36 @@ public sealed partial class IndividualAnnualReturnCaptureBusinessActivity
     /// </summary>
     [JsonPropertyName("transport_provisional_16")]
     public decimal? TransportProvisional16 { get; set; }
+
+    /// <summary>
+    /// Las pérdidas de ejercicios anteriores, una por ejercicio (artículo 109, fracción I): se actualizan a junio del año, se aplica la más antigua primero y vencen a los diez ejercicios. Reemplazan prior_losses y la cifra de sus pagos provisionales.
+    /// </summary>
+    [JsonPropertyName("prior_losses_by_year")]
+    public List<IndividualAnnualReturnCaptureBusinessActivityPriorLossesByYearItem>? PriorLossesByYear { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;IndividualAnnualReturnCaptureBusinessActivityPriorLossesByYearItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class IndividualAnnualReturnCaptureBusinessActivityPriorLossesByYearItem
+{
+    /// <summary>
+    /// El ejercicio en que ocurrió la pérdida.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long Year { get; set; }
+
+    /// <summary>
+    /// Lo que queda por aplicar, actualizado hasta updated_to.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// AAAA-MM de su última actualización: diciembre de su ejercicio si aún no se aplica nada, o junio del último ejercicio en que se aplicó.
+    /// </summary>
+    [JsonPropertyName("updated_to")]
+    public string UpdatedTo { get; set; } = default!;
 }
 
 /// <summary>
@@ -39006,6 +42700,84 @@ public sealed partial class IndividualAnnualReturnCaptureStockExchange
 }
 
 /// <summary>
+/// Lo que pasó al año siguiente de la declaración anual de una persona física.
+/// </summary>
+public sealed partial class IndividualAnnualReturnCarryForward
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// El ejercicio del que salen.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long Year { get; set; }
+
+    /// <summary>
+    /// El ejercicio al que pasan.
+    /// </summary>
+    [JsonPropertyName("to_year")]
+    public long ToYear { get; set; }
+
+    /// <summary>
+    /// Las pérdidas que pasaron.
+    /// </summary>
+    [JsonPropertyName("losses")]
+    public List<IndividualAnnualReturnCarryForwardLossesItem> Losses { get; set; } = default!;
+
+    /// <summary>
+    /// La suma de las pérdidas que pasaron.
+    /// </summary>
+    [JsonPropertyName("total_losses")]
+    public decimal TotalLosses { get; set; }
+
+    /// <summary>
+    /// true si se pusieron en los pagos provisionales del año siguiente (no tenían pérdidas en Impuestos).
+    /// </summary>
+    [JsonPropertyName("provisional_payments_updated")]
+    public bool ProvisionalPaymentsUpdated { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;IndividualAnnualReturnCarryForwardLossesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class IndividualAnnualReturnCarryForwardLossesItem
+{
+    /// <summary>
+    /// El ejercicio en que nació.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long Year { get; set; }
+
+    /// <summary>
+    /// Lo que queda por aplicar, actualizado hasta updated_to.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// AAAA-MM de su última actualización.
+    /// </summary>
+    [JsonPropertyName("updated_to")]
+    public string UpdatedTo { get; set; } = default!;
+}
+
+/// <summary>
 /// &lt;c&gt;IndividualAnnualReturnChaptersItem&lt;/c&gt;.
 /// </summary>
 public sealed partial class IndividualAnnualReturnChaptersItem
@@ -39170,6 +42942,72 @@ public sealed partial class IndividualAnnualReturnInstallments
 }
 
 /// <summary>
+/// &lt;c&gt;IndividualAnnualReturnLatePayment&lt;/c&gt;.
+/// </summary>
+public sealed partial class IndividualAnnualReturnLatePayment
+{
+    /// <summary>
+    /// El día en que venció la anual (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("due_date")]
+    public string DueDate { get; set; } = default!;
+
+    /// <summary>
+    /// El payment_date que mandó.
+    /// </summary>
+    [JsonPropertyName("payment_date")]
+    public string PaymentDate { get; set; } = default!;
+
+    /// <summary>
+    /// El impuesto que falta pagar; en una complementaria, la diferencia contra lo ya pagado.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// INPC del mes anterior al del pago entre el del mes anterior al del vencimiento, al diezmilésimo y nunca menor que 1 (artículo 17-A del CFF). Si ese INPC no se ha publicado, el último publicado.
+    /// </summary>
+    [JsonPropertyName("inflation_factor")]
+    public decimal InflationFactor { get; set; }
+
+    /// <summary>
+    /// La actualización de amount.
+    /// </summary>
+    [JsonPropertyName("inflation_adjustment")]
+    public decimal InflationAdjustment { get; set; }
+
+    /// <summary>
+    /// Los meses o fracciones de retraso, hasta 60 (cinco años).
+    /// </summary>
+    [JsonPropertyName("months")]
+    public long Months { get; set; }
+
+    /// <summary>
+    /// La suma de las tasas de cada mes: 0.0147 hasta 2025 y 0.0207 desde 2026 (artículo 21 del CFF y Ley de Ingresos).
+    /// </summary>
+    [JsonPropertyName("surcharge_rate")]
+    public decimal SurchargeRate { get; set; }
+
+    /// <summary>
+    /// Los recargos sobre el monto actualizado.
+    /// </summary>
+    [JsonPropertyName("surcharges")]
+    public decimal Surcharges { get; set; }
+
+    /// <summary>
+    /// amount más la actualización y los recargos.
+    /// </summary>
+    [JsonPropertyName("total")]
+    public decimal Total { get; set; }
+
+    /// <summary>
+    /// En una complementaria, lo que le devolvieron o compensó de más. No está en total: sus recargos corren desde el día de esa devolución (artículo 22 del CFF).
+    /// </summary>
+    [JsonPropertyName("refund_to_return")]
+    public decimal RefundToReturn { get; set; }
+}
+
+/// <summary>
 /// Las deducciones personales del artículo 151.
 /// </summary>
 public sealed partial class IndividualAnnualReturnPersonalDeductions
@@ -39313,10 +43151,82 @@ public sealed partial class IndividualAnnualReturnResico
     public bool PriorMonthsFinal { get; set; }
 
     /// <summary>
+    /// Lo que se paga el día payment_date si la anual ya venció; null sin payment_date, a tiempo o sin saldo a cargo. Es un estimado: el portal del SAT da la cifra final.
+    /// </summary>
+    [JsonPropertyName("late_payment")]
+    public IndividualAnnualReturnResicoLatePayment? LatePayment { get; set; }
+
+    /// <summary>
     /// De dónde sale cada cifra.
     /// </summary>
     [JsonPropertyName("sources")]
     public List<IndividualAnnualReturnResicoSourcesItem> Sources { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;IndividualAnnualReturnResicoLatePayment&lt;/c&gt;.
+/// </summary>
+public sealed partial class IndividualAnnualReturnResicoLatePayment
+{
+    /// <summary>
+    /// El día en que venció la anual (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("due_date")]
+    public string DueDate { get; set; } = default!;
+
+    /// <summary>
+    /// El payment_date que mandó.
+    /// </summary>
+    [JsonPropertyName("payment_date")]
+    public string PaymentDate { get; set; } = default!;
+
+    /// <summary>
+    /// El impuesto que falta pagar; en una complementaria, la diferencia contra lo ya pagado.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// INPC del mes anterior al del pago entre el del mes anterior al del vencimiento, al diezmilésimo y nunca menor que 1 (artículo 17-A del CFF). Si ese INPC no se ha publicado, el último publicado.
+    /// </summary>
+    [JsonPropertyName("inflation_factor")]
+    public decimal InflationFactor { get; set; }
+
+    /// <summary>
+    /// La actualización de amount.
+    /// </summary>
+    [JsonPropertyName("inflation_adjustment")]
+    public decimal InflationAdjustment { get; set; }
+
+    /// <summary>
+    /// Los meses o fracciones de retraso, hasta 60 (cinco años).
+    /// </summary>
+    [JsonPropertyName("months")]
+    public long Months { get; set; }
+
+    /// <summary>
+    /// La suma de las tasas de cada mes: 0.0147 hasta 2025 y 0.0207 desde 2026 (artículo 21 del CFF y Ley de Ingresos).
+    /// </summary>
+    [JsonPropertyName("surcharge_rate")]
+    public decimal SurchargeRate { get; set; }
+
+    /// <summary>
+    /// Los recargos sobre el monto actualizado.
+    /// </summary>
+    [JsonPropertyName("surcharges")]
+    public decimal Surcharges { get; set; }
+
+    /// <summary>
+    /// amount más la actualización y los recargos.
+    /// </summary>
+    [JsonPropertyName("total")]
+    public decimal Total { get; set; }
+
+    /// <summary>
+    /// En una complementaria, lo que le devolvieron o compensó de más. No está en total: sus recargos corren desde el día de esa devolución (artículo 22 del CFF).
+    /// </summary>
+    [JsonPropertyName("refund_to_return")]
+    public decimal RefundToReturn { get; set; }
 }
 
 /// <summary>
@@ -40471,7 +44381,7 @@ public sealed partial class Invoice
     public InvoiceCustomer Customer { get; set; } = default!;
 
     /// <summary>
-    /// Uso del CFDI (UsoCFDI), clave de c_UsoCFDI. Por omisión G03, o S01 con régimen 616.
+    /// Uso del CFDI (UsoCFDI), clave de c_UsoCFDI. Por omisión G03, o S01 si el régimen del cliente no lo admite, como 605 y 616.
     /// </summary>
     [JsonPropertyName("use")]
     public string? Use { get; set; }
@@ -41049,7 +44959,7 @@ public sealed partial class InvoiceBatchInvoicesItem
     public string Status { get; set; } = default!;
 
     /// <summary>
-    /// La factura timbrada (inv_…).
+    /// La factura (inv_…): la timbrada, o la que el SAT rechazó (status dice cuál).
     /// </summary>
     [JsonPropertyName("invoice")]
     public StringOr<Invoice>? Invoice { get; set; }
@@ -41067,10 +44977,22 @@ public sealed partial class InvoiceBatchInvoicesItem
     public decimal Total { get; set; }
 
     /// <summary>
-    /// Por qué no se timbró.
+    /// Por qué no se timbró, en español.
     /// </summary>
     [JsonPropertyName("error")]
     public string? Error { get; set; }
+
+    /// <summary>
+    /// El código con que el SAT o el PAC la rechazó (CFDI40145…); null si no la rechazaron ellos.
+    /// </summary>
+    [JsonPropertyName("sat_code")]
+    public string? SatCode { get; set; }
+
+    /// <summary>
+    /// El dato de esa factura que hay que corregir (customer, use, items, issuer), si el código lo dice.
+    /// </summary>
+    [JsonPropertyName("param")]
+    public string? Param { get; set; }
 
     /// <summary>
     /// Solo en la respuesta de POST /v1/invoice_batches: los avisos de esta factura antes de timbrarla, los mismos que daría POST /v1/invoices. Se timbra como se mandó.
@@ -41301,6 +45223,12 @@ public sealed partial class InvoiceCreate
     public required List<InvoiceCreateItemsItem> Items { get; set; }
 
     /// <summary>
+    /// true: los conceptos con product y sin unit_price toman el precio del cliente (su lista de precios o la de su grupo, a esa cantidad) y su descuento, como en la app. Por omisión false: el precio del catálogo. No va en lotes ni en facturas recurrentes.
+    /// </summary>
+    [JsonPropertyName("use_price_list")]
+    public bool? UsePriceList { get; set; }
+
+    /// <summary>
     /// I ingreso (por omisión; con global, factura global) o T traslado. Notas de crédito: POST /v1/credit_notes. Pagos: POST /v1/payments.
     /// <br/>
     /// Valores: I, T.
@@ -41409,7 +45337,7 @@ public sealed partial class InvoiceCreate
     public InvoiceCreateGlobal? Global { get; set; }
 
     /// <summary>
-    /// Uso del CFDI (UsoCFDI), clave de c_UsoCFDI. Por omisión G03, o S01 con régimen 616.
+    /// Uso del CFDI (UsoCFDI), clave de c_UsoCFDI. Por omisión G03, o S01 si el régimen del cliente no lo admite, como 605 y 616.
     /// </summary>
     [JsonPropertyName("use")]
     public string? Use { get; set; }
@@ -43895,6 +47823,12 @@ public sealed partial class InvoiceCreateItemsItem
     /// </summary>
     [JsonPropertyName("addenda")]
     public Dictionary<string, string>? Addenda { get; set; }
+
+    /// <summary>
+    /// unit_price y discount van con IVA incluido: el concepto suma exactamente cantidad × unit_price − discount, y Fiscalisto calcula el precio sin impuestos y el IVA que van en el CFDI. Con un product que lleva ISH, también lo incluye. No va en un concepto con IEPS.
+    /// </summary>
+    [JsonPropertyName("price_includes_tax")]
+    public bool? PriceIncludesTax { get; set; }
 }
 
 /// <summary>
@@ -45946,7 +49880,7 @@ public sealed partial class InvoicePreview
     public InvoicePreviewCustomer Customer { get; set; } = default!;
 
     /// <summary>
-    /// Uso del CFDI (UsoCFDI), clave de c_UsoCFDI. Por omisión G03, o S01 con régimen 616.
+    /// Uso del CFDI (UsoCFDI), clave de c_UsoCFDI. Por omisión G03, o S01 si el régimen del cliente no lo admite, como 605 y 616.
     /// </summary>
     [JsonPropertyName("use")]
     public string? Use { get; set; }
@@ -46543,6 +50477,12 @@ public sealed partial class InvoiceTaxes
 /// </summary>
 public sealed partial class InvoiceTicketParams
 {
+    /// <summary>
+    /// Cuánto facturar ahora, impuestos incluidos, cuando la cuenta se divide entre varios (la autofactura debe permitirlo: `split_max`). Lo demás sigue por facturar. Pide el encabezado `Idempotency-Key`: así un reintento no timbra otra parte. Por omisión, todo lo que queda.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal? Amount { get; set; }
+
     /// <summary>
     /// RFC del cliente (XEXX010101000 para uno del extranjero).
     /// </summary>
@@ -47554,6 +51494,74 @@ public sealed partial class LedgerAccount
     /// </summary>
     [JsonPropertyName("nature")]
     public string Nature { get; set; } = default!;
+}
+
+/// <summary>
+/// El resultado de importar un catálogo.
+/// </summary>
+public sealed partial class LedgerAccountImport
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// Cuántas cuentas se agregaron.
+    /// </summary>
+    [JsonPropertyName("added")]
+    public long Added { get; set; }
+
+    /// <summary>
+    /// Cuántas no.
+    /// </summary>
+    [JsonPropertyName("skipped")]
+    public long Skipped { get; set; }
+
+    /// <summary>
+    /// Cada cuenta que mandó, en su orden.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<LedgerAccountImportDataItem> Data { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;LedgerAccountImportDataItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class LedgerAccountImportDataItem
+{
+    /// <summary>
+    /// El número de cuenta que mandó.
+    /// </summary>
+    [JsonPropertyName("number")]
+    public string Number { get; set; } = default!;
+
+    /// <summary>
+    /// added (se agregó) o skipped (no).
+    /// <br/>
+    /// Valores: added, skipped.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+
+    /// <summary>
+    /// Por qué no se agregó; null si se agregó.
+    /// </summary>
+    [JsonPropertyName("reason")]
+    public string? Reason { get; set; }
 }
 
 /// <summary>
@@ -48886,6 +52894,24 @@ public sealed partial class ListEmployeesParams
     public string? Issuer { get; set; }
 
     /// <summary>
+    /// El empleado con este RFC, completo.
+    /// </summary>
+    [JsonPropertyName("tax_id")]
+    public string? TaxId { get; set; }
+
+    /// <summary>
+    /// El empleado con esta CURP, completa.
+    /// </summary>
+    [JsonPropertyName("curp")]
+    public string? Curp { get; set; }
+
+    /// <summary>
+    /// El empleado con este número de empleado.
+    /// </summary>
+    [JsonPropertyName("number")]
+    public string? Number { get; set; }
+
+    /// <summary>
     /// Filtrar por registro patronal ante el IMSS (11 caracteres).
     /// </summary>
     [JsonPropertyName("employer_registration")]
@@ -49279,6 +53305,84 @@ public sealed partial class ListFixedAssetsParams
 }
 
 /// <summary>
+/// Los campos de «Listar operaciones con extranjeros».
+/// </summary>
+public sealed partial class ListForeignOperationsParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// El mes (AAAA-MM). Por omisión, el actual.
+    /// </summary>
+    [JsonPropertyName("month")]
+    public string? Month { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Listar proveedores extranjeros».
+/// </summary>
+public sealed partial class ListForeignSuppliersParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Listar facturas globales».
+/// </summary>
+public sealed partial class ListGlobalInvoicesParams
+{
+    /// <summary>
+    /// Cuántos por página, de 1 a 100. Por omisión 10.
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public long? Limit { get; set; }
+
+    /// <summary>
+    /// El id del último de la página anterior, para la siguiente.
+    /// </summary>
+    [JsonPropertyName("starting_after")]
+    public string? StartingAfter { get; set; }
+
+    /// <summary>
+    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Creados desde, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gte]")]
+    public string? CreatedGte { get; set; }
+
+    /// <summary>
+    /// Creados después de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gt]")]
+    public string? CreatedGt { get; set; }
+
+    /// <summary>
+    /// Creados hasta, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lte]")]
+    public string? CreatedLte { get; set; }
+
+    /// <summary>
+    /// Creados antes de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lt]")]
+    public string? CreatedLt { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Listar emisiones mensuales (EMA/EBA)».
 /// </summary>
 public sealed partial class ListIdseEmisionesParams
@@ -49584,6 +53688,12 @@ public sealed partial class ListInvoicesParams
     /// </summary>
     [JsonPropertyName("date[lt]")]
     public string? DateLt { get; set; }
+
+    /// <summary>
+    /// Los CFDI timbrados sobre esta factura (inv_… o su UUID): sus notas de crédito (con type=E), la que la sustituyó o los complementos que la pagan primero.
+    /// </summary>
+    [JsonPropertyName("related_to")]
+    public string? RelatedTo { get; set; }
 
     /// <summary>
     /// Solo las de este centro de costo (ccn_…), o none para las que no tienen.
@@ -52140,6 +56250,30 @@ public sealed partial class ListSatInvoicesParams
     public string? CashConfirmedAtLt { get; set; }
 
     /// <summary>
+    /// Solo las que llegaron a Fiscalisto (downloaded_at) desde, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("downloaded_at[gte]")]
+    public string? DownloadedAtGte { get; set; }
+
+    /// <summary>
+    /// Solo las que llegaron a Fiscalisto (downloaded_at) después de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("downloaded_at[gt]")]
+    public string? DownloadedAtGt { get; set; }
+
+    /// <summary>
+    /// Solo las que llegaron a Fiscalisto (downloaded_at) hasta, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("downloaded_at[lte]")]
+    public string? DownloadedAtLte { get; set; }
+
+    /// <summary>
+    /// Solo las que llegaron a Fiscalisto (downloaded_at) antes de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("downloaded_at[lt]")]
+    public string? DownloadedAtLt { get; set; }
+
+    /// <summary>
     /// Igual que date[gte]; se conserva por compatibilidad.
     /// </summary>
     [JsonPropertyName("date_gte")]
@@ -53952,6 +58086,66 @@ public sealed partial class MatchBankTransactionParams
     /// </summary>
     [JsonPropertyName("invoices")]
     public List<string>? Invoices { get; set; }
+}
+
+/// <summary>
+/// Una solicitud de evidencia a un proveedor, que la contesta en su portal.
+/// </summary>
+public sealed partial class MaterialityEvidenceRequest
+{
+    /// <summary>
+    /// Identificador del objeto, con su prefijo (iss_, inv_, ret_, cus_, prd_, emp_, bat_, brn_, whs_, stm_, adj_, evt_, whe_).
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// El emisor que recibió las facturas.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// El RFC del proveedor.
+    /// </summary>
+    [JsonPropertyName("supplier_tax_id")]
+    public string SupplierTaxId { get; set; } = default!;
+
+    /// <summary>
+    /// Los UUID de las facturas.
+    /// </summary>
+    [JsonPropertyName("invoices")]
+    public List<string> Invoices { get; set; } = default!;
+
+    /// <summary>
+    /// Qué se le pidió: contract, delivery, photo o payment.
+    /// </summary>
+    [JsonPropertyName("kinds")]
+    public List<string> Kinds { get; set; } = default!;
+
+    /// <summary>
+    /// El mensaje al proveedor, o null.
+    /// </summary>
+    [JsonPropertyName("note")]
+    public string? Note { get; set; }
+
+    /// <summary>
+    /// true: también salió por correo. false: solo está en su portal (no tiene correo registrado, o es de pruebas).
+    /// </summary>
+    [JsonPropertyName("emailed")]
+    public bool Emailed { get; set; }
 }
 
 /// <summary>
@@ -56949,6 +61143,230 @@ public sealed partial class PaymentPlanTemplateStepsItem
 }
 
 /// <summary>
+/// Un complemento de pago revisado y sin timbrar: lo que se timbraría ahora con POST /v1/payments y el mismo cuerpo.
+/// </summary>
+public sealed partial class PaymentPreview
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public StringOr<Issuer> Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// Sucursal (brn_…) desde donde se factura: su código postal va en LugarExpedicion, su dirección en el PDF y, si las tiene, sus series. Sin ella, el domicilio fiscal del emisor (la Matriz).
+    /// </summary>
+    [JsonPropertyName("branch")]
+    public string? Branch { get; set; }
+
+    /// <summary>
+    /// Cliente (Receptor): el id de uno de su catálogo (cus_…) o sus datos en un objeto.
+    /// </summary>
+    [JsonPropertyName("customer")]
+    public PaymentPreviewCustomer Customer { get; set; } = default!;
+
+    /// <summary>
+    /// Fecha de emisión (Fecha), hora de la Ciudad de México.
+    /// </summary>
+    [JsonPropertyName("date")]
+    public string Date { get; set; } = default!;
+
+    /// <summary>
+    /// Forma de pago (FormaPago), clave de c_FormaPago: 01 efectivo, 03 transferencia, 04 tarjeta de crédito, 28 débito, 99 por definir… Obligatoria con PUE; con PPD es 99.
+    /// </summary>
+    [JsonPropertyName("payment_form")]
+    public string PaymentForm { get; set; } = default!;
+
+    /// <summary>
+    /// Moneda, clave ISO 4217 de c_Moneda (MXN, USD, EUR…). Por omisión MXN.
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string Currency { get; set; } = default!;
+
+    /// <summary>
+    /// Tipo de cambio a pesos (TipoCambio). Obligatorio si la moneda no es MXN; use el del DOF del día anterior.
+    /// </summary>
+    [JsonPropertyName("exchange_rate")]
+    public decimal? ExchangeRate { get; set; }
+
+    /// <summary>
+    /// Importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// Número de operación del pago (NumOperacion), como el rastreo SPEI.
+    /// </summary>
+    [JsonPropertyName("operation_number")]
+    public string? OperationNumber { get; set; }
+
+    /// <summary>
+    /// El UUID del complemento que sustituye, si mandó `replaces`.
+    /// </summary>
+    [JsonPropertyName("replaces")]
+    public string? Replaces { get; set; }
+
+    /// <summary>
+    /// Las facturas que paga (DoctoRelacionado).
+    /// </summary>
+    [JsonPropertyName("documents")]
+    public List<PaymentPreviewDocumentsItem> Documents { get; set; } = default!;
+
+    /// <summary>
+    /// Lo que conviene revisar antes de timbrar, como un tipo de cambio lejos del oficial; no impide timbrar.
+    /// </summary>
+    [JsonPropertyName("warnings")]
+    public List<string> Warnings { get; set; } = default!;
+}
+
+/// <summary>
+/// Cliente (Receptor): el id de uno de su catálogo (cus_…) o sus datos en un objeto.
+/// </summary>
+public sealed partial class PaymentPreviewCustomer
+{
+    /// <summary>
+    /// RFC (Rfc), 12 caracteres una persona moral y 13 una física.
+    /// </summary>
+    [JsonPropertyName("tax_id")]
+    public string TaxId { get; set; } = default!;
+
+    /// <summary>
+    /// Nombre o razón social tal como está en la constancia de situación fiscal, sin el régimen de capital (sin «S.A. de C.V.»).
+    /// </summary>
+    [JsonPropertyName("legal_name")]
+    public string LegalName { get; set; } = default!;
+
+    /// <summary>
+    /// Régimen fiscal (RegimenFiscal), clave de c_RegimenFiscal: 601, 612, 626… Obligatorio salvo con XEXX010101000, que lleva 616 si lo omite.
+    /// </summary>
+    [JsonPropertyName("tax_system")]
+    public string? TaxSystem { get; set; }
+
+    /// <summary>
+    /// Código postal del domicilio fiscal del cliente (DomicilioFiscalReceptor), 5 dígitos. Obligatorio salvo con XEXX010101000, que lleva el del lugar de expedición si lo omite.
+    /// </summary>
+    [JsonPropertyName("zip")]
+    public string? Zip { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;PaymentPreviewDocumentsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class PaymentPreviewDocumentsItem
+{
+    /// <summary>
+    /// Folio fiscal que asigna el SAT (UUID del Timbre Fiscal Digital), en mayúsculas.
+    /// </summary>
+    [JsonPropertyName("uuid")]
+    public string Uuid { get; set; } = default!;
+
+    /// <summary>
+    /// Serie de la factura pagada.
+    /// </summary>
+    [JsonPropertyName("series")]
+    public string? Series { get; set; }
+
+    /// <summary>
+    /// Folio de la factura pagada.
+    /// </summary>
+    [JsonPropertyName("folio")]
+    public string? Folio { get; set; }
+
+    /// <summary>
+    /// Moneda de la factura pagada (MonedaDR).
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string Currency { get; set; } = default!;
+
+    /// <summary>
+    /// Número de parcialidad (NumParcialidad).
+    /// </summary>
+    [JsonPropertyName("partiality")]
+    public long Partiality { get; set; }
+
+    /// <summary>
+    /// Saldo anterior de la factura (ImpSaldoAnt).
+    /// </summary>
+    [JsonPropertyName("previous_balance")]
+    public decimal PreviousBalance { get; set; }
+
+    /// <summary>
+    /// Lo que se paga de esa factura (ImpPagado), en la moneda de la factura.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// Saldo insoluto después de este pago (ImpSaldoInsoluto).
+    /// </summary>
+    [JsonPropertyName("remaining")]
+    public decimal Remaining { get; set; }
+
+    /// <summary>
+    /// Unidades de la moneda de la factura por una de la del pago (EquivalenciaDR); 1 si es la misma.
+    /// </summary>
+    [JsonPropertyName("equivalence")]
+    public decimal Equivalence { get; set; }
+
+    /// <summary>
+    /// Los impuestos de la factura que cubre este pago (ImpuestosDR). rate null: exento.
+    /// </summary>
+    [JsonPropertyName("taxes")]
+    public List<PaymentPreviewDocumentsItemTaxesItem> Taxes { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;PaymentPreviewDocumentsItemTaxesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class PaymentPreviewDocumentsItemTaxesItem
+{
+    /// <summary>
+    /// Impuesto: isr, iva o ieps (ImpuestoRet 001, 002, 003).
+    /// <br/>
+    /// Valores: iva, isr, ieps.
+    /// </summary>
+    [JsonPropertyName("tax")]
+    public string Tax { get; set; } = default!;
+
+    /// <summary>
+    /// Total retenido (MontoTotRet).
+    /// </summary>
+    [JsonPropertyName("withheld")]
+    public bool Withheld { get; set; }
+
+    /// <summary>
+    /// Tasa en por ciento (TasadeTraslado o TasadeRetencion).
+    /// </summary>
+    [JsonPropertyName("rate")]
+    public decimal? Rate { get; set; }
+
+    /// <summary>
+    /// Base del impuesto retenido (BaseRet).
+    /// </summary>
+    [JsonPropertyName("base")]
+    public decimal Base { get; set; }
+
+    /// <summary>
+    /// Monto retenido (MontoRet).
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+}
+
+/// <summary>
 /// Un pago a proveedores con Fintoc: una o varias transferencias SPEI que salen juntas en su día, después de las firmas que la empresa pide. La API lo prepara; solo se firma en la app.
 /// </summary>
 public sealed partial class Payout
@@ -58180,6 +62598,12 @@ public sealed partial class PayrollBankFilePaymentsItem
     public string Clabe { get; set; } = default!;
 
     /// <summary>
+    /// true si la CLABE del empleado cambió desde su última nómina pagada: confírmela con la persona antes de subir el archivo.
+    /// </summary>
+    [JsonPropertyName("clabe_changed")]
+    public bool ClabeChanged { get; set; }
+
+    /// <summary>
     /// true: a otro banco por SPEI; false: a una cuenta del mismo banco.
     /// </summary>
     [JsonPropertyName("spei")]
@@ -58236,7 +62660,7 @@ public sealed partial class PayrollBatch
     public string Calculation { get; set; } = default!;
 
     /// <summary>
-    /// processing: timbrando. completed: ya no queda ningún recibo por timbrar.
+    /// processing: timbrando. completed: ya se intentaron todos los recibos; alguno puede seguir esperando la respuesta del PAC (processing mayor que 0).
     /// <br/>
     /// Valores: processing, completed.
     /// </summary>
@@ -58262,7 +62686,7 @@ public sealed partial class PayrollBatch
     public long Failed { get; set; }
 
     /// <summary>
-    /// Cuántos faltan por timbrar.
+    /// Cuántos faltan: los que no se han mandado a timbrar y los que esperan la respuesta del PAC. Con el lote completed, cada uno de estos termina con su invoice.stamped o invoice.failed.
     /// </summary>
     [JsonPropertyName("processing")]
     public long Processing { get; set; }
@@ -58360,7 +62784,7 @@ public sealed partial class PayrollBatchReceiptsItem
     public string Status { get; set; } = default!;
 
     /// <summary>
-    /// El recibo (inv_…, una factura tipo N); también el que el SAT rechazó.
+    /// El recibo (inv_…, una factura tipo N): el timbrado, el que el SAT rechazó o el que espera la respuesta del PAC. null si todavía no se manda a timbrar o no llegó a ser factura.
     /// </summary>
     [JsonPropertyName("invoice")]
     public StringOr<Invoice>? Invoice { get; set; }
@@ -58602,7 +63026,7 @@ public sealed partial class PayrollCost
     public decimal Year { get; set; }
 
     /// <summary>
-    /// Si las cuotas del patrón y el ISN del año se pueden calcular.
+    /// Si las cuotas del patrón y el ISN se pueden calcular en todos los meses del reporte; en los que no, van en null.
     /// </summary>
     [JsonPropertyName("rates_loaded")]
     public bool RatesLoaded { get; set; }
@@ -61992,10 +66416,102 @@ public sealed partial class PosRegister
     public string Preset { get; set; } = default!;
 
     /// <summary>
+    /// Su sucursal (brn_…), o null en la Matriz.
+    /// </summary>
+    [JsonPropertyName("branch")]
+    public string? Branch { get; set; }
+
+    /// <summary>
+    /// El almacén (whs_…) del que sale lo que vende, o null.
+    /// </summary>
+    [JsonPropertyName("warehouse")]
+    public string? Warehouse { get; set; }
+
+    /// <summary>
     /// Modo de corte (`open`, `blind_reveal`, `blind_strict`).
     /// </summary>
     [JsonPropertyName("close_mode")]
     public string CloseMode { get; set; } = default!;
+
+    /// <summary>
+    /// Si pide NIP de cajero.
+    /// <br/>
+    /// Valores: off, optional, required.
+    /// </summary>
+    [JsonPropertyName("cashier_pin")]
+    public string CashierPin { get; set; } = default!;
+
+    /// <summary>
+    /// Las formas de pago que acepta.
+    /// </summary>
+    [JsonPropertyName("payment_methods")]
+    public List<string> PaymentMethods { get; set; } = default!;
+
+    /// <summary>
+    /// El fondo inicial que propone al abrir turno, en pesos.
+    /// </summary>
+    [JsonPropertyName("default_opening_cash")]
+    public decimal DefaultOpeningCash { get; set; }
+
+    /// <summary>
+    /// La diferencia de corte, en pesos, que no se avisa.
+    /// </summary>
+    [JsonPropertyName("variance_tolerance")]
+    public decimal VarianceTolerance { get; set; }
+
+    /// <summary>
+    /// El descuento máximo (%) que da un cajero sin un supervisor.
+    /// </summary>
+    [JsonPropertyName("max_cashier_discount_pct")]
+    public decimal MaxCashierDiscountPct { get; set; }
+
+    /// <summary>
+    /// Si acepta propinas.
+    /// </summary>
+    [JsonPropertyName("tips_enabled")]
+    public bool TipsEnabled { get; set; }
+
+    /// <summary>
+    /// Si una venta se puede pagar con varias formas.
+    /// </summary>
+    [JsonPropertyName("split_payments_enabled")]
+    public bool SplitPaymentsEnabled { get; set; }
+
+    /// <summary>
+    /// Si vende conceptos libres, fuera del catálogo.
+    /// </summary>
+    [JsonPropertyName("free_items_enabled")]
+    public bool FreeItemsEnabled { get; set; }
+
+    /// <summary>
+    /// Si permite descuentos por renglón.
+    /// </summary>
+    [JsonPropertyName("line_discounts_enabled")]
+    public bool LineDiscountsEnabled { get; set; }
+
+    /// <summary>
+    /// Si permite un descuento a toda la venta.
+    /// </summary>
+    [JsonPropertyName("global_discounts_enabled")]
+    public bool GlobalDiscountsEnabled { get; set; }
+
+    /// <summary>
+    /// Si vende fiado.
+    /// </summary>
+    [JsonPropertyName("credit_sales_enabled")]
+    public bool CreditSalesEnabled { get; set; }
+
+    /// <summary>
+    /// Si hace apartados.
+    /// </summary>
+    [JsonPropertyName("layaways_enabled")]
+    public bool LayawaysEnabled { get; set; }
+
+    /// <summary>
+    /// Si acepta ventas cobradas sin internet, con su `sold_at`.
+    /// </summary>
+    [JsonPropertyName("offline_enabled")]
+    public bool OfflineEnabled { get; set; }
 
     /// <summary>
     /// Si envía comandas a la pantalla de cocina (KDS).
@@ -62252,7 +66768,13 @@ public sealed partial class PosReturnItemsItem
     public long LineIndex { get; set; }
 
     /// <summary>
-    /// El producto, o null.
+    /// El producto (prd_…) del catálogo, o null en un concepto libre.
+    /// </summary>
+    [JsonPropertyName("product")]
+    public StringOr<Product>? Product { get; set; }
+
+    /// <summary>
+    /// Use `product`. El número interno del producto.
     /// </summary>
     [JsonPropertyName("product_id")]
     public long? ProductId { get; set; }
@@ -62464,7 +66986,13 @@ public sealed partial class PosSaleLinesItem
     public long LineIndex { get; set; }
 
     /// <summary>
-    /// El producto del catálogo, o null en un concepto libre.
+    /// El producto (prd_…) del catálogo, o null en un concepto libre.
+    /// </summary>
+    [JsonPropertyName("product")]
+    public StringOr<Product>? Product { get; set; }
+
+    /// <summary>
+    /// Use `product`. El número interno del producto.
     /// </summary>
     [JsonPropertyName("product_id")]
     public long? ProductId { get; set; }
@@ -62932,6 +67460,12 @@ public sealed partial class PreviewApplyAdvanceParams
     public required List<InvoiceCreateItemsItem> Items { get; set; }
 
     /// <summary>
+    /// true: los conceptos con product y sin unit_price toman el precio del cliente (su lista de precios o la de su grupo, a esa cantidad) y su descuento, como en la app. Por omisión false: el precio del catálogo. No va en lotes ni en facturas recurrentes.
+    /// </summary>
+    [JsonPropertyName("use_price_list")]
+    public bool? UsePriceList { get; set; }
+
+    /// <summary>
     /// I ingreso (por omisión; con global, factura global) o T traslado. Notas de crédito: POST /v1/credit_notes. Pagos: POST /v1/payments.
     /// <br/>
     /// Valores: I, T.
@@ -63040,7 +67574,7 @@ public sealed partial class PreviewApplyAdvanceParams
     public InvoiceCreateGlobal? Global { get; set; }
 
     /// <summary>
-    /// Uso del CFDI (UsoCFDI), clave de c_UsoCFDI. Por omisión G03, o S01 con régimen 616.
+    /// Uso del CFDI (UsoCFDI), clave de c_UsoCFDI. Por omisión G03, o S01 si el régimen del cliente no lo admite, como 605 y 616.
     /// </summary>
     [JsonPropertyName("use")]
     public string? Use { get; set; }
@@ -63264,9 +67798,9 @@ public sealed partial class PreviewExtraordinaryPayrollReceiptParams
     public string? IsrMethod { get; set; }
 
     /// <summary>
-    /// finiquito: resignation (renuncia, común acuerdo o fin de contrato, por omisión; prima de antigüedad solo con 15 años o más), dismissal (despido sin causa: suma 3 meses de salario integrado y la prima de antigüedad), justified_dismissal (despido por una causa del art. 47 de la LFT: sin indemnización, con prima de antigüedad), worker_rescission (el trabajador rescinde por una causa del art. 51: 3 meses, 20 días por año y prima de antigüedad) o death (fallecimiento: prima de antigüedad a sus beneficiarios, sin importar los años).
+    /// finiquito: resignation (renuncia, común acuerdo o fin de contrato, por omisión; prima de antigüedad solo con 15 años o más), dismissal (despido sin causa: suma 3 meses de salario integrado y la prima de antigüedad), justified_dismissal (despido por una causa del art. 47 de la LFT: sin indemnización, con prima de antigüedad), worker_rescission (el trabajador rescinde por una causa del art. 51: 3 meses, 20 días por año y prima de antigüedad), business_closure (la empresa o el establecimiento cierra o termina sus trabajos, art. 434: 3 meses y prima de antigüedad, art. 436), workforce_reduction (reducción de personal por maquinaria o procedimientos nuevos, art. 439: 4 meses, 20 días por año y prima de antigüedad), disability (incapacidad que no viene del trabajo, art. 54: 1 mes de salario y 12 días por año, sin importar los años) o death (fallecimiento: prima de antigüedad a sus beneficiarios, sin importar los años).
     /// <br/>
-    /// Valores: resignation, dismissal, justified_dismissal, worker_rescission, death.
+    /// Valores: resignation, dismissal, justified_dismissal, worker_rescission, business_closure, workforce_reduction, disability, death.
     /// </summary>
     [JsonPropertyName("exit_reason")]
     public string? ExitReason { get; set; }
@@ -63290,6 +67824,12 @@ public sealed partial class PreviewExtraordinaryPayrollReceiptParams
     public decimal? VacationDaysOwed { get; set; }
 
     /// <summary>
+    /// aguinaldo y finiquito: lo que el empleado gana en comisiones por día, en promedio del último año (LFT art. 289); se suma a su salario diario en todo el cálculo. Por omisión, el promedio de las comisiones (028) de sus recibos timbrados; 0 las deja fuera.
+    /// </summary>
+    [JsonPropertyName("daily_commissions")]
+    public decimal? DailyCommissions { get; set; }
+
+    /// <summary>
     /// true para mandar el PDF y el XML por correo al timbrar, con el diseño de Fiscalisto. Por omisión no se envía. A un cliente con «Enviar al timbrar: Nunca» no se le envía aunque sea true: warnings lo dice y POST /v1/invoices/{id}/send sí se la manda.
     /// </summary>
     [JsonPropertyName("send_email")]
@@ -63306,6 +67846,120 @@ public sealed partial class PreviewExtraordinaryPayrollReceiptParams
     /// </summary>
     [JsonPropertyName("end_date")]
     public string? EndDate { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Revisar un complemento de pago sin timbrar».
+/// </summary>
+public sealed partial class PreviewPaymentParams
+{
+    /// <summary>
+    /// Emisor (iss_…). Si la llave tiene un solo emisor o la cuenta tiene uno solo, puede omitirse.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Fecha en que le pagaron (FechaPago), AAAA-MM-DD. Por omisión hoy.
+    /// </summary>
+    [JsonPropertyName("date")]
+    public string? Date { get; set; }
+
+    /// <summary>
+    /// Forma de pago (FormaPago), clave de c_FormaPago: 01 efectivo, 03 transferencia, 04 tarjeta de crédito, 28 débito, 99 por definir… Obligatoria con PUE; con PPD es 99.
+    /// </summary>
+    [JsonPropertyName("payment_form")]
+    public required string PaymentForm { get; set; }
+
+    /// <summary>
+    /// Número de operación del pago (NumOperacion), como el rastreo SPEI.
+    /// </summary>
+    [JsonPropertyName("operation_number")]
+    public string? OperationNumber { get; set; }
+
+    /// <summary>
+    /// Moneda, clave ISO 4217 de c_Moneda (MXN, USD, EUR…). Por omisión MXN.
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string? Currency { get; set; }
+
+    /// <summary>
+    /// Tipo de cambio a pesos (TipoCambio). Obligatorio si la moneda no es MXN; use el del DOF del día anterior.
+    /// </summary>
+    [JsonPropertyName("exchange_rate")]
+    public decimal? ExchangeRate { get; set; }
+
+    /// <summary>
+    /// Serie (Serie), hasta 25 caracteres. Cada serie lleva sus propios folios.
+    /// </summary>
+    [JsonPropertyName("series")]
+    public string? Series { get; set; }
+
+    /// <summary>
+    /// El complemento de pago que este sustituye (inv_… o su UUID): se timbra el corregido relacionado 04, con su parcialidad y el saldo de antes, y después se cancela el anterior con motivo 01.
+    /// </summary>
+    [JsonPropertyName("replaces")]
+    public string? Replaces { get; set; }
+
+    /// <summary>
+    /// Las facturas que paga (DoctoRelacionado).
+    /// </summary>
+    [JsonPropertyName("documents")]
+    public required List<PreviewPaymentParamsDocumentsItem> Documents { get; set; }
+
+    /// <summary>
+    /// true para mandar el PDF y el XML por correo al timbrar, con el diseño de Fiscalisto. Por omisión no se envía. A un cliente con «Enviar al timbrar: Nunca» no se le envía aunque sea true: warnings lo dice y POST /v1/invoices/{id}/send sí se la manda.
+    /// </summary>
+    [JsonPropertyName("send_email")]
+    public bool? SendEmail { get; set; }
+
+    /// <summary>
+    /// Correo a donde se envía (varios separados por comas). Solo se usa si se pide enviarlo.
+    /// </summary>
+    [JsonPropertyName("email")]
+    public string? Email { get; set; }
+
+    /// <summary>
+    /// Correos con copia, separados por comas.
+    /// </summary>
+    [JsonPropertyName("email_cc")]
+    public string? EmailCc { get; set; }
+
+    /// <summary>
+    /// Sus propios datos: hasta 50 llaves de 40 caracteres con valores de texto de hasta 500. No van al CFDI; vuelven en el objeto y en los webhooks.
+    /// </summary>
+    [JsonPropertyName("metadata")]
+    public Dictionary<string, string>? Metadata { get; set; }
+
+    /// <summary>
+    /// El depósito (btx_…) con que le pagaron: queda conciliado con este complemento, y date es su día si no manda otra.
+    /// </summary>
+    [JsonPropertyName("bank_transaction")]
+    public string? BankTransaction { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;PreviewPaymentParamsDocumentsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class PreviewPaymentParamsDocumentsItem
+{
+    /// <summary>
+    /// La factura (inv_… o su UUID).
+    /// </summary>
+    [JsonPropertyName("invoice")]
+    public required string Invoice { get; set; }
+
+    /// <summary>
+    /// Lo que se paga de esa factura (ImpPagado), en la moneda de la factura.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public required decimal Amount { get; set; }
+
+    /// <summary>
+    /// Solo si la factura es de otra moneda que el pago: lo que recibió por ella en la moneda del pago. Fiscalisto calcula la equivalencia (EquivalenciaDR).
+    /// </summary>
+    [JsonPropertyName("received")]
+    public decimal? Received { get; set; }
 }
 
 /// <summary>
@@ -63344,7 +67998,7 @@ public sealed partial class PreviewPayrollReceiptParams
     public long? DisabilityDays { get; set; }
 
     /// <summary>
-    /// Incidencias del periodo, como en Nómina › Emitir recibos: horas extra, domingos, descansos y festivos trabajados, vacaciones, premios y comisiones. Fiscalisto calcula sus importes, su parte exenta y el ISR con el sueldo.
+    /// Incidencias del periodo, como en Nómina › Emitir recibos: horas extra, domingos, descansos y festivos trabajados, vacaciones, incapacidad que paga la empresa, retroactivo, premios y comisiones. Fiscalisto calcula sus importes, su parte exenta y el ISR con el sueldo.
     /// </summary>
     [JsonPropertyName("incidents")]
     public PreviewPayrollReceiptParamsIncidents? Incidents { get; set; }
@@ -63369,7 +68023,7 @@ public sealed partial class PreviewPayrollReceiptParams
 }
 
 /// <summary>
-/// Incidencias del periodo, como en Nómina › Emitir recibos: horas extra, domingos, descansos y festivos trabajados, vacaciones, premios y comisiones. Fiscalisto calcula sus importes, su parte exenta y el ISR con el sueldo.
+/// Incidencias del periodo, como en Nómina › Emitir recibos: horas extra, domingos, descansos y festivos trabajados, vacaciones, incapacidad que paga la empresa, retroactivo, premios y comisiones. Fiscalisto calcula sus importes, su parte exenta y el ISR con el sueldo.
 /// </summary>
 public sealed partial class PreviewPayrollReceiptParamsIncidents
 {
@@ -63492,7 +68146,7 @@ public sealed partial class PreviewPayrollReceiptParamsIncidentsRetroactive
     public required string From { get; set; }
 
     /// <summary>
-    /// Salario diario que tenía el empleado antes del aumento. El de ahora es el del empleado: cámbielo antes con PATCH /v1/employees/{id}.
+    /// Salario diario que tenía el empleado antes del aumento. El de ahora es el del empleado: cámbielo antes con POST /v1/employees/{id}.
     /// </summary>
     [JsonPropertyName("previous_salary")]
     public required decimal PreviousSalary { get; set; }
@@ -64314,6 +68968,144 @@ public sealed partial class ProductionOrderOtherCostsItem
     /// </summary>
     [JsonPropertyName("amount")]
     public decimal Amount { get; set; }
+}
+
+/// <summary>
+/// El reparto de la PTU de un año entre los empleados del emisor (LFT arts. 123 a 127). No guarda ni timbra nada.
+/// </summary>
+public sealed partial class PtuDistribution
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// iss_…
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public StringOr<Issuer> Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// El año de las utilidades.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long Year { get; set; }
+
+    /// <summary>
+    /// El día de pago con que se calculó.
+    /// </summary>
+    [JsonPropertyName("payment_date")]
+    public string PaymentDate { get; set; } = default!;
+
+    /// <summary>
+    /// La PTU a repartir que mandó.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// Lo que suman las partes de los empleados.
+    /// </summary>
+    [JsonPropertyName("distributed")]
+    public decimal Distributed { get; set; }
+
+    /// <summary>
+    /// Lo que no se reparte por los topes, más los centavos del redondeo (puede ser negativo por centavos).
+    /// </summary>
+    [JsonPropertyName("remaining")]
+    public decimal Remaining { get; set; }
+
+    /// <summary>
+    /// Los empleados que trabajaron ese año.
+    /// </summary>
+    [JsonPropertyName("employees")]
+    public List<PtuDistributionEmployeesItem> Employees { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;PtuDistributionEmployeesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class PtuDistributionEmployeesItem
+{
+    /// <summary>
+    /// emp_…
+    /// </summary>
+    [JsonPropertyName("employee")]
+    public StringOr<Employee> Employee { get; set; } = default!;
+
+    /// <summary>
+    /// Su número de empleado.
+    /// </summary>
+    [JsonPropertyName("number")]
+    public string Number { get; set; } = default!;
+
+    /// <summary>
+    /// Su nombre.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+
+    /// <summary>
+    /// false: no participa (excluded, sin días trabajados, o eventual con menos de 60 días).
+    /// </summary>
+    [JsonPropertyName("participates")]
+    public bool Participates { get; set; }
+
+    /// <summary>
+    /// Los días del año que se le contaron.
+    /// </summary>
+    [JsonPropertyName("days_worked")]
+    public decimal DaysWorked { get; set; }
+
+    /// <summary>
+    /// Días de incapacidad de sus recibos de ese año, que siguen contados en days_worked: si fueron por enfermedad general, réstelos y mande days_worked (LFT art. 127 fr. IV).
+    /// </summary>
+    [JsonPropertyName("disability_days")]
+    public decimal DisabilityDays { get; set; }
+
+    /// <summary>
+    /// El salario del año que se le contó.
+    /// </summary>
+    [JsonPropertyName("salary")]
+    public decimal Salary { get; set; }
+
+    /// <summary>
+    /// Su parte de la mitad que va por días.
+    /// </summary>
+    [JsonPropertyName("by_days")]
+    public decimal ByDays { get; set; }
+
+    /// <summary>
+    /// Su parte de la mitad que va por salario.
+    /// </summary>
+    [JsonPropertyName("by_salary")]
+    public decimal BySalary { get; set; }
+
+    /// <summary>
+    /// El tope que se le aplicó (LFT art. 127 fr. VIII), o null si no lo alcanza.
+    /// </summary>
+    [JsonPropertyName("cap")]
+    public decimal? Cap { get; set; }
+
+    /// <summary>
+    /// Lo que le toca: el ptu_amount de su recibo extraordinario con kind ptu.
+    /// </summary>
+    [JsonPropertyName("ptu_amount")]
+    public decimal PtuAmount { get; set; }
+
+    /// <summary>
+    /// true: su contrato es por hora (07) y se contó como de planta. Si es eventual, mande temporary true.
+    /// </summary>
+    [JsonPropertyName("confirm_contract")]
+    public bool ConfirmContract { get; set; }
 }
 
 /// <summary>
@@ -66724,6 +71516,12 @@ public sealed partial class Quote
     public QuoteCustomer Customer { get; set; } = default!;
 
     /// <summary>
+    /// La sucursal que vende (brn_…), o null si es la Matriz.
+    /// </summary>
+    [JsonPropertyName("branch")]
+    public string? Branch { get; set; }
+
+    /// <summary>
     /// La moneda.
     /// </summary>
     [JsonPropertyName("currency")]
@@ -67738,7 +72536,7 @@ public sealed partial class RemovePayrollDepartmentParams
 public sealed partial class RemovePrepaidExpenseParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -67822,6 +72620,18 @@ public sealed partial class RenumberAccountsParamsMappingItem
     /// </summary>
     [JsonPropertyName("to")]
     public required string To { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Volver a abrir los hallazgos de una factura».
+/// </summary>
+public sealed partial class ReopenSatInvoiceFindingsParams
+{
+    /// <summary>
+    /// Los hallazgos (code) de findings de la factura. Sin codes, todos los que tiene.
+    /// </summary>
+    [JsonPropertyName("codes")]
+    public List<string>? Codes { get; set; }
 }
 
 /// <summary>
@@ -68976,6 +73786,12 @@ public sealed partial class ResicoAnnualReturn
     public decimal Deductions { get; set; }
 
     /// <summary>
+    /// El inventario que traía del régimen general y se deduce conforme se vende (transitorio 2022, fracción V, y regla 3.13.35 de la RMF 2026).
+    /// </summary>
+    [JsonPropertyName("general_regime_inventory")]
+    public ResicoAnnualReturnGeneralRegimeInventory GeneralRegimeInventory { get; set; } = default!;
+
+    /// <summary>
     /// La PTU pagada en el año (artículos 9 y 211).
     /// </summary>
     [JsonPropertyName("profit_sharing_paid")]
@@ -68994,10 +73810,22 @@ public sealed partial class ResicoAnnualReturn
     public decimal Loss { get; set; }
 
     /// <summary>
-    /// Las pérdidas de años anteriores aplicadas, las capturadas en Impuestos › ISR (artículos 57 y 212).
+    /// Las pérdidas de años anteriores aplicadas (artículos 57 y 212): las de prior_losses o, sin ellas, el monto capturado en Impuestos › ISR, sin actualizar.
     /// </summary>
     [JsonPropertyName("prior_losses_applied")]
     public decimal PriorLossesApplied { get; set; }
+
+    /// <summary>
+    /// Cada pérdida capturada por ejercicio con losses, actualizada y aplicada (artículo 57); vacío sin ellas.
+    /// </summary>
+    [JsonPropertyName("prior_losses")]
+    public List<ResicoAnnualReturnPriorLossesItem> PriorLosses { get; set; } = default!;
+
+    /// <summary>
+    /// La pérdida de este año actualizada al último mes del ejercicio (artículo 57), lista para el siguiente.
+    /// </summary>
+    [JsonPropertyName("new_loss")]
+    public ResicoAnnualReturnNewLoss? NewLoss { get; set; }
 
     /// <summary>
     /// El resultado fiscal: utilidad fiscal menos pérdidas aplicadas.
@@ -69042,10 +73870,28 @@ public sealed partial class ResicoAnnualReturn
     public decimal Balance { get; set; }
 
     /// <summary>
+    /// Lo que se paga el día payment_date si la anual ya venció; null sin payment_date, a tiempo o sin saldo a cargo. Es un estimado: el portal del SAT da la cifra final.
+    /// </summary>
+    [JsonPropertyName("late_payment")]
+    public ResicoAnnualReturnLatePayment? LatePayment { get; set; }
+
+    /// <summary>
     /// La renta gravable para la PTU: ingresos menos deducciones, sin restar la PTU pagada ni las pérdidas, y menos la nómina exenta no deducible por la fracción XXX del artículo 28 (artículos 9 y 212).
     /// </summary>
     [JsonPropertyName("profit_sharing_base")]
     public decimal ProfitSharingBase { get; set; }
+
+    /// <summary>
+    /// La utilidad fiscal neta del ejercicio (artículo 77, vía artículo 213).
+    /// </summary>
+    [JsonPropertyName("net_tax_profit")]
+    public ResicoAnnualReturnNetTaxProfit NetTaxProfit { get; set; } = default!;
+
+    /// <summary>
+    /// La CUFIN (artículo 77) y la CUCA (artículo 78) del año, con sus dividendos y movimientos de capital.
+    /// </summary>
+    [JsonPropertyName("tax_accounts")]
+    public ResicoAnnualReturnTaxAccounts TaxAccounts { get; set; } = default!;
 
     /// <summary>
     /// El cálculo renglón por renglón.
@@ -69082,6 +73928,292 @@ public sealed partial class ResicoAnnualReturnCaptured
     /// </summary>
     [JsonPropertyName("foreign_tax_credit")]
     public decimal ForeignTaxCredit { get; set; }
+
+    /// <summary>
+    /// Las pérdidas capturadas.
+    /// </summary>
+    [JsonPropertyName("losses")]
+    public List<ResicoAnnualReturnCapturedLossesItem> Losses { get; set; } = default!;
+
+    /// <summary>
+    /// El inventario pendiente capturado.
+    /// </summary>
+    [JsonPropertyName("pending_inventory")]
+    public decimal PendingInventory { get; set; }
+
+    /// <summary>
+    /// Lo vendido este año de ese inventario.
+    /// </summary>
+    [JsonPropertyName("inventory_sold")]
+    public decimal InventorySold { get; set; }
+
+    /// <summary>
+    /// Los gastos no deducibles capturados.
+    /// </summary>
+    [JsonPropertyName("non_deductible_expenses")]
+    public decimal NonDeductibleExpenses { get; set; }
+
+    /// <summary>
+    /// La captura guardada de cuentas fiscales (CUFIN, CUCA, movimientos e ISR del artículo 10 pendiente).
+    /// </summary>
+    [JsonPropertyName("tax_accounts")]
+    public ResicoAnnualReturnCapturedTaxAccounts TaxAccounts { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;ResicoAnnualReturnCapturedLossesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class ResicoAnnualReturnCapturedLossesItem
+{
+    /// <summary>
+    /// El ejercicio en que nació.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long Year { get; set; }
+
+    /// <summary>
+    /// Lo que queda por aplicar, actualizado hasta updated_to.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// AAAA-MM de su última actualización.
+    /// </summary>
+    [JsonPropertyName("updated_to")]
+    public string UpdatedTo { get; set; } = default!;
+}
+
+/// <summary>
+/// La captura guardada de cuentas fiscales (CUFIN, CUCA, movimientos e ISR del artículo 10 pendiente).
+/// </summary>
+public sealed partial class ResicoAnnualReturnCapturedTaxAccounts
+{
+    /// <summary>
+    /// Los saldos iniciales de CUFIN y CUCA capturados; null si aún no se capturan.
+    /// </summary>
+    [JsonPropertyName("opening")]
+    public ResicoAnnualReturnCapturedTaxAccountsOpening? Opening { get; set; }
+
+    /// <summary>
+    /// Los movimientos de CUFIN y CUCA capturados para el ejercicio.
+    /// </summary>
+    [JsonPropertyName("movements")]
+    public List<ResicoAnnualReturnCapturedTaxAccountsMovementsItem> Movements { get; set; } = default!;
+
+    /// <summary>
+    /// El ISR del artículo 10 pendiente de acreditar capturado.
+    /// </summary>
+    [JsonPropertyName("pending_dividend_tax")]
+    public List<ResicoAnnualReturnCapturedTaxAccountsPendingDividendTaxItem> PendingDividendTax { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;ResicoAnnualReturnCapturedTaxAccountsMovementsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class ResicoAnnualReturnCapturedTaxAccountsMovementsItem
+{
+    /// <summary>
+    /// Fecha de emisión (Fecha), hora de la Ciudad de México.
+    /// </summary>
+    [JsonPropertyName("date")]
+    public string Date { get; set; } = default!;
+
+    /// <summary>
+    /// Tipo de comprobante (TipoDeComprobante): I ingreso, E egreso, P pago, T traslado, N nómina.
+    /// <br/>
+    /// Valores: dividend_paid, dividend_received, capital_contribution, capital_reduction.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public string Type { get; set; } = default!;
+
+    /// <summary>
+    /// Importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// De qué CUFIN sale primero.
+    /// <br/>
+    /// Valores: cufin, cufin_2013.
+    /// </summary>
+    [JsonPropertyName("account")]
+    public string Account { get; set; } = default!;
+
+    /// <summary>
+    /// true si es a una persona física o del extranjero.
+    /// </summary>
+    [JsonPropertyName("individual")]
+    public bool Individual { get; set; }
+
+    /// <summary>
+    /// capital_reduction: las acciones reembolsadas capturadas.
+    /// </summary>
+    [JsonPropertyName("shares")]
+    public decimal? Shares { get; set; }
+
+    /// <summary>
+    /// capital_reduction: el total de acciones capturado a la fecha del movimiento.
+    /// </summary>
+    [JsonPropertyName("total_shares")]
+    public decimal? TotalShares { get; set; }
+
+    /// <summary>
+    /// capital_reduction: el capital contable actualizado capturado (artículo 78, fracción II).
+    /// </summary>
+    [JsonPropertyName("equity")]
+    public decimal? Equity { get; set; }
+
+    /// <summary>
+    /// Fecha en que efectivamente se pagó el ISR del artículo 10, si se capturó distinta a date.
+    /// </summary>
+    [JsonPropertyName("tax_paid_on")]
+    public string? TaxPaidOn { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;ResicoAnnualReturnCapturedTaxAccountsOpening&lt;/c&gt;.
+/// </summary>
+public sealed partial class ResicoAnnualReturnCapturedTaxAccountsOpening
+{
+    /// <summary>
+    /// La CUFIN de 2014 en adelante.
+    /// </summary>
+    [JsonPropertyName("cufin")]
+    public decimal Cufin { get; set; }
+
+    /// <summary>
+    /// La CUFIN hasta 2013.
+    /// </summary>
+    [JsonPropertyName("cufin_2013")]
+    public decimal Cufin2013 { get; set; }
+
+    /// <summary>
+    /// La cuenta de capital de aportación.
+    /// </summary>
+    [JsonPropertyName("cuca")]
+    public decimal Cuca { get; set; }
+
+    /// <summary>
+    /// AAAA-MM de la última actualización de la CUFIN.
+    /// </summary>
+    [JsonPropertyName("cufin_updated_to")]
+    public string CufinUpdatedTo { get; set; } = default!;
+
+    /// <summary>
+    /// AAAA-MM de la última actualización de la CUCA.
+    /// </summary>
+    [JsonPropertyName("cuca_updated_to")]
+    public string CucaUpdatedTo { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;ResicoAnnualReturnCapturedTaxAccountsPendingDividendTaxItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class ResicoAnnualReturnCapturedTaxAccountsPendingDividendTaxItem
+{
+    /// <summary>
+    /// Año (Ejercicio).
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long Year { get; set; }
+
+    /// <summary>
+    /// Importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+}
+
+/// <summary>
+/// El inventario que traía del régimen general y se deduce conforme se vende (transitorio 2022, fracción V, y regla 3.13.35 de la RMF 2026).
+/// </summary>
+public sealed partial class ResicoAnnualReturnGeneralRegimeInventory
+{
+    /// <summary>
+    /// Lo pendiente de deducir al empezar el año.
+    /// </summary>
+    [JsonPropertyName("pending")]
+    public decimal Pending { get; set; }
+
+    /// <summary>
+    /// Lo que se dedujo este año por lo vendido, ya sumado en deductions.
+    /// </summary>
+    [JsonPropertyName("deducted")]
+    public decimal Deducted { get; set; }
+
+    /// <summary>
+    /// Lo que pasa al año siguiente.
+    /// </summary>
+    [JsonPropertyName("remaining")]
+    public decimal Remaining { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;ResicoAnnualReturnLatePayment&lt;/c&gt;.
+/// </summary>
+public sealed partial class ResicoAnnualReturnLatePayment
+{
+    /// <summary>
+    /// El día en que venció la anual (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("due_date")]
+    public string DueDate { get; set; } = default!;
+
+    /// <summary>
+    /// El payment_date que mandó.
+    /// </summary>
+    [JsonPropertyName("payment_date")]
+    public string PaymentDate { get; set; } = default!;
+
+    /// <summary>
+    /// El impuesto que falta pagar; en una complementaria, la diferencia contra lo ya pagado.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// INPC del mes anterior al del pago entre el del mes anterior al del vencimiento, al diezmilésimo y nunca menor que 1 (artículo 17-A del CFF). Si ese INPC no se ha publicado, el último publicado.
+    /// </summary>
+    [JsonPropertyName("inflation_factor")]
+    public decimal InflationFactor { get; set; }
+
+    /// <summary>
+    /// La actualización de amount.
+    /// </summary>
+    [JsonPropertyName("inflation_adjustment")]
+    public decimal InflationAdjustment { get; set; }
+
+    /// <summary>
+    /// Los meses o fracciones de retraso, hasta 60 (cinco años).
+    /// </summary>
+    [JsonPropertyName("months")]
+    public long Months { get; set; }
+
+    /// <summary>
+    /// La suma de las tasas de cada mes: 0.0147 hasta 2025 y 0.0207 desde 2026 (artículo 21 del CFF y Ley de Ingresos).
+    /// </summary>
+    [JsonPropertyName("surcharge_rate")]
+    public decimal SurchargeRate { get; set; }
+
+    /// <summary>
+    /// Los recargos sobre el monto actualizado.
+    /// </summary>
+    [JsonPropertyName("surcharges")]
+    public decimal Surcharges { get; set; }
+
+    /// <summary>
+    /// amount más la actualización y los recargos.
+    /// </summary>
+    [JsonPropertyName("total")]
+    public decimal Total { get; set; }
+
+    /// <summary>
+    /// En una complementaria, lo que le devolvieron o compensó de más. No está en total: sus recargos corren desde el día de esa devolución (artículo 22 del CFF).
+    /// </summary>
+    [JsonPropertyName("refund_to_return")]
+    public decimal RefundToReturn { get; set; }
 }
 
 /// <summary>
@@ -69092,7 +74224,7 @@ public sealed partial class ResicoAnnualReturnLinesItem
     /// <summary>
     /// El archivo .key en base64 (puede traer el prefijo data:).
     /// <br/>
-    /// Valores: income, deductions, profit_sharing, tax_profit, prior_losses_applied, tax_result, income_tax, dividend_tax_credit, foreign_tax_credit, provisional_payments, withholdings.
+    /// Valores: income, deductions, general_regime_inventory, profit_sharing, tax_profit, prior_losses_applied, tax_result, income_tax, dividend_tax_credit, foreign_tax_credit, provisional_payments, withholdings.
     /// </summary>
     [JsonPropertyName("key")]
     public string Key { get; set; } = default!;
@@ -69117,6 +74249,496 @@ public sealed partial class ResicoAnnualReturnLinesItem
 }
 
 /// <summary>
+/// La utilidad fiscal neta del ejercicio (artículo 77, vía artículo 213).
+/// </summary>
+public sealed partial class ResicoAnnualReturnNetTaxProfit
+{
+    /// <summary>
+    /// La nómina exenta no deducible más non_deductible_expenses.
+    /// </summary>
+    [JsonPropertyName("non_deductibles")]
+    public decimal NonDeductibles { get; set; }
+
+    /// <summary>
+    /// Lo que resta por el ISR de dividendos acreditado (artículo 10, segundo párrafo).
+    /// </summary>
+    [JsonPropertyName("dividend_tax_reduction")]
+    public decimal DividendTaxReduction { get; set; }
+
+    /// <summary>
+    /// La utilidad fiscal neta; negativa, disminuye la CUFIN.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;ResicoAnnualReturnNewLoss&lt;/c&gt;.
+/// </summary>
+public sealed partial class ResicoAnnualReturnNewLoss
+{
+    /// <summary>
+    /// El ejercicio en que nació.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long Year { get; set; }
+
+    /// <summary>
+    /// Lo que queda por aplicar, actualizado hasta updated_to.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// AAAA-MM de su última actualización.
+    /// </summary>
+    [JsonPropertyName("updated_to")]
+    public string UpdatedTo { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;ResicoAnnualReturnPriorLossesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class ResicoAnnualReturnPriorLossesItem
+{
+    /// <summary>
+    /// El ejercicio en que nació.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long Year { get; set; }
+
+    /// <summary>
+    /// Lo que quedaba, actualizado hasta updated_to.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// AAAA-MM de su última actualización.
+    /// </summary>
+    [JsonPropertyName("updated_to")]
+    public string UpdatedTo { get; set; } = default!;
+
+    /// <summary>
+    /// El factor de actualización hasta junio del año (artículo 57, cuarto párrafo, o 109, fracción I; CFF 17-A), al diezmilésimo y nunca menor que 1; 1 si el año no aplica nada.
+    /// </summary>
+    [JsonPropertyName("factor")]
+    public decimal Factor { get; set; }
+
+    /// <summary>
+    /// amount por factor.
+    /// </summary>
+    [JsonPropertyName("updated_amount")]
+    public decimal UpdatedAmount { get; set; }
+
+    /// <summary>
+    /// Lo aplicado este año.
+    /// </summary>
+    [JsonPropertyName("applied")]
+    public decimal Applied { get; set; }
+
+    /// <summary>
+    /// Lo que queda para los años siguientes.
+    /// </summary>
+    [JsonPropertyName("remaining")]
+    public decimal Remaining { get; set; }
+
+    /// <summary>
+    /// AAAA-MM hasta el que está remaining.
+    /// </summary>
+    [JsonPropertyName("remaining_updated_to")]
+    public string RemainingUpdatedTo { get; set; } = default!;
+
+    /// <summary>
+    /// El último ejercicio en que se puede aplicar.
+    /// </summary>
+    [JsonPropertyName("last_year")]
+    public long LastYear { get; set; }
+
+    /// <summary>
+    /// true si pasó su plazo: se perdió.
+    /// </summary>
+    [JsonPropertyName("expired")]
+    public bool Expired { get; set; }
+
+    /// <summary>
+    /// true si algún INPC aún no se publica.
+    /// </summary>
+    [JsonPropertyName("estimated")]
+    public bool Estimated { get; set; }
+}
+
+/// <summary>
+/// La CUFIN (artículo 77) y la CUCA (artículo 78) del año, con sus dividendos y movimientos de capital.
+/// </summary>
+public sealed partial class ResicoAnnualReturnTaxAccounts
+{
+    /// <summary>
+    /// true si no se han capturado los saldos al cierre del año anterior: se calcula desde cero.
+    /// </summary>
+    [JsonPropertyName("opening_missing")]
+    public bool OpeningMissing { get; set; }
+
+    /// <summary>
+    /// Los saldos al inicio del año.
+    /// </summary>
+    [JsonPropertyName("opening")]
+    public ResicoAnnualReturnTaxAccountsOpening Opening { get; set; } = default!;
+
+    /// <summary>
+    /// Cada movimiento del año, en orden de fecha.
+    /// </summary>
+    [JsonPropertyName("movements")]
+    public List<ResicoAnnualReturnTaxAccountsMovementsItem> Movements { get; set; } = default!;
+
+    /// <summary>
+    /// El ISR del artículo 10 de los movimientos del año.
+    /// </summary>
+    [JsonPropertyName("dividend_tax")]
+    public decimal DividendTax { get; set; }
+
+    /// <summary>
+    /// El ISR del artículo 10 pagado en este ejercicio y acreditable contra el ISR del año (artículo 10, fracción I).
+    /// </summary>
+    [JsonPropertyName("dividend_tax_paid_in_year")]
+    public decimal DividendTaxPaidInYear { get; set; }
+
+    /// <summary>
+    /// Los saldos al 31 de diciembre, actualizados y con la utilidad fiscal neta del año.
+    /// </summary>
+    [JsonPropertyName("year_end")]
+    public ResicoAnnualReturnTaxAccountsYearEnd YearEnd { get; set; } = default!;
+
+    /// <summary>
+    /// Lo que una utilidad fiscal neta negativa de años anteriores restó a la de este año.
+    /// </summary>
+    [JsonPropertyName("negative_net_tax_profit_applied")]
+    public decimal NegativeNetTaxProfitApplied { get; set; }
+
+    /// <summary>
+    /// Lo que pasa al año siguiente además de los saldos.
+    /// </summary>
+    [JsonPropertyName("next_year")]
+    public ResicoAnnualReturnTaxAccountsNextYear NextYear { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;ResicoAnnualReturnTaxAccountsMovementsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class ResicoAnnualReturnTaxAccountsMovementsItem
+{
+    /// <summary>
+    /// El día del movimiento.
+    /// </summary>
+    [JsonPropertyName("date")]
+    public string Date { get; set; } = default!;
+
+    /// <summary>
+    /// El tipo de movimiento.
+    /// <br/>
+    /// Valores: dividend_paid, dividend_received, capital_contribution, capital_reduction.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public string Type { get; set; } = default!;
+
+    /// <summary>
+    /// Lo pagado, recibido o aportado.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// De qué CUFIN sale primero.
+    /// <br/>
+    /// Valores: cufin, cufin_2013.
+    /// </summary>
+    [JsonPropertyName("account")]
+    public string Account { get; set; } = default!;
+
+    /// <summary>
+    /// true si es a una persona física o del extranjero.
+    /// </summary>
+    [JsonPropertyName("individual")]
+    public bool Individual { get; set; }
+
+    /// <summary>
+    /// capital_reduction: las acciones reembolsadas capturadas.
+    /// </summary>
+    [JsonPropertyName("shares")]
+    public decimal? Shares { get; set; }
+
+    /// <summary>
+    /// capital_reduction: el total de acciones capturado a la fecha del movimiento.
+    /// </summary>
+    [JsonPropertyName("total_shares")]
+    public decimal? TotalShares { get; set; }
+
+    /// <summary>
+    /// capital_reduction: el capital contable actualizado capturado (artículo 78, fracción II).
+    /// </summary>
+    [JsonPropertyName("equity")]
+    public decimal? Equity { get; set; }
+
+    /// <summary>
+    /// El factor con que se actualizó la cuenta al mes del movimiento (artículos 77 y 78).
+    /// </summary>
+    [JsonPropertyName("factor")]
+    public decimal Factor { get; set; }
+
+    /// <summary>
+    /// true si algún INPC aún no se publica.
+    /// </summary>
+    [JsonPropertyName("estimated")]
+    public bool Estimated { get; set; }
+
+    /// <summary>
+    /// La utilidad distribuida: el dividendo, o la del artículo 78 en un reembolso.
+    /// </summary>
+    [JsonPropertyName("distributed_profit")]
+    public decimal DistributedProfit { get; set; }
+
+    /// <summary>
+    /// Lo que sale de la CUFIN de 2014 en adelante.
+    /// </summary>
+    [JsonPropertyName("from_cufin")]
+    public decimal FromCufin { get; set; }
+
+    /// <summary>
+    /// Lo que sale de la CUFIN hasta 2013.
+    /// </summary>
+    [JsonPropertyName("from_cufin_2013")]
+    public decimal FromCufin2013 { get; set; }
+
+    /// <summary>
+    /// Lo que no sale de la CUFIN: paga el ISR del artículo 10.
+    /// </summary>
+    [JsonPropertyName("not_from_cufin")]
+    public decimal NotFromCufin { get; set; }
+
+    /// <summary>
+    /// El ISR del artículo 10: not_from_cufin × 1.4286 × 30%.
+    /// </summary>
+    [JsonPropertyName("dividend_tax")]
+    public decimal DividendTax { get; set; }
+
+    /// <summary>
+    /// El día 17 del mes siguiente, cuando se entera (artículo 10).
+    /// </summary>
+    [JsonPropertyName("dividend_tax_due")]
+    public string? DividendTaxDue { get; set; }
+
+    /// <summary>
+    /// Fecha en que efectivamente se pagó el ISR del artículo 10, si se capturó distinta a date.
+    /// </summary>
+    [JsonPropertyName("dividend_tax_paid_on")]
+    public string? DividendTaxPaidOn { get; set; }
+
+    /// <summary>
+    /// Ejercicio en que se pagó el ISR del artículo 10 y a partir del cual es acreditable (artículo 10, fracción I).
+    /// </summary>
+    [JsonPropertyName("dividend_tax_payment_year")]
+    public long? DividendTaxPaymentYear { get; set; }
+
+    /// <summary>
+    /// El 10% a retener a una persona física (artículo 140), sobre lo de 2014 en adelante.
+    /// </summary>
+    [JsonPropertyName("withholding")]
+    public decimal Withholding { get; set; }
+
+    /// <summary>
+    /// capital_reduction: la CUCA por acción a esa fecha.
+    /// </summary>
+    [JsonPropertyName("cuca_per_share")]
+    public decimal? CucaPerShare { get; set; }
+
+    /// <summary>
+    /// capital_reduction: lo que sale de la CUCA.
+    /// </summary>
+    [JsonPropertyName("from_cuca")]
+    public decimal FromCuca { get; set; }
+
+    /// <summary>
+    /// capital_reduction: la utilidad distribuida de la fracción I.
+    /// </summary>
+    [JsonPropertyName("distributed_profit_fraction_i")]
+    public decimal DistributedProfitFractionI { get; set; }
+
+    /// <summary>
+    /// capital_reduction: la de la fracción II, que después cuenta como aportación.
+    /// </summary>
+    [JsonPropertyName("distributed_profit_fraction_ii")]
+    public decimal DistributedProfitFractionIi { get; set; }
+
+    /// <summary>
+    /// Los saldos después del movimiento.
+    /// </summary>
+    [JsonPropertyName("balances")]
+    public ResicoAnnualReturnTaxAccountsMovementsItemBalances Balances { get; set; } = default!;
+}
+
+/// <summary>
+/// Los saldos después del movimiento.
+/// </summary>
+public sealed partial class ResicoAnnualReturnTaxAccountsMovementsItemBalances
+{
+    /// <summary>
+    /// La CUFIN de 2014 en adelante.
+    /// </summary>
+    [JsonPropertyName("cufin")]
+    public decimal Cufin { get; set; }
+
+    /// <summary>
+    /// La CUFIN hasta 2013.
+    /// </summary>
+    [JsonPropertyName("cufin_2013")]
+    public decimal Cufin2013 { get; set; }
+
+    /// <summary>
+    /// La cuenta de capital de aportación.
+    /// </summary>
+    [JsonPropertyName("cuca")]
+    public decimal Cuca { get; set; }
+
+    /// <summary>
+    /// AAAA-MM de la última actualización de la CUFIN.
+    /// </summary>
+    [JsonPropertyName("cufin_updated_to")]
+    public string CufinUpdatedTo { get; set; } = default!;
+
+    /// <summary>
+    /// AAAA-MM de la última actualización de la CUCA.
+    /// </summary>
+    [JsonPropertyName("cuca_updated_to")]
+    public string CucaUpdatedTo { get; set; } = default!;
+}
+
+/// <summary>
+/// Lo que pasa al año siguiente además de los saldos.
+/// </summary>
+public sealed partial class ResicoAnnualReturnTaxAccountsNextYear
+{
+    /// <summary>
+    /// El ISR del artículo 10 que se acredita en los años siguientes (fracción I).
+    /// </summary>
+    [JsonPropertyName("pending_dividend_tax")]
+    public List<ResicoAnnualReturnTaxAccountsNextYearPendingDividendTaxItem> PendingDividendTax { get; set; } = default!;
+
+    /// <summary>
+    /// Una utilidad fiscal neta negativa que la CUFIN no alcanzó (artículo 77, quinto párrafo).
+    /// </summary>
+    [JsonPropertyName("negative_net_tax_profit")]
+    public ResicoAnnualReturnTaxAccountsNextYearNegativeNetTaxProfit? NegativeNetTaxProfit { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;ResicoAnnualReturnTaxAccountsNextYearNegativeNetTaxProfit&lt;/c&gt;.
+/// </summary>
+public sealed partial class ResicoAnnualReturnTaxAccountsNextYearNegativeNetTaxProfit
+{
+    /// <summary>
+    /// Lo que falta disminuir.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// AAAA-MM de su última actualización.
+    /// </summary>
+    [JsonPropertyName("updated_to")]
+    public string UpdatedTo { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;ResicoAnnualReturnTaxAccountsNextYearPendingDividendTaxItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class ResicoAnnualReturnTaxAccountsNextYearPendingDividendTaxItem
+{
+    /// <summary>
+    /// El año en que se pagó.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long Year { get; set; }
+
+    /// <summary>
+    /// Lo que falta acreditar.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+}
+
+/// <summary>
+/// Los saldos al inicio del año.
+/// </summary>
+public sealed partial class ResicoAnnualReturnTaxAccountsOpening
+{
+    /// <summary>
+    /// La CUFIN de 2014 en adelante.
+    /// </summary>
+    [JsonPropertyName("cufin")]
+    public decimal Cufin { get; set; }
+
+    /// <summary>
+    /// La CUFIN hasta 2013.
+    /// </summary>
+    [JsonPropertyName("cufin_2013")]
+    public decimal Cufin2013 { get; set; }
+
+    /// <summary>
+    /// La cuenta de capital de aportación.
+    /// </summary>
+    [JsonPropertyName("cuca")]
+    public decimal Cuca { get; set; }
+
+    /// <summary>
+    /// AAAA-MM de la última actualización de la CUFIN.
+    /// </summary>
+    [JsonPropertyName("cufin_updated_to")]
+    public string CufinUpdatedTo { get; set; } = default!;
+
+    /// <summary>
+    /// AAAA-MM de la última actualización de la CUCA.
+    /// </summary>
+    [JsonPropertyName("cuca_updated_to")]
+    public string CucaUpdatedTo { get; set; } = default!;
+}
+
+/// <summary>
+/// Los saldos al 31 de diciembre, actualizados y con la utilidad fiscal neta del año.
+/// </summary>
+public sealed partial class ResicoAnnualReturnTaxAccountsYearEnd
+{
+    /// <summary>
+    /// La CUFIN de 2014 en adelante.
+    /// </summary>
+    [JsonPropertyName("cufin")]
+    public decimal Cufin { get; set; }
+
+    /// <summary>
+    /// La CUFIN hasta 2013.
+    /// </summary>
+    [JsonPropertyName("cufin_2013")]
+    public decimal Cufin2013 { get; set; }
+
+    /// <summary>
+    /// La cuenta de capital de aportación.
+    /// </summary>
+    [JsonPropertyName("cuca")]
+    public decimal Cuca { get; set; }
+
+    /// <summary>
+    /// AAAA-MM de la última actualización de la CUFIN.
+    /// </summary>
+    [JsonPropertyName("cufin_updated_to")]
+    public string CufinUpdatedTo { get; set; } = default!;
+
+    /// <summary>
+    /// AAAA-MM de la última actualización de la CUCA.
+    /// </summary>
+    [JsonPropertyName("cuca_updated_to")]
+    public string CucaUpdatedTo { get; set; } = default!;
+}
+
+/// <summary>
 /// Los campos de «Aprobar o rechazar una corrección».
 /// </summary>
 public sealed partial class ResolveAttendanceRequestParams
@@ -69134,6 +74756,140 @@ public sealed partial class ResolveAttendanceRequestParams
     /// </summary>
     [JsonPropertyName("comment")]
     public string? Comment { get; set; }
+}
+
+/// <summary>
+/// La devolución de un cliente en Compras y gastos › Por recibir: lo que regresa una nota de crédito relacionada 03.
+/// </summary>
+public sealed partial class Restock
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// La nota de crédito (inv_…).
+    /// </summary>
+    [JsonPropertyName("credit_note")]
+    public StringOr<Invoice> CreditNote { get; set; } = default!;
+
+    /// <summary>
+    /// El almacén (whs_…) al que entra si no manda otro.
+    /// </summary>
+    [JsonPropertyName("warehouse")]
+    public string? Warehouse { get; set; }
+
+    /// <summary>
+    /// pending: nada ha entrado; partially_received: falta algo; received: entró todo; canceled: la nota se canceló; closed: se cerró en la app sin recibir más.
+    /// <br/>
+    /// Valores: pending, partially_received, received, canceled, closed.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+
+    /// <summary>
+    /// Los productos con existencias que regresan.
+    /// </summary>
+    [JsonPropertyName("items")]
+    public List<RestockItemsItem> Items { get; set; } = default!;
+}
+
+/// <summary>
+/// Los campos de «Regresar al inventario lo devuelto».
+/// </summary>
+public sealed partial class RestockCreditNoteParams
+{
+    /// <summary>
+    /// El almacén (whs_…) al que entra. Por omisión, el de la sucursal de la nota (`warehouse`).
+    /// </summary>
+    [JsonPropertyName("warehouse")]
+    public string? Warehouse { get; set; }
+
+    /// <summary>
+    /// Lo que regresó. Sin items, todo lo que falta por recibir.
+    /// </summary>
+    [JsonPropertyName("items")]
+    public List<RestockCreditNoteParamsItemsItem>? Items { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;RestockCreditNoteParamsItemsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class RestockCreditNoteParamsItemsItem
+{
+    /// <summary>
+    /// La línea de la devolución (`line`): 0 es la primera.
+    /// </summary>
+    [JsonPropertyName("line")]
+    public required long Line { get; set; }
+
+    /// <summary>
+    /// Cuántas unidades regresaron. Por omisión, las que faltan.
+    /// </summary>
+    [JsonPropertyName("quantity")]
+    public decimal? Quantity { get; set; }
+
+    /// <summary>
+    /// El lote, si el producto lleva lotes.
+    /// </summary>
+    [JsonPropertyName("lot")]
+    public string? Lot { get; set; }
+
+    /// <summary>
+    /// La caducidad de ese lote (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("expires_on")]
+    public string? ExpiresOn { get; set; }
+
+    /// <summary>
+    /// Los números de serie, si el producto lleva series: uno por pieza.
+    /// </summary>
+    [JsonPropertyName("serials")]
+    public List<string>? Serials { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;RestockItemsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class RestockItemsItem
+{
+    /// <summary>
+    /// La línea, para `items` al recibirla: 0 es la primera.
+    /// </summary>
+    [JsonPropertyName("line")]
+    public long Line { get; set; }
+
+    /// <summary>
+    /// El producto (prd_…).
+    /// </summary>
+    [JsonPropertyName("product")]
+    public StringOr<Product>? Product { get; set; }
+
+    /// <summary>
+    /// Descripción del concepto (Descripcion), hasta 1,000 caracteres.
+    /// </summary>
+    [JsonPropertyName("description")]
+    public string? Description { get; set; }
+
+    /// <summary>
+    /// Las unidades que regresa la nota. Si la nota es por importe, las que vendió la factura.
+    /// </summary>
+    [JsonPropertyName("quantity")]
+    public decimal Quantity { get; set; }
+
+    /// <summary>
+    /// Las que ya entraron al almacén.
+    /// </summary>
+    [JsonPropertyName("quantity_received")]
+    public decimal QuantityReceived { get; set; }
 }
 
 /// <summary>
@@ -69814,7 +75570,7 @@ public sealed partial class ReturnExpenseReportParams
 public sealed partial class RevertAutomaticEntryParams
 {
     /// <summary>
-    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
@@ -70552,10 +76308,22 @@ public sealed partial class ReviewResultRelationsItem
     public decimal? Score { get; set; }
 
     /// <summary>
-    /// Menos respuestas que anonymous_min: no cuenta ni se muestra.
+    /// Con el ciclo abierto, falta alguno de ellos por contestar, o son menos respuestas que anonymous_min: no cuentan ni se muestran.
     /// </summary>
     [JsonPropertyName("hidden")]
     public bool Hidden { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Marcar como revisados los hallazgos de una factura».
+/// </summary>
+public sealed partial class ReviewSatInvoiceFindingsParams
+{
+    /// <summary>
+    /// Los hallazgos (code) de findings de la factura. Sin codes, todos los que tiene.
+    /// </summary>
+    [JsonPropertyName("codes")]
+    public List<string>? Codes { get; set; }
 }
 
 /// <summary>
@@ -71662,7 +77430,7 @@ public sealed partial class RuleMatch
     public string Object { get; set; } = default!;
 
     /// <summary>
-    /// Siempre true: las reglas son de producción.
+    /// true en las reglas de la app y de emisores de producción; false en las de un emisor de pruebas.
     /// </summary>
     [JsonPropertyName("livemode")]
     public bool Livemode { get; set; }
@@ -72112,6 +77880,18 @@ public sealed partial class SalesOrder
     public StringOr<Quote>? Quote { get; set; }
 
     /// <summary>
+    /// La sucursal que vende (brn_…), o null si es la Matriz.
+    /// </summary>
+    [JsonPropertyName("branch")]
+    public string? Branch { get; set; }
+
+    /// <summary>
+    /// El almacén del que sale (whs_…), o null si es el de su sucursal.
+    /// </summary>
+    [JsonPropertyName("warehouse")]
+    public string? Warehouse { get; set; }
+
+    /// <summary>
     /// La moneda.
     /// </summary>
     [JsonPropertyName("currency")]
@@ -72342,6 +78122,12 @@ public sealed partial class SalesOrderDelivery
     /// </summary>
     [JsonPropertyName("delivered_on")]
     public string DeliveredOn { get; set; } = default!;
+
+    /// <summary>
+    /// El almacén del que salió (whs_…).
+    /// </summary>
+    [JsonPropertyName("warehouse")]
+    public string? Warehouse { get; set; }
 
     /// <summary>
     /// El transporte, o null.
@@ -74198,6 +79984,12 @@ public sealed partial class SatInvoice
     public string? SatStatus { get; set; }
 
     /// <summary>
+    /// Solo emitidas: cómo va su cancelación. Null si nadie la ha pedido o si ya se canceló (sat_status canceled).
+    /// </summary>
+    [JsonPropertyName("cancellation")]
+    public SatInvoiceCancellation? Cancellation { get; set; }
+
+    /// <summary>
     /// Solo recibidas, marcadas con mark_paid, en la app o por una regla: without_complement true en una PPD pagada sin complemento de pago (el SAT la sigue viendo sin pagar); false en una PUE, donde solo se anotó de dónde salió el dinero.
     /// </summary>
     [JsonPropertyName("paid_otherwise")]
@@ -74230,10 +80022,22 @@ public sealed partial class SatInvoice
     public string? Account { get; set; }
 
     /// <summary>
+    /// Solo recibidas: su categoría de gasto, que da su cuenta contable (la pone la IA, una regla, su proveedor o una persona; se cambia con category). Null si aún no tiene o es emitida.
+    /// </summary>
+    [JsonPropertyName("category")]
+    public string? Category { get; set; }
+
+    /// <summary>
     /// Sus etiquetas, por nombre. automatic: true en las que puso una regla (la orden de compra a la que se vinculó o una regla de Ajustes › Reglas). Cámbielas con POST /v1/sat_invoices/{id}.
     /// </summary>
     [JsonPropertyName("tags")]
     public List<SatInvoiceTagsItem> Tags { get; set; } = default!;
+
+    /// <summary>
+    /// Lo que Fiscalisto encontró en ella. Se marcan con POST /v1/sat_invoices/{id}/review_findings.
+    /// </summary>
+    [JsonPropertyName("findings")]
+    public List<SatInvoiceFindingsItem> Findings { get; set; } = default!;
 
     /// <summary>
     /// La descarga (sdl_…) que la trajo, o null.
@@ -74246,6 +80050,62 @@ public sealed partial class SatInvoice
     /// </summary>
     [JsonPropertyName("downloaded_at")]
     public string? DownloadedAt { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;SatInvoiceCancellation&lt;/c&gt;.
+/// </summary>
+public sealed partial class SatInvoiceCancellation
+{
+    /// <summary>
+    /// processing: se está pidiendo en el portal del SAT (uno o dos minutos, o más si el portal falla); pending: el SAT la tiene y el cliente debe aceptarla; rejected: el cliente la rechazó; expired: venció el plazo sin cancelarse; failed: no se pudo pedir (error dice por qué). En las tres últimas la factura sigue vigente y puede pedirse de nuevo.
+    /// <br/>
+    /// Valores: processing, pending, rejected, expired, failed.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+
+    /// <summary>
+    /// El motivo con que se pidió en Fiscalisto, o null si se pidió en otro lado.
+    /// </summary>
+    [JsonPropertyName("motive")]
+    public string? Motive { get; set; }
+
+    /// <summary>
+    /// Con motivo 01, el UUID de la factura que la sustituye.
+    /// </summary>
+    [JsonPropertyName("substitution")]
+    public string? Substitution { get; set; }
+
+    /// <summary>
+    /// Con failed, por qué no se canceló.
+    /// </summary>
+    [JsonPropertyName("error")]
+    public string? Error { get; set; }
+
+    /// <summary>
+    /// Cuándo se pidió.
+    /// </summary>
+    [JsonPropertyName("requested_at")]
+    public string? RequestedAt { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;SatInvoiceFindingsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class SatInvoiceFindingsItem
+{
+    /// <summary>
+    /// El tipo de hallazgo (code de GET /v1/sat_findings).
+    /// </summary>
+    [JsonPropertyName("code")]
+    public string Code { get; set; } = default!;
+
+    /// <summary>
+    /// Cuándo alguien lo marcó como revisado; null sin revisar.
+    /// </summary>
+    [JsonPropertyName("reviewed_at")]
+    public string? ReviewedAt { get; set; }
 }
 
 /// <summary>
@@ -75590,6 +81450,120 @@ public sealed partial class SaveAnnualReturnParams
     /// </summary>
     [JsonPropertyName("tax_incentives")]
     public SaveAnnualReturnParamsTaxIncentives? TaxIncentives { get; set; }
+
+    /// <summary>
+    /// El ISR pagado en el extranjero (artículo 5), por país. Sin este campo se queda lo guardado.
+    /// </summary>
+    [JsonPropertyName("foreign_tax")]
+    public SaveAnnualReturnParamsForeignTax? ForeignTax { get; set; }
+
+    /// <summary>
+    /// Si esta declaración es complementaria (artículo 32 del CFF): lo de las anteriores del mismo ejercicio. null si es la normal. Sin este campo se queda lo guardado.
+    /// </summary>
+    [JsonPropertyName("amendment")]
+    public SaveAnnualReturnParamsAmendment? Amendment { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;SaveAnnualReturnParamsAmendment&lt;/c&gt;.
+/// </summary>
+public sealed partial class SaveAnnualReturnParamsAmendment
+{
+    /// <summary>
+    /// El ISR del ejercicio que ya pagó con las declaraciones anteriores, sin actualización ni recargos.
+    /// </summary>
+    [JsonPropertyName("paid")]
+    public decimal? Paid { get; set; }
+
+    /// <summary>
+    /// Lo que ya le devolvieron o compensó del saldo a favor que declaró.
+    /// </summary>
+    [JsonPropertyName("refunded")]
+    public decimal? Refunded { get; set; }
+}
+
+/// <summary>
+/// El ISR pagado en el extranjero (artículo 5), por país. Sin este campo se queda lo guardado.
+/// </summary>
+public sealed partial class SaveAnnualReturnParamsForeignTax
+{
+    /// <summary>
+    /// Un renglón por país, o por dividendo con corporate_tax.
+    /// </summary>
+    [JsonPropertyName("countries")]
+    public List<SaveAnnualReturnParamsForeignTaxCountriesItem>? Countries { get; set; }
+
+    /// <summary>
+    /// El ISR del extranjero de los diez ejercicios anteriores que estaba dentro del límite y no se acreditó. carry_forward lo pone en el año siguiente.
+    /// </summary>
+    [JsonPropertyName("pending")]
+    public List<SaveAnnualReturnParamsForeignTaxPendingItem>? Pending { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;SaveAnnualReturnParamsForeignTaxCountriesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class SaveAnnualReturnParamsForeignTaxCountriesItem
+{
+    /// <summary>
+    /// El país del ingreso. El límite se calcula por país: los renglones del mismo país se suman.
+    /// </summary>
+    [JsonPropertyName("country")]
+    public required string Country { get; set; }
+
+    /// <summary>
+    /// Lo que ganó ahí en el año, en pesos y con el impuesto extranjero incluido. Ya debe estar en su contabilidad.
+    /// </summary>
+    [JsonPropertyName("income")]
+    public required decimal Income { get; set; }
+
+    /// <summary>
+    /// Las deducciones que son solo de ese ingreso (cuentan al 100%).
+    /// </summary>
+    [JsonPropertyName("deductions")]
+    public decimal? Deductions { get; set; }
+
+    /// <summary>
+    /// Las deducciones comunes con otros ingresos: cuentan en la proporción de ese ingreso en los ingresos acumulables.
+    /// </summary>
+    [JsonPropertyName("shared_deductions")]
+    public decimal? SharedDeductions { get; set; }
+
+    /// <summary>
+    /// El ISR que le retuvieron o pagó en ese país, en pesos con el promedio del tipo de cambio del DOF del mes en que se pagó.
+    /// </summary>
+    [JsonPropertyName("tax_paid")]
+    public decimal? TaxPaid { get; set; }
+
+    /// <summary>
+    /// Solo en un dividendo de una sociedad de la que tuvo al menos 10% del capital los seis meses anteriores: el ISR que ella pagó, en la proporción del dividendo. Se suma a los ingresos acumulables. Use un renglón por dividendo.
+    /// </summary>
+    [JsonPropertyName("corporate_tax")]
+    public decimal? CorporateTax { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;SaveAnnualReturnParamsForeignTaxPendingItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class SaveAnnualReturnParamsForeignTaxPendingItem
+{
+    /// <summary>
+    /// El ejercicio en que nació.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public required long Year { get; set; }
+
+    /// <summary>
+    /// Lo que queda por aplicar, actualizado hasta updated_to.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public required decimal Amount { get; set; }
+
+    /// <summary>
+    /// AAAA-MM de su última actualización: diciembre de su ejercicio si aún no se aplica nada.
+    /// </summary>
+    [JsonPropertyName("updated_to")]
+    public required string UpdatedTo { get; set; }
 }
 
 /// <summary>
@@ -76053,6 +82027,338 @@ public sealed partial class SaveBudgetParamsLinesItem
 }
 
 /// <summary>
+/// Los campos de «Capturar lo que los CFDI no dicen de esa declaración anual».
+/// </summary>
+public sealed partial class SaveCashFlowAnnualReturnParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Por omisión, su único emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// 622: cuántos socios o asociados tiene. La exención es de 20 UMA anuales por cada uno, hasta 200 (artículo 74, décimo primer párrafo). Sin él no se resta.
+    /// </summary>
+    [JsonPropertyName("members_count")]
+    public long? MembersCount { get; set; }
+
+    /// <summary>
+    /// 622: true si es ejido o comunidad: la exención no tiene el tope de 200 UMA.
+    /// </summary>
+    [JsonPropertyName("ejido")]
+    public bool? Ejido { get; set; }
+
+    /// <summary>
+    /// 622: true si es una sociedad o asociación de productores (artículo 74, décimo tercer párrafo) u otra persona moral solo de personas físicas dentro de sus límites (regla 1.11 de la Resolución de Facilidades Administrativas 2026): la reducción llega a 4,230 UMA anuales de ingresos, en vez de 423.
+    /// </summary>
+    [JsonPropertyName("producers_association")]
+    public bool? ProducersAssociation { get; set; }
+
+    /// <summary>
+    /// true si cumple por cuenta de sus integrantes (artículos 72 y 74): el ISR se calcula por cada uno con members.
+    /// </summary>
+    [JsonPropertyName("files_for_members")]
+    public bool? FilesForMembers { get; set; }
+
+    /// <summary>
+    /// true si todos sus integrantes son personas físicas: la declaración vence en abril. Con members completos se toma de ahí.
+    /// </summary>
+    [JsonPropertyName("all_members_individuals")]
+    public bool? AllMembersIndividuals { get; set; }
+
+    /// <summary>
+    /// Con files_for_members, sus integrantes con la parte de la utilidad de cada uno, hasta sumar 100.
+    /// </summary>
+    [JsonPropertyName("members")]
+    public List<SaveCashFlowAnnualReturnParamsMembersItem>? Members { get; set; }
+
+    /// <summary>
+    /// Ingresos cobrados en el año que no están en sus CFDI, sin IVA.
+    /// </summary>
+    [JsonPropertyName("other_income")]
+    public decimal? OtherIncome { get; set; }
+
+    /// <summary>
+    /// Deducciones pagadas en el año que no están en sus CFDI ni en su nómina.
+    /// </summary>
+    [JsonPropertyName("other_deductions")]
+    public decimal? OtherDeductions { get; set; }
+
+    /// <summary>
+    /// De todos los ingresos, los que no son de la actividad: no llevan exención ni reducción.
+    /// </summary>
+    [JsonPropertyName("unrelated_income")]
+    public decimal? UnrelatedIncome { get; set; }
+
+    /// <summary>
+    /// De todas las deducciones, las de esos ingresos.
+    /// </summary>
+    [JsonPropertyName("unrelated_deductions")]
+    public decimal? UnrelatedDeductions { get; set; }
+
+    /// <summary>
+    /// La PTU pagada en el año. Sin él se toma de su nómina.
+    /// </summary>
+    [JsonPropertyName("profit_sharing_paid")]
+    public decimal? ProfitSharingPaid { get; set; }
+
+    /// <summary>
+    /// Los pagos provisionales de ISR del año. Sin él se toman los de Impuestos › ISR o los de sus declaraciones del SAT.
+    /// </summary>
+    [JsonPropertyName("provisional_payments")]
+    public decimal? ProvisionalPayments { get; set; }
+
+    /// <summary>
+    /// 624: gastos del autotransporte sin requisitos fiscales, sin combustibles (reglas 2.2, 3.3 y 4.2 de la Resolución de Facilidades Administrativas 2026). Se deducen hasta el 8% de los ingresos propios sin pasar de $1,000,000, con un ISR definitivo del 16%.
+    /// </summary>
+    [JsonPropertyName("transport_unreceipted_expenses")]
+    public decimal? TransportUnreceiptedExpenses { get; set; }
+
+    /// <summary>
+    /// 624: los pagos provisionales de ese 16%.
+    /// </summary>
+    [JsonPropertyName("transport_unreceipted_payments")]
+    public decimal? TransportUnreceiptedPayments { get; set; }
+
+    /// <summary>
+    /// 622: mano de obra de eventuales del campo sin requisitos fiscales (regla 1.2). Con livestock_feed y minor_expenses se deduce hasta el 10% de los ingresos propios sin pasar de $800,000.
+    /// </summary>
+    [JsonPropertyName("casual_field_labor")]
+    public decimal? CasualFieldLabor { get; set; }
+
+    /// <summary>
+    /// 622: alimentación de ganado sin requisitos fiscales (regla 1.2).
+    /// </summary>
+    [JsonPropertyName("livestock_feed")]
+    public decimal? LivestockFeed { get; set; }
+
+    /// <summary>
+    /// 622: gastos menores sin requisitos fiscales, de hasta $5,000 cada uno y sin combustibles (regla 1.2).
+    /// </summary>
+    [JsonPropertyName("minor_expenses")]
+    public decimal? MinorExpenses { get; set; }
+
+    /// <summary>
+    /// 622: qué porcentaje de esos tres conceptos fueron los gastos menores el año pasado; si fue menor que el de este año, se usa ese (regla 1.2).
+    /// </summary>
+    [JsonPropertyName("prior_minor_expenses_share")]
+    public decimal? PriorMinorExpensesShare { get; set; }
+
+    /// <summary>
+    /// 622: estímulo de diésel en maquinaria (artículo 20, apartado A, fracciones I a III de la LIF 2026).
+    /// </summary>
+    [JsonPropertyName("diesel_machinery")]
+    public decimal? DieselMachinery { get; set; }
+
+    /// <summary>
+    /// 622 y 624: estímulo de diésel en transporte (fracción IV).
+    /// </summary>
+    [JsonPropertyName("diesel_transport")]
+    public decimal? DieselTransport { get; set; }
+
+    /// <summary>
+    /// 624: peajes pagados en la Red Nacional de Autopistas de Cuota, sin IVA: se acredita el 50% (fracción V).
+    /// </summary>
+    [JsonPropertyName("tolls")]
+    public decimal? Tolls { get; set; }
+
+    /// <summary>
+    /// Las pérdidas fiscales de ejercicios anteriores pendientes de aplicar, una por ejercicio (artículo 109).
+    /// </summary>
+    [JsonPropertyName("losses")]
+    public List<SaveCashFlowAnnualReturnParamsLossesItem>? Losses { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;SaveCashFlowAnnualReturnParamsLossesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class SaveCashFlowAnnualReturnParamsLossesItem
+{
+    /// <summary>
+    /// El ejercicio en que nació.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public required long Year { get; set; }
+
+    /// <summary>
+    /// Lo que queda por aplicar, actualizado hasta updated_to.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public required decimal Amount { get; set; }
+
+    /// <summary>
+    /// AAAA-MM de su última actualización: diciembre de su ejercicio si aún no se aplica nada.
+    /// </summary>
+    [JsonPropertyName("updated_to")]
+    public required string UpdatedTo { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;SaveCashFlowAnnualReturnParamsMembersItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class SaveCashFlowAnnualReturnParamsMembersItem
+{
+    /// <summary>
+    /// Su nombre, para distinguirlo.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; set; }
+
+    /// <summary>
+    /// individual (tarifa del artículo 152) o legal_entity (30%, artículo 9).
+    /// <br/>
+    /// Valores: individual, legal_entity.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public required string Type { get; set; }
+
+    /// <summary>
+    /// Su parte de la utilidad, en porcentaje.
+    /// </summary>
+    [JsonPropertyName("share")]
+    public required decimal Share { get; set; }
+
+    /// <summary>
+    /// 624: true si esa persona física eligió la tasa máxima de la tarifa (35%), por cinco ejercicios (artículo 72, fracción II, último párrafo).
+    /// </summary>
+    [JsonPropertyName("maximum_rate")]
+    public bool? MaximumRate { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Guardar la operación del mes con un extranjero».
+/// </summary>
+public sealed partial class SaveForeignOperationParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Por omisión, su único emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// El proveedor extranjero (fsu_…).
+    /// </summary>
+    [JsonPropertyName("supplier")]
+    public required string Supplier { get; set; }
+
+    /// <summary>
+    /// El mes en que se pagó (AAAA-MM).
+    /// </summary>
+    [JsonPropertyName("month")]
+    public required string Month { get; set; }
+
+    /// <summary>
+    /// Bienes tangibles importados por aduana, como en el pedimento.
+    /// </summary>
+    [JsonPropertyName("goods")]
+    public SaveForeignOperationParamsGoods? Goods { get; set; }
+
+    /// <summary>
+    /// Servicios e intangibles. En una plataforma digital inscrita, con el IVA desglosado en su comprobante.
+    /// </summary>
+    [JsonPropertyName("services")]
+    public SaveForeignOperationParamsServices? Services { get; set; }
+
+    /// <summary>
+    /// Importaciones exentas de IVA.
+    /// </summary>
+    [JsonPropertyName("exempt")]
+    public decimal? Exempt { get; set; }
+
+    /// <summary>
+    /// Actos no objeto del IVA.
+    /// </summary>
+    [JsonPropertyName("not_subject")]
+    public decimal? NotSubject { get; set; }
+
+    /// <summary>
+    /// La moneda de los importes. En una distinta de MXN, mande también exchange_rate y paid_on: se guardan en pesos.
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string? Currency { get; set; }
+
+    /// <summary>
+    /// Pesos por unidad: el que publicó el DOF el día anterior al pago (artículo 20 del Código Fiscal). Se rechaza si difiere más de 10% del oficial.
+    /// </summary>
+    [JsonPropertyName("exchange_rate")]
+    public decimal? ExchangeRate { get; set; }
+
+    /// <summary>
+    /// El día en que se pagó, dentro de month.
+    /// </summary>
+    [JsonPropertyName("paid_on")]
+    public string? PaidOn { get; set; }
+
+    /// <summary>
+    /// Una nota.
+    /// </summary>
+    [JsonPropertyName("note")]
+    public string? Note { get; set; }
+}
+
+/// <summary>
+/// Bienes tangibles importados por aduana, como en el pedimento.
+/// </summary>
+public sealed partial class SaveForeignOperationParamsGoods
+{
+    /// <summary>
+    /// El valor de los bienes tangibles importados, sin IVA.
+    /// </summary>
+    [JsonPropertyName("value")]
+    public required decimal Value { get; set; }
+
+    /// <summary>
+    /// Las devoluciones, descuentos y bonificaciones. Por omisión, 0.
+    /// </summary>
+    [JsonPropertyName("returns")]
+    public decimal? Returns { get; set; }
+
+    /// <summary>
+    /// El IVA pagado. Por omisión, 0.
+    /// </summary>
+    [JsonPropertyName("iva")]
+    public decimal? Iva { get; set; }
+
+    /// <summary>
+    /// La parte de ese IVA que no se acredita. Por omisión, 0.
+    /// </summary>
+    [JsonPropertyName("iva_not_creditable")]
+    public decimal? IvaNotCreditable { get; set; }
+}
+
+/// <summary>
+/// Servicios e intangibles. En una plataforma digital inscrita, con el IVA desglosado en su comprobante.
+/// </summary>
+public sealed partial class SaveForeignOperationParamsServices
+{
+    /// <summary>
+    /// El valor de los servicios o intangibles importados, sin IVA.
+    /// </summary>
+    [JsonPropertyName("value")]
+    public required decimal Value { get; set; }
+
+    /// <summary>
+    /// Las devoluciones, descuentos y bonificaciones. Por omisión, 0.
+    /// </summary>
+    [JsonPropertyName("returns")]
+    public decimal? Returns { get; set; }
+
+    /// <summary>
+    /// El IVA pagado. Por omisión, 0.
+    /// </summary>
+    [JsonPropertyName("iva")]
+    public decimal? Iva { get; set; }
+
+    /// <summary>
+    /// La parte de ese IVA que no se acredita. Por omisión, 0.
+    /// </summary>
+    [JsonPropertyName("iva_not_creditable")]
+    public decimal? IvaNotCreditable { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Capturar o corregir datos de la declaración anual de una persona física».
 /// </summary>
 public sealed partial class SaveIndividualAnnualReturnParams
@@ -76130,6 +82436,12 @@ public sealed partial class SaveIndividualAnnualReturnParams
     public SaveIndividualAnnualReturnParamsOtherIncome? OtherIncome { get; set; }
 
     /// <summary>
+    /// Si ya presentó la anual de este año y la va a corregir (artículo 32 del CFF): lo que ya pagó o ya le devolvieron, para saber cuánto falta.
+    /// </summary>
+    [JsonPropertyName("amended_return")]
+    public SaveIndividualAnnualReturnParamsAmendedReturn? AmendedReturn { get; set; }
+
+    /// <summary>
     /// Ventas de bienes: inmuebles, acciones fuera de bolsa (capítulo IV).
     /// </summary>
     [JsonPropertyName("asset_sales")]
@@ -76188,6 +82500,24 @@ public sealed partial class SaveIndividualAnnualReturnParams
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
+}
+
+/// <summary>
+/// Si ya presentó la anual de este año y la va a corregir (artículo 32 del CFF): lo que ya pagó o ya le devolvieron, para saber cuánto falta.
+/// </summary>
+public sealed partial class SaveIndividualAnnualReturnParamsAmendedReturn
+{
+    /// <summary>
+    /// ISR que ya pagó con la declaración que corrige, sin actualización, recargos ni financiamiento de parcialidades; incluye el 10% de acciones en bolsa y el 16% de autotransporte que pagó con ella, y no el de la anual de RESICO. Es el campo «Monto pagado con anterioridad» del SAT.
+    /// </summary>
+    [JsonPropertyName("previously_paid")]
+    public decimal? PreviouslyPaid { get; set; }
+
+    /// <summary>
+    /// Saldo a favor de la declaración que corrige que ya le devolvieron o ya compensó, sin actualización ni intereses.
+    /// </summary>
+    [JsonPropertyName("previously_refunded")]
+    public decimal? PreviouslyRefunded { get; set; }
 }
 
 /// <summary>
@@ -76254,16 +82584,16 @@ public sealed partial class SaveIndividualAnnualReturnParamsAssetSalesItem
     public required decimal SalePrice { get; set; }
 
     /// <summary>
-    /// Precio menos las deducciones del artículo 121 (costo actualizado, mejoras, gastos notariales, impuestos y derechos, avalúo y comisiones); negativo si fue pérdida (artículo 122, solo inmuebles o acciones).
+    /// Sin gain, la de calculation. Precio menos las deducciones del artículo 121 (costo actualizado, mejoras, gastos notariales, impuestos y derechos, avalúo y comisiones); negativo si fue pérdida (artículo 122, solo inmuebles o acciones).
     /// </summary>
     [JsonPropertyName("gain")]
-    public required decimal Gain { get; set; }
+    public decimal? Gain { get; set; }
 
     /// <summary>
-    /// Años completos que tuvo el bien, para el artículo 120.
+    /// Años completos que tuvo el bien, para el artículo 120. Sin years_held, los de calculation.
     /// </summary>
     [JsonPropertyName("years_held")]
-    public required long YearsHeld { get; set; }
+    public long? YearsHeld { get; set; }
 
     /// <summary>
     /// El pago provisional que hizo el notario (artículo 126), con el 5% que enteró a la entidad federativa (artículo 127): ese 5% se acredita contra él.
@@ -76312,6 +82642,144 @@ public sealed partial class SaveIndividualAnnualReturnParamsAssetSalesItem
     /// </summary>
     [JsonPropertyName("term_months")]
     public long? TermMonths { get; set; }
+
+    /// <summary>
+    /// Lo que se sabe de la venta, para calcular la parte exenta, el costo actualizado, la ganancia y los años (artículos 93, 121, 123 y 124). Lo que mande en gain o years_held se queda. Para inmuebles y acciones.
+    /// </summary>
+    [JsonPropertyName("calculation")]
+    public SaveIndividualAnnualReturnParamsAssetSalesItemCalculation? Calculation { get; set; }
+}
+
+/// <summary>
+/// Lo que se sabe de la venta, para calcular la parte exenta, el costo actualizado, la ganancia y los años (artículos 93, 121, 123 y 124). Lo que mande en gain o years_held se queda. Para inmuebles y acciones.
+/// </summary>
+public sealed partial class SaveIndividualAnnualReturnParamsAssetSalesItemCalculation
+{
+    /// <summary>
+    /// El día de la compra (AAAA-MM-DD). Si lo heredó o se lo donaron, el día en que lo compró quien se lo dejó (artículo 124).
+    /// </summary>
+    [JsonPropertyName("acquired_on")]
+    public required string AcquiredOn { get; set; }
+
+    /// <summary>
+    /// El día de la venta (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("sold_on")]
+    public required string SoldOn { get; set; }
+
+    /// <summary>
+    /// Lo que se pagó por el bien, sin intereses. En acciones, su costo promedio ajustado (artículo 22), ya actualizado. Con later_construction, solo el terreno.
+    /// </summary>
+    [JsonPropertyName("cost")]
+    public required decimal Cost { get; set; }
+
+    /// <summary>
+    /// De cost, lo del terreno: de la escritura, del avalúo o del valor catastral de la compra. Sin él, 20% (artículo 124, fracción I; artículo 209 del Reglamento).
+    /// </summary>
+    [JsonPropertyName("land_cost")]
+    public decimal? LandCost { get; set; }
+
+    /// <summary>
+    /// Vendió solo un terreno: no baja 3% por año.
+    /// </summary>
+    [JsonPropertyName("land_only")]
+    public bool? LandOnly { get; set; }
+
+    /// <summary>
+    /// Si construyó después de comprar el terreno: la ganancia de cada uno va por separado, con sus años (artículo 200 del Reglamento).
+    /// </summary>
+    [JsonPropertyName("later_construction")]
+    public SaveIndividualAnnualReturnParamsAssetSalesItemCalculationLaterConstruction? LaterConstruction { get; set; }
+
+    /// <summary>
+    /// Construcciones, mejoras y ampliaciones; no el mantenimiento (artículo 121, fracción II).
+    /// </summary>
+    [JsonPropertyName("improvements")]
+    public List<SaveIndividualAnnualReturnParamsAssetSalesItemCalculationImprovementsItem>? Improvements { get; set; }
+
+    /// <summary>
+    /// Notario, impuestos, derechos, avalúo y comisiones de la compra (artículo 121, fracciones III y IV).
+    /// </summary>
+    [JsonPropertyName("purchase_expenses")]
+    public decimal? PurchaseExpenses { get; set; }
+
+    /// <summary>
+    /// Los mismos gastos, de la venta, que pagó quien vende.
+    /// </summary>
+    [JsonPropertyName("sale_expenses")]
+    public decimal? SaleExpenses { get; set; }
+
+    /// <summary>
+    /// Era su casa habitación y la venta es ante notario: exento hasta 700,000 UDIS (artículo 93, fracción XIX, inciso a). Necesita udi_value.
+    /// </summary>
+    [JsonPropertyName("was_home")]
+    public bool? WasHome { get; set; }
+
+    /// <summary>
+    /// Del precio, el porcentaje de la casa; el resto es un local o terreno de más de tres veces lo construido (artículo 154 del Reglamento). Por omisión 100.
+    /// </summary>
+    [JsonPropertyName("home_percent")]
+    public decimal? HomePercent { get; set; }
+
+    /// <summary>
+    /// Ya usó esa exención en los tres años anteriores a la venta: no se aplica otra vez.
+    /// </summary>
+    [JsonPropertyName("exemption_used")]
+    public bool? ExemptionUsed { get; set; }
+
+    /// <summary>
+    /// El valor de la UDI del día de la venta, que publica Banxico.
+    /// </summary>
+    [JsonPropertyName("udi_value")]
+    public decimal? UdiValue { get; set; }
+
+    /// <summary>
+    /// El INPC del mes de compra si fue antes de 2000, en la base actual del INEGI. Sin él, ese costo no se actualiza.
+    /// </summary>
+    [JsonPropertyName("acquisition_inpc")]
+    public decimal? AcquisitionInpc { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;SaveIndividualAnnualReturnParamsAssetSalesItemCalculationImprovementsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class SaveIndividualAnnualReturnParamsAssetSalesItemCalculationImprovementsItem
+{
+    /// <summary>
+    /// Lo que costó.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public required decimal Amount { get; set; }
+
+    /// <summary>
+    /// El día en que se hizo.
+    /// </summary>
+    [JsonPropertyName("date")]
+    public required string Date { get; set; }
+}
+
+/// <summary>
+/// Si construyó después de comprar el terreno: la ganancia de cada uno va por separado, con sus años (artículo 200 del Reglamento).
+/// </summary>
+public sealed partial class SaveIndividualAnnualReturnParamsAssetSalesItemCalculationLaterConstruction
+{
+    /// <summary>
+    /// El día en que terminó la construcción.
+    /// </summary>
+    [JsonPropertyName("built_on")]
+    public required string BuiltOn { get; set; }
+
+    /// <summary>
+    /// Lo que costó construir, con comprobantes.
+    /// </summary>
+    [JsonPropertyName("cost")]
+    public required decimal Cost { get; set; }
+
+    /// <summary>
+    /// Del precio de venta, lo que es de la construcción.
+    /// </summary>
+    [JsonPropertyName("sale_price")]
+    public required decimal SalePrice { get; set; }
 }
 
 /// <summary>
@@ -76338,7 +82806,7 @@ public sealed partial class SaveIndividualAnnualReturnParamsBusinessActivity
     public decimal? ProfitSharingPaid { get; set; }
 
     /// <summary>
-    /// Pérdidas de ejercicios anteriores por amortizar.
+    /// Pérdidas de ejercicios anteriores por amortizar en un solo monto, que se resta tal como está; con prior_losses_by_year no se usa.
     /// </summary>
     [JsonPropertyName("prior_losses")]
     public decimal? PriorLosses { get; set; }
@@ -76386,6 +82854,36 @@ public sealed partial class SaveIndividualAnnualReturnParamsBusinessActivity
     /// </summary>
     [JsonPropertyName("transport_provisional_16")]
     public decimal? TransportProvisional16 { get; set; }
+
+    /// <summary>
+    /// Las pérdidas de ejercicios anteriores, una por ejercicio (artículo 109, fracción I): se actualizan a junio del año, se aplica la más antigua primero y vencen a los diez ejercicios. Reemplazan prior_losses y la cifra de sus pagos provisionales.
+    /// </summary>
+    [JsonPropertyName("prior_losses_by_year")]
+    public List<SaveIndividualAnnualReturnParamsBusinessActivityPriorLossesByYearItem>? PriorLossesByYear { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;SaveIndividualAnnualReturnParamsBusinessActivityPriorLossesByYearItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class SaveIndividualAnnualReturnParamsBusinessActivityPriorLossesByYearItem
+{
+    /// <summary>
+    /// El ejercicio en que ocurrió la pérdida.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public required long Year { get; set; }
+
+    /// <summary>
+    /// Lo que queda por aplicar, actualizado hasta updated_to.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public required decimal Amount { get; set; }
+
+    /// <summary>
+    /// AAAA-MM de su última actualización: diciembre de su ejercicio si aún no se aplica nada, o junio del último ejercicio en que se aplicó.
+    /// </summary>
+    [JsonPropertyName("updated_to")]
+    public required string UpdatedTo { get; set; }
 }
 
 /// <summary>
@@ -77348,6 +83846,202 @@ public sealed partial class SaveResicoAnnualReturnParams
     /// </summary>
     [JsonPropertyName("foreign_tax_credit")]
     public decimal? ForeignTaxCredit { get; set; }
+
+    /// <summary>
+    /// Las pérdidas fiscales de ejercicios anteriores pendientes de aplicar (artículo 57), una por ejercicio: se actualizan a junio del año, se aplica primero la más antigua y se pierden a los diez años. Reemplaza las capturadas; si no lo manda, se quedan.
+    /// </summary>
+    [JsonPropertyName("losses")]
+    public List<SaveResicoAnnualReturnParamsLossesItem>? Losses { get; set; }
+
+    /// <summary>
+    /// El inventario del régimen general que tenía pendiente de deducir al empezar el año (transitorio 2022, fracción V, y regla 3.13.35 de la RMF 2026). Si no lo manda, se queda el guardado.
+    /// </summary>
+    [JsonPropertyName("pending_inventory")]
+    public decimal? PendingInventory { get; set; }
+
+    /// <summary>
+    /// El costo de lo que vendió este año de ese inventario: se deduce hasta pending_inventory y lo demás pasa al año siguiente. Si no lo manda, se queda el guardado.
+    /// </summary>
+    [JsonPropertyName("inventory_sold")]
+    public decimal? InventorySold { get; set; }
+
+    /// <summary>
+    /// Los gastos no deducibles del año, que restan de la utilidad fiscal neta (artículo 77), sin la nómina exenta no deducible, que Fiscalisto ya suma. Si no lo manda, se queda el guardado.
+    /// </summary>
+    [JsonPropertyName("non_deductible_expenses")]
+    public decimal? NonDeductibleExpenses { get; set; }
+
+    /// <summary>
+    /// La CUFIN y la CUCA (artículos 77 y 78, vía artículo 213): saldos iniciales y movimientos del año. Sin este campo se quedan los guardados.
+    /// </summary>
+    [JsonPropertyName("tax_accounts")]
+    public SaveResicoAnnualReturnParamsTaxAccounts? TaxAccounts { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;SaveResicoAnnualReturnParamsLossesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class SaveResicoAnnualReturnParamsLossesItem
+{
+    /// <summary>
+    /// El ejercicio en que nació.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public required long Year { get; set; }
+
+    /// <summary>
+    /// Lo que queda por aplicar, actualizado hasta updated_to.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public required decimal Amount { get; set; }
+
+    /// <summary>
+    /// AAAA-MM de su última actualización: diciembre de su ejercicio si aún no se aplica nada.
+    /// </summary>
+    [JsonPropertyName("updated_to")]
+    public required string UpdatedTo { get; set; }
+}
+
+/// <summary>
+/// La CUFIN y la CUCA (artículos 77 y 78, vía artículo 213): saldos iniciales y movimientos del año. Sin este campo se quedan los guardados.
+/// </summary>
+public sealed partial class SaveResicoAnnualReturnParamsTaxAccounts
+{
+    /// <summary>
+    /// Los saldos al cierre del año anterior; null si no se conocen. carry_forward los pone en el año siguiente.
+    /// </summary>
+    [JsonPropertyName("opening")]
+    public SaveResicoAnnualReturnParamsTaxAccountsOpening? Opening { get; set; }
+
+    /// <summary>
+    /// Los dividendos, aportaciones y reembolsos del año.
+    /// </summary>
+    [JsonPropertyName("movements")]
+    public List<SaveResicoAnnualReturnParamsTaxAccountsMovementsItem>? Movements { get; set; }
+
+    /// <summary>
+    /// El ISR del artículo 10 pendiente por acreditar (de los dos años anteriores, o de este año si proviene de un dividendo de diciembre pasado pagado en este ejercicio).
+    /// </summary>
+    [JsonPropertyName("pending_dividend_tax")]
+    public List<SaveResicoAnnualReturnParamsTaxAccountsPendingDividendTaxItem>? PendingDividendTax { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;SaveResicoAnnualReturnParamsTaxAccountsMovementsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class SaveResicoAnnualReturnParamsTaxAccountsMovementsItem
+{
+    /// <summary>
+    /// El día en que se pagó o se recibió, en este año.
+    /// </summary>
+    [JsonPropertyName("date")]
+    public required string Date { get; set; }
+
+    /// <summary>
+    /// dividend_paid (dividendo pagado), dividend_received (de otra persona moral mexicana, suma a la CUFIN), capital_contribution (aportación, suma a la CUCA) o capital_reduction (reembolso o reducción de capital, artículo 78).
+    /// <br/>
+    /// Valores: dividend_paid, dividend_received, capital_contribution, capital_reduction.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public required string Type { get; set; }
+
+    /// <summary>
+    /// Importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public required decimal Amount { get; set; }
+
+    /// <summary>
+    /// Un dividendo o reembolso: de qué CUFIN sale primero (por omisión cufin, la de 2014 en adelante). Un dividend_received: a cuál se suma (cufin_2013 si viene de utilidades de quien paga generadas hasta 2013, regla 3.23.6 de la RMF).
+    /// <br/>
+    /// Valores: cufin, cufin_2013.
+    /// </summary>
+    [JsonPropertyName("account")]
+    public string? Account { get; set; }
+
+    /// <summary>
+    /// true si se paga a una persona física o a un residente en el extranjero: se le retiene el 10% (artículo 140).
+    /// </summary>
+    [JsonPropertyName("individual")]
+    public bool? Individual { get; set; }
+
+    /// <summary>
+    /// capital_reduction: las acciones que se reembolsan.
+    /// </summary>
+    [JsonPropertyName("shares")]
+    public decimal? Shares { get; set; }
+
+    /// <summary>
+    /// capital_reduction: el total de acciones a esa fecha.
+    /// </summary>
+    [JsonPropertyName("total_shares")]
+    public decimal? TotalShares { get; set; }
+
+    /// <summary>
+    /// capital_reduction: el capital contable del estado de posición financiera aprobado, actualizado (artículo 78, fracción II).
+    /// </summary>
+    [JsonPropertyName("equity")]
+    public decimal? Equity { get; set; }
+
+    /// <summary>
+    /// Fecha en que efectivamente se pagó el ISR del artículo 10 (AAAA-MM-DD), si difiere de date (por ejemplo, dividendo de diciembre cuyo ISR se paga en enero del año siguiente). Por omisión se toma date.
+    /// </summary>
+    [JsonPropertyName("tax_paid_on")]
+    public string? TaxPaidOn { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;SaveResicoAnnualReturnParamsTaxAccountsOpening&lt;/c&gt;.
+/// </summary>
+public sealed partial class SaveResicoAnnualReturnParamsTaxAccountsOpening
+{
+    /// <summary>
+    /// La CUFIN de utilidades de 2014 en adelante al cierre del año anterior.
+    /// </summary>
+    [JsonPropertyName("cufin")]
+    public required decimal Cufin { get; set; }
+
+    /// <summary>
+    /// La CUFIN de utilidades hasta 2013 (transitorio 2014, fr. XXX): sus dividendos no pagan el 10% de las personas físicas.
+    /// </summary>
+    [JsonPropertyName("cufin_2013")]
+    public decimal? Cufin2013 { get; set; }
+
+    /// <summary>
+    /// La cuenta de capital de aportación (artículo 78).
+    /// </summary>
+    [JsonPropertyName("cuca")]
+    public required decimal Cuca { get; set; }
+
+    /// <summary>
+    /// AAAA-MM de la última actualización de la CUFIN, antes de este año.
+    /// </summary>
+    [JsonPropertyName("cufin_updated_to")]
+    public required string CufinUpdatedTo { get; set; }
+
+    /// <summary>
+    /// AAAA-MM de la última actualización de la CUCA, antes de este año.
+    /// </summary>
+    [JsonPropertyName("cuca_updated_to")]
+    public required string CucaUpdatedTo { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;SaveResicoAnnualReturnParamsTaxAccountsPendingDividendTaxItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class SaveResicoAnnualReturnParamsTaxAccountsPendingDividendTaxItem
+{
+    /// <summary>
+    /// Año (Ejercicio).
+    /// </summary>
+    [JsonPropertyName("year")]
+    public required long Year { get; set; }
+
+    /// <summary>
+    /// Importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public required decimal Amount { get; set; }
 }
 
 /// <summary>
@@ -78038,6 +84732,12 @@ public sealed partial class SetClosedPeriodParams
     /// </summary>
     [JsonPropertyName("closed_through")]
     public string? ClosedThrough { get; set; }
+
+    /// <summary>
+    /// Por qué se cierra si le faltan pasos a Cierre del mes; queda en la bitácora de la contabilidad. Sin él se cierra igual, y la bitácora dice que se cerró por la API sin motivo.
+    /// </summary>
+    [JsonPropertyName("reason")]
+    public string? Reason { get; set; }
 }
 
 /// <summary>
@@ -81320,7 +88020,7 @@ public sealed partial class TaxDeadlinesDeadlinesItem
     public string DueOn { get; set; } = default!;
 
     /// <summary>
-    /// Con la prórroga por el sexto dígito del RFC, o null.
+    /// Con la prórroga por el sexto dígito del RFC (en el Régimen de Incorporación Fiscal, el último día del mes siguiente al bimestre), o null.
     /// </summary>
     [JsonPropertyName("due_extended_on")]
     public string? DueExtendedOn { get; set; }
@@ -81494,7 +88194,7 @@ public sealed partial class TaxDetermination
     public decimal VatCollected { get; set; }
 
     /// <summary>
-    /// El IVA acreditable pagado en el mes, según sus pólizas.
+    /// El IVA acreditable pagado en el mes, según sus pólizas, más el que retuvo el mes anterior y ya enteró (LIVA art. 5 fr. IV) y sin la parte que no se acredita por sus ventas exentas (fr. V).
     /// </summary>
     [JsonPropertyName("vat_creditable")]
     public decimal VatCreditable { get; set; }
@@ -81506,10 +88206,28 @@ public sealed partial class TaxDetermination
     public decimal VatWithheldByCustomers { get; set; }
 
     /// <summary>
-    /// vat_collected − vat_creditable − vat_withheld_by_customers: positivo, IVA por pagar; negativo, IVA a favor.
+    /// Solo con la opción del 7% de RESICO (desde 2027, Ley de Ingresos art. 25 fr. XVIII): el IVA que cobró de más sobre lo que paga, que se queda y no es ingreso para ISR. null sin la opción.
+    /// </summary>
+    [JsonPropertyName("vat_option_difference")]
+    public decimal? VatOptionDifference { get; set; }
+
+    /// <summary>
+    /// vat_collected − vat_creditable − vat_withheld_by_customers − vat_option_difference: positivo, IVA a cargo; negativo, IVA a favor. Por pagar queda vat − vat_balance_applied.
     /// </summary>
     [JsonPropertyName("vat")]
     public decimal Vat { get; set; }
+
+    /// <summary>
+    /// Cuánto del IVA a cargo pagan los saldos a favor de meses anteriores (artículo 6 de la Ley del IVA): lo que acreditó su declaración del mes si ya se leyó, o lo que calcula Impuestos. No cuenta un saldo pedido en devolución.
+    /// </summary>
+    [JsonPropertyName("suggested_vat_balance")]
+    public decimal SuggestedVatBalance { get; set; }
+
+    /// <summary>
+    /// Lo que acreditó la póliza registrada de saldos a favor de meses anteriores, o null si no se ha registrado.
+    /// </summary>
+    [JsonPropertyName("vat_balance_applied")]
+    public decimal? VatBalanceApplied { get; set; }
 
     /// <summary>
     /// El IEPS trasladado cobrado en el mes, según sus pólizas (el de una factura PPD, con cada pago).
@@ -81524,13 +88242,19 @@ public sealed partial class TaxDetermination
     public decimal IepsCreditable { get; set; }
 
     /// <summary>
-    /// ieps_collected − ieps_creditable: positivo, IEPS por pagar; negativo, IEPS a favor.
+    /// ieps_collected − ieps_creditable, de todas las clases de bienes. Lo que debe o tiene a favor cada una está en ieps_by_class: lo de una no paga lo de otra.
     /// </summary>
     [JsonPropertyName("ieps")]
     public decimal Ieps { get; set; }
 
     /// <summary>
-    /// El pago provisional de ISR que calcula Impuestos con su configuración, o null si no está configurado.
+    /// El IEPS del mes de cada clase de bienes, que es un impuesto distinto con su propio saldo a favor (artículos 4 fracción IV y 5 de la Ley del IEPS). Vacío si el mes no tiene IEPS.
+    /// </summary>
+    [JsonPropertyName("ieps_by_class")]
+    public List<TaxDeterminationIepsByClassItem> IepsByClass { get; set; } = default!;
+
+    /// <summary>
+    /// El pago provisional de ISR que calcula Impuestos con su configuración, o null si le falta un dato, como el coeficiente de utilidad de una persona moral (artículo 14 de la Ley del ISR). null no significa que sea cero.
     /// </summary>
     [JsonPropertyName("suggested_isr")]
     public decimal? SuggestedIsr { get; set; }
@@ -81540,6 +88264,62 @@ public sealed partial class TaxDetermination
     /// </summary>
     [JsonPropertyName("manual_entry")]
     public string? ManualEntry { get; set; }
+
+    /// <summary>
+    /// true si la póliza registrada ya no coincide con el IVA o el IEPS del mes, por ejemplo porque después llegó o se canceló una factura. Regístrela de nuevo.
+    /// </summary>
+    [JsonPropertyName("outdated")]
+    public bool Outdated { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;TaxDeterminationIepsByClassItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class TaxDeterminationIepsByClassItem
+{
+    /// <summary>
+    /// La clase de bienes: alcoholic_beverages (bebidas alcohólicas), beer (cerveza), alcohol_and_molasses (alcohol y mieles incristalizables), tobacco (tabacos), motor_fuels (combustibles automotrices), energy_drinks (bebidas energetizantes), flavored_drinks (bebidas saborizadas), fossil_fuels (combustibles fósiles), pesticides (plaguicidas) o high_calorie_foods (alimentos de alta densidad calórica). null: sus facturas no dicen la clase, y el emisor tiene varias.
+    /// <br/>
+    /// Valores: alcoholic_beverages, beer, alcohol_and_molasses, tobacco, motor_fuels, energy_drinks, flavored_drinks, fossil_fuels, pesticides, high_calorie_foods.
+    /// </summary>
+    [JsonPropertyName("class")]
+    public string? Class { get; set; }
+
+    /// <summary>
+    /// El IEPS trasladado cobrado de la clase.
+    /// </summary>
+    [JsonPropertyName("collected")]
+    public decimal Collected { get; set; }
+
+    /// <summary>
+    /// El IEPS acreditable pagado de la clase: solo se acredita contra el de la misma (artículo 4 fracción IV de la Ley del IEPS).
+    /// </summary>
+    [JsonPropertyName("creditable")]
+    public decimal Creditable { get; set; }
+
+    /// <summary>
+    /// collected − creditable: positivo, a cargo; negativo, a favor. Por pagar queda ieps − balance_applied.
+    /// </summary>
+    [JsonPropertyName("ieps")]
+    public decimal Ieps { get; set; }
+
+    /// <summary>
+    /// El IEPS a favor de la clase que tienen sus libros hasta el mes, sin contar la póliza de este.
+    /// </summary>
+    [JsonPropertyName("balance")]
+    public decimal Balance { get; set; }
+
+    /// <summary>
+    /// Cuánto del IEPS a cargo paga ese saldo. 0 sin clase identificada: diga usted de cuál es.
+    /// </summary>
+    [JsonPropertyName("suggested_balance")]
+    public decimal SuggestedBalance { get; set; }
+
+    /// <summary>
+    /// Lo que compensó la póliza registrada con IEPS a favor de meses anteriores, o null si no se ha registrado.
+    /// </summary>
+    [JsonPropertyName("balance_applied")]
+    public decimal? BalanceApplied { get; set; }
 }
 
 /// <summary>
@@ -82044,6 +88824,38 @@ public sealed partial class TestClockAdvanced
     /// </summary>
     [JsonPropertyName("global_invoices")]
     public long GlobalInvoices { get; set; }
+
+    /// <summary>
+    /// Lo que tocaba timbrar y no se timbró, con su último error. Una factura global de un año que todavía no empieza en la hora real siempre sale aquí: el SAT no acepta ese año.
+    /// </summary>
+    [JsonPropertyName("failed")]
+    public List<TestClockAdvancedFailedItem> Failed { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;TestClockAdvancedFailedItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class TestClockAdvancedFailedItem
+{
+    /// <summary>
+    /// Tipo de comprobante (TipoDeComprobante): I ingreso, E egreso, P pago, T traslado, N nómina.
+    /// <br/>
+    /// Valores: recurring_invoice, global_invoice.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public string Type { get; set; } = default!;
+
+    /// <summary>
+    /// La factura recurrente (rin_…) o la factura global (glb_…), si llegó a existir.
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string? Id { get; set; }
+
+    /// <summary>
+    /// Por qué no se timbró.
+    /// </summary>
+    [JsonPropertyName("error")]
+    public string Error { get; set; } = default!;
 }
 
 /// <summary>
@@ -82252,6 +89064,12 @@ public sealed partial class Ticket
     /// </summary>
     [JsonPropertyName("global_invoice")]
     public StringOr<Invoice>? GlobalInvoice { get; set; }
+
+    /// <summary>
+    /// true: su factura global se canceló y el ticket no entra solo en otra. Factúrelo a su cliente o genere la global de su periodo otra vez con POST /v1/global_invoices.
+    /// </summary>
+    [JsonPropertyName("global_on_hold")]
+    public bool GlobalOnHold { get; set; }
 
     /// <summary>
     /// Lo que ya cubren las facturas de un ticket dividido en varias (la autofactura lo permite con `split_max`), con impuestos. 0 si no se ha dividido; un ticket `pending` con más de 0 tiene `total - invoiced_amount` por facturar con el mismo código, y un ticket `invoiced` dividido tiene `invoice` null.
@@ -85065,6 +91883,26 @@ public sealed partial class UpdateCrmOpportunityParamsNextTask
 }
 
 /// <summary>
+/// Los campos de «Guardar la addenda de un cliente».
+/// </summary>
+public sealed partial class UpdateCustomerAddendaParams
+{
+    /// <summary>
+    /// Qué addenda pide (walmart, soriana, pemex…); null se la quita.
+    /// <br/>
+    /// Valores: walmart, soriana, liverpool, homedepot, chedraui, femsa, coppel, autozone, bimbo, mabe, pemex, cfe, generic.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public string? Type { get; set; }
+
+    /// <summary>
+    /// Sus datos fijos, como el número de proveedor: los campos addenda.customer de esa addenda en POST /v1/invoices. Reemplazan a los que tenía.
+    /// </summary>
+    [JsonPropertyName("values")]
+    public Dictionary<string, string>? Values { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Pausar o quitar los recordatorios de un cliente».
 /// </summary>
 public sealed partial class UpdateCustomerCollectionParams
@@ -85222,7 +92060,7 @@ public sealed partial class UpdateCustomerParams
     public string? Email { get; set; }
 
     /// <summary>
-    /// Uso del CFDI (UsoCFDI), clave de c_UsoCFDI. Por omisión G03, o S01 con régimen 616.
+    /// Uso del CFDI (UsoCFDI), clave de c_UsoCFDI. Por omisión G03, o S01 si el régimen del cliente no lo admite, como 605 y 616.
     /// </summary>
     [JsonPropertyName("use")]
     public string? Use { get; set; }
@@ -85262,6 +92100,12 @@ public sealed partial class UpdateCustomerParams
     /// </summary>
     [JsonPropertyName("credit_days")]
     public long? CreditDays { get; set; }
+
+    /// <summary>
+    /// Su límite de crédito, en pesos: la app avisa al pasarlo y el punto de venta no le fía más; POST /v1/invoices no lo revisa. null: sin límite.
+    /// </summary>
+    [JsonPropertyName("credit_limit")]
+    public decimal? CreditLimit { get; set; }
 
     /// <summary>
     /// Días que vale una cotización nueva para este cliente (valid_until); null: los de su grupo o los de la empresa (Ajustes › Horarios).
@@ -85842,7 +92686,7 @@ public sealed partial class UpdateExpenseItemParams
     public string? ForeignCurrency { get; set; }
 
     /// <summary>
-    /// En alimentos, cuántas personas comieron: el tope es por persona.
+    /// En alimentos, cuántas personas comieron; en hospedaje, cuántas noches ampara, y en auto, cuántos días: el tope es por cada una.
     /// </summary>
     [JsonPropertyName("people")]
     public long? People { get; set; }
@@ -86053,6 +92897,62 @@ public sealed partial class UpdateExpenseReportParams
 }
 
 /// <summary>
+/// Los campos de «Cambiar un proveedor extranjero».
+/// </summary>
+public sealed partial class UpdateForeignSupplierParams
+{
+    /// <summary>
+    /// Su número de identificación fiscal en su país.
+    /// </summary>
+    [JsonPropertyName("tax_number")]
+    public string? TaxNumber { get; set; }
+
+    /// <summary>
+    /// Su nombre o razón social.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; set; }
+
+    /// <summary>
+    /// Su país de residencia fiscal, con la clave de tres letras de la DIOT (USA, IRL…); ZZZ para otro.
+    /// </summary>
+    [JsonPropertyName("country")]
+    public string? Country { get; set; }
+
+    /// <summary>
+    /// Su jurisdicción fiscal. Solo con country ZZZ, que la pide.
+    /// </summary>
+    [JsonPropertyName("jurisdiction")]
+    public string? Jurisdiction { get; set; }
+
+    /// <summary>
+    /// El tipo de operación de la DIOT: goods_sale (02, enajenación de bienes), professional_services (03, servicios profesionales) o import (07, importación de bienes o servicios).
+    /// <br/>
+    /// Valores: goods_sale, professional_services, import.
+    /// </summary>
+    [JsonPropertyName("operation")]
+    public string? Operation { get; set; }
+
+    /// <summary>
+    /// Su RFC en México, si está inscrito.
+    /// </summary>
+    [JsonPropertyName("rfc")]
+    public string? Rfc { get; set; }
+
+    /// <summary>
+    /// true: plataforma de servicios digitales inscrita en el RFC, que cobra el IVA en su comprobante (artículo 18-D de la Ley del IVA); pide rfc. Las de la lista del SAT quedan en true por su RFC.
+    /// </summary>
+    [JsonPropertyName("digital_services")]
+    public bool? DigitalServices { get; set; }
+
+    /// <summary>
+    /// El número de cuenta de su catálogo en que se registran sus operaciones; null: Gastos sin categoría.
+    /// </summary>
+    [JsonPropertyName("account")]
+    public string? Account { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Configurar la página de empleos».
 /// </summary>
 public sealed partial class UpdateHiringSettingsParams
@@ -86140,6 +93040,146 @@ public sealed partial class UpdateImssMovementParams
     /// </summary>
     [JsonPropertyName("employer_registration")]
     public string? EmployerRegistration { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Cambiar los ajustes del ISR de un ejercicio».
+/// </summary>
+public sealed partial class UpdateIncomeTaxSettingsParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Por omisión, su único emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// El régimen con que se calcula: corporation (persona moral, régimen general, artículo 14 de la Ley del ISR), business_activity (persona física con actividad empresarial o profesional, artículo 106), rental (arrendamiento, artículo 116), resico (RESICO persona física, artículo 113-E), resico_corporation (RESICO persona moral, artículo 211), primary_sector (persona moral del sector primario, artículo 74) o transport_coordinator (coordinado del autotransporte, artículo 72). Por omisión, el guardado o el de su constancia.
+    /// <br/>
+    /// Valores: corporation, business_activity, rental, resico, resico_corporation, primary_sector, transport_coordinator.
+    /// </summary>
+    [JsonPropertyName("regime")]
+    public string? Regime { get; set; }
+
+    /// <summary>
+    /// Persona moral: el coeficiente de utilidad del último ejercicio de 12 meses que lo tuvo (artículo 14), como 0.1254. En primary_sector, solo si optó por pagar con él todo el año.
+    /// </summary>
+    [JsonPropertyName("profit_coefficient")]
+    public decimal? ProfitCoefficient { get; set; }
+
+    /// <summary>
+    /// La PTU pagada en el año, en pesos.
+    /// </summary>
+    [JsonPropertyName("profit_sharing_paid")]
+    public decimal? ProfitSharingPaid { get; set; }
+
+    /// <summary>
+    /// Las pérdidas fiscales de años anteriores por amortizar.
+    /// </summary>
+    [JsonPropertyName("tax_losses")]
+    public decimal? TaxLosses { get; set; }
+
+    /// <summary>
+    /// true: persona moral en su primer ejercicio, sin pagos provisionales.
+    /// </summary>
+    [JsonPropertyName("first_year")]
+    public bool? FirstYear { get; set; }
+
+    /// <summary>
+    /// true: las prestaciones exentas no bajaron respecto del año anterior, y se deduce el 53% de ellas y no el 47% (artículo 28, fracción XXX).
+    /// </summary>
+    [JsonPropertyName("payroll_exemptions_not_reduced")]
+    public bool? PayrollExemptionsNotReduced { get; set; }
+
+    /// <summary>
+    /// El ISR provisional ya pagado, por mes: {"1": 1200, "2": 980}. Cada mes que mande reemplaza al guardado; los demás se quedan.
+    /// </summary>
+    [JsonPropertyName("payments")]
+    public Dictionary<string, JsonElement>? Payments { get; set; }
+
+    /// <summary>
+    /// Solo con regime rental.
+    /// </summary>
+    [JsonPropertyName("rental")]
+    public UpdateIncomeTaxSettingsParamsRental? Rental { get; set; }
+
+    /// <summary>
+    /// RESICO persona física: true si vive solo de actividades agrícolas, ganaderas, silvícolas o pesqueras (artículo 113-E).
+    /// </summary>
+    [JsonPropertyName("agricultural_only")]
+    public bool? AgriculturalOnly { get; set; }
+
+    /// <summary>
+    /// primary_sector: true si presentó el aviso para pagar ISR, IVA y retenciones por semestre (regla 1.3 de la Resolución de Facilidades Administrativas 2026).
+    /// </summary>
+    [JsonPropertyName("semiannual_payments")]
+    public bool? SemiannualPayments { get; set; }
+
+    /// <summary>
+    /// corporation o business_activity: true si dictamina sus estados financieros ese ejercicio (artículo 32-A del Código Fiscal).
+    /// </summary>
+    [JsonPropertyName("audited_statements")]
+    public bool? AuditedStatements { get; set; }
+
+    /// <summary>
+    /// corporation o business_activity inscrita en el estímulo de la región fronteriza: el porcentaje de sus ingresos que obtiene ahí, de 0 a 100.
+    /// </summary>
+    [JsonPropertyName("border_region_percent")]
+    public decimal? BorderRegionPercent { get; set; }
+
+    /// <summary>
+    /// corporation, desde 2027, si su última declaración anual tuvo ingresos de más de 50 millones de pesos: up_to_limit si sus deducciones autorizadas fueron hasta 96.67% de ellos, over_limit si fueron más.
+    /// <br/>
+    /// Valores: up_to_limit, over_limit.
+    /// </summary>
+    [JsonPropertyName("deductions_limit")]
+    public string? DeductionsLimit { get; set; }
+
+    /// <summary>
+    /// true: acredita el IEPS que le trasladan, así que no es gasto (artículo 28, fracción XV). Sin decirlo, se presume si cobró IEPS en el año.
+    /// </summary>
+    [JsonPropertyName("ieps_creditable")]
+    public bool? IepsCreditable { get; set; }
+
+    /// <summary>
+    /// Lo mismo por clase de bien, por su inciso del artículo 2, fracción I de la Ley del IEPS (A, B, C, D, F, G, H, I, J) y beer la cerveza: manda sobre ieps_creditable en esa clase.
+    /// </summary>
+    [JsonPropertyName("ieps_creditable_classes")]
+    public Dictionary<string, JsonElement>? IepsCreditableClasses { get; set; }
+
+    /// <summary>
+    /// La actividad en que usa su otra maquinaria y equipo, que da su tasa de depreciación (artículo 35, o 209 en RESICO de personas morales).
+    /// <br/>
+    /// Valores: electricity, metal, paper, manufacturing, chemicals, hydrocarbons, textiles, mining, air_transport, restaurants, construction, research, components, other.
+    /// </summary>
+    [JsonPropertyName("machinery_activity")]
+    public string? MachineryActivity { get; set; }
+}
+
+/// <summary>
+/// Solo con regime rental.
+/// </summary>
+public sealed partial class UpdateIncomeTaxSettingsParamsRental
+{
+    /// <summary>
+    /// flat_35 (la deducción opcional del 35%, artículo 115), actual (las deducciones comprobadas) o null si aún no la elige.
+    /// <br/>
+    /// Valores: flat_35, actual.
+    /// </summary>
+    [JsonPropertyName("deduction")]
+    public string? Deduction { get; set; }
+
+    /// <summary>
+    /// true: paga cada trimestre porque solo tiene ingresos por arrendamiento de hasta 10 UMA al mes (artículo 116).
+    /// </summary>
+    [JsonPropertyName("quarterly")]
+    public bool? Quarterly { get; set; }
+
+    /// <summary>
+    /// El impuesto predial pagado, por mes. Cada mes que mande reemplaza al guardado.
+    /// </summary>
+    [JsonPropertyName("property_tax")]
+    public Dictionary<string, JsonElement>? PropertyTax { get; set; }
 }
 
 /// <summary>
@@ -86270,6 +93310,12 @@ public sealed partial class UpdateInvoiceParams
     public List<UpdateInvoiceParamsItemsItem>? Items { get; set; }
 
     /// <summary>
+    /// true: los conceptos con product y sin unit_price toman el precio del cliente (su lista de precios o la de su grupo, a esa cantidad) y su descuento, como en la app. Por omisión false: el precio del catálogo. No va en lotes ni en facturas recurrentes.
+    /// </summary>
+    [JsonPropertyName("use_price_list")]
+    public bool? UsePriceList { get; set; }
+
+    /// <summary>
     /// I ingreso (por omisión; con global, factura global) o T traslado. Notas de crédito: POST /v1/credit_notes. Pagos: POST /v1/payments.
     /// <br/>
     /// Valores: I, T.
@@ -86378,7 +93424,7 @@ public sealed partial class UpdateInvoiceParams
     public UpdateInvoiceParamsGlobal? Global { get; set; }
 
     /// <summary>
-    /// Uso del CFDI (UsoCFDI), clave de c_UsoCFDI. Por omisión G03, o S01 con régimen 616.
+    /// Uso del CFDI (UsoCFDI), clave de c_UsoCFDI. Por omisión G03, o S01 si el régimen del cliente no lo admite, como 605 y 616.
     /// </summary>
     [JsonPropertyName("use")]
     public string? Use { get; set; }
@@ -88864,6 +95910,12 @@ public sealed partial class UpdateInvoiceParamsItemsItem
     /// </summary>
     [JsonPropertyName("addenda")]
     public Dictionary<string, string>? Addenda { get; set; }
+
+    /// <summary>
+    /// unit_price y discount van con IVA incluido: el concepto suma exactamente cantidad × unit_price − discount, y Fiscalisto calcula el precio sin impuestos y el IVA que van en el CFDI. Con un product que lleva ISH, también lo incluye. No va en un concepto con IEPS.
+    /// </summary>
+    [JsonPropertyName("price_includes_tax")]
+    public bool? PriceIncludesTax { get; set; }
 }
 
 /// <summary>
@@ -89798,7 +96850,7 @@ public sealed partial class UpdateIssuerParamsEmployerRegistrationsItem
     public string? ImssGuide { get; set; }
 
     /// <summary>
-    /// Prima de riesgo de trabajo de este registro (como fracción).
+    /// Prima de riesgo de trabajo de este registro, como fracción: 0.5% es 0.005. De 0.005 a 0.15.
     /// </summary>
     [JsonPropertyName("risk_premium")]
     public decimal? RiskPremium { get; set; }
@@ -90611,6 +97663,144 @@ public sealed partial class UpdatePosKdsOrderParams
 }
 
 /// <summary>
+/// Los campos de «Configurar una caja».
+/// </summary>
+public sealed partial class UpdatePosRegisterParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Por omisión, su único emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Su nombre, único por emisor.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; set; }
+
+    /// <summary>
+    /// El giro, con sus ajustes de partida al crearla: `retail` (por omisión), `restaurant`, `boutique`, `services` o `wholesale`.
+    /// <br/>
+    /// Valores: retail, restaurant, boutique, services, wholesale.
+    /// </summary>
+    [JsonPropertyName("preset")]
+    public string? Preset { get; set; }
+
+    /// <summary>
+    /// Su sucursal (brn_…). `null`: la Matriz.
+    /// </summary>
+    [JsonPropertyName("branch")]
+    public string? Branch { get; set; }
+
+    /// <summary>
+    /// El almacén (whs_…) del que sale lo que vende, o `null`.
+    /// </summary>
+    [JsonPropertyName("warehouse")]
+    public string? Warehouse { get; set; }
+
+    /// <summary>
+    /// El corte: `open` (muestra lo esperado), `blind_reveal` (ciego, se muestra al cerrar) o `blind_strict` (ciego: la diferencia solo la ve un supervisor).
+    /// <br/>
+    /// Valores: open, blind_reveal, blind_strict.
+    /// </summary>
+    [JsonPropertyName("close_mode")]
+    public string? CloseMode { get; set; }
+
+    /// <summary>
+    /// El NIP de cajero: `off`, `optional` o `required`. Con `required`, una llave solo cobra si su persona es cajera de esta caja.
+    /// <br/>
+    /// Valores: off, optional, required.
+    /// </summary>
+    [JsonPropertyName("cashier_pin")]
+    public string? CashierPin { get; set; }
+
+    /// <summary>
+    /// Las formas de pago que acepta: 01, 03, 04, 08, 28, `store_credit`, `credit` (fiado) y `online_qr`. Reemplazan a las que tenía.
+    /// </summary>
+    [JsonPropertyName("payment_methods")]
+    public List<string>? PaymentMethods { get; set; }
+
+    /// <summary>
+    /// El fondo inicial que propone al abrir turno, en pesos.
+    /// </summary>
+    [JsonPropertyName("default_opening_cash")]
+    public decimal? DefaultOpeningCash { get; set; }
+
+    /// <summary>
+    /// La diferencia de corte, en pesos, que no se avisa.
+    /// </summary>
+    [JsonPropertyName("variance_tolerance")]
+    public decimal? VarianceTolerance { get; set; }
+
+    /// <summary>
+    /// El descuento máximo (%) que da un cajero sin un supervisor.
+    /// </summary>
+    [JsonPropertyName("max_cashier_discount_pct")]
+    public decimal? MaxCashierDiscountPct { get; set; }
+
+    /// <summary>
+    /// Si acepta propinas.
+    /// </summary>
+    [JsonPropertyName("tips_enabled")]
+    public bool? TipsEnabled { get; set; }
+
+    /// <summary>
+    /// Si una venta se puede pagar con varias formas.
+    /// </summary>
+    [JsonPropertyName("split_payments_enabled")]
+    public bool? SplitPaymentsEnabled { get; set; }
+
+    /// <summary>
+    /// Si vende conceptos libres, fuera del catálogo.
+    /// </summary>
+    [JsonPropertyName("free_items_enabled")]
+    public bool? FreeItemsEnabled { get; set; }
+
+    /// <summary>
+    /// Si permite descuentos por renglón.
+    /// </summary>
+    [JsonPropertyName("line_discounts_enabled")]
+    public bool? LineDiscountsEnabled { get; set; }
+
+    /// <summary>
+    /// Si permite un descuento a toda la venta.
+    /// </summary>
+    [JsonPropertyName("global_discounts_enabled")]
+    public bool? GlobalDiscountsEnabled { get; set; }
+
+    /// <summary>
+    /// Si vende fiado.
+    /// </summary>
+    [JsonPropertyName("credit_sales_enabled")]
+    public bool? CreditSalesEnabled { get; set; }
+
+    /// <summary>
+    /// Si hace apartados.
+    /// </summary>
+    [JsonPropertyName("layaways_enabled")]
+    public bool? LayawaysEnabled { get; set; }
+
+    /// <summary>
+    /// Si cobra sin internet y sincroniza después (y acepta `sold_at` en POST /v1/pos/sessions/{id}/sales).
+    /// </summary>
+    [JsonPropertyName("offline_enabled")]
+    public bool? OfflineEnabled { get; set; }
+
+    /// <summary>
+    /// Si manda comandas a la pantalla de cocina.
+    /// </summary>
+    [JsonPropertyName("kds_enabled")]
+    public bool? KdsEnabled { get; set; }
+
+    /// <summary>
+    /// `false` la desactiva: ya no se abre turno en ella.
+    /// </summary>
+    [JsonPropertyName("active")]
+    public bool? Active { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Amortizar una factura pagada por anticipado».
 /// </summary>
 public sealed partial class UpdatePrepaidExpenseParams
@@ -91416,6 +98606,12 @@ public sealed partial class UpdateQuoteParams
     public List<UpdateQuoteParamsItemsItem>? Items { get; set; }
 
     /// <summary>
+    /// true: los conceptos con product y sin unit_price toman el precio del cliente (su lista de precios o la de su grupo, a esa cantidad) y su descuento, como en la app. Por omisión false: el precio del catálogo. No va en lotes ni en facturas recurrentes.
+    /// </summary>
+    [JsonPropertyName("use_price_list")]
+    public bool? UsePriceList { get; set; }
+
+    /// <summary>
     /// Moneda, clave ISO 4217 de c_Moneda (MXN, USD, EUR…). Por omisión MXN.
     /// </summary>
     [JsonPropertyName("currency")]
@@ -91448,7 +98644,7 @@ public sealed partial class UpdateQuoteParams
     public bool? PaidLater { get; set; }
 
     /// <summary>
-    /// Uso del CFDI (UsoCFDI), clave de c_UsoCFDI. Por omisión G03, o S01 con régimen 616.
+    /// Uso del CFDI (UsoCFDI), clave de c_UsoCFDI. Por omisión G03, o S01 si el régimen del cliente no lo admite, como 605 y 616.
     /// </summary>
     [JsonPropertyName("use")]
     public string? Use { get; set; }
@@ -91470,6 +98666,12 @@ public sealed partial class UpdateQuoteParams
     /// </summary>
     [JsonPropertyName("terms")]
     public string? Terms { get; set; }
+
+    /// <summary>
+    /// La sucursal que vende (brn_…): su factura sale con su código postal y, si es de la frontera, con su IVA. null u omitido: la Matriz.
+    /// </summary>
+    [JsonPropertyName("branch")]
+    public string? Branch { get; set; }
 
     /// <summary>
     /// Sus propios datos: hasta 50 llaves de 40 caracteres con valores de texto de hasta 500. No van al CFDI; vuelven en el objeto y en los webhooks.
@@ -91626,6 +98828,12 @@ public sealed partial class UpdateQuoteParamsItemsItem
     /// </summary>
     [JsonPropertyName("addenda")]
     public Dictionary<string, string>? Addenda { get; set; }
+
+    /// <summary>
+    /// unit_price y discount van con IVA incluido: el concepto suma exactamente cantidad × unit_price − discount, y Fiscalisto calcula el precio sin impuestos y el IVA que van en el CFDI. Con un product que lleva ISH, también lo incluye. No va en un concepto con IEPS.
+    /// </summary>
+    [JsonPropertyName("price_includes_tax")]
+    public bool? PriceIncludesTax { get; set; }
 }
 
 /// <summary>
@@ -91960,6 +99168,12 @@ public sealed partial class UpdateRecurringInvoiceParamsInvoice
     public required List<InvoiceCreateItemsItem> Items { get; set; }
 
     /// <summary>
+    /// true: los conceptos con product y sin unit_price toman el precio del cliente (su lista de precios o la de su grupo, a esa cantidad) y su descuento, como en la app. Por omisión false: el precio del catálogo. No va en lotes ni en facturas recurrentes.
+    /// </summary>
+    [JsonPropertyName("use_price_list")]
+    public bool? UsePriceList { get; set; }
+
+    /// <summary>
     /// I ingreso (por omisión; con global, factura global) o T traslado. Notas de crédito: POST /v1/credit_notes. Pagos: POST /v1/payments.
     /// <br/>
     /// Valores: I, T.
@@ -92068,7 +99282,7 @@ public sealed partial class UpdateRecurringInvoiceParamsInvoice
     public InvoiceCreateGlobal? Global { get; set; }
 
     /// <summary>
-    /// Uso del CFDI (UsoCFDI), clave de c_UsoCFDI. Por omisión G03, o S01 con régimen 616.
+    /// Uso del CFDI (UsoCFDI), clave de c_UsoCFDI. Por omisión G03, o S01 si el régimen del cliente no lo admite, como 605 y 616.
     /// </summary>
     [JsonPropertyName("use")]
     public string? Use { get; set; }
@@ -92718,7 +99932,7 @@ public sealed partial class UpdateReviewCycleParamsRules
     public required decimal ObjectivesWeight { get; set; }
 
     /// <summary>
-    /// Compañeros o personas a su cargo con menos respuestas no cuentan, para que no se sepa quién contestó qué.
+    /// De 2 a 20. Compañeros o personas a su cargo con menos respuestas no cuentan, para que no se sepa quién contestó qué.
     /// </summary>
     [JsonPropertyName("anonymous_min")]
     public required long AnonymousMin { get; set; }
@@ -93706,6 +100920,12 @@ public sealed partial class UpdateSalesOrderParams
     public Dictionary<string, string>? Metadata { get; set; }
 
     /// <summary>
+    /// true: los conceptos con product y sin unit_price toman el precio del cliente (su lista de precios o la de su grupo, a esa cantidad) y su descuento, como en la app. Por omisión false: el precio del catálogo. No va en lotes ni en facturas recurrentes.
+    /// </summary>
+    [JsonPropertyName("use_price_list")]
+    public bool? UsePriceList { get; set; }
+
+    /// <summary>
     /// Moneda, clave ISO 4217 de c_Moneda (MXN, USD, EUR…). Por omisión MXN.
     /// </summary>
     [JsonPropertyName("currency")]
@@ -93738,7 +100958,7 @@ public sealed partial class UpdateSalesOrderParams
     public bool? PaidLater { get; set; }
 
     /// <summary>
-    /// Uso del CFDI (UsoCFDI), clave de c_UsoCFDI. Por omisión G03, o S01 con régimen 616.
+    /// Uso del CFDI (UsoCFDI), clave de c_UsoCFDI. Por omisión G03, o S01 si el régimen del cliente no lo admite, como 605 y 616.
     /// </summary>
     [JsonPropertyName("use")]
     public string? Use { get; set; }
@@ -93786,6 +101006,18 @@ public sealed partial class UpdateSalesOrderParams
     /// </summary>
     [JsonPropertyName("ship_to")]
     public string? ShipTo { get; set; }
+
+    /// <summary>
+    /// La sucursal que vende (brn_…): sus facturas salen con su código postal y, si es de la frontera, con su IVA. null u omitido: la Matriz.
+    /// </summary>
+    [JsonPropertyName("branch")]
+    public string? Branch { get; set; }
+
+    /// <summary>
+    /// El almacén del que sale (whs_…): ahí se aparta lo pedido al confirmarlo. null u omitido: el de su sucursal.
+    /// </summary>
+    [JsonPropertyName("warehouse")]
+    public string? Warehouse { get; set; }
 
     /// <summary>
     /// Condiciones del pedido.
@@ -94014,6 +101246,12 @@ public sealed partial class UpdateSalesOrderParamsItemsItem
     /// </summary>
     [JsonPropertyName("addenda")]
     public Dictionary<string, string>? Addenda { get; set; }
+
+    /// <summary>
+    /// unit_price y discount van con IVA incluido: el concepto suma exactamente cantidad × unit_price − discount, y Fiscalisto calcula el precio sin impuestos y el IVA que van en el CFDI. Con un product que lleva ISH, también lo incluye. No va en un concepto con IEPS.
+    /// </summary>
+    [JsonPropertyName("price_includes_tax")]
+    public bool? PriceIncludesTax { get; set; }
 }
 
 /// <summary>
@@ -94226,6 +101464,14 @@ public sealed partial class UpdateSatInvoiceParams
     /// </summary>
     [JsonPropertyName("account")]
     public string? Account { get; set; }
+
+    /// <summary>
+    /// Solo recibidas: su categoría de gasto, que da su cuenta contable. Queda como puesta por una persona: ni la IA ni la regla de su proveedor la cambian después.
+    /// <br/>
+    /// Valores: Renta y arrendamiento, Servicios profesionales, Nómina y personal, Transporte y fletes, Combustible, Viáticos y viajes, Alimentos y representación, Telecomunicaciones e internet, Energía y agua, Software y suscripciones, Equipo de cómputo, Papelería y oficina, Mantenimiento y reparaciones, Publicidad y marketing, Seguros y fianzas, Comisiones bancarias y financieras, Impuestos y derechos, Compras de mercancía e inventario, Materias primas y producción, Activo fijo y mobiliario, Vehículos, Capacitación, Donativos, Otros gastos.
+    /// </summary>
+    [JsonPropertyName("category")]
+    public string? Category { get; set; }
 }
 
 /// <summary>
@@ -96116,7 +103362,7 @@ public sealed partial class VacationRequest
     public string To { get; set; } = default!;
 
     /// <summary>
-    /// Los días que descuenta de sus vacaciones: los laborables entre las fechas (sin domingos ni días de descanso obligatorio), o los que se aprobaron.
+    /// Los días que descuenta de sus vacaciones: los laborables entre las fechas (sin sus descansos en Asistencia, o los domingos si no tiene horario ahí, ni días de descanso obligatorio), o los que se aprobaron.
     /// </summary>
     [JsonPropertyName("days")]
     public decimal Days { get; set; }

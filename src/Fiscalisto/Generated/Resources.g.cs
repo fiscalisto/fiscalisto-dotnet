@@ -410,6 +410,16 @@ public sealed partial class FiscalistoClient
     /// <summary>Cumplimiento SAT.</summary>
     public MaterialityInvoicesResource MaterialityInvoices => _materialityInvoices ??= new MaterialityInvoicesResource(this);
 
+    private MaterialityEvidenceRequestsResource? _materialityEvidenceRequests;
+
+    /// <summary>Cumplimiento SAT.</summary>
+    public MaterialityEvidenceRequestsResource MaterialityEvidenceRequests => _materialityEvidenceRequests ??= new MaterialityEvidenceRequestsResource(this);
+
+    private MaterialityDossiersResource? _materialityDossiers;
+
+    /// <summary>Cumplimiento SAT.</summary>
+    public MaterialityDossiersResource MaterialityDossiers => _materialityDossiers ??= new MaterialityDossiersResource(this);
+
     private SatReviewsResource? _satReviews;
 
     /// <summary>Cumplimiento SAT.</summary>
@@ -660,6 +670,11 @@ public sealed partial class FiscalistoClient
     /// <summary>Autofactura.</summary>
     public TicketsResource Tickets => _tickets ??= new TicketsResource(this);
 
+    private GlobalInvoicesResource? _globalInvoices;
+
+    /// <summary>Autofactura.</summary>
+    public GlobalInvoicesResource GlobalInvoices => _globalInvoices ??= new GlobalInvoicesResource(this);
+
     private PosResource? _pos;
 
     /// <summary>Punto de venta.</summary>
@@ -674,6 +689,21 @@ public sealed partial class FiscalistoClient
 
     /// <summary>Contabilidad.</summary>
     public VatRefundRequestsResource VatRefundRequests => _vatRefundRequests ??= new VatRefundRequestsResource(this);
+
+    private IncomeTaxSettingsResource? _incomeTaxSettings;
+
+    /// <summary>Contabilidad.</summary>
+    public IncomeTaxSettingsResource IncomeTaxSettings => _incomeTaxSettings ??= new IncomeTaxSettingsResource(this);
+
+    private ForeignSuppliersResource? _foreignSuppliers;
+
+    /// <summary>Contabilidad.</summary>
+    public ForeignSuppliersResource ForeignSuppliers => _foreignSuppliers ??= new ForeignSuppliersResource(this);
+
+    private ForeignOperationsResource? _foreignOperations;
+
+    /// <summary>Contabilidad.</summary>
+    public ForeignOperationsResource ForeignOperations => _foreignOperations ??= new ForeignOperationsResource(this);
 
     private ManualEntriesResource? _manualEntries;
 
@@ -744,6 +774,11 @@ public sealed partial class FiscalistoClient
 
     /// <summary>Contabilidad.</summary>
     public ResicoAnnualReturnsResource ResicoAnnualReturns => _resicoAnnualReturns ??= new ResicoAnnualReturnsResource(this);
+
+    private CashFlowAnnualReturnsResource? _cashFlowAnnualReturns;
+
+    /// <summary>Contabilidad.</summary>
+    public CashFlowAnnualReturnsResource CashFlowAnnualReturns => _cashFlowAnnualReturns ??= new CashFlowAnnualReturnsResource(this);
 
     private NonprofitAnnualReturnsResource? _nonprofitAnnualReturns;
 
@@ -1559,7 +1594,7 @@ public sealed class InvoicesResource
     /// Timbrar una factura
     /// </summary>
     /// <remarks>
-    /// Revisa la factura con las reglas del SAT, la sella y la timbra en una sola llamada. Responde con la factura timbrada (status valid) o, si el PAC tarda o el SAT no responde, 202 en processing: Fiscalisto la reintenta sola y invoice.stamped avisa. Con async: true responde 202 de inmediato y timbra después. Lo que puede omitir tiene el valor usual: PUE, MXN, uso G03 (S01 con régimen 616), objeto de impuesto 02, IVA 16%, cantidad 1, unidad E48.
+    /// Revisa la factura con las reglas del SAT, la sella y la timbra en una sola llamada. Responde con la factura timbrada (status valid) o, si el PAC tarda o el SAT no responde, 202 en processing: Fiscalisto la reintenta sola y invoice.stamped avisa. Con async: true responde 202 de inmediato y timbra después. Lo que puede omitir tiene el valor usual: PUE, MXN, uso G03 (S01 con un régimen que no lo admite, como 605 y 616), objeto de impuesto 02, IVA 16%, cantidad 1, unidad H87 si la clave es de un bien y E48 si es de un servicio.
     /// <br/>
     /// <c>POST /v1/invoices</c>
     /// <br/>
@@ -2038,6 +2073,34 @@ public sealed class CustomersResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<Deleted> DeleteAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<Deleted>("DELETE", $"/v1/customers/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Ver la addenda de un cliente
+    /// </summary>
+    /// <remarks>
+    /// La addenda que pide en sus facturas, con sus datos fijos, como «Este cliente pide addenda» en la app. type es null si no pide ninguna.
+    /// <br/>
+    /// <c>GET /v1/customers/{id}/addenda</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/clientes/get-customer-addenda"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<CustomerAddenda> GetAddendaAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<CustomerAddenda>("GET", $"/v1/customers/{Uri.EscapeDataString(id)}/addenda", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Guardar la addenda de un cliente
+    /// </summary>
+    /// <remarks>
+    /// Qué addenda pide y sus datos fijos (número de proveedor, GLN…), que se completan solos en las facturas de ese cliente que lleven addenda con el mismo type. POST /v1/invoices no la agrega sola: mande addenda con los datos de esa factura. type: null se la quita.
+    /// <br/>
+    /// <c>POST /v1/customers/{id}/addenda</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/clientes/update-customer-addenda"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<CustomerAddenda> UpdateAddendaAsync(string id, UpdateCustomerAddendaParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<CustomerAddenda>("POST", $"/v1/customers/{Uri.EscapeDataString(id)}/addenda", @params, null, options, true, cancellationToken);
 }
 
 /// <summary>
@@ -2258,10 +2321,10 @@ public sealed class BankTransactionsResource
     internal BankTransactionsResource(FiscalistoClient client) => _client = client;
 
     /// <summary>
-    /// Mandar depósitos
+    /// Mandar movimientos de banco
     /// </summary>
     /// <remarks>
-    /// Los depósitos de la cuenta del emisor (de la API de su banco o de un estado de cuenta), hasta 1,000 por solicitud. Uno que ya mandó (mismo día, monto, referencia y concepto) se omite, así que puede mandar periodos que se enciman. Cada uno trae suggested_match: las facturas que parece pagar.
+    /// Los depósitos (y, con direction withdrawal, los retiros) de la cuenta del emisor (de la API de su banco o de un estado de cuenta), hasta 1,000 por solicitud. Uno que ya mandó (mismo día, monto, referencia y concepto) se omite, así que puede mandar periodos que se enciman. Cada depósito trae suggested_match: las facturas que parece pagar. Los retiros van a los movimientos de banco de la contabilidad (GET /v1/accounting/bank_movements).
     /// <br/>
     /// <c>POST /v1/bank_transactions</c>
     /// <br/>
@@ -2503,7 +2566,7 @@ public sealed class PaymentsResource
     /// Timbrar un complemento de pago
     /// </summary>
     /// <remarks>
-    /// El recibo de pago (CFDI tipo P, Pagos 2.0) de facturas PPD: parcialidad, saldo anterior e insoluto e impuestos de cada una los calcula Fiscalisto.
+    /// El recibo de pago (CFDI tipo P, Pagos 2.0) de facturas PPD: parcialidad, saldo anterior e insoluto e impuestos de cada una los calcula Fiscalisto. Con replaces sustituye un complemento con error.
     /// <br/>
     /// <c>POST /v1/payments</c>
     /// <br/>
@@ -2512,6 +2575,20 @@ public sealed class PaymentsResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<Invoice> CreateAsync(CreatePaymentParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<Invoice>("POST", "/v1/payments", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Revisar un complemento de pago sin timbrar
+    /// </summary>
+    /// <remarks>
+    /// El mismo cuerpo y las mismas revisiones que POST /v1/payments, sin timbrar: la parcialidad, los saldos y los impuestos de cada factura. No pide Idempotency-Key y sirve con una llave de solo lectura.
+    /// <br/>
+    /// <c>POST /v1/payments/preview</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/pagos-y-notas-de-credito/preview-payment"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PaymentPreview> PreviewAsync(PreviewPaymentParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PaymentPreview>("POST", "/v1/payments/preview", @params, null, options, true, cancellationToken);
 }
 
 /// <summary>
@@ -2536,6 +2613,34 @@ public sealed class CreditNotesResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<Invoice> CreateAsync(CreateCreditNoteParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<Invoice>("POST", "/v1/credit_notes", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Ver la devolución de una nota en el inventario
+    /// </summary>
+    /// <remarks>
+    /// Lo que una nota relacionada 03 regresa: cada producto con existencias, cuántas unidades dice la nota y cuántas ya entraron al almacén. Es Compras y gastos › Por recibir de la app. Una nota sin nada por regresar: 400 inventory_refused.
+    /// <br/>
+    /// <c>GET /v1/credit_notes/{id}/restock</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/pagos-y-notas-de-credito/get-credit-note-restock"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Restock> GetRestockAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Restock>("GET", $"/v1/credit_notes/{Uri.EscapeDataString(id)}/restock", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Regresar al inventario lo devuelto
+    /// </summary>
+    /// <remarks>
+    /// La nota no mueve las existencias: esta ruta confirma lo que de verdad regresó y lo mete al almacén, al costo con que salió. Sin items entra todo lo que falta, y repetirla así no lo mete dos veces. Nunca entra más de lo que dice la nota.
+    /// <br/>
+    /// <c>POST /v1/credit_notes/{id}/restock</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/pagos-y-notas-de-credito/restock-credit-note"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Restock> RestockAsync(string id, RestockCreditNoteParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Restock>("POST", $"/v1/credit_notes/{Uri.EscapeDataString(id)}/restock", @params, null, options, true, cancellationToken);
 }
 
 /// <summary>
@@ -2803,7 +2908,7 @@ public sealed class EmployeesResource
     /// Listar empleados
     /// </summary>
     /// <remarks>
-    /// Los empleados del emisor, los más recientes primero.
+    /// Los empleados del emisor, los más recientes primero. Con tax_id, curp o number, el que los tiene.
     /// <br/>
     /// <c>GET /v1/employees</c>
     /// <br/>
@@ -2818,6 +2923,20 @@ public sealed class EmployeesResource
     /// </summary>
     public IAsyncEnumerable<Employee> ListAutoPagingAsync(ListEmployeesParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.ListAllAsync<Employee>("/v1/employees", @params, options, cancellationToken);
+
+    /// <summary>
+    /// Importar empleados
+    /// </summary>
+    /// <remarks>
+    /// Hasta 500 empleados en una solicitud, como «Importar empleados» en Nómina › Empleados de la app. Reconoce a cada uno por su RFC o su CURP: a quien ya existe lo deja como está o, con update_existing, le cambia los campos que mande; repetir la importación no duplica a nadie. Un campo mal escrito contesta 400 y no guarda a ninguno; lo que falla al guardar (un NSS inválido, un número de empleado repetido) queda en error de ese empleado y los demás se guardan. Un registro patronal nuevo se agrega a los del emisor. Por omisión no deja altas por presentar ante el IMSS.
+    /// <br/>
+    /// <c>POST /v1/employee_imports</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/create-employee-import"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<EmployeeImport> BulkImportAsync(CreateEmployeeImportParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<EmployeeImport>("POST", "/v1/employee_imports", @params, null, options, true, cancellationToken);
 
     /// <summary>
     /// Aumento de sueldo
@@ -3111,7 +3230,7 @@ public sealed class PayrollReceiptsResource
     /// Timbrar un recibo de nómina
     /// </summary>
     /// <remarks>
-    /// Nómina ordinaria (Nómina 1.2): Fiscalisto calcula sueldo, ISR con subsidio al empleo e IMSS del empleado y el periodo, con sus incidencias (incidents: horas extra, domingos, vacaciones y premios), como la app: el aguinaldo, la PTU y los finiquitos los calcula POST /v1/payroll_receipts/extraordinary; comisiones, Infonavit o préstamos los calcula su sistema y se timbran con POST /v1/payroll_receipts/external (pedirlos aquí contesta payroll_calculation_unsupported). Revise antes el recibo con POST /v1/payroll_receipts/preview y mande su confirmation_token: así solo se timbra el recibo que revisó (si cambió, 409 payroll_calculation_changed). Queda como factura tipo N (GET /v1/invoices/{id}). El emisor necesita employer_registration.
+    /// Nómina ordinaria (Nómina 1.2): Fiscalisto calcula sueldo, ISR con subsidio al empleo e IMSS del empleado y el periodo, con sus incidencias (incidents: horas extra, domingos, vacaciones, comisiones y premios), como la app: el aguinaldo, la PTU y los finiquitos los calcula POST /v1/payroll_receipts/extraordinary; jubilaciones, asimilados a salarios o separaciones con otras reglas los calcula su sistema y se timbran con POST /v1/payroll_receipts/external (pedirlos aquí contesta payroll_calculation_unsupported). Revise antes el recibo con POST /v1/payroll_receipts/preview y mande su confirmation_token: así solo se timbra el recibo que revisó (si cambió, 409 payroll_calculation_changed). Queda como factura tipo N (GET /v1/invoices/{id}). El emisor necesita employer_registration.
     /// <br/>
     /// <c>POST /v1/payroll_receipts</c>
     /// <br/>
@@ -3134,6 +3253,20 @@ public sealed class PayrollReceiptsResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<NetToGross> NetToGrossAsync(NetToGrossParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<NetToGross>("POST", "/v1/payroll/net_to_gross", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Repartir la PTU
+    /// </summary>
+    /// <remarks>
+    /// Lo que le toca a cada empleado de la PTU de un año, como Nómina › Aguinaldo, PTU y finiquitos en la app: la mitad según los días trabajados y la otra mitad según el salario (LFT art. 123), con el tope de tres meses de salario o del promedio de los últimos tres años (art. 127 fr. VIII). Los días y el salario salen de los recibos timbrados del año y, para lo que no tenga recibo, de sus días con el salario de hoy; corríjalos en employees. No guarda ni timbra nada: mande cada ptu_amount a POST /v1/payroll_receipts/extraordinary con kind ptu.
+    /// <br/>
+    /// <c>POST /v1/payroll/ptu_distribution</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/distribute-ptu"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PtuDistribution> DistributePtuAsync(DistributePtuParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PtuDistribution>("POST", "/v1/payroll/ptu_distribution", @params, null, options, true, cancellationToken);
 
     /// <summary>
     /// Calcular un recibo sin timbrar
@@ -3219,7 +3352,7 @@ public sealed class PayrollBatchesResource
     /// Timbrar una nómina completa (lote)
     /// </summary>
     /// <remarks>
-    /// Toda una corrida de nómina en una solicitud: hasta 1,000 recibos de un emisor, timbrados en segundo plano uno tras otro, sin el límite de timbres por segundo de una sola solicitud. De una de dos formas, nunca mezcladas: receipts (ids de empleado; Fiscalisto calcula cada recibo con el periodo del lote) o external_receipts (los recibos que calculó su sistema, como en POST /v1/payroll_receipts/external, con reference en lugar de metadata). Todo lo que se puede revisar antes se revisa antes: si algo falla, no se timbra ninguno y el error dice qué recibo (param receipts.3.employee). Lo que solo se sabe al timbrar (un periodo ya pagado, el SAT que rechaza un RFC) queda en ese recibo, con su error. Un recibo por empleado y periodo: mandar la corrida otra vez, aun con otra Idempotency-Key, devuelve los recibos que ya tiene. Responde 202; escuche payroll_batch.completed o consulte el lote.
+    /// Toda una corrida de nómina en una solicitud: hasta 1,000 recibos de un emisor, timbrados en segundo plano uno tras otro, sin el límite de timbres por segundo de una sola solicitud. De una de dos formas, nunca mezcladas: receipts (ids de empleado; Fiscalisto calcula cada recibo con el periodo del lote) o external_receipts (los recibos que calculó su sistema, como en POST /v1/payroll_receipts/external, con reference en lugar de metadata). Todo lo que se puede revisar antes se revisa antes: si algo falla, no se timbra ninguno y el error dice qué recibo (param receipts.3.employee). Lo que solo se sabe al timbrar (un periodo ya pagado, el SAT que rechaza un RFC) queda en ese recibo, con su error. Si el PAC tarda en contestar un recibo, el lote termina (completed) con ese recibo en processing y su invoice: espere su invoice.stamped o invoice.failed. Un recibo por empleado y periodo: mandar la corrida otra vez, aun con otra Idempotency-Key, devuelve los recibos que ya tiene. Responde 202; escuche payroll_batch.completed o consulte el lote.
     /// <br/>
     /// <c>POST /v1/payroll_batches</c>
     /// <br/>
@@ -3349,7 +3482,7 @@ public sealed class PayrollBankFilesResource
     /// Archivo para pagar la nómina en el banco
     /// </summary>
     /// <remarks>
-    /// El archivo de dispersión que paga el neto de cada empleado desde el portal de su banco: BBVA (Net Cash), Banamex (BancaNet, layout D), Banorte (Banorte en su Empresa), Santander (Enlace), HSBC (HSBCnet), Scotiabank (ScotiaWeb), Inbursa (Inbursa en la Red), BanBajío (BajíoNet), Afirme (AfirmeNet) o un CSV de SPEI para cualquier banco. Toma los recibos de nómina timbrados (y no cancelados) con esa fecha de pago, los suma por empleado y le paga a la CLABE de su ficha (clabe en el empleado): a la misma institución por cuenta, a otra por SPEI. No cobra ni mueve dinero: usted lo sube al banco y lo autoriza ahí. Quien no se puede pagar (sin CLABE, otro banco en Santander) va en excluded con su razón. Suba el primero como prueba: cada portal lo valida antes de cargar nada.
+    /// El archivo de dispersión que paga el neto de cada empleado desde el portal de su banco: BBVA (Net Cash), Banamex (BancaNet, layout D), Banorte (Banorte en su Empresa), Santander (Enlace), HSBC (HSBCnet), Scotiabank (ScotiaWeb), Inbursa (Inbursa en la Red), BanBajío (BajíoNet), Afirme (AfirmeNet) o un CSV de SPEI para cualquier banco. Toma los recibos de nómina timbrados (y no cancelados) con esa fecha de pago, los suma por empleado y le paga a la CLABE de su ficha (clabe en el empleado): a la misma institución por cuenta, a otra por SPEI. No cobra ni mueve dinero: usted lo sube al banco y lo autoriza ahí. Quien no se puede pagar (sin CLABE, otro banco en Santander) va en excluded con su razón. payments[].clabe_changed dice a quién le cambió la CLABE desde su última nómina pagada. Suba el primero como prueba: cada portal lo valida antes de cargar nada.
     /// <br/>
     /// <c>POST /v1/payroll_bank_files</c>
     /// <br/>
@@ -4831,7 +4964,7 @@ public sealed class ClimateSurveysResource
     /// Ver una encuesta de clima laboral
     /// </summary>
     /// <remarks>
-    /// La encuesta con sus resultados: con la NOM-035, la calificación final y la de cada categoría y dominio con su nivel de riesgo según las tablas de la norma, y si pide un Programa de intervención (de medio para arriba, numeral 8.3); con la de clima, cada pregunta y el eNPS. Los resultados se muestran desde 5 respuestas (hidden true antes), y los departamentos con menos se dejan fuera, para que no se distinga lo que contestó cada quien. invites dice a quién se le pidió y si ya contestó, no qué.
+    /// La encuesta con sus resultados: con la NOM-035, la calificación final y la de cada categoría y dominio con su nivel de riesgo según las tablas de la norma, y si pide un Programa de intervención (de medio para arriba, numeral 8.3); con la de clima, cada pregunta y el eNPS. Los resultados se muestran cuando la encuesta cierra (POST /v1/climate_surveys/{id}/close, o al pasar closes_on) y tiene 5 respuestas o más (hidden true antes), y los departamentos con menos se dejan fuera, para que no se distinga lo que contestó cada quien. invites dice a quién se le pidió y si ya contestó, no qué.
     /// <br/>
     /// <c>GET /v1/climate_surveys/{id}</c>
     /// <br/>
@@ -4915,7 +5048,7 @@ public sealed class ClimateSurveysResource
     /// Listar acontecimientos traumáticos
     /// </summary>
     /// <remarks>
-    /// Quienes contestaron «Sí» en la Guía I, con su nombre, porque el patrón debe canalizar a quien lo requiera para su atención (numeral 5.5), y si requiere valoración clínica según la guía. Es lo único de una encuesta que lleva nombre.
+    /// Quienes contestaron «Sí» en la Guía I, con su nombre, porque el patrón debe canalizar a quien lo requiera para su atención (numeral 5.5), y si requiere valoración clínica según la guía. Es lo único de una encuesta que lleva nombre: pide que quien creó la llave pueda editar Nómina.
     /// <br/>
     /// <c>GET /v1/climate_surveys/{id}/traumatic_events</c>
     /// <br/>
@@ -5215,7 +5348,7 @@ public sealed class ReviewCyclesResource
     /// Ver el resultado de una persona
     /// </summary>
     /// <remarks>
-    /// Su calificación por competencia y por tipo de evaluador, y los comentarios. Compañeros y personas a su cargo se promedian juntos y nunca llevan nombre; con menos respuestas que rules.anonymous_min no cuentan ni se muestran.
+    /// Su calificación por competencia y por tipo de evaluador, y los comentarios. Compañeros y personas a su cargo se promedian juntos y nunca llevan nombre; con menos respuestas que rules.anonymous_min no cuentan ni se muestran, y con el ciclo abierto tampoco mientras falte alguno por contestar (relations[].hidden).
     /// <br/>
     /// <c>GET /v1/review_cycles/{id}/results/{employee}</c>
     /// <br/>
@@ -7307,6 +7440,54 @@ public sealed class MaterialityInvoicesResource
 }
 
 /// <summary>
+/// Cumplimiento SAT: <c>fiscalisto.MaterialityEvidenceRequests</c>.
+/// </summary>
+public sealed class MaterialityEvidenceRequestsResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal MaterialityEvidenceRequestsResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Pedir evidencia a un proveedor
+    /// </summary>
+    /// <remarks>
+    /// Como «Pedir evidencia» en Materialidad: le pide al proveedor la evidencia de una o varias facturas recibidas. La ve en su portal, en cada factura, y le llega por correo; lo que suba queda en la factura y cuenta en GET /v1/materiality_invoices. El proveedor debe estar en el Portal de proveedores. No usa timbres.
+    /// <br/>
+    /// <c>POST /v1/materiality_evidence_requests</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/create-materiality-evidence-request"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<MaterialityEvidenceRequest> CreateAsync(CreateMaterialityEvidenceRequestParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<MaterialityEvidenceRequest>("POST", "/v1/materiality_evidence_requests", @params, null, options, true, cancellationToken);
+}
+
+/// <summary>
+/// Cumplimiento SAT: <c>fiscalisto.MaterialityDossiers</c>.
+/// </summary>
+public sealed class MaterialityDossiersResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal MaterialityDossiersResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Armar el expediente de materialidad
+    /// </summary>
+    /// <remarks>
+    /// Como «Armar expediente» en Materialidad: arma en segundo plano un ZIP con el PDF y XML de las facturas que el proveedor le hizo al emisor en un periodo, toda su evidencia y Expediente.pdf, con lo que prueba cada factura y la huella SHA-256 de cada archivo. Contesta una exportación (xpt_…): consulte GET /v1/exports/{id} hasta que status sea completed y descárguela con /download. No usa timbres.
+    /// <br/>
+    /// <c>POST /v1/materiality_dossiers</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/create-materiality-dossier"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Export> CreateAsync(CreateMaterialityDossierParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Export>("POST", "/v1/materiality_dossiers", @params, null, options, true, cancellationToken);
+}
+
+/// <summary>
 /// Cumplimiento SAT: <c>fiscalisto.SatReviews</c>.
 /// </summary>
 public sealed class SatReviewsResource
@@ -7681,7 +7862,7 @@ public sealed class StockAdjustmentsResource
     /// Deshacer un ajuste
     /// </summary>
     /// <remarks>
-    /// Lo que movió un ajuste aplicado regresa (status reversed), como «Deshacer» en la app. Uno que no está aplicado: 400 inventory_refused.
+    /// Lo que movió un ajuste aplicado regresa (status reversed), como «Deshacer» en la app. Uno que no está aplicado, o el de un conteo: 400 inventory_refused. Con la llave de una persona del equipo, uno que se aprobó pide su permiso de aprobar ajustes de otros.
     /// <br/>
     /// <c>POST /v1/stock_adjustments/{id}/reverse</c>
     /// <br/>
@@ -9901,7 +10082,7 @@ public sealed class SatInvoicesResource
     /// Actualizar una factura del SAT
     /// </summary>
     /// <remarks>
-    /// Lo que se puede cambiar de un CFDI del SAT sin tocarlo: su centro de costo (cost_center, o null para quitárselo), para ver sus gastos por obra, proyecto o área, y sus etiquetas (tags, exactamente las que manda: ids tag_… o nombres; un nombre nuevo crea la etiqueta).
+    /// Lo que se puede cambiar de un CFDI del SAT sin tocarlo: su centro de costo (cost_center, o null para quitárselo), para ver sus gastos por obra, proyecto o área, y sus etiquetas (tags, exactamente las que manda: ids tag_… o nombres; un nombre nuevo crea la etiqueta). También la cuenta en que se registra (account) y, en una recibida, su categoría de gasto (category).
     /// <br/>
     /// <c>POST /v1/sat_invoices/{id}</c>
     /// <br/>
@@ -9915,7 +10096,7 @@ public sealed class SatInvoicesResource
     /// Marcar como pagada una factura recibida
     /// </summary>
     /// <remarks>
-    /// Una factura PPD recibida que la empresa pagó (en efectivo, de caja chica, con un reembolso…) y cuyo proveedor no emitió el complemento de pago: sale de Por pagar como pagada sin complemento, con cuándo, cómo y de dónde se pagó. El SAT la sigue viendo sin pagar: el IVA no se acredita ni el gasto se deduce hasta que llegue el complemento. En una PUE recibida, que ya está pagada, solo anota de dónde salió el dinero (money_source). Lo marcado se ve en paid_otherwise.
+    /// Una factura PPD recibida que la empresa pagó (en efectivo, de caja chica, con un reembolso…) y cuyo proveedor no emitió el complemento de pago: sale de Por pagar como pagada sin complemento, con cuándo, cómo y de dónde se pagó. El SAT la sigue viendo sin pagar: hasta que llegue el complemento, el IVA no se acredita, ni el gasto se deduce si es de los que se deducen al pagarse. En una PUE recibida, que ya está pagada, solo anota de dónde salió el dinero (money_source). Lo marcado se ve en paid_otherwise.
     /// <br/>
     /// <c>POST /v1/sat_invoices/{id}/mark_paid</c>
     /// <br/>
@@ -9938,6 +10119,34 @@ public sealed class SatInvoicesResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<SatInvoice> MarkUnpaidAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<SatInvoice>("POST", $"/v1/sat_invoices/{Uri.EscapeDataString(id)}/mark_unpaid", null, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Marcar como revisados los hallazgos de una factura
+    /// </summary>
+    /// <remarks>
+    /// Como «Marcar como revisado» en la factura: los hallazgos que nombre en codes (o todos) dejan de contar en GET /v1/sat_findings. Uno que la factura no tiene contesta un error.
+    /// <br/>
+    /// <c>POST /v1/sat_invoices/{id}/review_findings</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/descargas-del-sat/review-sat-invoice-findings"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<SatInvoice> ReviewFindingsAsync(string id, ReviewSatInvoiceFindingsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<SatInvoice>("POST", $"/v1/sat_invoices/{Uri.EscapeDataString(id)}/review_findings", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Volver a abrir los hallazgos de una factura
+    /// </summary>
+    /// <remarks>
+    /// Como «Deshacer» en la factura: los hallazgos que nombre en codes (o todos) vuelven a contar como sin revisar.
+    /// <br/>
+    /// <c>POST /v1/sat_invoices/{id}/reopen_findings</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/descargas-del-sat/reopen-sat-invoice-findings"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<SatInvoice> ReopenFindingsAsync(string id, ReopenSatInvoiceFindingsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<SatInvoice>("POST", $"/v1/sat_invoices/{Uri.EscapeDataString(id)}/reopen_findings", @params, null, options, true, cancellationToken);
 
     /// <summary>
     /// Descargar el XML de una factura del SAT
@@ -9966,6 +10175,20 @@ public sealed class SatInvoicesResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<byte[]> PdfAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestBytesAsync("GET", $"/v1/sat_invoices/{Uri.EscapeDataString(id)}/pdf", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Cancelar una factura que timbró otro proveedor
+    /// </summary>
+    /// <remarks>
+    /// Una factura que el emisor emitió (direction issued) y timbró con otro sistema: se cancela en el portal del SAT con la e.firma y el CSD guardados del emisor, y no usa timbres. Contesta 202 y termina en uno o dos minutos: consulte GET /v1/sat_invoices/{id} hasta que sat_status sea canceled o cancellation diga pending (espera al cliente) o failed (y por qué). Repetir la solicitud no la manda dos veces. Lo que impide cancelarla (falta la e.firma, un complemento de pago vigente…) contesta 422 cancellation_failed sin pedir nada. En pruebas no se consulta al SAT: queda cancelada en el momento. Una que se timbró con Fiscalisto se cancela con POST /v1/invoices/{id}/cancel.
+    /// <br/>
+    /// <c>POST /v1/sat_invoices/{id}/cancel</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/descargas-del-sat/cancel-sat-invoice"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<SatInvoice> CancelAsync(string id, CancelSatInvoiceParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<SatInvoice>("POST", $"/v1/sat_invoices/{Uri.EscapeDataString(id)}/cancel", @params, null, options, true, cancellationToken);
 }
 
 /// <summary>
@@ -10871,6 +11094,64 @@ public sealed class TicketsResource
 }
 
 /// <summary>
+/// Autofactura: <c>fiscalisto.GlobalInvoices</c>.
+/// </summary>
+public sealed class GlobalInvoicesResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal GlobalInvoicesResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Generar una factura global
+    /// </summary>
+    /// <remarks>
+    /// Timbra la factura global de los tickets sin facturar de un periodo ya terminado, como «Generar» en Tickets. Con `global_invoice: auto` se timbra sola; úsela cuando canceló una global (sus tickets quedan pendientes, con `global_on_hold: true`, y no vuelven solos a otra) o cuando no quiere esperar a la mañana. Si el SAT la rechaza contesta `422` `global_invoice_failed` y los tickets siguen pendientes. Usa un timbre. Con sucursales, la llave necesita acceso a todas.
+    /// <br/>
+    /// <c>POST /v1/global_invoices</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/autofactura/create-global-invoice"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<GlobalInvoice> CreateAsync(CreateGlobalInvoiceParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<GlobalInvoice>("POST", "/v1/global_invoices", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Listar facturas globales
+    /// </summary>
+    /// <remarks>
+    /// Las facturas globales de los tickets de un emisor, de la más reciente a la más antigua: las que se timbraron solas y las que pidió, con las rechazadas y su error.
+    /// <br/>
+    /// <c>GET /v1/global_invoices</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/autofactura/list-global-invoices"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Page<GlobalInvoice>> ListAsync(ListGlobalInvoicesParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAsync<GlobalInvoice>("/v1/global_invoices", @params, null, options, cancellationToken);
+
+    /// <summary>
+    /// Listar facturas globales: todos, página por página, con await foreach.
+    /// </summary>
+    public IAsyncEnumerable<GlobalInvoice> ListAutoPagingAsync(ListGlobalInvoicesParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAllAsync<GlobalInvoice>("/v1/global_invoices", @params, options, cancellationToken);
+
+    /// <summary>
+    /// Reintentar una factura global
+    /// </summary>
+    /// <remarks>
+    /// Una factura global en `unknown` se mandó a timbrar y no llegó la respuesta. Reintentar pregunta por ella: si se timbró, la enlaza con sus tickets; si no, contesta `422` `global_invoice_failed` y los tickets quedan pendientes para generar otra. Nunca timbra dos. Cada mañana Fiscalisto lo hace solo.
+    /// <br/>
+    /// <c>POST /v1/global_invoices/{id}/retry</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/autofactura/retry-global-invoice"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<GlobalInvoice> RetryAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<GlobalInvoice>("POST", $"/v1/global_invoices/{Uri.EscapeDataString(id)}/retry", null, null, options, true, cancellationToken);
+}
+
+/// <summary>
 /// Punto de venta: <c>fiscalisto.Pos</c>.
 /// </summary>
 public sealed class PosResource
@@ -10892,6 +11173,34 @@ public sealed class PosResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<PosRegisterList> ListRegistersAsync(ListPosRegistersParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<PosRegisterList>("GET", "/v1/pos/registers", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Crear una caja
+    /// </summary>
+    /// <remarks>
+    /// Como «Configurar caja»: una caja del emisor con su giro, sucursal, almacén, formas de pago y reglas. Lo que no se manda queda como en su giro. La llave necesita ser de un administrador o supervisor. Corte ciego, NIP de cajero, fiado, apartados, cocina y cobro sin internet, y más de una caja, vienen con el complemento Punto de venta: sin él, `403` `feature_not_in_plan`.
+    /// <br/>
+    /// <c>POST /v1/pos/registers</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/punto-de-venta/create-pos-register"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PosRegister> CreateRegisterAsync(CreatePosRegisterParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PosRegister>("POST", "/v1/pos/registers", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Configurar una caja
+    /// </summary>
+    /// <remarks>
+    /// Cambia solo lo que mande: por ejemplo `tips_enabled: true` para aceptar propinas, `offline_enabled: true` para mandar ventas con su `sold_at`, o `active: false` para desactivarla (sus cortes y ventas se conservan).
+    /// <br/>
+    /// <c>POST /v1/pos/registers/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/punto-de-venta/update-pos-register"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PosRegister> UpdateRegisterAsync(string id, UpdatePosRegisterParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PosRegister>("POST", $"/v1/pos/registers/{Uri.EscapeDataString(id)}", @params, null, options, true, cancellationToken);
 
     /// <summary>
     /// Listar turnos y cortes de caja
@@ -11344,6 +11653,20 @@ public sealed class AccountingResource
         => _client.RequestAsync<LedgerAccount>("POST", "/v1/accounting/accounts", @params, null, options, true, cancellationToken);
 
     /// <summary>
+    /// Importar un catálogo de cuentas
+    /// </summary>
+    /// <remarks>
+    /// Las cuentas de su catálogo de una vez, hasta 5,000 por solicitud, como «Importar contabilidad» › Catálogo de cuentas en la app. Una que ya existe o no es válida se omite y dice por qué; las demás se agregan. data trae cada una en el orden en que la mandó.
+    /// <br/>
+    /// <c>POST /v1/accounting/account_imports</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/import-ledger-accounts"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<LedgerAccountImport> ImportAccountsAsync(ImportLedgerAccountsParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<LedgerAccountImport>("POST", "/v1/accounting/account_imports", @params, null, options, true, cancellationToken);
+
+    /// <summary>
     /// Cambiar una cuenta del catálogo
     /// </summary>
     /// <remarks>
@@ -11562,6 +11885,162 @@ public sealed class VatRefundRequestsResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<Deleted> DeleteAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<Deleted>("DELETE", $"/v1/accounting/vat_refund_requests/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+}
+
+/// <summary>
+/// Contabilidad: <c>fiscalisto.IncomeTaxSettings</c>.
+/// </summary>
+public sealed class IncomeTaxSettingsResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal IncomeTaxSettingsResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Ver los ajustes del ISR de un ejercicio
+    /// </summary>
+    /// <remarks>
+    /// Lo que el cálculo del ISR necesita y los CFDI no dicen: régimen, coeficiente de utilidad, PTU, pérdidas, pagos provisionales ya hechos y lo propio de cada régimen, como «Ajustes del cálculo» en Impuestos. Un ejercicio sin guardar trae lo que se tome del anterior o de la constancia.
+    /// <br/>
+    /// <c>GET /v1/accounting/income_tax_settings/{year}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/get-income-tax-settings"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<IncomeTaxSettings> GetAsync(string year, GetIncomeTaxSettingsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<IncomeTaxSettings>("GET", $"/v1/accounting/income_tax_settings/{Uri.EscapeDataString(year)}", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Cambiar los ajustes del ISR de un ejercicio
+    /// </summary>
+    /// <remarks>
+    /// Cambia solo lo que mande; en payments y property_tax, solo los meses que mande. Lo que no aplica al régimen no se guarda. Los cálculos del ISR del ejercicio lo toman de inmediato. No presenta nada al SAT.
+    /// <br/>
+    /// <c>POST /v1/accounting/income_tax_settings/{year}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/update-income-tax-settings"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<IncomeTaxSettings> UpdateAsync(string year, UpdateIncomeTaxSettingsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<IncomeTaxSettings>("POST", $"/v1/accounting/income_tax_settings/{Uri.EscapeDataString(year)}", @params, null, options, true, cancellationToken);
+}
+
+/// <summary>
+/// Contabilidad: <c>fiscalisto.ForeignSuppliers</c>.
+/// </summary>
+public sealed class ForeignSuppliersResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal ForeignSuppliersResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Listar proveedores extranjeros
+    /// </summary>
+    /// <remarks>
+    /// Los proveedores del extranjero, sin CFDI, de los de la DIOT (tipo de tercero 05), por nombre. En una empresa los comparten todos sus RFC. Todos en una página.
+    /// <br/>
+    /// <c>GET /v1/accounting/foreign_suppliers</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/list-foreign-suppliers"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<ForeignSupplierList> ListAsync(ListForeignSuppliersParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<ForeignSupplierList>("GET", "/v1/accounting/foreign_suppliers", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Crear un proveedor extranjero
+    /// </summary>
+    /// <remarks>
+    /// Un proveedor del extranjero, para capturar lo que se le paga cada mes. No se repite el mismo país con el mismo número fiscal.
+    /// <br/>
+    /// <c>POST /v1/accounting/foreign_suppliers</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/create-foreign-supplier"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<ForeignSupplier> CreateAsync(CreateForeignSupplierParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<ForeignSupplier>("POST", "/v1/accounting/foreign_suppliers", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Cambiar un proveedor extranjero
+    /// </summary>
+    /// <remarks>
+    /// Cambia solo lo que mande. Su cuenta y digital_services no cambian si tiene operaciones en un mes cerrado.
+    /// <br/>
+    /// <c>POST /v1/accounting/foreign_suppliers/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/update-foreign-supplier"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<ForeignSupplier> UpdateAsync(string id, UpdateForeignSupplierParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<ForeignSupplier>("POST", $"/v1/accounting/foreign_suppliers/{Uri.EscapeDataString(id)}", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Borrar un proveedor extranjero
+    /// </summary>
+    /// <remarks>
+    /// Lo borra con todas sus operaciones, de todos los RFC de la empresa. No se puede si una es de un mes cerrado.
+    /// <br/>
+    /// <c>DELETE /v1/accounting/foreign_suppliers/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/delete-foreign-supplier"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Deleted> DeleteAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Deleted>("DELETE", $"/v1/accounting/foreign_suppliers/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+}
+
+/// <summary>
+/// Contabilidad: <c>fiscalisto.ForeignOperations</c>.
+/// </summary>
+public sealed class ForeignOperationsResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal ForeignOperationsResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Listar operaciones con extranjeros
+    /// </summary>
+    /// <remarks>
+    /// Lo que el emisor pagó en un mes a sus proveedores extranjeros. Todas en una página.
+    /// <br/>
+    /// <c>GET /v1/accounting/foreign_operations</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/list-foreign-operations"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<ForeignOperationList> ListAsync(ListForeignOperationsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<ForeignOperationList>("GET", "/v1/accounting/foreign_operations", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Guardar la operación del mes con un extranjero
+    /// </summary>
+    /// <remarks>
+    /// Lo pagado en el mes a un proveedor extranjero, sin IVA: entra a la DIOT, al IVA, al ISR y a la contabilidad del emisor. Hay una por proveedor y mes: mandarla otra vez la reemplaza. En otra moneda se guarda en pesos con exchange_rate. No en un mes cerrado.
+    /// <br/>
+    /// <c>POST /v1/accounting/foreign_operations</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/save-foreign-operation"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<ForeignOperation> SaveAsync(SaveForeignOperationParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<ForeignOperation>("POST", "/v1/accounting/foreign_operations", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Borrar una operación con un extranjero
+    /// </summary>
+    /// <remarks>
+    /// La quita de la DIOT, el IVA, el ISR y la contabilidad. No en un mes cerrado.
+    /// <br/>
+    /// <c>DELETE /v1/accounting/foreign_operations/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/delete-foreign-operation"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Deleted> DeleteAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Deleted>("DELETE", $"/v1/accounting/foreign_operations/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
 }
 
 /// <summary>
@@ -12035,7 +12514,7 @@ public sealed class ClosedPeriodResource
     /// Cerrar o reabrir meses de la contabilidad
     /// </summary>
     /// <remarks>
-    /// Cierra la contabilidad hasta closed_through (y los meses anteriores), o la reabre con un mes anterior o null. En un mes cerrado, crear, corregir o borrar una póliza a mano, registrar o quitar la póliza de un movimiento de banco y dar de baja un activo contestan period_closed. Las facturas siguen llegando del SAT.
+    /// Cierra la contabilidad hasta closed_through (y los meses anteriores), o la reabre con un mes anterior o null. En un mes cerrado, crear, corregir o borrar una póliza a mano, registrar o quitar la póliza de un movimiento de banco y dar de baja un activo contestan period_closed. Las facturas siguen llegando del SAT: closed_period/changes dice qué cambió desde que se cerró. reason es el motivo que guarda la bitácora.
     /// <br/>
     /// <c>POST /v1/accounting/closed_period</c>
     /// <br/>
@@ -12139,7 +12618,7 @@ public sealed class CostOfSalesResource
     /// Registrar el costo de ventas de un mes
     /// </summary>
     /// <remarks>
-    /// Registra (o reemplaza) la póliza del último día del mes en el sistema de inventarios periódico: Inventario queda en ending_inventory, las compras (502) y sus devoluciones (503) se cancelan y la diferencia va a Costo de ventas (501.01): inventario inicial + compras netas − inventario final, el costo de lo vendido que se deduce (LISR arts. 25-II y 39). Sin compras ni cambio de inventario contesta parameter_invalid en month; en un mes cerrado, period_closed.
+    /// Registra (o reemplaza) la póliza del último día del mes en el sistema de inventarios periódico: Inventario queda en ending_inventory, las compras (502) y sus devoluciones (503) se cancelan y la diferencia va a Costo de ventas (501.01): inventario inicial + compras netas − inventario final, lo que deduce una persona moral del régimen general (LISR arts. 25-II y 39); personas físicas con actividad empresarial y personas morales en RESICO deducen las compras al pagarlas (arts. 103-II y 208-II). Sin compras ni cambio de inventario contesta parameter_invalid en month; en un mes cerrado, period_closed.
     /// <br/>
     /// <c>POST /v1/accounting/cost_of_sales/{month}</c>
     /// <br/>
@@ -12315,7 +12794,7 @@ public sealed class ResicoAnnualReturnsResource
     /// Calcular la declaración anual de una persona moral del RESICO
     /// </summary>
     /// <remarks>
-    /// El borrador de la declaración anual de una persona moral del RESICO (artículos 206 a 215 de la Ley del ISR), con flujo de efectivo y de las mismas cifras que sus pagos provisionales en Impuestos › ISR: ingresos cobrados menos deducciones autorizadas pagadas menos la PTU pagada da la utilidad fiscal; las pérdidas de años anteriores se restan y el resultado paga 30%, menos los pagos provisionales del año y el ISR retenido (balance: positivo a cargo, negativo a favor). Una pérdida solo sale cuando las deducciones pasan los ingresos (artículo 212). Trae la renta gravable para la PTU. Necesita el ISR del año configurado como RESICO de personas morales en Impuestos (si no, issuer_not_ready); otro emisor contesta regime_not_applicable. En el año en curso es una estimación de enero al mes actual (o through_month), con estimated en true. Es un papel de trabajo para revisar antes de presentar en el SAT. Como Estados financieros › Declaración anual en la app.
+    /// El borrador de la declaración anual de una persona moral del RESICO (artículos 206 a 215 de la Ley del ISR), con flujo de efectivo y de las mismas cifras que sus pagos provisionales en Impuestos › ISR: ingresos cobrados menos deducciones autorizadas pagadas menos la PTU pagada da la utilidad fiscal; las pérdidas de años anteriores se restan y el resultado paga 30%, menos los pagos provisionales del año y el ISR retenido (balance: positivo a cargo, negativo a favor). Una pérdida solo sale cuando las deducciones pasan los ingresos (artículo 212). Trae la renta gravable para la PTU, la utilidad fiscal neta y los saldos de la CUFIN y la CUCA (artículos 77 y 78, vía artículo 213). Necesita el ISR del año configurado como RESICO de personas morales en Impuestos (si no, issuer_not_ready); otro emisor contesta regime_not_applicable. En el año en curso es una estimación de enero al mes actual (o through_month), con estimated en true. Es un papel de trabajo para revisar antes de presentar en el SAT. Como Estados financieros › Declaración anual en la app.
     /// <br/>
     /// <c>GET /v1/accounting/resico_annual_returns/{year}</c>
     /// <br/>
@@ -12329,7 +12808,7 @@ public sealed class ResicoAnnualReturnsResource
     /// Capturar acreditamientos de la declaración anual de una persona moral del RESICO
     /// </summary>
     /// <remarks>
-    /// Guarda los acreditamientos del artículo 212, fracción II de la Ley del ISR para una persona moral del RESICO (régimen 626): ISR acreditable pagado por dividendos fuera de CUFIN (artículo 10) e ISR acreditable pagado en el extranjero (artículo 5). Se acreditan hasta el ISR causado del ejercicio sin generar saldo a favor. Contesta el papel de trabajo recalculado.
+    /// Guarda los acreditamientos del artículo 212, fracción II de la Ley del ISR para una persona moral del RESICO (régimen 626): ISR acreditable pagado por dividendos fuera de CUFIN (artículo 10) e ISR acreditable pagado en el extranjero (artículo 5). Se acreditan hasta el ISR causado del ejercicio sin generar saldo a favor. Con losses guarda también las pérdidas de años anteriores, una por ejercicio (artículo 57); con pending_inventory e inventory_sold, el inventario que traía del régimen general; con non_deductible_expenses y tax_accounts, lo de la utilidad fiscal neta, la CUFIN y la CUCA. Contesta el papel de trabajo recalculado.
     /// <br/>
     /// <c>POST /v1/accounting/resico_annual_returns/{year}</c>
     /// <br/>
@@ -12338,6 +12817,44 @@ public sealed class ResicoAnnualReturnsResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<ResicoAnnualReturn> SaveAsync(string year, SaveResicoAnnualReturnParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<ResicoAnnualReturn>("POST", $"/v1/accounting/resico_annual_returns/{Uri.EscapeDataString(year)}", @params, null, options, true, cancellationToken);
+}
+
+/// <summary>
+/// Contabilidad: <c>fiscalisto.CashFlowAnnualReturns</c>.
+/// </summary>
+public sealed class CashFlowAnnualReturnsResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal CashFlowAnnualReturnsResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Calcular la declaración anual del sector primario, coordinados o cooperativas
+    /// </summary>
+    /// <remarks>
+    /// El borrador de la declaración anual de las personas morales que calculan con flujo de efectivo: actividades agrícolas, ganaderas, silvícolas y pesqueras (régimen 622, artículo 74 de la Ley del ISR), coordinados del autotransporte (624, artículos 72 y 73) y cooperativas de producción (620, artículos 194 y 195). Ingresos cobrados menos deducciones pagadas, la PTU y las pérdidas de años anteriores dan taxable_profit. El sector primario lleva la exención por socio y la reducción del 30% del ISR (reglas 3.8.1 y 3.8.2 de la RMF 2026). Si cumple por cuenta de sus integrantes, el ISR sale por cada uno. En una cooperativa el ISR es de cada socio: income_tax_determined es false y no se calcula. balance es positivo a cargo y negativo a favor; due_date, el día en que vence. Otro emisor contesta regime_not_applicable. En el año en curso es una estimación de enero al mes actual (o through_month), con estimated en true. Es un papel de trabajo para revisar antes de presentar en el SAT. Como Estados financieros › Declaración anual en la app.
+    /// <br/>
+    /// <c>GET /v1/accounting/cash_flow_annual_returns/{year}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/get-cash-flow-annual-return"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<CashFlowAnnualReturn> GetAsync(string year, GetCashFlowAnnualReturnParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<CashFlowAnnualReturn>("GET", $"/v1/accounting/cash_flow_annual_returns/{Uri.EscapeDataString(year)}", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Capturar lo que los CFDI no dicen de esa declaración anual
+    /// </summary>
+    /// <remarks>
+    /// Reemplaza lo capturado para la anual de un emisor del 622, 624 o 620: socios, integrantes con su parte de la utilidad, ingresos y deducciones sin CFDI, pérdidas pendientes, los gastos sin requisitos fiscales de la Resolución de Facilidades Administrativas 2026 y los estímulos de diésel y peajes de la LIF 2026. Mande todo: lo que no mande se quita. Fiscalisto no decide si cumple los requisitos de cada facilidad. Contesta la declaración recalculada.
+    /// <br/>
+    /// <c>POST /v1/accounting/cash_flow_annual_returns/{year}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/save-cash-flow-annual-return"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<CashFlowAnnualReturn> SaveAsync(string year, SaveCashFlowAnnualReturnParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<CashFlowAnnualReturn>("POST", $"/v1/accounting/cash_flow_annual_returns/{Uri.EscapeDataString(year)}", @params, null, options, true, cancellationToken);
 }
 
 /// <summary>
@@ -12414,6 +12931,20 @@ public sealed class IndividualAnnualReturnsResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<IndividualAnnualReturn> SaveAsync(string year, SaveIndividualAnnualReturnParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<IndividualAnnualReturn>("POST", $"/v1/accounting/individual_annual_returns/{Uri.EscapeDataString(year)}", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Llevar las pérdidas de una persona física al año siguiente
+    /// </summary>
+    /// <remarks>
+    /// Pasa a lo capturado del año siguiente (business_activity.prior_losses_by_year) las pérdidas que quedan después de este año, con la de este año si la hubo, actualizada de julio a diciembre (artículo 109, fracción I). Reemplaza las que tuviera y deja fuera las que ya vencen. Si los pagos provisionales del año siguiente no tienen pérdidas en Impuestos › ISR, les pone su total (artículo 106). Las demás capturas se quedan. Las pérdidas capturadas en un solo monto (prior_losses) no se pueden pasar: captúrelas por año.
+    /// <br/>
+    /// <c>POST /v1/accounting/individual_annual_returns/{year}/carry_forward</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/carry-forward-individual-annual-return"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<IndividualAnnualReturnCarryForward> CarryForwardAsync(string year, CarryForwardIndividualAnnualReturnParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<IndividualAnnualReturnCarryForward>("POST", $"/v1/accounting/individual_annual_returns/{Uri.EscapeDataString(year)}/carry_forward", @params, null, options, true, cancellationToken);
 }
 
 /// <summary>
@@ -12753,7 +13284,7 @@ public sealed class PayrollProvisionsResource
     /// Ver las cuotas patronales de un mes
     /// </summary>
     /// <remarks>
-    /// Lo que la empresa debe al IMSS, al SAR y al Infonavit por los días del mes, calculado de sus recibos de nómina timbrados (su salario base de cotización y sus días, con faltas e incapacidades como dice la Ley del Seguro Social), el impuesto sobre nómina del mes y la póliza de provisión, si ya se registró. Como Cierre del mes › Cuotas patronales del mes en la app. Se calcula con las tasas de 2026; otro año contesta parameter_invalid en month.
+    /// Lo que la empresa debe al IMSS, al SAR y al Infonavit por los días del mes, calculado de sus recibos de nómina timbrados (su salario base de cotización y sus días, con faltas e incapacidades como dice la Ley del Seguro Social), el impuesto sobre nómina del mes y la póliza de provisión, si ya se registró. Como Cierre del mes › Cuotas patronales del mes en la app. Se calcula desde enero de 2026 y hasta el último mes con salario mínimo y UMA publicados (hoy, enero de 2027); otro mes contesta parameter_invalid en month.
     /// <br/>
     /// <c>GET /v1/accounting/payroll_provisions/{month}</c>
     /// <br/>
@@ -12833,7 +13364,7 @@ public sealed class TaxDeterminationsResource
     /// Registrar la determinación de impuestos de un mes
     /// </summary>
     /// <remarks>
-    /// Registra (o reemplaza) la póliza del último día del mes: IVA trasladado cobrado contra IVA acreditable pagado y el IVA retenido por clientes, la diferencia a IVA por pagar o IVA a favor, e isr a Pagos provisionales de ISR contra ISR por pagar. Al pagarlos, registre el retiro del banco contra esas cuentas (POST /v1/accounting/bank_movements/{id}/post). Sin IVA ni ISR contesta parameter_invalid en month; en un mes cerrado, period_closed.
+    /// Registra (o reemplaza) la póliza del último día del mes: IVA trasladado cobrado contra IVA acreditable pagado y el IVA retenido por clientes, la diferencia a IVA por pagar o IVA a favor, e isr a Pagos provisionales de ISR contra ISR por pagar. Del IVA a cargo, lo que pagan saldos a favor de meses anteriores sale de IVA a favor: suggested_vat_balance, o el vat_balance_applied que mande. Con el IEPS, igual y por clase de bienes: el suggested_balance de cada una en ieps_by_class, o el balance_applied que mande. Al pagarlos, registre el retiro del banco contra esas cuentas (POST /v1/accounting/bank_movements/{id}/post). Sin IVA ni ISR contesta parameter_invalid en month; en un mes cerrado, period_closed.
     /// <br/>
     /// <c>POST /v1/accounting/tax_determinations/{month}</c>
     /// <br/>
