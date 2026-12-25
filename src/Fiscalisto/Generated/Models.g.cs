@@ -17019,6 +17019,18 @@ public sealed partial class CreateEmployeeImportParamsEmployeesItem
     public string? ContractType { get; set; }
 
     /// <summary>
+    /// Día en que termina un contrato con fin (contract_type 02 a 06), en formato AAAA-MM-DD. Sirve para avisar antes de que venza. Con otro tipo de contrato se guarda null.
+    /// </summary>
+    [JsonPropertyName("contract_end_date")]
+    public string? ContractEndDate { get; set; }
+
+    /// <summary>
+    /// true si desempeña un trabajo material: su salario se paga al menos cada semana (LFT art. 88). false por omisión.
+    /// </summary>
+    [JsonPropertyName("manual_work")]
+    public bool? ManualWork { get; set; }
+
+    /// <summary>
     /// Tipo de jornada (TipoJornada), c_TipoJornada. Por omisión 01, diurna.
     /// </summary>
     [JsonPropertyName("workday_type")]
@@ -17259,6 +17271,18 @@ public sealed partial class CreateEmployeeParams
     /// </summary>
     [JsonPropertyName("contract_type")]
     public string? ContractType { get; set; }
+
+    /// <summary>
+    /// Día en que termina un contrato con fin (contract_type 02 a 06), en formato AAAA-MM-DD. Sirve para avisar antes de que venza. Con otro tipo de contrato se guarda null.
+    /// </summary>
+    [JsonPropertyName("contract_end_date")]
+    public string? ContractEndDate { get; set; }
+
+    /// <summary>
+    /// true si desempeña un trabajo material: su salario se paga al menos cada semana (LFT art. 88). false por omisión.
+    /// </summary>
+    [JsonPropertyName("manual_work")]
+    public bool? ManualWork { get; set; }
 
     /// <summary>
     /// Tipo de jornada (TipoJornada), c_TipoJornada. Por omisión 01, diurna.
@@ -31271,6 +31295,18 @@ public sealed partial class Employee
     /// </summary>
     [JsonPropertyName("contract_type")]
     public string ContractType { get; set; } = default!;
+
+    /// <summary>
+    /// Día en que termina un contrato con fin (contract_type 02 a 06), en formato AAAA-MM-DD; null si no tiene.
+    /// </summary>
+    [JsonPropertyName("contract_end_date")]
+    public string? ContractEndDate { get; set; }
+
+    /// <summary>
+    /// Si desempeña un trabajo material: su salario se paga al menos cada semana (LFT art. 88).
+    /// </summary>
+    [JsonPropertyName("manual_work")]
+    public bool ManualWork { get; set; }
 
     /// <summary>
     /// Tipo de jornada (TipoJornada), c_TipoJornada. Por omisión 01, diurna.
@@ -87990,7 +88026,7 @@ public sealed partial class TaxDeadlines
 public sealed partial class TaxDeadlinesDeadlinesItem
 {
     /// <summary>
-    /// mensual, diot, balanza, anual, informativa, partes_relacionadas, constancias_retenciones…
+    /// mensual, diot, balanza, cobros_efectivo, anual, informativa, partes_relacionadas, constancias_retenciones…
     /// </summary>
     [JsonPropertyName("obligation")]
     public string Obligation { get; set; } = default!;
@@ -88036,6 +88072,12 @@ public sealed partial class TaxDeadlinesDeadlinesItem
     /// </summary>
     [JsonPropertyName("basis")]
     public string Basis { get; set; } = default!;
+
+    /// <summary>
+    /// Por qué se debe esta vez, cuando no es de todos los meses: en cobros_efectivo, las facturas cobradas en efectivo por más de $100,000; o null.
+    /// </summary>
+    [JsonPropertyName("detail")]
+    public string? Detail { get; set; }
 
     /// <summary>
     /// Lo que falta saber para decir si se debe, o null.
@@ -92364,6 +92406,18 @@ public sealed partial class UpdateEmployeeParams
     /// </summary>
     [JsonPropertyName("contract_type")]
     public string? ContractType { get; set; }
+
+    /// <summary>
+    /// Día en que termina un contrato con fin (contract_type 02 a 06), en formato AAAA-MM-DD. Sirve para avisar antes de que venza. Con otro tipo de contrato se guarda null.
+    /// </summary>
+    [JsonPropertyName("contract_end_date")]
+    public string? ContractEndDate { get; set; }
+
+    /// <summary>
+    /// true si desempeña un trabajo material: su salario se paga al menos cada semana (LFT art. 88). false por omisión.
+    /// </summary>
+    [JsonPropertyName("manual_work")]
+    public bool? ManualWork { get; set; }
 
     /// <summary>
     /// Tipo de jornada (TipoJornada), c_TipoJornada. Por omisión 01, diurna.
