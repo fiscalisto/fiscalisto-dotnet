@@ -430,6 +430,46 @@ public sealed partial class FiscalistoClient
     /// <summary>Cumplimiento SAT.</summary>
     public SatReviewsResource SatReviews => _satReviews ??= new SatReviewsResource(this);
 
+    private CompanyFileResource? _companyFile;
+
+    /// <summary>Cumplimiento SAT.</summary>
+    public CompanyFileResource CompanyFile => _companyFile ??= new CompanyFileResource(this);
+
+    private LegalReserveResource? _legalReserve;
+
+    /// <summary>Cumplimiento SAT.</summary>
+    public LegalReserveResource LegalReserve => _legalReserve ??= new LegalReserveResource(this);
+
+    private LegalPartiesResource? _legalParties;
+
+    /// <summary>Cumplimiento SAT.</summary>
+    public LegalPartiesResource LegalParties => _legalParties ??= new LegalPartiesResource(this);
+
+    private ShareMovementsResource? _shareMovements;
+
+    /// <summary>Cumplimiento SAT.</summary>
+    public ShareMovementsResource ShareMovements => _shareMovements ??= new ShareMovementsResource(this);
+
+    private OwnershipLinksResource? _ownershipLinks;
+
+    /// <summary>Cumplimiento SAT.</summary>
+    public OwnershipLinksResource OwnershipLinks => _ownershipLinks ??= new OwnershipLinksResource(this);
+
+    private CompanyRolesResource? _companyRoles;
+
+    /// <summary>Cumplimiento SAT.</summary>
+    public CompanyRolesResource CompanyRoles => _companyRoles ??= new CompanyRolesResource(this);
+
+    private CompanyMeetingsResource? _companyMeetings;
+
+    /// <summary>Cumplimiento SAT.</summary>
+    public CompanyMeetingsResource CompanyMeetings => _companyMeetings ??= new CompanyMeetingsResource(this);
+
+    private PartnerLoansResource? _partnerLoans;
+
+    /// <summary>Cumplimiento SAT.</summary>
+    public PartnerLoansResource PartnerLoans => _partnerLoans ??= new PartnerLoansResource(this);
+
     private SatRiskCheckResource? _satRiskCheck;
 
     /// <summary>Cumplimiento SAT.</summary>
@@ -7788,6 +7828,702 @@ public sealed class SatReviewsResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<byte[]> DownloadAnswerAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestBytesAsync("GET", $"/v1/sat_reviews/{Uri.EscapeDataString(id)}/answer", null, null, options, false, cancellationToken);
+}
+
+/// <summary>
+/// Cumplimiento SAT: <c>fiscalisto.CompanyFile</c>.
+/// </summary>
+public sealed class CompanyFileResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal CompanyFileResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Ver el expediente de la empresa
+    /// </summary>
+    /// <remarks>
+    /// Como Expediente de la empresa: los datos de la sociedad, sus socios y capital social, quiénes son sus beneficiarios controladores hoy y por qué (CFF 32-B Ter y regla 2.8.1.20 de la RMF), qué datos les faltan y sus pendientes, cada uno con su fecha y su artículo. started es false mientras no se ha capturado nada: empiece con POST /v1/company_file/start.
+    /// <br/>
+    /// <c>GET /v1/company_file</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/get-company-file"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<CompanyFile> GetAsync(GetCompanyFileParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<CompanyFile>("GET", "/v1/company_file", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Actualizar los datos de la sociedad
+    /// </summary>
+    /// <remarks>
+    /// Cambia solo lo que manda: tipo, escritura, folio mercantil, administración, series de acciones, días de convocatoria de sus estatutos o su procedimiento para identificar a los beneficiarios controladores. share_classes reemplaza la lista.
+    /// <br/>
+    /// <c>POST /v1/company_file</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/update-company-file"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<CompanyFile> UpdateAsync(UpdateCompanyFileParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<CompanyFile>("POST", "/v1/company_file", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Iniciar el expediente
+    /// </summary>
+    /// <remarks>
+    /// Como «Iniciar expediente»: guarda de una vez el tipo de sociedad, la constitución, los socios con lo que tienen desde entonces y quién la administra. Solo cuando el expediente está vacío; después, use /v1/legal_parties y /v1/share_movements. En una sociedad por acciones dé shares y nominal_value; en las demás, amount.
+    /// <br/>
+    /// <c>POST /v1/company_file/start</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/start-company-file"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<CompanyFile> StartAsync(StartCompanyFileParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<CompanyFile>("POST", "/v1/company_file/start", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Confirmar los beneficiarios controladores
+    /// </summary>
+    /// <remarks>
+    /// Como «Confirmar»: deja constancia de quiénes son hoy, con sus datos como están, como parte de la contabilidad (CFF 32-B Ter y 32-B Quinquies). Si algo cambia después, changed_on dice desde cuándo: hay 15 días naturales para actualizarlos. No manda nada al SAT.
+    /// <br/>
+    /// <c>POST /v1/company_file/confirm</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/confirm-beneficial-owners"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<CompanyFile> ConfirmAsync(ConfirmBeneficialOwnersParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<CompanyFile>("POST", "/v1/company_file/confirm", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Descargar los beneficiarios controladores
+    /// </summary>
+    /// <remarks>
+    /// El PDF que pide el SAT: cada beneficiario controlador con los datos de la regla 2.8.1.22, su cadena y el procedimiento con que se identificó. Con confirmation, como estaba ese día. Queda en la bitácora.
+    /// <br/>
+    /// <c>GET /v1/company_file/beneficial_owners/pdf</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/get-beneficial-owners-pdf"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<byte[]> BeneficialOwnersPdfAsync(GetBeneficialOwnersPdfParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestBytesAsync("GET", "/v1/company_file/beneficial_owners/pdf", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Descargar el libro de socios
+    /// </summary>
+    /// <remarks>
+    /// El PDF del registro de acciones o libro de socios (LGSM 73 y 128) y del libro de variaciones de capital (LGSM 219). Queda en la bitácora.
+    /// <br/>
+    /// <c>GET /v1/company_file/share_registry/pdf</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/get-share-registry-pdf"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<byte[]> ShareRegistryPdfAsync(GetShareRegistryPdfParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestBytesAsync("GET", "/v1/company_file/share_registry/pdf", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Descargar el expediente completo
+    /// </summary>
+    /// <remarks>
+    /// Un ZIP con los PDF, las actas, los contratos y los documentos que se subieron en la app. Queda en la bitácora.
+    /// <br/>
+    /// <c>GET /v1/company_file/download</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/download-company-file"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<byte[]> DownloadAsync(DownloadCompanyFileParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestBytesAsync("GET", "/v1/company_file/download", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Marcar un aviso como presentado
+    /// </summary>
+    /// <remarks>
+    /// Como «Ya lo presenté»: el pendiente deja de pedirse y de avisarse. Fiscalisto no presenta nada: el aviso se hace en el SAT o en la Secretaría de Economía.
+    /// <br/>
+    /// <c>POST /v1/company_file/filings</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/create-company-filing"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<CompanyFile> CreateFilingAsync(CreateCompanyFilingParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<CompanyFile>("POST", "/v1/company_file/filings", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Volver a poner pendiente un aviso
+    /// </summary>
+    /// <remarks>
+    /// Quita la marca de presentado; {id} es su key, como viene en filings.
+    /// <br/>
+    /// <c>DELETE /v1/company_file/filings/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/delete-company-filing"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Deleted> DeleteFilingAsync(string id, DeleteCompanyFilingParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Deleted>("DELETE", $"/v1/company_file/filings/{Uri.EscapeDataString(id)}", null, @params, options, false, cancellationToken);
+}
+
+/// <summary>
+/// Cumplimiento SAT: <c>fiscalisto.LegalReserve</c>.
+/// </summary>
+public sealed class LegalReserveResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal LegalReserveResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Ver la reserva legal
+    /// </summary>
+    /// <remarks>
+    /// Cuánto debe separar la asamblea de la utilidad de un ejercicio para la reserva legal: 5% cada año hasta juntar la quinta parte del capital social (LGSM 20), con lo que dicen sus pólizas, y si las pérdidas impiden repartir dividendos (LGSM 18). Es un cálculo: no crea la póliza.
+    /// <br/>
+    /// <c>GET /v1/legal_reserve</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/get-legal-reserve"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<LegalReserve> GetAsync(GetLegalReserveParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<LegalReserve>("GET", "/v1/legal_reserve", null, @params, options, false, cancellationToken);
+}
+
+/// <summary>
+/// Cumplimiento SAT: <c>fiscalisto.LegalParties</c>.
+/// </summary>
+public sealed class LegalPartiesResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal LegalPartiesResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Agregar una persona al expediente
+    /// </summary>
+    /// <remarks>
+    /// Un socio, beneficiario controlador, administrador o empresa de la cadena, con lo que pide la regla 2.8.1.22 de la RMF. Mande lo que tenga: GET /v1/company_file dice qué falta. Lo que tiene de la empresa va en /v1/share_movements, y quién está detrás de una empresa, en /v1/ownership_links.
+    /// <br/>
+    /// <c>POST /v1/legal_parties</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/create-legal-party"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<LegalParty> CreateAsync(CreateLegalPartyParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<LegalParty>("POST", "/v1/legal_parties", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Listar personas del expediente
+    /// </summary>
+    /// <remarks>
+    /// Socios, beneficiarios controladores, administradores y las empresas o fideicomisos de la cadena. Una página.
+    /// <br/>
+    /// <c>GET /v1/legal_parties</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/list-legal-parties"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<LegalPartyList> ListAsync(ListLegalPartiesParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<LegalPartyList>("GET", "/v1/legal_parties", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Ver una persona del expediente
+    /// </summary>
+    /// <remarks>
+    /// Una persona, empresa o fideicomiso con sus datos.
+    /// <br/>
+    /// <c>GET /v1/legal_parties/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/get-legal-party"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<LegalParty> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<LegalParty>("GET", $"/v1/legal_parties/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Actualizar una persona del expediente
+    /// </summary>
+    /// <remarks>
+    /// Cambia solo lo que manda; null borra el dato.
+    /// <br/>
+    /// <c>POST /v1/legal_parties/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/update-legal-party"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<LegalParty> UpdateAsync(string id, UpdateLegalPartyParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<LegalParty>("POST", $"/v1/legal_parties/{Uri.EscapeDataString(id)}", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Quitar una persona del expediente
+    /// </summary>
+    /// <remarks>
+    /// Solo si se agregó por error: una persona con movimientos, participaciones, cargos o préstamos no se puede quitar. Si dejó de ser socia, registre la transmisión.
+    /// <br/>
+    /// <c>DELETE /v1/legal_parties/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/delete-legal-party"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Deleted> DeleteAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Deleted>("DELETE", $"/v1/legal_parties/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+}
+
+/// <summary>
+/// Cumplimiento SAT: <c>fiscalisto.ShareMovements</c>.
+/// </summary>
+public sealed class ShareMovementsResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal ShareMovementsResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Registrar un movimiento de capital
+    /// </summary>
+    /// <remarks>
+    /// Una constitución, aumento, disminución, transmisión de acciones o partes sociales, o el pago de acciones suscritas. Un cambio de socios trae avisos (al RFC en 30 días hábiles, a la Secretaría de Economía): vea duties en GET /v1/company_file.
+    /// <br/>
+    /// <c>POST /v1/share_movements</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/create-share-movement"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<ShareMovement> CreateAsync(CreateShareMovementParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<ShareMovement>("POST", "/v1/share_movements", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Listar movimientos de capital
+    /// </summary>
+    /// <remarks>
+    /// Todos los movimientos del capital social, del más antiguo al más reciente: de ellos salen los socios, sus porcentajes y los libros. Una página.
+    /// <br/>
+    /// <c>GET /v1/share_movements</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/list-share-movements"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<ShareMovementList> ListAsync(ListShareMovementsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<ShareMovementList>("GET", "/v1/share_movements", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Ver un movimiento de capital
+    /// </summary>
+    /// <remarks>
+    /// Un movimiento del capital social.
+    /// <br/>
+    /// <c>GET /v1/share_movements/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/get-share-movement"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<ShareMovement> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<ShareMovement>("GET", $"/v1/share_movements/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Corregir un movimiento de capital
+    /// </summary>
+    /// <remarks>
+    /// Cambia solo lo que manda. No se guarda si después alguien quedaría con menos acciones de las que transmitió.
+    /// <br/>
+    /// <c>POST /v1/share_movements/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/update-share-movement"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<ShareMovement> UpdateAsync(string id, UpdateShareMovementParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<ShareMovement>("POST", $"/v1/share_movements/{Uri.EscapeDataString(id)}", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Borrar un movimiento de capital
+    /// </summary>
+    /// <remarks>
+    /// Solo si se capturó por error; sus documentos se conservan. No se puede si los movimientos que siguen dejan de cuadrar.
+    /// <br/>
+    /// <c>DELETE /v1/share_movements/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/delete-share-movement"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Deleted> DeleteAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Deleted>("DELETE", $"/v1/share_movements/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+}
+
+/// <summary>
+/// Cumplimiento SAT: <c>fiscalisto.OwnershipLinks</c>.
+/// </summary>
+public sealed class OwnershipLinksResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal OwnershipLinksResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Decir quién está detrás de una empresa socia
+    /// </summary>
+    /// <remarks>
+    /// Cuánto tiene una persona (owner) de otra empresa de la cadena (owned), o el control que ejerce sin ser socia de la empresa (owned null y control). Lo que un socio tiene directamente de la empresa va en /v1/share_movements.
+    /// <br/>
+    /// <c>POST /v1/ownership_links</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/create-ownership-link"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<OwnershipLink> CreateAsync(CreateOwnershipLinkParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<OwnershipLink>("POST", "/v1/ownership_links", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Listar participaciones de la cadena
+    /// </summary>
+    /// <remarks>
+    /// Quién está detrás de cada empresa o fideicomiso socio, y quién manda sin ser socio. Una página.
+    /// <br/>
+    /// <c>GET /v1/ownership_links</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/list-ownership-links"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<OwnershipLinkList> ListAsync(ListOwnershipLinksParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<OwnershipLinkList>("GET", "/v1/ownership_links", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Ver una participación
+    /// </summary>
+    /// <remarks>
+    /// Una participación o control de la cadena.
+    /// <br/>
+    /// <c>GET /v1/ownership_links/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/get-ownership-link"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<OwnershipLink> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<OwnershipLink>("GET", $"/v1/ownership_links/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Actualizar una participación
+    /// </summary>
+    /// <remarks>
+    /// Cambia solo lo que manda. Si terminó, dé ends_on en vez de borrarla.
+    /// <br/>
+    /// <c>POST /v1/ownership_links/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/update-ownership-link"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<OwnershipLink> UpdateAsync(string id, UpdateOwnershipLinkParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<OwnershipLink>("POST", $"/v1/ownership_links/{Uri.EscapeDataString(id)}", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Borrar una participación
+    /// </summary>
+    /// <remarks>
+    /// Solo si se capturó por error; si terminó, dé ends_on.
+    /// <br/>
+    /// <c>DELETE /v1/ownership_links/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/delete-ownership-link"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Deleted> DeleteAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Deleted>("DELETE", $"/v1/ownership_links/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+}
+
+/// <summary>
+/// Cumplimiento SAT: <c>fiscalisto.CompanyRoles</c>.
+/// </summary>
+public sealed class CompanyRolesResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal CompanyRolesResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Registrar un cargo
+    /// </summary>
+    /// <remarks>
+    /// Administrador único o gerente, miembro del consejo, secretario, comisario o representante legal. Quien administra es el beneficiario controlador cuando no resulta nadie más (regla 2.8.1.20).
+    /// <br/>
+    /// <c>POST /v1/company_roles</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/create-company-role"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<CompanyRole> CreateAsync(CreateCompanyRoleParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<CompanyRole>("POST", "/v1/company_roles", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Listar cargos
+    /// </summary>
+    /// <remarks>
+    /// Quién administra, vigila y representa a la empresa, con sus fechas. Una página.
+    /// <br/>
+    /// <c>GET /v1/company_roles</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/list-company-roles"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<CompanyRoleList> ListAsync(ListCompanyRolesParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<CompanyRoleList>("GET", "/v1/company_roles", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Ver un cargo
+    /// </summary>
+    /// <remarks>
+    /// Un cargo en la empresa.
+    /// <br/>
+    /// <c>GET /v1/company_roles/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/get-company-role"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<CompanyRole> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<CompanyRole>("GET", $"/v1/company_roles/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Actualizar un cargo
+    /// </summary>
+    /// <remarks>
+    /// Cambia solo lo que manda. Cuando termina, dé ends_on.
+    /// <br/>
+    /// <c>POST /v1/company_roles/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/update-company-role"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<CompanyRole> UpdateAsync(string id, UpdateCompanyRoleParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<CompanyRole>("POST", $"/v1/company_roles/{Uri.EscapeDataString(id)}", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Borrar un cargo
+    /// </summary>
+    /// <remarks>
+    /// Solo si se capturó por error; si terminó, dé ends_on.
+    /// <br/>
+    /// <c>DELETE /v1/company_roles/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/delete-company-role"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Deleted> DeleteAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Deleted>("DELETE", $"/v1/company_roles/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+}
+
+/// <summary>
+/// Cumplimiento SAT: <c>fiscalisto.CompanyMeetings</c>.
+/// </summary>
+public sealed class CompanyMeetingsResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal CompanyMeetingsResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Convocar o registrar una asamblea
+    /// </summary>
+    /// <remarks>
+    /// Fecha, orden del día, quién asistió y qué se decidió. checks dice si la convocatoria, el quórum y los votos cumplen la ley de su tipo de sociedad (LGSM 186 a 194; 77 a 83 en una S. de R.L.; 268 a 273 en una S.A.S.) o sus estatutos.
+    /// <br/>
+    /// <c>POST /v1/company_meetings</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/create-company-meeting"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<CompanyMeeting> CreateAsync(CreateCompanyMeetingParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<CompanyMeeting>("POST", "/v1/company_meetings", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Listar asambleas
+    /// </summary>
+    /// <remarks>
+    /// Las asambleas y resoluciones por escrito, primero las más recientes. Una página, hasta 500.
+    /// <br/>
+    /// <c>GET /v1/company_meetings</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/list-company-meetings"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<CompanyMeetingList> ListAsync(ListCompanyMeetingsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<CompanyMeetingList>("GET", "/v1/company_meetings", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Ver una asamblea
+    /// </summary>
+    /// <remarks>
+    /// Una asamblea con su revisión contra la ley.
+    /// <br/>
+    /// <c>GET /v1/company_meetings/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/get-company-meeting"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<CompanyMeeting> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<CompanyMeeting>("GET", $"/v1/company_meetings/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Actualizar una asamblea
+    /// </summary>
+    /// <remarks>
+    /// Cambia solo lo que manda; agenda y present reemplazan la lista. Al celebrarse, mande status held con las resoluciones y quién asistió.
+    /// <br/>
+    /// <c>POST /v1/company_meetings/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/update-company-meeting"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<CompanyMeeting> UpdateAsync(string id, UpdateCompanyMeetingParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<CompanyMeeting>("POST", $"/v1/company_meetings/{Uri.EscapeDataString(id)}", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Borrar una asamblea
+    /// </summary>
+    /// <remarks>
+    /// Solo si se capturó por error; si no se celebró, use status canceled. No se puede si aprobó movimientos de capital.
+    /// <br/>
+    /// <c>DELETE /v1/company_meetings/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/delete-company-meeting"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Deleted> DeleteAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Deleted>("DELETE", $"/v1/company_meetings/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Descargar un documento de la asamblea
+    /// </summary>
+    /// <remarks>
+    /// Un borrador en Word de la convocatoria, la lista de asistencia o el acta, con lo capturado. Queda en la bitácora.
+    /// <br/>
+    /// <c>GET /v1/company_meetings/{id}/document</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/get-company-meeting-document"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<string> DocumentAsync(string id, GetCompanyMeetingDocumentParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestTextAsync("GET", $"/v1/company_meetings/{Uri.EscapeDataString(id)}/document", null, @params, options, false, cancellationToken);
+}
+
+/// <summary>
+/// Cumplimiento SAT: <c>fiscalisto.PartnerLoans</c>.
+/// </summary>
+public sealed class PartnerLoansResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal PartnerLoansResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Registrar un préstamo con un socio
+    /// </summary>
+    /// <remarks>
+    /// Un préstamo de la empresa a un socio, de un socio a la empresa, o una aportación para futuros aumentos de capital. dividend dice si hoy se consideraría dividendo porque le falta un requisito de la fracción II del artículo 140 de la LISR, y cash_notice_by hasta cuándo avisar al SAT si se recibieron más de $600,000 en efectivo. Es un registro: no mueve dinero.
+    /// <br/>
+    /// <c>POST /v1/partner_loans</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/create-partner-loan"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PartnerLoan> CreateAsync(CreatePartnerLoanParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PartnerLoan>("POST", "/v1/partner_loans", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Listar préstamos con socios
+    /// </summary>
+    /// <remarks>
+    /// Los préstamos entre la empresa y sus socios y las aportaciones para futuros aumentos, primero los más recientes. Una página, hasta 500.
+    /// <br/>
+    /// <c>GET /v1/partner_loans</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/list-partner-loans"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PartnerLoanList> ListAsync(ListPartnerLoansParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PartnerLoanList>("GET", "/v1/partner_loans", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Ver un préstamo con un socio
+    /// </summary>
+    /// <remarks>
+    /// Un préstamo con lo que falta por pagar y su revisión contra la LISR.
+    /// <br/>
+    /// <c>GET /v1/partner_loans/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/get-partner-loan"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PartnerLoan> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PartnerLoan>("GET", $"/v1/partner_loans/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Corregir un préstamo
+    /// </summary>
+    /// <remarks>
+    /// Cambia solo lo que manda.
+    /// <br/>
+    /// <c>POST /v1/partner_loans/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/update-partner-loan"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PartnerLoan> UpdateAsync(string id, UpdatePartnerLoanParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PartnerLoan>("POST", $"/v1/partner_loans/{Uri.EscapeDataString(id)}", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Borrar un préstamo
+    /// </summary>
+    /// <remarks>
+    /// Solo si se capturó por error: borra también sus pagos. Sus documentos se conservan.
+    /// <br/>
+    /// <c>DELETE /v1/partner_loans/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/delete-partner-loan"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Deleted> DeleteAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Deleted>("DELETE", $"/v1/partner_loans/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Registrar un pago del préstamo
+    /// </summary>
+    /// <remarks>
+    /// Cuánto se pagó de capital y cuánto de interés. Contesta el préstamo. Es un registro: no mueve dinero.
+    /// <br/>
+    /// <c>POST /v1/partner_loans/{id}/payments</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/create-partner-loan-payment"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PartnerLoan> CreatePaymentAsync(string id, CreatePartnerLoanPaymentParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PartnerLoan>("POST", $"/v1/partner_loans/{Uri.EscapeDataString(id)}/payments", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Borrar un pago del préstamo
+    /// </summary>
+    /// <remarks>
+    /// Solo si se capturó por error. Contesta el préstamo sin ese pago.
+    /// <br/>
+    /// <c>DELETE /v1/partner_loans/{id}/payments/{payment}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/delete-partner-loan-payment"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PartnerLoan> DeletePaymentAsync(string id, string payment, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PartnerLoan>("DELETE", $"/v1/partner_loans/{Uri.EscapeDataString(id)}/payments/{Uri.EscapeDataString(payment)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Descargar el contrato del préstamo
+    /// </summary>
+    /// <remarks>
+    /// Un borrador en Word del contrato de mutuo, con las condiciones capturadas. Queda en la bitácora.
+    /// <br/>
+    /// <c>GET /v1/partner_loans/{id}/contract</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/get-partner-loan-contract"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<string> ContractAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestTextAsync("GET", $"/v1/partner_loans/{Uri.EscapeDataString(id)}/contract", null, null, options, false, cancellationToken);
 }
 
 /// <summary>

@@ -12462,6 +12462,856 @@ public sealed partial class CommentPurchaseOrderParams
 }
 
 /// <summary>
+/// El expediente de una persona moral: su sociedad, socios, beneficiarios controladores y pendientes.
+/// </summary>
+public sealed partial class CompanyFile
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public StringOr<Issuer> Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// Su razón social.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+
+    /// <summary>
+    /// Su RFC.
+    /// </summary>
+    [JsonPropertyName("tax_id")]
+    public string TaxId { get; set; } = default!;
+
+    /// <summary>
+    /// false mientras no se han capturado socios: POST /v1/company_file/start.
+    /// </summary>
+    [JsonPropertyName("started")]
+    public bool Started { get; set; }
+
+    /// <summary>
+    /// Tipo de sociedad: sa, sapi, srl, sas, sc, ac, cooperative u other; mientras no lo diga, el que se lee de su razón social, o null.
+    /// <br/>
+    /// Valores: sa, sapi, srl, sas, sc, ac, cooperative, other.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public string? Type { get; set; }
+
+    /// <summary>
+    /// Si es de capital variable (de C.V.).
+    /// </summary>
+    [JsonPropertyName("variable_capital")]
+    public bool VariableCapital { get; set; }
+
+    /// <summary>
+    /// La fecha de la escritura constitutiva, o null.
+    /// </summary>
+    [JsonPropertyName("incorporated_on")]
+    public string? IncorporatedOn { get; set; }
+
+    /// <summary>
+    /// Su escritura constitutiva, o null.
+    /// </summary>
+    [JsonPropertyName("deed")]
+    public string? Deed { get; set; }
+
+    /// <summary>
+    /// Su folio mercantil, o null.
+    /// </summary>
+    [JsonPropertyName("registry")]
+    public string? Registry { get; set; }
+
+    /// <summary>
+    /// sole (administrador único o gerente) o board (consejo).
+    /// <br/>
+    /// Valores: sole, board.
+    /// </summary>
+    [JsonPropertyName("administration")]
+    public string Administration { get; set; } = default!;
+
+    /// <summary>
+    /// Las series de acciones.
+    /// </summary>
+    [JsonPropertyName("share_classes")]
+    public List<CompanyFileShareClassesItem> ShareClasses { get; set; } = default!;
+
+    /// <summary>
+    /// Dónde se guardan los títulos, o null.
+    /// </summary>
+    [JsonPropertyName("share_custody")]
+    public string? ShareCustody { get; set; }
+
+    /// <summary>
+    /// Días de convocatoria que piden sus estatutos; null: los de la ley.
+    /// </summary>
+    [JsonPropertyName("notice_days")]
+    public long? NoticeDays { get; set; }
+
+    /// <summary>
+    /// Si sus estatutos permiten resoluciones unánimes fuera de asamblea.
+    /// </summary>
+    [JsonPropertyName("written_resolutions")]
+    public bool WrittenResolutions { get; set; }
+
+    /// <summary>
+    /// Cómo identifica a sus beneficiarios controladores (regla 2.8.1.21); null: el modelo de Fiscalisto.
+    /// </summary>
+    [JsonPropertyName("procedure")]
+    public string? Procedure { get; set; }
+
+    /// <summary>
+    /// Capital social hoy, en pesos.
+    /// </summary>
+    [JsonPropertyName("share_capital")]
+    public decimal ShareCapital { get; set; }
+
+    /// <summary>
+    /// Quiénes son los socios hoy, según los movimientos de capital.
+    /// </summary>
+    [JsonPropertyName("shareholders")]
+    public List<CompanyFileShareholdersItem> Shareholders { get; set; } = default!;
+
+    /// <summary>
+    /// Sus beneficiarios controladores hoy (CFF 32-B Quáter y regla 2.8.1.20).
+    /// </summary>
+    [JsonPropertyName("beneficial_owners")]
+    public List<CompanyFileBeneficialOwnersItem> BeneficialOwners { get; set; } = default!;
+
+    /// <summary>
+    /// Quién la administra, cuyos datos también pide la regla 2.8.1.22.
+    /// </summary>
+    [JsonPropertyName("administrators")]
+    public List<CompanyFileAdministratorsItem> Administrators { get; set; } = default!;
+
+    /// <summary>
+    /// Las empresas y fideicomisos de la cadena, cuyos datos pide el último párrafo de la regla.
+    /// </summary>
+    [JsonPropertyName("entities")]
+    public List<CompanyFileEntitiesItem> Entities { get; set; } = default!;
+
+    /// <summary>
+    /// Empresas socias de las que falta decir quién está detrás: agréguelo con POST /v1/ownership_links.
+    /// </summary>
+    [JsonPropertyName("open_chains")]
+    public List<CompanyFileOpenChainsItem> OpenChains { get; set; } = default!;
+
+    /// <summary>
+    /// Cuándo se confirmaron por última vez, o null.
+    /// </summary>
+    [JsonPropertyName("confirmed_on")]
+    public string? ConfirmedOn { get; set; }
+
+    /// <summary>
+    /// Desde cuándo cambiaron después de confirmarlos, o null: hay 15 días naturales para actualizarlos (CFF 32-B Quinquies).
+    /// </summary>
+    [JsonPropertyName("changed_on")]
+    public string? ChangedOn { get; set; }
+
+    /// <summary>
+    /// Las constancias que quedaron, de la más reciente a la más antigua.
+    /// </summary>
+    [JsonPropertyName("confirmations")]
+    public List<CompanyFileConfirmationsItem> Confirmations { get; set; } = default!;
+
+    /// <summary>
+    /// Lo que falta, con su fecha y su artículo.
+    /// </summary>
+    [JsonPropertyName("duties")]
+    public List<CompanyFileDutiesItem> Duties { get; set; } = default!;
+
+    /// <summary>
+    /// Los avisos que ya se marcaron como presentados.
+    /// </summary>
+    [JsonPropertyName("filings")]
+    public List<CompanyFileFilingsItem> Filings { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;CompanyFileAdministratorsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CompanyFileAdministratorsItem
+{
+    /// <summary>
+    /// La persona o empresa (lgp_…).
+    /// </summary>
+    [JsonPropertyName("legal_party")]
+    public string LegalParty { get; set; } = default!;
+
+    /// <summary>
+    /// Su nombre.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+
+    /// <summary>
+    /// Sus cargos.
+    /// </summary>
+    [JsonPropertyName("roles")]
+    public List<string> Roles { get; set; } = default!;
+
+    /// <summary>
+    /// Los datos que pide la regla 2.8.1.22 y todavía no tiene.
+    /// </summary>
+    [JsonPropertyName("missing")]
+    public List<CompanyFileAdministratorsItemMissingItem> Missing { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;CompanyFileAdministratorsItemMissingItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CompanyFileAdministratorsItemMissingItem
+{
+    /// <summary>
+    /// El campo de la persona (birth_date, tax_id…).
+    /// </summary>
+    [JsonPropertyName("field")]
+    public string Field { get; set; } = default!;
+
+    /// <summary>
+    /// Cómo se llama en la app.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+
+    /// <summary>
+    /// La fracción de la regla 2.8.1.22 de la RMF que lo pide.
+    /// </summary>
+    [JsonPropertyName("law")]
+    public string Law { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;CompanyFileBeneficialOwnersItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CompanyFileBeneficialOwnersItem
+{
+    /// <summary>
+    /// La persona o empresa (lgp_…).
+    /// </summary>
+    [JsonPropertyName("legal_party")]
+    public string LegalParty { get; set; } = default!;
+
+    /// <summary>
+    /// Su nombre.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+
+    /// <summary>
+    /// Su RFC, o null.
+    /// </summary>
+    [JsonPropertyName("tax_id")]
+    public string? TaxId { get; set; }
+
+    /// <summary>
+    /// Por qué lo es.
+    /// </summary>
+    [JsonPropertyName("reasons")]
+    public List<CompanyFileBeneficialOwnersItemReasonsItem> Reasons { get; set; } = default!;
+
+    /// <summary>
+    /// Qué parte del capital tiene, sumando todas sus cadenas; null si no se puede saber.
+    /// </summary>
+    [JsonPropertyName("capital_percent")]
+    public decimal? CapitalPercent { get; set; }
+
+    /// <summary>
+    /// Qué parte de los votos controla.
+    /// </summary>
+    [JsonPropertyName("votes_percent")]
+    public decimal VotesPercent { get; set; }
+
+    /// <summary>
+    /// Si es socio de la empresa.
+    /// </summary>
+    [JsonPropertyName("direct")]
+    public bool Direct { get; set; }
+
+    /// <summary>
+    /// Si lo es por medio de otra empresa.
+    /// </summary>
+    [JsonPropertyName("indirect")]
+    public bool Indirect { get; set; }
+
+    /// <summary>
+    /// Por medio de quién, cada cadena por nombres.
+    /// </summary>
+    [JsonPropertyName("chains")]
+    public List<List<string>> Chains { get; set; } = default!;
+
+    /// <summary>
+    /// Los datos que pide la regla 2.8.1.22 y todavía no tiene.
+    /// </summary>
+    [JsonPropertyName("missing")]
+    public List<CompanyFileBeneficialOwnersItemMissingItem> Missing { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;CompanyFileBeneficialOwnersItemMissingItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CompanyFileBeneficialOwnersItemMissingItem
+{
+    /// <summary>
+    /// El campo de la persona (birth_date, tax_id…).
+    /// </summary>
+    [JsonPropertyName("field")]
+    public string Field { get; set; } = default!;
+
+    /// <summary>
+    /// Cómo se llama en la app.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+
+    /// <summary>
+    /// La fracción de la regla 2.8.1.22 de la RMF que lo pide.
+    /// </summary>
+    [JsonPropertyName("law")]
+    public string Law { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;CompanyFileBeneficialOwnersItemReasonsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CompanyFileBeneficialOwnersItemReasonsItem
+{
+    /// <summary>
+    /// benefit (obtiene el beneficio), decisions (impone decisiones), votes (más del 15% de los votos), management (dirige la administración) o trust (es parte del fideicomiso).
+    /// <br/>
+    /// Valores: benefit, decisions, votes, management, trust.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public string Type { get; set; } = default!;
+
+    /// <summary>
+    /// El artículo o regla.
+    /// </summary>
+    [JsonPropertyName("law")]
+    public string Law { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;CompanyFileConfirmationsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CompanyFileConfirmationsItem
+{
+    /// <summary>
+    /// La confirmación (ofc_…), para descargar su PDF.
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// Cuándo se confirmó.
+    /// </summary>
+    [JsonPropertyName("confirmed_on")]
+    public string ConfirmedOn { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;CompanyFileDutiesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CompanyFileDutiesItem
+{
+    /// <summary>
+    /// Su clave, para marcarlo como presentado.
+    /// </summary>
+    [JsonPropertyName("key")]
+    public string Key { get; set; } = default!;
+
+    /// <summary>
+    /// Qué pendiente es.
+    /// <br/>
+    /// Valores: confirm_owners, update_owners, complete_data, complete_chain, partners_notice, foreign_partners, registry_notice, reduction_notice, annual_meeting, notarize, partner_count, cash_notice, overdue_loan.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public string Type { get; set; } = default!;
+
+    /// <summary>
+    /// Qué hay que hacer.
+    /// </summary>
+    [JsonPropertyName("title")]
+    public string Title { get; set; } = default!;
+
+    /// <summary>
+    /// Por qué y cómo.
+    /// </summary>
+    [JsonPropertyName("detail")]
+    public string Detail { get; set; } = default!;
+
+    /// <summary>
+    /// Hasta cuándo, o null si la ley no da fecha.
+    /// </summary>
+    [JsonPropertyName("due_on")]
+    public string? DueOn { get; set; }
+
+    /// <summary>
+    /// El artículo o regla que lo pide.
+    /// </summary>
+    [JsonPropertyName("law")]
+    public string Law { get; set; } = default!;
+
+    /// <summary>
+    /// true si se presenta fuera de Fiscalisto y se marca con POST /v1/company_file/filings; los demás desaparecen al completar el expediente.
+    /// </summary>
+    [JsonPropertyName("files")]
+    public bool Files { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CompanyFileEntitiesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CompanyFileEntitiesItem
+{
+    /// <summary>
+    /// La persona o empresa (lgp_…).
+    /// </summary>
+    [JsonPropertyName("legal_party")]
+    public string LegalParty { get; set; } = default!;
+
+    /// <summary>
+    /// Su nombre.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+
+    /// <summary>
+    /// Los datos que pide la regla 2.8.1.22 y todavía no tiene.
+    /// </summary>
+    [JsonPropertyName("missing")]
+    public List<CompanyFileEntitiesItemMissingItem> Missing { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;CompanyFileEntitiesItemMissingItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CompanyFileEntitiesItemMissingItem
+{
+    /// <summary>
+    /// El campo de la persona (birth_date, tax_id…).
+    /// </summary>
+    [JsonPropertyName("field")]
+    public string Field { get; set; } = default!;
+
+    /// <summary>
+    /// Cómo se llama en la app.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+
+    /// <summary>
+    /// La fracción de la regla 2.8.1.22 de la RMF que lo pide.
+    /// </summary>
+    [JsonPropertyName("law")]
+    public string Law { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;CompanyFileFilingsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CompanyFileFilingsItem
+{
+    /// <summary>
+    /// La clave del pendiente que se presentó.
+    /// </summary>
+    [JsonPropertyName("key")]
+    public string Key { get; set; } = default!;
+
+    /// <summary>
+    /// Cuándo se presentó.
+    /// </summary>
+    [JsonPropertyName("filed_on")]
+    public string FiledOn { get; set; } = default!;
+
+    /// <summary>
+    /// El folio del acuse, o null.
+    /// </summary>
+    [JsonPropertyName("receipt")]
+    public string? Receipt { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CompanyFileOpenChainsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CompanyFileOpenChainsItem
+{
+    /// <summary>
+    /// La persona o empresa (lgp_…).
+    /// </summary>
+    [JsonPropertyName("legal_party")]
+    public string LegalParty { get; set; } = default!;
+
+    /// <summary>
+    /// Su nombre.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+
+    /// <summary>
+    /// De qué parte no se sabe de quién es.
+    /// </summary>
+    [JsonPropertyName("missing_percent")]
+    public decimal MissingPercent { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CompanyFileShareClassesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CompanyFileShareClassesItem
+{
+    /// <summary>
+    /// Su nombre; vacío si solo hay una.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+
+    /// <summary>
+    /// Lo que vale cada acción, en pesos, o null.
+    /// </summary>
+    [JsonPropertyName("nominal_value")]
+    public decimal? NominalValue { get; set; }
+
+    /// <summary>
+    /// Votos de cada acción.
+    /// </summary>
+    [JsonPropertyName("votes_per_share")]
+    public decimal VotesPerShare { get; set; }
+
+    /// <summary>
+    /// Si es de la parte variable del capital.
+    /// </summary>
+    [JsonPropertyName("variable")]
+    public bool Variable { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CompanyFileShareholdersItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CompanyFileShareholdersItem
+{
+    /// <summary>
+    /// La persona o empresa (lgp_…).
+    /// </summary>
+    [JsonPropertyName("legal_party")]
+    public string LegalParty { get; set; } = default!;
+
+    /// <summary>
+    /// Su nombre.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+
+    /// <summary>
+    /// Cuántas acciones tiene; 0 en partes sociales.
+    /// </summary>
+    [JsonPropertyName("shares")]
+    public long Shares { get; set; }
+
+    /// <summary>
+    /// Su parte del capital, en pesos.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// Qué parte del capital es, de 0 a 100.
+    /// </summary>
+    [JsonPropertyName("capital_percent")]
+    public decimal CapitalPercent { get; set; }
+
+    /// <summary>
+    /// Qué parte de los votos, como los cuenta la ley de su tipo de sociedad.
+    /// </summary>
+    [JsonPropertyName("votes_percent")]
+    public decimal VotesPercent { get; set; }
+}
+
+/// <summary>
+/// Una asamblea o resolución por escrito.
+/// </summary>
+public sealed partial class CompanyMeeting
+{
+    /// <summary>
+    /// Identificador del objeto, con su prefijo (iss_, inv_, ret_, cus_, prd_, emp_, bat_, brn_, whs_, stm_, adj_, evt_, whe_).
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public StringOr<Issuer> Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// ordinary, extraordinary o written (resolución por escrito).
+    /// <br/>
+    /// Valores: ordinary, extraordinary, written.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public string Type { get; set; } = default!;
+
+    /// <summary>
+    /// scheduled, held o canceled.
+    /// <br/>
+    /// Valores: scheduled, held, canceled.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+
+    /// <summary>
+    /// El día de la asamblea.
+    /// </summary>
+    [JsonPropertyName("date")]
+    public string Date { get; set; } = default!;
+
+    /// <summary>
+    /// La hora, como 17:00, o null.
+    /// </summary>
+    [JsonPropertyName("time")]
+    public string? Time { get; set; }
+
+    /// <summary>
+    /// Dónde, o null.
+    /// </summary>
+    [JsonPropertyName("place")]
+    public string? Place { get; set; }
+
+    /// <summary>
+    /// El ejercicio cuyos resultados aprueba, o null.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long? Year { get; set; }
+
+    /// <summary>
+    /// 1 en primera convocatoria, 2 en segunda.
+    /// </summary>
+    [JsonPropertyName("call")]
+    public long Call { get; set; }
+
+    /// <summary>
+    /// Cuándo se publicó la convocatoria, o null.
+    /// </summary>
+    [JsonPropertyName("noticed_on")]
+    public string? NoticedOn { get; set; }
+
+    /// <summary>
+    /// El último día para publicar la convocatoria según la ley o sus estatutos, o null.
+    /// </summary>
+    [JsonPropertyName("notice_by")]
+    public string? NoticeBy { get; set; }
+
+    /// <summary>
+    /// El orden del día.
+    /// </summary>
+    [JsonPropertyName("agenda")]
+    public List<CompanyMeetingAgendaItem> Agenda { get; set; } = default!;
+
+    /// <summary>
+    /// Los socios que había ese día y si asistieron.
+    /// </summary>
+    [JsonPropertyName("attendees")]
+    public List<CompanyMeetingAttendeesItem> Attendees { get; set; } = default!;
+
+    /// <summary>
+    /// Quién presidió, o null.
+    /// </summary>
+    [JsonPropertyName("chair")]
+    public string? Chair { get; set; }
+
+    /// <summary>
+    /// Quién fue secretario, o null.
+    /// </summary>
+    [JsonPropertyName("secretary")]
+    public string? Secretary { get; set; }
+
+    /// <summary>
+    /// La escritura con que se protocolizó, o null.
+    /// </summary>
+    [JsonPropertyName("deed")]
+    public string? Deed { get; set; }
+
+    /// <summary>
+    /// Sus notas, o null.
+    /// </summary>
+    [JsonPropertyName("notes")]
+    public string? Notes { get; set; }
+
+    /// <summary>
+    /// Convocatoria, quórum, votos y protocolización contra la ley.
+    /// </summary>
+    [JsonPropertyName("checks")]
+    public List<CompanyMeetingChecksItem> Checks { get; set; } = default!;
+
+    /// <summary>
+    /// Cuándo se registró.
+    /// </summary>
+    [JsonPropertyName("created_at")]
+    public string CreatedAt { get; set; } = default!;
+
+    /// <summary>
+    /// Su último cambio.
+    /// </summary>
+    [JsonPropertyName("updated_at")]
+    public string UpdatedAt { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;CompanyMeetingAgendaItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CompanyMeetingAgendaItem
+{
+    /// <summary>
+    /// El asunto.
+    /// <br/>
+    /// Valores: financial_statements, results, legal_reserve, dividends, administrators, compensation, share_capital, bylaws, dissolution, share_transfer, other.
+    /// </summary>
+    [JsonPropertyName("topic")]
+    public string Topic { get; set; } = default!;
+
+    /// <summary>
+    /// Cómo dice el orden del día.
+    /// </summary>
+    [JsonPropertyName("text")]
+    public string Text { get; set; } = default!;
+
+    /// <summary>
+    /// Qué se decidió, o null.
+    /// </summary>
+    [JsonPropertyName("resolution")]
+    public string? Resolution { get; set; }
+
+    /// <summary>
+    /// Votos a favor, de todos los de la sociedad, o null.
+    /// </summary>
+    [JsonPropertyName("in_favor_percent")]
+    public decimal? InFavorPercent { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CompanyMeetingAttendeesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CompanyMeetingAttendeesItem
+{
+    /// <summary>
+    /// La persona o empresa (lgp_…).
+    /// </summary>
+    [JsonPropertyName("legal_party")]
+    public string LegalParty { get; set; } = default!;
+
+    /// <summary>
+    /// Su nombre ese día.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+
+    /// <summary>
+    /// Su parte del capital ese día.
+    /// </summary>
+    [JsonPropertyName("capital_percent")]
+    public decimal CapitalPercent { get; set; }
+
+    /// <summary>
+    /// Su parte de los votos ese día.
+    /// </summary>
+    [JsonPropertyName("votes_percent")]
+    public decimal VotesPercent { get; set; }
+
+    /// <summary>
+    /// Si asistió.
+    /// </summary>
+    [JsonPropertyName("present")]
+    public bool Present { get; set; }
+
+    /// <summary>
+    /// Quién lo representó, o null.
+    /// </summary>
+    [JsonPropertyName("proxy")]
+    public string? Proxy { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CompanyMeetingChecksItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CompanyMeetingChecksItem
+{
+    /// <summary>
+    /// ok, review (revíselo) o may_be_void (lo que se decida puede ser nulo).
+    /// <br/>
+    /// Valores: ok, review, may_be_void.
+    /// </summary>
+    [JsonPropertyName("result")]
+    public string Result { get; set; } = default!;
+
+    /// <summary>
+    /// Qué se revisó.
+    /// </summary>
+    [JsonPropertyName("detail")]
+    public string Detail { get; set; } = default!;
+
+    /// <summary>
+    /// El artículo.
+    /// </summary>
+    [JsonPropertyName("law")]
+    public string Law { get; set; } = default!;
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class CompanyMeetingList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<CompanyMeeting> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
+}
+
+/// <summary>
 /// El Reporte de la empresa de un emisor en un periodo: su salud fiscal, sus indicadores de riesgo, sus años, sus clientes y proveedores, sus socios y los avisos de sus contrapartes.
 /// </summary>
 public sealed partial class CompanyReport
@@ -13121,6 +13971,104 @@ public sealed partial class CompanyReportYearsItem
     /// </summary>
     [JsonPropertyName("margin")]
     public decimal? Margin { get; set; }
+}
+
+/// <summary>
+/// Un cargo en la empresa, con sus fechas.
+/// </summary>
+public sealed partial class CompanyRole
+{
+    /// <summary>
+    /// Identificador del objeto, con su prefijo (iss_, inv_, ret_, cus_, prd_, emp_, bat_, brn_, whs_, stm_, adj_, evt_, whe_).
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public StringOr<Issuer> Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// La persona o empresa (lgp_…).
+    /// </summary>
+    [JsonPropertyName("legal_party")]
+    public string LegalParty { get; set; } = default!;
+
+    /// <summary>
+    /// Su nombre, o null.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; set; }
+
+    /// <summary>
+    /// administrator (administrador único o gerente), director (miembro del consejo), secretary, examiner (comisario) o legal_representative.
+    /// <br/>
+    /// Valores: administrator, director, secretary, examiner, legal_representative.
+    /// </summary>
+    [JsonPropertyName("role")]
+    public string Role { get; set; } = default!;
+
+    /// <summary>
+    /// Desde cuándo, o null.
+    /// </summary>
+    [JsonPropertyName("starts_on")]
+    public string? StartsOn { get; set; }
+
+    /// <summary>
+    /// Hasta cuándo, o null si sigue.
+    /// </summary>
+    [JsonPropertyName("ends_on")]
+    public string? EndsOn { get; set; }
+
+    /// <summary>
+    /// Cuándo se registró.
+    /// </summary>
+    [JsonPropertyName("created_at")]
+    public string CreatedAt { get; set; } = default!;
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class CompanyRoleList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<CompanyRole> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
 }
 
 /// <summary>
@@ -13787,6 +14735,18 @@ public sealed partial class ComplianceOpinion
     /// </summary>
     [JsonPropertyName("last_error_cause")]
     public string? LastErrorCause { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Confirmar los beneficiarios controladores».
+/// </summary>
+public sealed partial class ConfirmBeneficialOwnersParams
+{
+    /// <summary>
+    /// El emisor (iss_…), que tiene que ser persona moral. Por omisión, su único emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
 }
 
 /// <summary>
@@ -15997,6 +16957,224 @@ public sealed partial class CreateClimateSurveyParamsQuestionsItem
     /// </summary>
     [JsonPropertyName("required")]
     public bool? Required { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Marcar un aviso como presentado».
+/// </summary>
+public sealed partial class CreateCompanyFilingParams
+{
+    /// <summary>
+    /// El emisor (iss_…), que tiene que ser persona moral. Por omisión, su único emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// La key del pendiente, como viene en duties de GET /v1/company_file (los de files: true).
+    /// </summary>
+    [JsonPropertyName("key")]
+    public required string Key { get; set; }
+
+    /// <summary>
+    /// Cuándo se presentó. Por omisión, hoy.
+    /// </summary>
+    [JsonPropertyName("filed_on")]
+    public string? FiledOn { get; set; }
+
+    /// <summary>
+    /// El folio del acuse.
+    /// </summary>
+    [JsonPropertyName("receipt")]
+    public string? Receipt { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Convocar o registrar una asamblea».
+/// </summary>
+public sealed partial class CreateCompanyMeetingParams
+{
+    /// <summary>
+    /// El emisor (iss_…), que tiene que ser persona moral. Por omisión, su único emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// ordinary, extraordinary o written (resolución unánime por escrito, sin asamblea).
+    /// <br/>
+    /// Valores: ordinary, extraordinary, written.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public required string Type { get; set; }
+
+    /// <summary>
+    /// scheduled (por omisión), held (ya se celebró) o canceled.
+    /// <br/>
+    /// Valores: scheduled, held, canceled.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string? Status { get; set; }
+
+    /// <summary>
+    /// El día de la asamblea.
+    /// </summary>
+    [JsonPropertyName("date")]
+    public required string Date { get; set; }
+
+    /// <summary>
+    /// La hora, como 17:00.
+    /// </summary>
+    [JsonPropertyName("time")]
+    public string? Time { get; set; }
+
+    /// <summary>
+    /// Dónde.
+    /// </summary>
+    [JsonPropertyName("place")]
+    public string? Place { get; set; }
+
+    /// <summary>
+    /// El ejercicio cuyos resultados aprueba.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long? Year { get; set; }
+
+    /// <summary>
+    /// 1 en primera convocatoria (por omisión), 2 en segunda.
+    /// </summary>
+    [JsonPropertyName("call")]
+    public JsonElement? Call { get; set; }
+
+    /// <summary>
+    /// Cuándo se publicó la convocatoria; null si no hubo.
+    /// </summary>
+    [JsonPropertyName("noticed_on")]
+    public string? NoticedOn { get; set; }
+
+    /// <summary>
+    /// El orden del día: reemplaza la lista.
+    /// </summary>
+    [JsonPropertyName("agenda")]
+    public List<CreateCompanyMeetingParamsAgendaItem>? Agenda { get; set; }
+
+    /// <summary>
+    /// Los socios que asistieron: reemplaza la lista. Los demás con acciones ese día quedan como ausentes.
+    /// </summary>
+    [JsonPropertyName("present")]
+    public List<CreateCompanyMeetingParamsPresentItem>? Present { get; set; }
+
+    /// <summary>
+    /// Quién presidió.
+    /// </summary>
+    [JsonPropertyName("chair")]
+    public string? Chair { get; set; }
+
+    /// <summary>
+    /// Quién fue secretario.
+    /// </summary>
+    [JsonPropertyName("secretary")]
+    public string? Secretary { get; set; }
+
+    /// <summary>
+    /// La escritura con que se protocolizó y su inscripción.
+    /// </summary>
+    [JsonPropertyName("deed")]
+    public string? Deed { get; set; }
+
+    /// <summary>
+    /// Sus notas.
+    /// </summary>
+    [JsonPropertyName("notes")]
+    public string? Notes { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CreateCompanyMeetingParamsAgendaItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CreateCompanyMeetingParamsAgendaItem
+{
+    /// <summary>
+    /// El asunto: de él sale cuántos votos pide la ley y si hay que protocolizar el acta.
+    /// <br/>
+    /// Valores: financial_statements, results, legal_reserve, dividends, administrators, compensation, share_capital, bylaws, dissolution, share_transfer, other.
+    /// </summary>
+    [JsonPropertyName("topic")]
+    public required string Topic { get; set; }
+
+    /// <summary>
+    /// Con sus palabras; sin esto, el nombre del asunto.
+    /// </summary>
+    [JsonPropertyName("text")]
+    public string? Text { get; set; }
+
+    /// <summary>
+    /// Qué se decidió.
+    /// </summary>
+    [JsonPropertyName("resolution")]
+    public string? Resolution { get; set; }
+
+    /// <summary>
+    /// Votos a favor, de todos los votos de la sociedad.
+    /// </summary>
+    [JsonPropertyName("in_favor_percent")]
+    public decimal? InFavorPercent { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CreateCompanyMeetingParamsPresentItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CreateCompanyMeetingParamsPresentItem
+{
+    /// <summary>
+    /// Quién fue (lgp_…).
+    /// </summary>
+    [JsonPropertyName("legal_party")]
+    public required string LegalParty { get; set; }
+
+    /// <summary>
+    /// Quién lo representó, si no fue él.
+    /// </summary>
+    [JsonPropertyName("proxy")]
+    public string? Proxy { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Registrar un cargo».
+/// </summary>
+public sealed partial class CreateCompanyRoleParams
+{
+    /// <summary>
+    /// El emisor (iss_…), que tiene que ser persona moral. Por omisión, su único emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Quién (lgp_…).
+    /// </summary>
+    [JsonPropertyName("legal_party")]
+    public required string LegalParty { get; set; }
+
+    /// <summary>
+    /// administrator (administrador único o gerente), director (miembro del consejo), secretary, examiner (comisario) o legal_representative.
+    /// <br/>
+    /// Valores: administrator, director, secretary, examiner, legal_representative.
+    /// </summary>
+    [JsonPropertyName("role")]
+    public required string Role { get; set; }
+
+    /// <summary>
+    /// Desde cuándo.
+    /// </summary>
+    [JsonPropertyName("starts_on")]
+    public string? StartsOn { get; set; }
+
+    /// <summary>
+    /// Hasta cuándo; null si sigue.
+    /// </summary>
+    [JsonPropertyName("ends_on")]
+    public string? EndsOn { get; set; }
 }
 
 /// <summary>
@@ -19042,6 +20220,188 @@ public sealed partial class CreateLedgerAccountParams
 }
 
 /// <summary>
+/// Los campos de «Agregar una persona al expediente».
+/// </summary>
+public sealed partial class CreateLegalPartyParams
+{
+    /// <summary>
+    /// El emisor (iss_…), que tiene que ser persona moral. Por omisión, su único emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// individual, company o trust (fideicomiso).
+    /// <br/>
+    /// Valores: individual, company, trust.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public string? Type { get; set; }
+
+    /// <summary>
+    /// Nombre completo, razón social o número de fideicomiso.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public required string Name { get; set; }
+
+    /// <summary>
+    /// Su RFC, si tiene.
+    /// </summary>
+    [JsonPropertyName("tax_id")]
+    public string? TaxId { get; set; }
+
+    /// <summary>
+    /// Alias, si usa uno.
+    /// </summary>
+    [JsonPropertyName("alias")]
+    public string? Alias { get; set; }
+
+    /// <summary>
+    /// Fecha de nacimiento.
+    /// </summary>
+    [JsonPropertyName("birth_date")]
+    public string? BirthDate { get; set; }
+
+    /// <summary>
+    /// Fecha de fallecimiento.
+    /// </summary>
+    [JsonPropertyName("death_date")]
+    public string? DeathDate { get; set; }
+
+    /// <summary>
+    /// female, male u other, como en su identificación.
+    /// <br/>
+    /// Valores: female, male, other.
+    /// </summary>
+    [JsonPropertyName("sex")]
+    public string? Sex { get; set; }
+
+    /// <summary>
+    /// País de nacimiento, en clave de tres letras (MEX, USA).
+    /// </summary>
+    [JsonPropertyName("birth_country")]
+    public string? BirthCountry { get; set; }
+
+    /// <summary>
+    /// Todas sus nacionalidades, en clave de tres letras.
+    /// </summary>
+    [JsonPropertyName("nationalities")]
+    public List<string>? Nationalities { get; set; }
+
+    /// <summary>
+    /// CURP o su equivalente en otro país.
+    /// </summary>
+    [JsonPropertyName("curp")]
+    public string? Curp { get; set; }
+
+    /// <summary>
+    /// País donde es residente para efectos fiscales.
+    /// </summary>
+    [JsonPropertyName("tax_residence_country")]
+    public string? TaxResidenceCountry { get; set; }
+
+    /// <summary>
+    /// Qué identificación oficial es (INE, pasaporte…).
+    /// </summary>
+    [JsonPropertyName("id_type")]
+    public string? IdType { get; set; }
+
+    /// <summary>
+    /// El número de la identificación.
+    /// </summary>
+    [JsonPropertyName("id_number")]
+    public string? IdNumber { get; set; }
+
+    /// <summary>
+    /// Su número de identificación fiscal, si es de otro país y no tiene RFC.
+    /// </summary>
+    [JsonPropertyName("foreign_tax_id")]
+    public string? ForeignTaxId { get; set; }
+
+    /// <summary>
+    /// single, married, domestic_partnership (concubinato), divorced o widowed.
+    /// <br/>
+    /// Valores: single, married, domestic_partnership, divorced, widowed.
+    /// </summary>
+    [JsonPropertyName("marital_status")]
+    public string? MaritalStatus { get; set; }
+
+    /// <summary>
+    /// Nombre del cónyuge o concubino.
+    /// </summary>
+    [JsonPropertyName("partner_name")]
+    public string? PartnerName { get; set; }
+
+    /// <summary>
+    /// RFC del cónyuge o concubino.
+    /// </summary>
+    [JsonPropertyName("partner_tax_id")]
+    public string? PartnerTaxId { get; set; }
+
+    /// <summary>
+    /// Régimen del matrimonio: community_property (sociedad conyugal), separate_property (separación de bienes) u other.
+    /// <br/>
+    /// Valores: community_property, separate_property, other.
+    /// </summary>
+    [JsonPropertyName("property_regime")]
+    public string? PropertyRegime { get; set; }
+
+    /// <summary>
+    /// Su correo.
+    /// </summary>
+    [JsonPropertyName("email")]
+    public string? Email { get; set; }
+
+    /// <summary>
+    /// Su teléfono.
+    /// </summary>
+    [JsonPropertyName("phone")]
+    public string? Phone { get; set; }
+
+    /// <summary>
+    /// Domicilio particular.
+    /// </summary>
+    [JsonPropertyName("home_address")]
+    public string? HomeAddress { get; set; }
+
+    /// <summary>
+    /// Domicilio fiscal.
+    /// </summary>
+    [JsonPropertyName("tax_address")]
+    public string? TaxAddress { get; set; }
+
+    /// <summary>
+    /// Su relación con la empresa o el carácter con el que actúa.
+    /// </summary>
+    [JsonPropertyName("relationship")]
+    public string? Relationship { get; set; }
+
+    /// <summary>
+    /// Dónde están depositadas sus acciones, si no las guarda la empresa.
+    /// </summary>
+    [JsonPropertyName("share_custody")]
+    public string? ShareCustody { get; set; }
+
+    /// <summary>
+    /// País donde se constituyó, si es una empresa o fideicomiso.
+    /// </summary>
+    [JsonPropertyName("incorporation_country")]
+    public string? IncorporationCountry { get; set; }
+
+    /// <summary>
+    /// Quién la representa, si es una empresa o fideicomiso.
+    /// </summary>
+    [JsonPropertyName("representative")]
+    public string? Representative { get; set; }
+
+    /// <summary>
+    /// Por qué no hay personas físicas detrás de esta empresa (cotiza en bolsa, es del gobierno…): con esto la cadena termina en ella.
+    /// </summary>
+    [JsonPropertyName("chain_end_reason")]
+    public string? ChainEndReason { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Capturar una póliza».
 /// </summary>
 public sealed partial class CreateManualEntryParams
@@ -19307,6 +20667,174 @@ public sealed partial class CreateOrgChartAreaParams
     /// </summary>
     [JsonPropertyName("lead")]
     public string? Lead { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Decir quién está detrás de una empresa socia».
+/// </summary>
+public sealed partial class CreateOwnershipLinkParams
+{
+    /// <summary>
+    /// El emisor (iss_…), que tiene que ser persona moral. Por omisión, su único emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Quién tiene la participación o el control (lgp_…).
+    /// </summary>
+    [JsonPropertyName("owner")]
+    public required string Owner { get; set; }
+
+    /// <summary>
+    /// De qué empresa o fideicomiso de la cadena (lgp_…); null: de la propia empresa.
+    /// </summary>
+    [JsonPropertyName("owned")]
+    public string? Owned { get; set; }
+
+    /// <summary>
+    /// Qué parte del capital tiene, de 0 a 100.
+    /// </summary>
+    [JsonPropertyName("capital_percent")]
+    public decimal? CapitalPercent { get; set; }
+
+    /// <summary>
+    /// Qué parte de los votos, solo si es distinta de la del capital.
+    /// </summary>
+    [JsonPropertyName("votes_percent")]
+    public decimal? VotesPercent { get; set; }
+
+    /// <summary>
+    /// Si manda sin ser socio: decisions (puede imponer decisiones o nombrar a la mayoría de quienes administran) o management (dirige la administración o la estrategia).
+    /// <br/>
+    /// Valores: decisions, management.
+    /// </summary>
+    [JsonPropertyName("control")]
+    public string? Control { get; set; }
+
+    /// <summary>
+    /// Desde cuándo.
+    /// </summary>
+    [JsonPropertyName("starts_on")]
+    public string? StartsOn { get; set; }
+
+    /// <summary>
+    /// Hasta cuándo; null si sigue.
+    /// </summary>
+    [JsonPropertyName("ends_on")]
+    public string? EndsOn { get; set; }
+
+    /// <summary>
+    /// Una nota suya.
+    /// </summary>
+    [JsonPropertyName("note")]
+    public string? Note { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Registrar un préstamo con un socio».
+/// </summary>
+public sealed partial class CreatePartnerLoanParams
+{
+    /// <summary>
+    /// El emisor (iss_…), que tiene que ser persona moral. Por omisión, su único emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// to_partner (la empresa le prestó a un socio), from_partner (un socio le prestó a la empresa) o future_capital (aportación para futuros aumentos de capital).
+    /// <br/>
+    /// Valores: to_partner, from_partner, future_capital.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public required string Type { get; set; }
+
+    /// <summary>
+    /// El socio (lgp_…).
+    /// </summary>
+    [JsonPropertyName("legal_party")]
+    public required string LegalParty { get; set; }
+
+    /// <summary>
+    /// El monto, en pesos.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public required decimal Amount { get; set; }
+
+    /// <summary>
+    /// Cuándo se entregó el dinero.
+    /// </summary>
+    [JsonPropertyName("date")]
+    public required string Date { get; set; }
+
+    /// <summary>
+    /// Cuándo tiene que quedar pagado.
+    /// </summary>
+    [JsonPropertyName("due_on")]
+    public string? DueOn { get; set; }
+
+    /// <summary>
+    /// Interés mensual pactado: 1.38 es 1.38% al mes.
+    /// </summary>
+    [JsonPropertyName("monthly_rate_percent")]
+    public decimal? MonthlyRatePercent { get; set; }
+
+    /// <summary>
+    /// single (un solo pago al final, por omisión) o monthly.
+    /// <br/>
+    /// Valores: single, monthly.
+    /// </summary>
+    [JsonPropertyName("schedule")]
+    public string? Schedule { get; set; }
+
+    /// <summary>
+    /// true si es consecuencia normal de las operaciones de la empresa (LISR 140, fracción II, inciso a).
+    /// </summary>
+    [JsonPropertyName("ordinary_course")]
+    public bool? OrdinaryCourse { get; set; }
+
+    /// <summary>
+    /// true si se entregó en efectivo.
+    /// </summary>
+    [JsonPropertyName("cash")]
+    public bool? Cash { get; set; }
+
+    /// <summary>
+    /// Para qué es.
+    /// </summary>
+    [JsonPropertyName("purpose")]
+    public string? Purpose { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Registrar un pago del préstamo».
+/// </summary>
+public sealed partial class CreatePartnerLoanPaymentParams
+{
+    /// <summary>
+    /// Cuándo se pagó.
+    /// </summary>
+    [JsonPropertyName("date")]
+    public required string Date { get; set; }
+
+    /// <summary>
+    /// Cuánto fue a capital, en pesos.
+    /// </summary>
+    [JsonPropertyName("principal")]
+    public decimal? Principal { get; set; }
+
+    /// <summary>
+    /// Cuánto fue a interés, en pesos.
+    /// </summary>
+    [JsonPropertyName("interest")]
+    public decimal? Interest { get; set; }
+
+    /// <summary>
+    /// Una nota suya.
+    /// </summary>
+    [JsonPropertyName("note")]
+    public string? Note { get; set; }
 }
 
 /// <summary>
@@ -27208,6 +28736,80 @@ public sealed partial class CreateSettlementParamsOperationsItem
 }
 
 /// <summary>
+/// Los campos de «Registrar un movimiento de capital».
+/// </summary>
+public sealed partial class CreateShareMovementParams
+{
+    /// <summary>
+    /// El emisor (iss_…), que tiene que ser persona moral. Por omisión, su único emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// incorporation (constitución), increase (aumento), reduction (disminución), transfer (venta, donación o herencia) o payment (pago de acciones suscritas).
+    /// <br/>
+    /// Valores: incorporation, increase, reduction, transfer, payment.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public required string Type { get; set; }
+
+    /// <summary>
+    /// Cuándo fue.
+    /// </summary>
+    [JsonPropertyName("date")]
+    public required string Date { get; set; }
+
+    /// <summary>
+    /// Quién transmite o reduce (lgp_…), en transfer y reduction.
+    /// </summary>
+    [JsonPropertyName("from_party")]
+    public string? FromParty { get; set; }
+
+    /// <summary>
+    /// Quién recibe (lgp_…), en incorporation, increase y transfer; quién paga, en payment.
+    /// </summary>
+    [JsonPropertyName("to_party")]
+    public string? ToParty { get; set; }
+
+    /// <summary>
+    /// La serie; vacía si solo hay una.
+    /// </summary>
+    [JsonPropertyName("share_class")]
+    public string? ShareClass { get; set; }
+
+    /// <summary>
+    /// Cuántas acciones. Con valor nominal, de aquí sale el monto.
+    /// </summary>
+    [JsonPropertyName("shares")]
+    public long? Shares { get; set; }
+
+    /// <summary>
+    /// Capital en pesos, si son partes sociales o acciones sin valor nominal.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal? Amount { get; set; }
+
+    /// <summary>
+    /// Cuánto se ha pagado, si no se pagó todo; null: todo.
+    /// </summary>
+    [JsonPropertyName("paid_amount")]
+    public decimal? PaidAmount { get; set; }
+
+    /// <summary>
+    /// La asamblea que lo aprobó (cmt_…).
+    /// </summary>
+    [JsonPropertyName("meeting")]
+    public string? Meeting { get; set; }
+
+    /// <summary>
+    /// Una nota suya.
+    /// </summary>
+    [JsonPropertyName("note")]
+    public string? Note { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Ajustar existencias».
 /// </summary>
 public sealed partial class CreateStockAdjustmentParams
@@ -30534,6 +32136,18 @@ public sealed partial class DecideSupplierPriceRequestParams
 }
 
 /// <summary>
+/// Los campos de «Volver a poner pendiente un aviso».
+/// </summary>
+public sealed partial class DeleteCompanyFilingParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Borrar un centro de costo».
 /// </summary>
 public sealed partial class DeleteCostCenterParams
@@ -31189,6 +32803,18 @@ public sealed partial class DistributePtuParamsEmployeesItem
     /// </summary>
     [JsonPropertyName("average_ptu")]
     public decimal? AveragePtu { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Descargar el expediente completo».
+/// </summary>
+public sealed partial class DownloadCompanyFileParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
 }
 
 /// <summary>
@@ -37308,6 +38934,24 @@ public sealed partial class GetAutomaticEntryParams
 }
 
 /// <summary>
+/// Los campos de «Descargar los beneficiarios controladores».
+/// </summary>
+public sealed partial class GetBeneficialOwnersPdfParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Una confirmación (ofc_…) de confirmations. Por omisión, los de hoy.
+    /// </summary>
+    [JsonPropertyName("confirmation")]
+    public string? Confirmation { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Descargar toda la contabilidad de un periodo».
 /// </summary>
 public sealed partial class GetBooksExportParams
@@ -37493,6 +39137,32 @@ public sealed partial class GetCollectionSettingsParams
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Ver el expediente de la empresa».
+/// </summary>
+public sealed partial class GetCompanyFileParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Descargar un documento de la asamblea».
+/// </summary>
+public sealed partial class GetCompanyMeetingDocumentParams
+{
+    /// <summary>
+    /// notice (convocatoria), attendance (lista de asistencia) o minutes (acta, por omisión).
+    /// <br/>
+    /// Valores: notice, attendance, minutes.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public string? Type { get; set; }
 }
 
 /// <summary>
@@ -38174,6 +39844,24 @@ public sealed partial class GetInvoiceXmlParams
 }
 
 /// <summary>
+/// Los campos de «Ver la reserva legal».
+/// </summary>
+public sealed partial class GetLegalReserveParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// El ejercicio. Por omisión, el año pasado.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long? Year { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Calcular la declaración anual de una persona moral con fines no lucrativos».
 /// </summary>
 public sealed partial class GetNonprofitAnnualReturnParams
@@ -38599,6 +40287,18 @@ public sealed partial class GetSettlementWithholdingsParams
     /// </summary>
     [JsonPropertyName("year")]
     public required long Year { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Descargar el libro de socios».
+/// </summary>
+public sealed partial class GetShareRegistryPdfParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
 }
 
 /// <summary>
@@ -51869,6 +53569,346 @@ public sealed partial class LedgerBankAccountList
 }
 
 /// <summary>
+/// Una persona, empresa o fideicomiso del expediente, con los datos de la regla 2.8.1.22 de la RMF.
+/// </summary>
+public sealed partial class LegalParty
+{
+    /// <summary>
+    /// Identificador del objeto, con su prefijo (iss_, inv_, ret_, cus_, prd_, emp_, bat_, brn_, whs_, stm_, adj_, evt_, whe_).
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public StringOr<Issuer> Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// individual, company o trust (fideicomiso).
+    /// <br/>
+    /// Valores: individual, company, trust.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public string Type { get; set; } = default!;
+
+    /// <summary>
+    /// Nombre completo o razón social.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+
+    /// <summary>
+    /// Su RFC, o null.
+    /// </summary>
+    [JsonPropertyName("tax_id")]
+    public string? TaxId { get; set; }
+
+    /// <summary>
+    /// Su alias, o null.
+    /// </summary>
+    [JsonPropertyName("alias")]
+    public string? Alias { get; set; }
+
+    /// <summary>
+    /// Fecha de nacimiento, o null.
+    /// </summary>
+    [JsonPropertyName("birth_date")]
+    public string? BirthDate { get; set; }
+
+    /// <summary>
+    /// Fecha de fallecimiento, o null.
+    /// </summary>
+    [JsonPropertyName("death_date")]
+    public string? DeathDate { get; set; }
+
+    /// <summary>
+    /// female, male, other o null.
+    /// <br/>
+    /// Valores: female, male, other.
+    /// </summary>
+    [JsonPropertyName("sex")]
+    public string? Sex { get; set; }
+
+    /// <summary>
+    /// País de nacimiento, en clave de tres letras, o null.
+    /// </summary>
+    [JsonPropertyName("birth_country")]
+    public string? BirthCountry { get; set; }
+
+    /// <summary>
+    /// Sus nacionalidades, en clave de tres letras, o null.
+    /// </summary>
+    [JsonPropertyName("nationalities")]
+    public List<string>? Nationalities { get; set; }
+
+    /// <summary>
+    /// CURP o su equivalente en otro país, o null.
+    /// </summary>
+    [JsonPropertyName("curp")]
+    public string? Curp { get; set; }
+
+    /// <summary>
+    /// País donde es residente para efectos fiscales, o null.
+    /// </summary>
+    [JsonPropertyName("tax_residence_country")]
+    public string? TaxResidenceCountry { get; set; }
+
+    /// <summary>
+    /// Qué identificación oficial es, o null.
+    /// </summary>
+    [JsonPropertyName("id_type")]
+    public string? IdType { get; set; }
+
+    /// <summary>
+    /// El número de la identificación, o null.
+    /// </summary>
+    [JsonPropertyName("id_number")]
+    public string? IdNumber { get; set; }
+
+    /// <summary>
+    /// Su número de identificación fiscal en otro país, o null.
+    /// </summary>
+    [JsonPropertyName("foreign_tax_id")]
+    public string? ForeignTaxId { get; set; }
+
+    /// <summary>
+    /// single, married, domestic_partnership (concubinato), divorced, widowed o null.
+    /// <br/>
+    /// Valores: single, married, domestic_partnership, divorced, widowed.
+    /// </summary>
+    [JsonPropertyName("marital_status")]
+    public string? MaritalStatus { get; set; }
+
+    /// <summary>
+    /// Nombre del cónyuge o concubino, o null.
+    /// </summary>
+    [JsonPropertyName("partner_name")]
+    public string? PartnerName { get; set; }
+
+    /// <summary>
+    /// RFC del cónyuge o concubino, o null.
+    /// </summary>
+    [JsonPropertyName("partner_tax_id")]
+    public string? PartnerTaxId { get; set; }
+
+    /// <summary>
+    /// community_property (sociedad conyugal), separate_property (separación de bienes), other o null.
+    /// <br/>
+    /// Valores: community_property, separate_property, other.
+    /// </summary>
+    [JsonPropertyName("property_regime")]
+    public string? PropertyRegime { get; set; }
+
+    /// <summary>
+    /// Su correo, o null.
+    /// </summary>
+    [JsonPropertyName("email")]
+    public string? Email { get; set; }
+
+    /// <summary>
+    /// Su teléfono, o null.
+    /// </summary>
+    [JsonPropertyName("phone")]
+    public string? Phone { get; set; }
+
+    /// <summary>
+    /// Domicilio particular, o null.
+    /// </summary>
+    [JsonPropertyName("home_address")]
+    public string? HomeAddress { get; set; }
+
+    /// <summary>
+    /// Domicilio fiscal, o null.
+    /// </summary>
+    [JsonPropertyName("tax_address")]
+    public string? TaxAddress { get; set; }
+
+    /// <summary>
+    /// Su relación con la empresa, o null.
+    /// </summary>
+    [JsonPropertyName("relationship")]
+    public string? Relationship { get; set; }
+
+    /// <summary>
+    /// Dónde están depositadas sus acciones, o null.
+    /// </summary>
+    [JsonPropertyName("share_custody")]
+    public string? ShareCustody { get; set; }
+
+    /// <summary>
+    /// País donde se constituyó, si es una empresa, o null.
+    /// </summary>
+    [JsonPropertyName("incorporation_country")]
+    public string? IncorporationCountry { get; set; }
+
+    /// <summary>
+    /// Quién la representa, si es una empresa, o null.
+    /// </summary>
+    [JsonPropertyName("representative")]
+    public string? Representative { get; set; }
+
+    /// <summary>
+    /// Por qué no hay personas físicas detrás, si es una empresa, o null.
+    /// </summary>
+    [JsonPropertyName("chain_end_reason")]
+    public string? ChainEndReason { get; set; }
+
+    /// <summary>
+    /// Cuándo se agregó.
+    /// </summary>
+    [JsonPropertyName("created_at")]
+    public string CreatedAt { get; set; } = default!;
+
+    /// <summary>
+    /// Su último cambio.
+    /// </summary>
+    [JsonPropertyName("updated_at")]
+    public string UpdatedAt { get; set; } = default!;
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class LegalPartyList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<LegalParty> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
+}
+
+/// <summary>
+/// La reserva legal de un ejercicio (LGSM 20).
+/// </summary>
+public sealed partial class LegalReserve
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public StringOr<Issuer> Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// El ejercicio.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long Year { get; set; }
+
+    /// <summary>
+    /// false si no hay pólizas de ese ejercicio: todo sale en 0.
+    /// </summary>
+    [JsonPropertyName("has_books")]
+    public bool HasBooks { get; set; }
+
+    /// <summary>
+    /// La utilidad neta del ejercicio, en pesos; negativa si hubo pérdida.
+    /// </summary>
+    [JsonPropertyName("profit")]
+    public decimal Profit { get; set; }
+
+    /// <summary>
+    /// El capital social al cierre del ejercicio, en pesos.
+    /// </summary>
+    [JsonPropertyName("share_capital")]
+    public decimal ShareCapital { get; set; }
+
+    /// <summary>
+    /// El capital contable al cierre, en pesos.
+    /// </summary>
+    [JsonPropertyName("equity")]
+    public decimal Equity { get; set; }
+
+    /// <summary>
+    /// Lo que ya tiene la reserva legal, en pesos.
+    /// </summary>
+    [JsonPropertyName("reserve")]
+    public decimal Reserve { get; set; }
+
+    /// <summary>
+    /// Lo que tiene que juntar: la quinta parte del capital social.
+    /// </summary>
+    [JsonPropertyName("target")]
+    public decimal Target { get; set; }
+
+    /// <summary>
+    /// Lo que hay que separar de la utilidad del ejercicio, en pesos.
+    /// </summary>
+    [JsonPropertyName("set_aside")]
+    public decimal SetAside { get; set; }
+
+    /// <summary>
+    /// set_aside (hay que separar), complete (ya está completa), no_profit (no hubo utilidad), no_capital (falta el capital social) o not_required (su tipo de sociedad no la lleva).
+    /// <br/>
+    /// Valores: not_required, no_capital, no_profit, complete, set_aside.
+    /// </summary>
+    [JsonPropertyName("reason")]
+    public string Reason { get; set; } = default!;
+
+    /// <summary>
+    /// Qué parte del capital social se han llevado las pérdidas, o null sin pólizas.
+    /// </summary>
+    [JsonPropertyName("capital_lost_percent")]
+    public decimal? CapitalLostPercent { get; set; }
+
+    /// <summary>
+    /// Si hay que reponer o reducir el capital antes de repartir dividendos (LGSM 18), o null sin pólizas.
+    /// </summary>
+    [JsonPropertyName("blocks_dividends")]
+    public bool? BlocksDividends { get; set; }
+
+    /// <summary>
+    /// Si ya se perdieron dos terceras partes del capital, causa de disolución (LGSM 229, fracción V), o null sin pólizas.
+    /// </summary>
+    [JsonPropertyName("dissolution_cause")]
+    public bool? DissolutionCause { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Vincular una factura a una orden».
 /// </summary>
 public sealed partial class LinkPurchaseOrderInvoiceParams
@@ -52708,6 +54748,78 @@ public sealed partial class ListCollectionRemindersParams
     /// </summary>
     [JsonPropertyName("status")]
     public string? Status { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Listar asambleas».
+/// </summary>
+public sealed partial class ListCompanyMeetingsParams
+{
+    /// <summary>
+    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Creados desde, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gte]")]
+    public string? CreatedGte { get; set; }
+
+    /// <summary>
+    /// Creados después de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gt]")]
+    public string? CreatedGt { get; set; }
+
+    /// <summary>
+    /// Creados hasta, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lte]")]
+    public string? CreatedLte { get; set; }
+
+    /// <summary>
+    /// Creados antes de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lt]")]
+    public string? CreatedLt { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Listar cargos».
+/// </summary>
+public sealed partial class ListCompanyRolesParams
+{
+    /// <summary>
+    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Creados desde, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gte]")]
+    public string? CreatedGte { get; set; }
+
+    /// <summary>
+    /// Creados después de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gt]")]
+    public string? CreatedGt { get; set; }
+
+    /// <summary>
+    /// Creados hasta, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lte]")]
+    public string? CreatedLte { get; set; }
+
+    /// <summary>
+    /// Creados antes de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lt]")]
+    public string? CreatedLt { get; set; }
 }
 
 /// <summary>
@@ -54085,6 +56197,42 @@ public sealed partial class ListLedgerBankAccountsParams
 }
 
 /// <summary>
+/// Los campos de «Listar personas del expediente».
+/// </summary>
+public sealed partial class ListLegalPartiesParams
+{
+    /// <summary>
+    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Creados desde, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gte]")]
+    public string? CreatedGte { get; set; }
+
+    /// <summary>
+    /// Creados después de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gt]")]
+    public string? CreatedGt { get; set; }
+
+    /// <summary>
+    /// Creados hasta, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lte]")]
+    public string? CreatedLte { get; set; }
+
+    /// <summary>
+    /// Creados antes de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lt]")]
+    public string? CreatedLt { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Listar las pólizas capturadas».
 /// </summary>
 public sealed partial class ListManualEntriesParams
@@ -54318,6 +56466,78 @@ public sealed partial class ListMaterialitySuppliersParams
 /// Los campos de «Listar miembros».
 /// </summary>
 public sealed partial class ListMembersParams
+{
+    /// <summary>
+    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Creados desde, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gte]")]
+    public string? CreatedGte { get; set; }
+
+    /// <summary>
+    /// Creados después de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gt]")]
+    public string? CreatedGt { get; set; }
+
+    /// <summary>
+    /// Creados hasta, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lte]")]
+    public string? CreatedLte { get; set; }
+
+    /// <summary>
+    /// Creados antes de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lt]")]
+    public string? CreatedLt { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Listar participaciones de la cadena».
+/// </summary>
+public sealed partial class ListOwnershipLinksParams
+{
+    /// <summary>
+    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Creados desde, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gte]")]
+    public string? CreatedGte { get; set; }
+
+    /// <summary>
+    /// Creados después de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gt]")]
+    public string? CreatedGt { get; set; }
+
+    /// <summary>
+    /// Creados hasta, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lte]")]
+    public string? CreatedLte { get; set; }
+
+    /// <summary>
+    /// Creados antes de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lt]")]
+    public string? CreatedLt { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Listar préstamos con socios».
+/// </summary>
+public sealed partial class ListPartnerLoansParams
 {
     /// <summary>
     /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
@@ -56854,6 +59074,42 @@ public sealed partial class ListSettlementsParams
     /// </summary>
     [JsonPropertyName("date[lt]")]
     public string? DateLt { get; set; }
+
+    /// <summary>
+    /// Creados desde, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gte]")]
+    public string? CreatedGte { get; set; }
+
+    /// <summary>
+    /// Creados después de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gt]")]
+    public string? CreatedGt { get; set; }
+
+    /// <summary>
+    /// Creados hasta, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lte]")]
+    public string? CreatedLte { get; set; }
+
+    /// <summary>
+    /// Creados antes de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lt]")]
+    public string? CreatedLt { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Listar movimientos de capital».
+/// </summary>
+public sealed partial class ListShareMovementsParams
+{
+    /// <summary>
+    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
 
     /// <summary>
     /// Creados desde, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
@@ -60351,6 +62607,134 @@ public sealed partial class OrgChartPeopleItem
 }
 
 /// <summary>
+/// Quién está detrás de una empresa de la cadena, o quién manda sin ser socio.
+/// </summary>
+public sealed partial class OwnershipLink
+{
+    /// <summary>
+    /// Identificador del objeto, con su prefijo (iss_, inv_, ret_, cus_, prd_, emp_, bat_, brn_, whs_, stm_, adj_, evt_, whe_).
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public StringOr<Issuer> Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// Quién tiene la participación o el control (lgp_…).
+    /// </summary>
+    [JsonPropertyName("owner")]
+    public string Owner { get; set; } = default!;
+
+    /// <summary>
+    /// Su nombre, o null.
+    /// </summary>
+    [JsonPropertyName("owner_name")]
+    public string? OwnerName { get; set; }
+
+    /// <summary>
+    /// De qué empresa de la cadena (lgp_…); de la propia empresa, o null.
+    /// </summary>
+    [JsonPropertyName("owned")]
+    public string? Owned { get; set; }
+
+    /// <summary>
+    /// El nombre de esa empresa, o null.
+    /// </summary>
+    [JsonPropertyName("owned_name")]
+    public string? OwnedName { get; set; }
+
+    /// <summary>
+    /// Qué parte del capital tiene, o null.
+    /// </summary>
+    [JsonPropertyName("capital_percent")]
+    public decimal? CapitalPercent { get; set; }
+
+    /// <summary>
+    /// Qué parte de los votos, si es distinta de la del capital, o null.
+    /// </summary>
+    [JsonPropertyName("votes_percent")]
+    public decimal? VotesPercent { get; set; }
+
+    /// <summary>
+    /// decisions (puede imponer decisiones), management (dirige la administración) o null.
+    /// <br/>
+    /// Valores: decisions, management.
+    /// </summary>
+    [JsonPropertyName("control")]
+    public string? Control { get; set; }
+
+    /// <summary>
+    /// Desde cuándo, o null.
+    /// </summary>
+    [JsonPropertyName("starts_on")]
+    public string? StartsOn { get; set; }
+
+    /// <summary>
+    /// Hasta cuándo, o null si sigue.
+    /// </summary>
+    [JsonPropertyName("ends_on")]
+    public string? EndsOn { get; set; }
+
+    /// <summary>
+    /// Su nota, o null.
+    /// </summary>
+    [JsonPropertyName("note")]
+    public string? Note { get; set; }
+
+    /// <summary>
+    /// Cuándo se registró.
+    /// </summary>
+    [JsonPropertyName("created_at")]
+    public string CreatedAt { get; set; } = default!;
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class OwnershipLinkList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<OwnershipLink> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
+}
+
+/// <summary>
 /// Un cliente que llegó con su enlace o su código: solo su alias, nunca su nombre, RFC ni correo.
 /// </summary>
 public sealed partial class PartnerClient
@@ -60608,6 +62992,274 @@ public sealed partial class PartnerLedgerEntryList
     /// </summary>
     [JsonPropertyName("url")]
     public string Url { get; set; } = default!;
+}
+
+/// <summary>
+/// Dinero entre la empresa y un socio: un préstamo o una aportación para futuros aumentos. Es un registro: no mueve dinero.
+/// </summary>
+public sealed partial class PartnerLoan
+{
+    /// <summary>
+    /// Identificador del objeto, con su prefijo (iss_, inv_, ret_, cus_, prd_, emp_, bat_, brn_, whs_, stm_, adj_, evt_, whe_).
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public StringOr<Issuer> Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// to_partner (la empresa le prestó a un socio), from_partner (un socio le prestó a la empresa) o future_capital (aportación para futuros aumentos de capital).
+    /// <br/>
+    /// Valores: to_partner, from_partner, future_capital.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public string Type { get; set; } = default!;
+
+    /// <summary>
+    /// La persona o empresa (lgp_…).
+    /// </summary>
+    [JsonPropertyName("legal_party")]
+    public string LegalParty { get; set; } = default!;
+
+    /// <summary>
+    /// Su nombre.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+
+    /// <summary>
+    /// El monto, en pesos.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// Cuándo se entregó.
+    /// </summary>
+    [JsonPropertyName("date")]
+    public string Date { get; set; } = default!;
+
+    /// <summary>
+    /// Cuándo tiene que quedar pagado, o null.
+    /// </summary>
+    [JsonPropertyName("due_on")]
+    public string? DueOn { get; set; }
+
+    /// <summary>
+    /// Interés mensual pactado, en porcentaje.
+    /// </summary>
+    [JsonPropertyName("monthly_rate_percent")]
+    public decimal MonthlyRatePercent { get; set; }
+
+    /// <summary>
+    /// single (al final) o monthly.
+    /// <br/>
+    /// Valores: single, monthly.
+    /// </summary>
+    [JsonPropertyName("schedule")]
+    public string Schedule { get; set; } = default!;
+
+    /// <summary>
+    /// Si es consecuencia normal de las operaciones de la empresa.
+    /// </summary>
+    [JsonPropertyName("ordinary_course")]
+    public bool OrdinaryCourse { get; set; }
+
+    /// <summary>
+    /// Si se entregó en efectivo.
+    /// </summary>
+    [JsonPropertyName("cash")]
+    public bool Cash { get; set; }
+
+    /// <summary>
+    /// Para qué es, o null.
+    /// </summary>
+    [JsonPropertyName("purpose")]
+    public string? Purpose { get; set; }
+
+    /// <summary>
+    /// El capital que falta por pagar, en pesos.
+    /// </summary>
+    [JsonPropertyName("balance")]
+    public decimal Balance { get; set; }
+
+    /// <summary>
+    /// El interés ganado hasta hoy que no se ha pagado, en pesos.
+    /// </summary>
+    [JsonPropertyName("interest_due")]
+    public decimal InterestDue { get; set; }
+
+    /// <summary>
+    /// Lo que ya debía estar pagado y no lo está, en pesos.
+    /// </summary>
+    [JsonPropertyName("overdue_amount")]
+    public decimal OverdueAmount { get; set; }
+
+    /// <summary>
+    /// Desde cuándo hay algo vencido, o null.
+    /// </summary>
+    [JsonPropertyName("overdue_since")]
+    public string? OverdueSince { get; set; }
+
+    /// <summary>
+    /// Si hoy se consideraría dividendo por faltarle un requisito (LISR 140, fracción II).
+    /// </summary>
+    [JsonPropertyName("dividend")]
+    public bool Dividend { get; set; }
+
+    /// <summary>
+    /// Lo que tiene que cumplir para no ser dividendo.
+    /// </summary>
+    [JsonPropertyName("requirements")]
+    public List<PartnerLoanRequirementsItem> Requirements { get; set; } = default!;
+
+    /// <summary>
+    /// Lo más que pagaría la empresa de ISR si fuera dividendo que no viene de CUFIN (LISR 10), en pesos.
+    /// </summary>
+    [JsonPropertyName("corporate_tax")]
+    public decimal CorporateTax { get; set; }
+
+    /// <summary>
+    /// El 10% que se retendría al socio si fuera dividendo, en pesos.
+    /// </summary>
+    [JsonPropertyName("withholding_tax")]
+    public decimal WithholdingTax { get; set; }
+
+    /// <summary>
+    /// Si en una persona moral no lucrativa sería remanente distribuible (LISR 79).
+    /// </summary>
+    [JsonPropertyName("distributable_remainder")]
+    public bool DistributableRemainder { get; set; }
+
+    /// <summary>
+    /// Hasta cuándo avisar al SAT de lo recibido en efectivo por más de $600,000 (LISR 76, fracción XVI), o null.
+    /// </summary>
+    [JsonPropertyName("cash_notice_by")]
+    public string? CashNoticeBy { get; set; }
+
+    /// <summary>
+    /// Lo que se ha pagado.
+    /// </summary>
+    [JsonPropertyName("payments")]
+    public List<PartnerLoanPaymentsItem> Payments { get; set; } = default!;
+
+    /// <summary>
+    /// Cuándo se registró.
+    /// </summary>
+    [JsonPropertyName("created_at")]
+    public string CreatedAt { get; set; } = default!;
+
+    /// <summary>
+    /// Su último cambio.
+    /// </summary>
+    [JsonPropertyName("updated_at")]
+    public string UpdatedAt { get; set; } = default!;
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class PartnerLoanList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<PartnerLoan> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;PartnerLoanPaymentsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class PartnerLoanPaymentsItem
+{
+    /// <summary>
+    /// El pago (plp_…).
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// Cuándo se pagó.
+    /// </summary>
+    [JsonPropertyName("date")]
+    public string Date { get; set; } = default!;
+
+    /// <summary>
+    /// Cuánto fue a capital, en pesos.
+    /// </summary>
+    [JsonPropertyName("principal")]
+    public decimal Principal { get; set; }
+
+    /// <summary>
+    /// Cuánto fue a interés, en pesos.
+    /// </summary>
+    [JsonPropertyName("interest")]
+    public decimal Interest { get; set; }
+
+    /// <summary>
+    /// Su nota, o null.
+    /// </summary>
+    [JsonPropertyName("note")]
+    public string? Note { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;PartnerLoanRequirementsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class PartnerLoanRequirementsItem
+{
+    /// <summary>
+    /// Si lo cumple.
+    /// </summary>
+    [JsonPropertyName("met")]
+    public bool Met { get; set; }
+
+    /// <summary>
+    /// Qué pide la ley.
+    /// </summary>
+    [JsonPropertyName("detail")]
+    public string Detail { get; set; } = default!;
+
+    /// <summary>
+    /// El inciso.
+    /// </summary>
+    [JsonPropertyName("law")]
+    public string Law { get; set; } = default!;
 }
 
 /// <summary>
@@ -86695,6 +89347,146 @@ public sealed partial class SettlementWithholdingsMonthsItemReported
 }
 
 /// <summary>
+/// Un movimiento del capital social.
+/// </summary>
+public sealed partial class ShareMovement
+{
+    /// <summary>
+    /// Identificador del objeto, con su prefijo (iss_, inv_, ret_, cus_, prd_, emp_, bat_, brn_, whs_, stm_, adj_, evt_, whe_).
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public StringOr<Issuer> Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// incorporation, increase, reduction, transfer o payment.
+    /// <br/>
+    /// Valores: incorporation, increase, reduction, transfer, payment.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public string Type { get; set; } = default!;
+
+    /// <summary>
+    /// Cuándo fue.
+    /// </summary>
+    [JsonPropertyName("date")]
+    public string Date { get; set; } = default!;
+
+    /// <summary>
+    /// Quién transmite o reduce (lgp_…), o null.
+    /// </summary>
+    [JsonPropertyName("from_party")]
+    public string? FromParty { get; set; }
+
+    /// <summary>
+    /// Su nombre, o null.
+    /// </summary>
+    [JsonPropertyName("from_name")]
+    public string? FromName { get; set; }
+
+    /// <summary>
+    /// Quién recibe o paga (lgp_…), o null.
+    /// </summary>
+    [JsonPropertyName("to_party")]
+    public string? ToParty { get; set; }
+
+    /// <summary>
+    /// Su nombre, o null.
+    /// </summary>
+    [JsonPropertyName("to_name")]
+    public string? ToName { get; set; }
+
+    /// <summary>
+    /// La serie; vacía si solo hay una.
+    /// </summary>
+    [JsonPropertyName("share_class")]
+    public string ShareClass { get; set; } = default!;
+
+    /// <summary>
+    /// Cuántas acciones; 0 en partes sociales.
+    /// </summary>
+    [JsonPropertyName("shares")]
+    public long Shares { get; set; }
+
+    /// <summary>
+    /// Capital social, en pesos.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// Cuánto se había pagado en ese momento, en pesos.
+    /// </summary>
+    [JsonPropertyName("paid_amount")]
+    public decimal PaidAmount { get; set; }
+
+    /// <summary>
+    /// La asamblea que lo aprobó (cmt_…), o null.
+    /// </summary>
+    [JsonPropertyName("meeting")]
+    public string? Meeting { get; set; }
+
+    /// <summary>
+    /// Su nota, o null.
+    /// </summary>
+    [JsonPropertyName("note")]
+    public string? Note { get; set; }
+
+    /// <summary>
+    /// Cuándo se registró.
+    /// </summary>
+    [JsonPropertyName("created_at")]
+    public string CreatedAt { get; set; } = default!;
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class ShareMovementList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<ShareMovement> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
+}
+
+/// <summary>
 /// Los campos de «Firmar el contrato con el PAC».
 /// </summary>
 public sealed partial class SignEfirmaParams
@@ -86722,6 +89514,102 @@ public sealed partial class SignEfirmaParams
     /// </summary>
     [JsonPropertyName("keep_for_downloads")]
     public bool? KeepForDownloads { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Iniciar el expediente».
+/// </summary>
+public sealed partial class StartCompanyFileParams
+{
+    /// <summary>
+    /// El emisor (iss_…), que tiene que ser persona moral. Por omisión, su único emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Tipo de sociedad: sa, sapi, srl, sas, sc, ac, cooperative u other. De él salen las reglas de votos, asambleas y reserva legal.
+    /// <br/>
+    /// Valores: sa, sapi, srl, sas, sc, ac, cooperative, other.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public required string Type { get; set; }
+
+    /// <summary>
+    /// true si es de capital variable (de C.V.).
+    /// </summary>
+    [JsonPropertyName("variable_capital")]
+    public bool? VariableCapital { get; set; }
+
+    /// <summary>
+    /// La fecha de la escritura constitutiva.
+    /// </summary>
+    [JsonPropertyName("incorporated_on")]
+    public required string IncorporatedOn { get; set; }
+
+    /// <summary>
+    /// sole (administrador único o gerente) o board (consejo).
+    /// <br/>
+    /// Valores: sole, board.
+    /// </summary>
+    [JsonPropertyName("administration")]
+    public string? Administration { get; set; }
+
+    /// <summary>
+    /// Lo que vale cada acción, en pesos, en una sociedad por acciones.
+    /// </summary>
+    [JsonPropertyName("nominal_value")]
+    public decimal? NominalValue { get; set; }
+
+    /// <summary>
+    /// Los socios desde la constitución y quien la administra.
+    /// </summary>
+    [JsonPropertyName("people")]
+    public required List<StartCompanyFileParamsPeopleItem> People { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;StartCompanyFileParamsPeopleItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class StartCompanyFileParamsPeopleItem
+{
+    /// <summary>
+    /// individual, company o trust (fideicomiso).
+    /// <br/>
+    /// Valores: individual, company, trust.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public string? Type { get; set; }
+
+    /// <summary>
+    /// Nombre completo, razón social o número de fideicomiso.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public required string Name { get; set; }
+
+    /// <summary>
+    /// Su RFC, si tiene.
+    /// </summary>
+    [JsonPropertyName("tax_id")]
+    public string? TaxId { get; set; }
+
+    /// <summary>
+    /// Cuántas acciones tiene, en una sociedad por acciones.
+    /// </summary>
+    [JsonPropertyName("shares")]
+    public long? Shares { get; set; }
+
+    /// <summary>
+    /// Su parte del capital en pesos, si son partes sociales o acciones sin valor nominal.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal? Amount { get; set; }
+
+    /// <summary>
+    /// true si es administrador único, gerente o miembro del consejo.
+    /// </summary>
+    [JsonPropertyName("administers")]
+    public bool? Administers { get; set; }
 }
 
 /// <summary>
@@ -92887,6 +95775,294 @@ public sealed partial class UpdateCollectionSettingsParamsTemplatesThankYou
 }
 
 /// <summary>
+/// Los campos de «Actualizar los datos de la sociedad».
+/// </summary>
+public sealed partial class UpdateCompanyFileParams
+{
+    /// <summary>
+    /// El emisor (iss_…), que tiene que ser persona moral. Por omisión, su único emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Tipo de sociedad: sa, sapi, srl, sas, sc, ac, cooperative u other. De él salen las reglas de votos, asambleas y reserva legal.
+    /// <br/>
+    /// Valores: sa, sapi, srl, sas, sc, ac, cooperative, other.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public string? Type { get; set; }
+
+    /// <summary>
+    /// true si es de capital variable (de C.V.).
+    /// </summary>
+    [JsonPropertyName("variable_capital")]
+    public bool? VariableCapital { get; set; }
+
+    /// <summary>
+    /// La fecha de la escritura constitutiva.
+    /// </summary>
+    [JsonPropertyName("incorporated_on")]
+    public string? IncorporatedOn { get; set; }
+
+    /// <summary>
+    /// Número de escritura, notario y fecha, como quiera que salgan.
+    /// </summary>
+    [JsonPropertyName("deed")]
+    public string? Deed { get; set; }
+
+    /// <summary>
+    /// Folio mercantil electrónico.
+    /// </summary>
+    [JsonPropertyName("registry")]
+    public string? Registry { get; set; }
+
+    /// <summary>
+    /// sole (administrador único o gerente) o board (consejo).
+    /// <br/>
+    /// Valores: sole, board.
+    /// </summary>
+    [JsonPropertyName("administration")]
+    public string? Administration { get; set; }
+
+    /// <summary>
+    /// Las series de acciones: reemplaza la lista. Una con movimientos no se puede quitar.
+    /// </summary>
+    [JsonPropertyName("share_classes")]
+    public List<UpdateCompanyFileParamsShareClassesItem>? ShareClasses { get; set; }
+
+    /// <summary>
+    /// Dónde se guardan los títulos (regla 2.8.1.22, fracción XVII).
+    /// </summary>
+    [JsonPropertyName("share_custody")]
+    public string? ShareCustody { get; set; }
+
+    /// <summary>
+    /// Días antes de la asamblea que piden sus estatutos para convocar; null: los de la ley.
+    /// </summary>
+    [JsonPropertyName("notice_days")]
+    public long? NoticeDays { get; set; }
+
+    /// <summary>
+    /// true si sus estatutos permiten resoluciones unánimes fuera de asamblea (LGSM 178).
+    /// </summary>
+    [JsonPropertyName("written_resolutions")]
+    public bool? WrittenResolutions { get; set; }
+
+    /// <summary>
+    /// Cómo identifica la empresa a sus beneficiarios controladores (regla 2.8.1.21); null: el modelo de Fiscalisto.
+    /// </summary>
+    [JsonPropertyName("procedure")]
+    public string? Procedure { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;UpdateCompanyFileParamsShareClassesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class UpdateCompanyFileParamsShareClassesItem
+{
+    /// <summary>
+    /// Su nombre, como A o B; vacío si solo hay una.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; set; }
+
+    /// <summary>
+    /// Lo que vale cada acción, en pesos; null si no tienen valor nominal o son partes sociales.
+    /// </summary>
+    [JsonPropertyName("nominal_value")]
+    public decimal? NominalValue { get; set; }
+
+    /// <summary>
+    /// Votos de cada acción en todos los asuntos; 0 si tiene voto limitado.
+    /// </summary>
+    [JsonPropertyName("votes_per_share")]
+    public decimal? VotesPerShare { get; set; }
+
+    /// <summary>
+    /// true si es de la parte variable del capital.
+    /// </summary>
+    [JsonPropertyName("variable")]
+    public bool? Variable { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Actualizar una asamblea».
+/// </summary>
+public sealed partial class UpdateCompanyMeetingParams
+{
+    /// <summary>
+    /// ordinary, extraordinary o written (resolución unánime por escrito, sin asamblea).
+    /// <br/>
+    /// Valores: ordinary, extraordinary, written.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public string? Type { get; set; }
+
+    /// <summary>
+    /// scheduled (por omisión), held (ya se celebró) o canceled.
+    /// <br/>
+    /// Valores: scheduled, held, canceled.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string? Status { get; set; }
+
+    /// <summary>
+    /// El día de la asamblea.
+    /// </summary>
+    [JsonPropertyName("date")]
+    public string? Date { get; set; }
+
+    /// <summary>
+    /// La hora, como 17:00.
+    /// </summary>
+    [JsonPropertyName("time")]
+    public string? Time { get; set; }
+
+    /// <summary>
+    /// Dónde.
+    /// </summary>
+    [JsonPropertyName("place")]
+    public string? Place { get; set; }
+
+    /// <summary>
+    /// El ejercicio cuyos resultados aprueba.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long? Year { get; set; }
+
+    /// <summary>
+    /// 1 en primera convocatoria (por omisión), 2 en segunda.
+    /// </summary>
+    [JsonPropertyName("call")]
+    public JsonElement? Call { get; set; }
+
+    /// <summary>
+    /// Cuándo se publicó la convocatoria; null si no hubo.
+    /// </summary>
+    [JsonPropertyName("noticed_on")]
+    public string? NoticedOn { get; set; }
+
+    /// <summary>
+    /// El orden del día: reemplaza la lista.
+    /// </summary>
+    [JsonPropertyName("agenda")]
+    public List<UpdateCompanyMeetingParamsAgendaItem>? Agenda { get; set; }
+
+    /// <summary>
+    /// Los socios que asistieron: reemplaza la lista. Los demás con acciones ese día quedan como ausentes.
+    /// </summary>
+    [JsonPropertyName("present")]
+    public List<UpdateCompanyMeetingParamsPresentItem>? Present { get; set; }
+
+    /// <summary>
+    /// Quién presidió.
+    /// </summary>
+    [JsonPropertyName("chair")]
+    public string? Chair { get; set; }
+
+    /// <summary>
+    /// Quién fue secretario.
+    /// </summary>
+    [JsonPropertyName("secretary")]
+    public string? Secretary { get; set; }
+
+    /// <summary>
+    /// La escritura con que se protocolizó y su inscripción.
+    /// </summary>
+    [JsonPropertyName("deed")]
+    public string? Deed { get; set; }
+
+    /// <summary>
+    /// Sus notas.
+    /// </summary>
+    [JsonPropertyName("notes")]
+    public string? Notes { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;UpdateCompanyMeetingParamsAgendaItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class UpdateCompanyMeetingParamsAgendaItem
+{
+    /// <summary>
+    /// El asunto: de él sale cuántos votos pide la ley y si hay que protocolizar el acta.
+    /// <br/>
+    /// Valores: financial_statements, results, legal_reserve, dividends, administrators, compensation, share_capital, bylaws, dissolution, share_transfer, other.
+    /// </summary>
+    [JsonPropertyName("topic")]
+    public required string Topic { get; set; }
+
+    /// <summary>
+    /// Con sus palabras; sin esto, el nombre del asunto.
+    /// </summary>
+    [JsonPropertyName("text")]
+    public string? Text { get; set; }
+
+    /// <summary>
+    /// Qué se decidió.
+    /// </summary>
+    [JsonPropertyName("resolution")]
+    public string? Resolution { get; set; }
+
+    /// <summary>
+    /// Votos a favor, de todos los votos de la sociedad.
+    /// </summary>
+    [JsonPropertyName("in_favor_percent")]
+    public decimal? InFavorPercent { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;UpdateCompanyMeetingParamsPresentItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class UpdateCompanyMeetingParamsPresentItem
+{
+    /// <summary>
+    /// Quién fue (lgp_…).
+    /// </summary>
+    [JsonPropertyName("legal_party")]
+    public required string LegalParty { get; set; }
+
+    /// <summary>
+    /// Quién lo representó, si no fue él.
+    /// </summary>
+    [JsonPropertyName("proxy")]
+    public string? Proxy { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Actualizar un cargo».
+/// </summary>
+public sealed partial class UpdateCompanyRoleParams
+{
+    /// <summary>
+    /// Quién (lgp_…).
+    /// </summary>
+    [JsonPropertyName("legal_party")]
+    public string? LegalParty { get; set; }
+
+    /// <summary>
+    /// administrator (administrador único o gerente), director (miembro del consejo), secretary, examiner (comisario) o legal_representative.
+    /// <br/>
+    /// Valores: administrator, director, secretary, examiner, legal_representative.
+    /// </summary>
+    [JsonPropertyName("role")]
+    public string? Role { get; set; }
+
+    /// <summary>
+    /// Desde cuándo.
+    /// </summary>
+    [JsonPropertyName("starts_on")]
+    public string? StartsOn { get; set; }
+
+    /// <summary>
+    /// Hasta cuándo; null si sigue.
+    /// </summary>
+    [JsonPropertyName("ends_on")]
+    public string? EndsOn { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Cambiar una eliminación de consolidación».
 /// </summary>
 public sealed partial class UpdateConsolidationEliminationParams
@@ -98317,6 +101493,182 @@ public sealed partial class UpdateLedgerBankAccountParams
 }
 
 /// <summary>
+/// Los campos de «Actualizar una persona del expediente».
+/// </summary>
+public sealed partial class UpdateLegalPartyParams
+{
+    /// <summary>
+    /// Nombre completo, razón social o número de fideicomiso.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; set; }
+
+    /// <summary>
+    /// Su RFC, si tiene.
+    /// </summary>
+    [JsonPropertyName("tax_id")]
+    public string? TaxId { get; set; }
+
+    /// <summary>
+    /// Alias, si usa uno.
+    /// </summary>
+    [JsonPropertyName("alias")]
+    public string? Alias { get; set; }
+
+    /// <summary>
+    /// Fecha de nacimiento.
+    /// </summary>
+    [JsonPropertyName("birth_date")]
+    public string? BirthDate { get; set; }
+
+    /// <summary>
+    /// Fecha de fallecimiento.
+    /// </summary>
+    [JsonPropertyName("death_date")]
+    public string? DeathDate { get; set; }
+
+    /// <summary>
+    /// female, male u other, como en su identificación.
+    /// <br/>
+    /// Valores: female, male, other.
+    /// </summary>
+    [JsonPropertyName("sex")]
+    public string? Sex { get; set; }
+
+    /// <summary>
+    /// País de nacimiento, en clave de tres letras (MEX, USA).
+    /// </summary>
+    [JsonPropertyName("birth_country")]
+    public string? BirthCountry { get; set; }
+
+    /// <summary>
+    /// Todas sus nacionalidades, en clave de tres letras.
+    /// </summary>
+    [JsonPropertyName("nationalities")]
+    public List<string>? Nationalities { get; set; }
+
+    /// <summary>
+    /// CURP o su equivalente en otro país.
+    /// </summary>
+    [JsonPropertyName("curp")]
+    public string? Curp { get; set; }
+
+    /// <summary>
+    /// País donde es residente para efectos fiscales.
+    /// </summary>
+    [JsonPropertyName("tax_residence_country")]
+    public string? TaxResidenceCountry { get; set; }
+
+    /// <summary>
+    /// Qué identificación oficial es (INE, pasaporte…).
+    /// </summary>
+    [JsonPropertyName("id_type")]
+    public string? IdType { get; set; }
+
+    /// <summary>
+    /// El número de la identificación.
+    /// </summary>
+    [JsonPropertyName("id_number")]
+    public string? IdNumber { get; set; }
+
+    /// <summary>
+    /// Su número de identificación fiscal, si es de otro país y no tiene RFC.
+    /// </summary>
+    [JsonPropertyName("foreign_tax_id")]
+    public string? ForeignTaxId { get; set; }
+
+    /// <summary>
+    /// single, married, domestic_partnership (concubinato), divorced o widowed.
+    /// <br/>
+    /// Valores: single, married, domestic_partnership, divorced, widowed.
+    /// </summary>
+    [JsonPropertyName("marital_status")]
+    public string? MaritalStatus { get; set; }
+
+    /// <summary>
+    /// Nombre del cónyuge o concubino.
+    /// </summary>
+    [JsonPropertyName("partner_name")]
+    public string? PartnerName { get; set; }
+
+    /// <summary>
+    /// RFC del cónyuge o concubino.
+    /// </summary>
+    [JsonPropertyName("partner_tax_id")]
+    public string? PartnerTaxId { get; set; }
+
+    /// <summary>
+    /// Régimen del matrimonio: community_property (sociedad conyugal), separate_property (separación de bienes) u other.
+    /// <br/>
+    /// Valores: community_property, separate_property, other.
+    /// </summary>
+    [JsonPropertyName("property_regime")]
+    public string? PropertyRegime { get; set; }
+
+    /// <summary>
+    /// Su correo.
+    /// </summary>
+    [JsonPropertyName("email")]
+    public string? Email { get; set; }
+
+    /// <summary>
+    /// Su teléfono.
+    /// </summary>
+    [JsonPropertyName("phone")]
+    public string? Phone { get; set; }
+
+    /// <summary>
+    /// Domicilio particular.
+    /// </summary>
+    [JsonPropertyName("home_address")]
+    public string? HomeAddress { get; set; }
+
+    /// <summary>
+    /// Domicilio fiscal.
+    /// </summary>
+    [JsonPropertyName("tax_address")]
+    public string? TaxAddress { get; set; }
+
+    /// <summary>
+    /// Su relación con la empresa o el carácter con el que actúa.
+    /// </summary>
+    [JsonPropertyName("relationship")]
+    public string? Relationship { get; set; }
+
+    /// <summary>
+    /// Dónde están depositadas sus acciones, si no las guarda la empresa.
+    /// </summary>
+    [JsonPropertyName("share_custody")]
+    public string? ShareCustody { get; set; }
+
+    /// <summary>
+    /// País donde se constituyó, si es una empresa o fideicomiso.
+    /// </summary>
+    [JsonPropertyName("incorporation_country")]
+    public string? IncorporationCountry { get; set; }
+
+    /// <summary>
+    /// Quién la representa, si es una empresa o fideicomiso.
+    /// </summary>
+    [JsonPropertyName("representative")]
+    public string? Representative { get; set; }
+
+    /// <summary>
+    /// Por qué no hay personas físicas detrás de esta empresa (cotiza en bolsa, es del gobierno…): con esto la cadena termina en ella.
+    /// </summary>
+    [JsonPropertyName("chain_end_reason")]
+    public string? ChainEndReason { get; set; }
+
+    /// <summary>
+    /// individual, company o trust (fideicomiso).
+    /// <br/>
+    /// Valores: individual, company, trust.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public string? Type { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Corregir una póliza capturada».
 /// </summary>
 public sealed partial class UpdateManualEntryParams
@@ -98756,6 +102108,132 @@ public sealed partial class UpdateOrgChartPersonParams
     /// </summary>
     [JsonPropertyName("title")]
     public string? Title { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Actualizar una participación».
+/// </summary>
+public sealed partial class UpdateOwnershipLinkParams
+{
+    /// <summary>
+    /// Quién tiene la participación o el control (lgp_…).
+    /// </summary>
+    [JsonPropertyName("owner")]
+    public string? Owner { get; set; }
+
+    /// <summary>
+    /// De qué empresa o fideicomiso de la cadena (lgp_…); null: de la propia empresa.
+    /// </summary>
+    [JsonPropertyName("owned")]
+    public string? Owned { get; set; }
+
+    /// <summary>
+    /// Qué parte del capital tiene, de 0 a 100.
+    /// </summary>
+    [JsonPropertyName("capital_percent")]
+    public decimal? CapitalPercent { get; set; }
+
+    /// <summary>
+    /// Qué parte de los votos, solo si es distinta de la del capital.
+    /// </summary>
+    [JsonPropertyName("votes_percent")]
+    public decimal? VotesPercent { get; set; }
+
+    /// <summary>
+    /// Si manda sin ser socio: decisions (puede imponer decisiones o nombrar a la mayoría de quienes administran) o management (dirige la administración o la estrategia).
+    /// <br/>
+    /// Valores: decisions, management.
+    /// </summary>
+    [JsonPropertyName("control")]
+    public string? Control { get; set; }
+
+    /// <summary>
+    /// Desde cuándo.
+    /// </summary>
+    [JsonPropertyName("starts_on")]
+    public string? StartsOn { get; set; }
+
+    /// <summary>
+    /// Hasta cuándo; null si sigue.
+    /// </summary>
+    [JsonPropertyName("ends_on")]
+    public string? EndsOn { get; set; }
+
+    /// <summary>
+    /// Una nota suya.
+    /// </summary>
+    [JsonPropertyName("note")]
+    public string? Note { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Corregir un préstamo».
+/// </summary>
+public sealed partial class UpdatePartnerLoanParams
+{
+    /// <summary>
+    /// to_partner (la empresa le prestó a un socio), from_partner (un socio le prestó a la empresa) o future_capital (aportación para futuros aumentos de capital).
+    /// <br/>
+    /// Valores: to_partner, from_partner, future_capital.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public string? Type { get; set; }
+
+    /// <summary>
+    /// El socio (lgp_…).
+    /// </summary>
+    [JsonPropertyName("legal_party")]
+    public string? LegalParty { get; set; }
+
+    /// <summary>
+    /// El monto, en pesos.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal? Amount { get; set; }
+
+    /// <summary>
+    /// Cuándo se entregó el dinero.
+    /// </summary>
+    [JsonPropertyName("date")]
+    public string? Date { get; set; }
+
+    /// <summary>
+    /// Cuándo tiene que quedar pagado.
+    /// </summary>
+    [JsonPropertyName("due_on")]
+    public string? DueOn { get; set; }
+
+    /// <summary>
+    /// Interés mensual pactado: 1.38 es 1.38% al mes.
+    /// </summary>
+    [JsonPropertyName("monthly_rate_percent")]
+    public decimal? MonthlyRatePercent { get; set; }
+
+    /// <summary>
+    /// single (un solo pago al final, por omisión) o monthly.
+    /// <br/>
+    /// Valores: single, monthly.
+    /// </summary>
+    [JsonPropertyName("schedule")]
+    public string? Schedule { get; set; }
+
+    /// <summary>
+    /// true si es consecuencia normal de las operaciones de la empresa (LISR 140, fracción II, inciso a).
+    /// </summary>
+    [JsonPropertyName("ordinary_course")]
+    public bool? OrdinaryCourse { get; set; }
+
+    /// <summary>
+    /// true si se entregó en efectivo.
+    /// </summary>
+    [JsonPropertyName("cash")]
+    public bool? Cash { get; set; }
+
+    /// <summary>
+    /// Para qué es.
+    /// </summary>
+    [JsonPropertyName("purpose")]
+    public string? Purpose { get; set; }
 }
 
 /// <summary>
@@ -103752,6 +107230,74 @@ public sealed partial class UpdateSelfInvoicingParamsPortalStyleWays
     /// </summary>
     [JsonPropertyName("norfc")]
     public bool? Norfc { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Corregir un movimiento de capital».
+/// </summary>
+public sealed partial class UpdateShareMovementParams
+{
+    /// <summary>
+    /// incorporation (constitución), increase (aumento), reduction (disminución), transfer (venta, donación o herencia) o payment (pago de acciones suscritas).
+    /// <br/>
+    /// Valores: incorporation, increase, reduction, transfer, payment.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public string? Type { get; set; }
+
+    /// <summary>
+    /// Cuándo fue.
+    /// </summary>
+    [JsonPropertyName("date")]
+    public string? Date { get; set; }
+
+    /// <summary>
+    /// Quién transmite o reduce (lgp_…), en transfer y reduction.
+    /// </summary>
+    [JsonPropertyName("from_party")]
+    public string? FromParty { get; set; }
+
+    /// <summary>
+    /// Quién recibe (lgp_…), en incorporation, increase y transfer; quién paga, en payment.
+    /// </summary>
+    [JsonPropertyName("to_party")]
+    public string? ToParty { get; set; }
+
+    /// <summary>
+    /// La serie; vacía si solo hay una.
+    /// </summary>
+    [JsonPropertyName("share_class")]
+    public string? ShareClass { get; set; }
+
+    /// <summary>
+    /// Cuántas acciones. Con valor nominal, de aquí sale el monto.
+    /// </summary>
+    [JsonPropertyName("shares")]
+    public long? Shares { get; set; }
+
+    /// <summary>
+    /// Capital en pesos, si son partes sociales o acciones sin valor nominal.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal? Amount { get; set; }
+
+    /// <summary>
+    /// Cuánto se ha pagado, si no se pagó todo; null: todo.
+    /// </summary>
+    [JsonPropertyName("paid_amount")]
+    public decimal? PaidAmount { get; set; }
+
+    /// <summary>
+    /// La asamblea que lo aprobó (cmt_…).
+    /// </summary>
+    [JsonPropertyName("meeting")]
+    public string? Meeting { get; set; }
+
+    /// <summary>
+    /// Una nota suya.
+    /// </summary>
+    [JsonPropertyName("note")]
+    public string? Note { get; set; }
 }
 
 /// <summary>
