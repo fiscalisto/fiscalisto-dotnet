@@ -7079,9 +7079,9 @@ public sealed partial class BankTransaction
     public string Status { get; set; } = default!;
 
     /// <summary>
-    /// classified: venta (aún sin facturar), prestamo, traspaso, devolucion o intereses; si no, null.
+    /// classified: venta (aún sin facturar), prestamo, traspaso, devolucion, intereses o liquidacion (lo explica una liquidación); si no, null.
     /// <br/>
-    /// Valores: venta, prestamo, traspaso, devolucion, intereses.
+    /// Valores: venta, prestamo, traspaso, devolucion, intereses, liquidacion.
     /// </summary>
     [JsonPropertyName("classification")]
     public string? Classification { get; set; }
@@ -27096,6 +27096,118 @@ public sealed partial class CreateSatReviewParamsRequestsItem
 }
 
 /// <summary>
+/// Los campos de «Mandar una liquidación».
+/// </summary>
+public sealed partial class CreateSettlementParams
+{
+    /// <summary>
+    /// Emisor (iss_…). Si la llave tiene un solo emisor o la cuenta tiene uno solo, puede omitirse.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Quién depositó: stripe, mercado_pago, clip, card_terminal (la terminal de un banco), mercado_libre, amazon, tiktok_shop, uber_eats, rappi, didi u other.
+    /// <br/>
+    /// Valores: stripe, mercado_pago, clip, card_terminal, mercado_libre, amazon, tiktok_shop, uber_eats, rappi, didi, other.
+    /// </summary>
+    [JsonPropertyName("origin")]
+    public required string Origin { get; set; }
+
+    /// <summary>
+    /// La afiliación, tienda o cuenta en el origen, si el emisor tiene varias.
+    /// </summary>
+    [JsonPropertyName("account")]
+    public string? Account { get; set; }
+
+    /// <summary>
+    /// El identificador del depósito en el origen (po_… en Stripe). Con el mismo reference, origin y account se completa la misma liquidación.
+    /// </summary>
+    [JsonPropertyName("reference")]
+    public required string Reference { get; set; }
+
+    /// <summary>
+    /// El día en que el origen pagó (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("date")]
+    public required string Date { get; set; }
+
+    /// <summary>
+    /// Lo que el origen depositó en el banco.
+    /// </summary>
+    [JsonPropertyName("payout")]
+    public required decimal Payout { get; set; }
+
+    /// <summary>
+    /// MXN por omisión. Solo una liquidación en pesos se liga a su depósito y se registra.
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string? Currency { get; set; }
+
+    /// <summary>
+    /// Lo que el origen ya debía antes de estas operaciones. Por omisión 0.
+    /// </summary>
+    [JsonPropertyName("opening_balance")]
+    public decimal? OpeningBalance { get; set; }
+
+    /// <summary>
+    /// Lo que el origen se quedó debiendo después del depósito. Por omisión 0.
+    /// </summary>
+    [JsonPropertyName("closing_balance")]
+    public decimal? ClosingBalance { get; set; }
+
+    /// <summary>
+    /// Lo que explica el depósito, hasta 5,000 por solicitud. Si son más, mande las demás en otra con el mismo reference.
+    /// </summary>
+    [JsonPropertyName("operations")]
+    public required List<CreateSettlementParamsOperationsItem> Operations { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CreateSettlementParamsOperationsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CreateSettlementParamsOperationsItem
+{
+    /// <summary>
+    /// sale (venta), refund (devolución), chargeback (contracargo), fee (comisión), fee_tax (IVA de la comisión), shipping (envío que cobra el origen), isr_withheld (ISR retenido), iva_withheld (IVA retenido), reserve (dinero que el origen retiene o libera), adjustment (ajuste) o unclassified.
+    /// <br/>
+    /// Valores: sale, refund, chargeback, fee, fee_tax, shipping, isr_withheld, iva_withheld, reserve, adjustment, unclassified.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public required string Type { get; set; }
+
+    /// <summary>
+    /// Con su signo: positivo lo que el origen le debe por esto (una venta), negativo lo que le quita (una comisión, un impuesto retenido, una devolución).
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public required decimal Amount { get; set; }
+
+    /// <summary>
+    /// El concepto, como lo dice el origen.
+    /// </summary>
+    [JsonPropertyName("description")]
+    public string? Description { get; set; }
+
+    /// <summary>
+    /// El día de la operación (AAAA-MM-DD). Por omisión, date. El de una venta dice el mes de sus retenciones.
+    /// </summary>
+    [JsonPropertyName("date")]
+    public string? Date { get; set; }
+
+    /// <summary>
+    /// El identificador de la operación en el origen. Con él, la misma operación nunca se guarda dos veces.
+    /// </summary>
+    [JsonPropertyName("operation_id")]
+    public string? OperationId { get; set; }
+
+    /// <summary>
+    /// El pedido o ticket de la venta: liga sola la factura del que ya se facturó en Fiscalisto.
+    /// </summary>
+    [JsonPropertyName("order_id")]
+    public string? OrderId { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Ajustar existencias».
 /// </summary>
 public sealed partial class CreateStockAdjustmentParams
@@ -30563,6 +30675,36 @@ public sealed partial class Deleted
     /// </summary>
     [JsonPropertyName("deleted")]
     public bool DeletedValue { get; set; }
+}
+
+/// <summary>
+/// Una liquidación que se eliminó.
+/// </summary>
+public sealed partial class DeletedSettlement
+{
+    /// <summary>
+    /// Identificador del objeto, con su prefijo (iss_, inv_, ret_, cus_, prd_, emp_, bat_, brn_, whs_, stm_, adj_, evt_, whe_).
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Siempre true.
+    /// </summary>
+    [JsonPropertyName("deleted")]
+    public bool Deleted { get; set; }
 }
 
 /// <summary>
@@ -38439,6 +38581,24 @@ public sealed partial class GetScheduleSettingsParams
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Ver los impuestos retenidos por plataformas».
+/// </summary>
+public sealed partial class GetSettlementWithholdingsParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// El año.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public required long Year { get; set; }
 }
 
 /// <summary>
@@ -51721,6 +51881,36 @@ public sealed partial class LinkPurchaseOrderInvoiceParams
 }
 
 /// <summary>
+/// Los campos de «Ligar el depósito del banco».
+/// </summary>
+public sealed partial class LinkSettlementDepositParams
+{
+    /// <summary>
+    /// El depósito (btx_…): del mismo emisor, sin conciliar y por el mismo importe. suggested_deposits trae los que encajan.
+    /// </summary>
+    [JsonPropertyName("bank_transaction")]
+    public required string BankTransaction { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Ligar una factura a la liquidación».
+/// </summary>
+public sealed partial class LinkSettlementInvoiceParams
+{
+    /// <summary>
+    /// La factura: el UUID de cualquiera, o inv_… de una que emitió con Fiscalisto.
+    /// </summary>
+    [JsonPropertyName("invoice")]
+    public required string Invoice { get; set; }
+
+    /// <summary>
+    /// La venta o devolución que ampara (el id de GET /v1/settlements/{id}/operations). Sin él, invoice es la factura de la comisión que le dio el origen.
+    /// </summary>
+    [JsonPropertyName("operation")]
+    public string? Operation { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Listar anticipos sin aplicar».
 /// </summary>
 public sealed partial class ListAdvancesParams
@@ -56568,6 +56758,126 @@ public sealed partial class ListSettingChangesParams
     /// </summary>
     [JsonPropertyName("setting")]
     public string? Setting { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Listar las operaciones de una liquidación».
+/// </summary>
+public sealed partial class ListSettlementOperationsParams
+{
+    /// <summary>
+    /// Cuántos por página, de 1 a 100. Por omisión 10.
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public long? Limit { get; set; }
+
+    /// <summary>
+    /// El id del último de la página anterior, para la siguiente.
+    /// </summary>
+    [JsonPropertyName("starting_after")]
+    public string? StartingAfter { get; set; }
+
+    /// <summary>
+    /// Solo las de este tipo.
+    /// <br/>
+    /// Valores: sale, refund, chargeback, fee, fee_tax, shipping, isr_withheld, iva_withheld, reserve, adjustment, unclassified.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public string? Type { get; set; }
+
+    /// <summary>
+    /// true para ver solo las ventas y devoluciones sin su factura.
+    /// </summary>
+    [JsonPropertyName("without_invoice")]
+    public bool? WithoutInvoice { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Listar liquidaciones».
+/// </summary>
+public sealed partial class ListSettlementsParams
+{
+    /// <summary>
+    /// Cuántos por página, de 1 a 100. Por omisión 10.
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public long? Limit { get; set; }
+
+    /// <summary>
+    /// El id del último de la página anterior, para la siguiente.
+    /// </summary>
+    [JsonPropertyName("starting_after")]
+    public string? StartingAfter { get; set; }
+
+    /// <summary>
+    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Solo las de este origen.
+    /// <br/>
+    /// Valores: stripe, mercado_pago, clip, card_terminal, mercado_libre, amazon, tiktok_shop, uber_eats, rappi, didi, other.
+    /// </summary>
+    [JsonPropertyName("origin")]
+    public string? Origin { get; set; }
+
+    /// <summary>
+    /// awaiting_deposit (sin su depósito), unposted (con depósito y sin póliza) o posted (con póliza).
+    /// <br/>
+    /// Valores: awaiting_deposit, unposted, posted.
+    /// </summary>
+    [JsonPropertyName("stage")]
+    public string? Stage { get; set; }
+
+    /// <summary>
+    /// Pagadas desde, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("date[gte]")]
+    public string? DateGte { get; set; }
+
+    /// <summary>
+    /// Pagadas después de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("date[gt]")]
+    public string? DateGt { get; set; }
+
+    /// <summary>
+    /// Pagadas hasta, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("date[lte]")]
+    public string? DateLte { get; set; }
+
+    /// <summary>
+    /// Pagadas antes de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("date[lt]")]
+    public string? DateLt { get; set; }
+
+    /// <summary>
+    /// Creados desde, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gte]")]
+    public string? CreatedGte { get; set; }
+
+    /// <summary>
+    /// Creados después de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gt]")]
+    public string? CreatedGt { get; set; }
+
+    /// <summary>
+    /// Creados hasta, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lte]")]
+    public string? CreatedLte { get; set; }
+
+    /// <summary>
+    /// Creados antes de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lt]")]
+    public string? CreatedLt { get; set; }
 }
 
 /// <summary>
@@ -67286,6 +67596,18 @@ public sealed partial class PostBankMovementParams
     /// </summary>
     [JsonPropertyName("remember")]
     public bool? Remember { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Registrar la póliza de una liquidación».
+/// </summary>
+public sealed partial class PostSettlementParams
+{
+    /// <summary>
+    /// true para rehacer una póliza que ya no coincide con la liquidación (status outdated).
+    /// </summary>
+    [JsonPropertyName("rebuild")]
+    public bool? Rebuild { get; set; }
 }
 
 /// <summary>
@@ -85541,6 +85863,838 @@ public sealed partial class SettingChangeList
 }
 
 /// <summary>
+/// El depósito neto de una plataforma, un procesador de pagos o una terminal, con las ventas, comisiones e impuestos retenidos que lo explican.
+/// </summary>
+public sealed partial class Settlement
+{
+    /// <summary>
+    /// Identificador del objeto, con su prefijo (iss_, inv_, ret_, cus_, prd_, emp_, bat_, brn_, whs_, stm_, adj_, evt_, whe_).
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// El emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// Quién depositó.
+    /// <br/>
+    /// Valores: stripe, mercado_pago, clip, card_terminal, mercado_libre, amazon, tiktok_shop, uber_eats, rappi, didi, other.
+    /// </summary>
+    [JsonPropertyName("origin")]
+    public string Origin { get; set; } = default!;
+
+    /// <summary>
+    /// La afiliación, tienda o cuenta en el origen, o null.
+    /// </summary>
+    [JsonPropertyName("account")]
+    public string? Account { get; set; }
+
+    /// <summary>
+    /// El identificador del depósito en el origen.
+    /// </summary>
+    [JsonPropertyName("reference")]
+    public string Reference { get; set; } = default!;
+
+    /// <summary>
+    /// El día en que el origen pagó (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("date")]
+    public string? Date { get; set; }
+
+    /// <summary>
+    /// La moneda de sus importes.
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string Currency { get; set; } = default!;
+
+    /// <summary>
+    /// Lo que el origen ya debía.
+    /// </summary>
+    [JsonPropertyName("opening_balance")]
+    public decimal OpeningBalance { get; set; }
+
+    /// <summary>
+    /// Lo que depositó.
+    /// </summary>
+    [JsonPropertyName("payout")]
+    public decimal Payout { get; set; }
+
+    /// <summary>
+    /// Lo que se quedó debiendo.
+    /// </summary>
+    [JsonPropertyName("closing_balance")]
+    public decimal ClosingBalance { get; set; }
+
+    /// <summary>
+    /// Cuántas operaciones tiene.
+    /// </summary>
+    [JsonPropertyName("operations_count")]
+    public long OperationsCount { get; set; }
+
+    /// <summary>
+    /// La suma de sus operaciones por tipo, con su signo: positivo lo que el origen debe, negativo lo que quitó.
+    /// </summary>
+    [JsonPropertyName("totals")]
+    public SettlementTotals Totals { get; set; } = default!;
+
+    /// <summary>
+    /// opening_balance más totals, menos payout y closing_balance. Debe ser 0: si no, falta explicar algo.
+    /// </summary>
+    [JsonPropertyName("difference")]
+    public decimal Difference { get; set; }
+
+    /// <summary>
+    /// unbalanced (no cuadra), awaiting_deposit (falta su depósito), ready_to_post (lista para registrar), outdated (su póliza ya no coincide), posted (registrada) o reconciled (con su depósito y sin nada que registrar).
+    /// <br/>
+    /// Valores: unbalanced, awaiting_deposit, ready_to_post, outdated, posted, reconciled.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+
+    /// <summary>
+    /// El depósito del banco que explica, o null.
+    /// </summary>
+    [JsonPropertyName("deposit")]
+    public SettlementDeposit? Deposit { get; set; }
+
+    /// <summary>
+    /// Los depósitos sin conciliar que encajan. null en la lista.
+    /// </summary>
+    [JsonPropertyName("suggested_deposits")]
+    public List<SettlementSuggestedDepositsItem>? SuggestedDeposits { get; set; }
+
+    /// <summary>
+    /// Las facturas y notas de crédito de sus ventas, hasta 100.
+    /// </summary>
+    [JsonPropertyName("sale_invoices")]
+    public List<SettlementSaleInvoicesItem> SaleInvoices { get; set; } = default!;
+
+    /// <summary>
+    /// Cuántas son en total.
+    /// </summary>
+    [JsonPropertyName("sale_invoices_count")]
+    public long SaleInvoicesCount { get; set; }
+
+    /// <summary>
+    /// Las facturas que el origen dio por su comisión.
+    /// </summary>
+    [JsonPropertyName("fee_invoices")]
+    public List<SettlementFeeInvoicesItem> FeeInvoices { get; set; } = default!;
+
+    /// <summary>
+    /// Facturas recibidas que parecen ser de esa comisión. null en la lista.
+    /// </summary>
+    [JsonPropertyName("suggested_fee_invoices")]
+    public List<SettlementSuggestedFeeInvoicesItem>? SuggestedFeeInvoices { get; set; }
+
+    /// <summary>
+    /// Lo que le falta. No impide registrar la póliza.
+    /// </summary>
+    [JsonPropertyName("missing")]
+    public SettlementMissing Missing { get; set; } = default!;
+
+    /// <summary>
+    /// Su póliza (mje_…), o null.
+    /// </summary>
+    [JsonPropertyName("manual_entry")]
+    public string? ManualEntry { get; set; }
+
+    /// <summary>
+    /// La póliza que se registraría hoy. Vacía sin depósito.
+    /// </summary>
+    [JsonPropertyName("proposed_entry")]
+    public List<SettlementProposedEntryItem> ProposedEntry { get; set; } = default!;
+
+    /// <summary>
+    /// Avisos, como una retención que no corresponde a las tasas de la ley.
+    /// </summary>
+    [JsonPropertyName("notices")]
+    public List<string> Notices { get; set; } = default!;
+
+    /// <summary>
+    /// Cuándo se creó, ISO 8601 con la hora de la Ciudad de México (-06:00).
+    /// </summary>
+    [JsonPropertyName("created_at")]
+    public string? CreatedAt { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;SettlementDeposit&lt;/c&gt;.
+/// </summary>
+public sealed partial class SettlementDeposit
+{
+    /// <summary>
+    /// El depósito (btx_…).
+    /// </summary>
+    [JsonPropertyName("bank_transaction")]
+    public StringOr<BankTransaction> BankTransaction { get; set; } = default!;
+
+    /// <summary>
+    /// Su día.
+    /// </summary>
+    [JsonPropertyName("date")]
+    public string Date { get; set; } = default!;
+
+    /// <summary>
+    /// Su importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// El concepto del banco.
+    /// </summary>
+    [JsonPropertyName("description")]
+    public string Description { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;SettlementFeeInvoicesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class SettlementFeeInvoicesItem
+{
+    /// <summary>
+    /// Su UUID.
+    /// </summary>
+    [JsonPropertyName("uuid")]
+    public string Uuid { get; set; } = default!;
+
+    /// <summary>
+    /// El RFC del cliente, o del origen en la de su comisión.
+    /// </summary>
+    [JsonPropertyName("tax_id")]
+    public string? TaxId { get; set; }
+
+    /// <summary>
+    /// Su nombre.
+    /// </summary>
+    [JsonPropertyName("legal_name")]
+    public string? LegalName { get; set; }
+
+    /// <summary>
+    /// Su serie y folio.
+    /// </summary>
+    [JsonPropertyName("folio")]
+    public string? Folio { get; set; }
+
+    /// <summary>
+    /// Lo que se le ligó de esta liquidación.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// De eso, lo que su total alcanza a amparar.
+    /// </summary>
+    [JsonPropertyName("covered")]
+    public decimal Covered { get; set; }
+
+    /// <summary>
+    /// Cuántas operaciones ampara.
+    /// </summary>
+    [JsonPropertyName("operations")]
+    public long Operations { get; set; }
+
+    /// <summary>
+    /// true si se canceló o ya no está en Fiscalisto: no cuenta.
+    /// </summary>
+    [JsonPropertyName("unavailable")]
+    public bool Unavailable { get; set; }
+
+    /// <summary>
+    /// true si es PPD y le falta su complemento de pago.
+    /// </summary>
+    [JsonPropertyName("payment_pending")]
+    public bool PaymentPending { get; set; }
+}
+
+/// <summary>
+/// Lo que se agregó, y la liquidación.
+/// </summary>
+public sealed partial class SettlementImport
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// Operaciones que se agregaron.
+    /// </summary>
+    [JsonPropertyName("added")]
+    public long Added { get; set; }
+
+    /// <summary>
+    /// Operaciones que ya estaban y se omitieron.
+    /// </summary>
+    [JsonPropertyName("duplicates")]
+    public long Duplicates { get; set; }
+
+    /// <summary>
+    /// Lo que cambió en el origen y se dejó como estaba.
+    /// </summary>
+    [JsonPropertyName("warnings")]
+    public List<string> Warnings { get; set; } = default!;
+
+    /// <summary>
+    /// &lt;c&gt;settlement&lt;/c&gt;.
+    /// </summary>
+    [JsonPropertyName("settlement")]
+    public Settlement Settlement { get; set; } = default!;
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class SettlementList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<Settlement> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
+}
+
+/// <summary>
+/// Lo que le falta. No impide registrar la póliza.
+/// </summary>
+public sealed partial class SettlementMissing
+{
+    /// <summary>
+    /// Ventas sin factura.
+    /// </summary>
+    [JsonPropertyName("sales_without_invoice")]
+    public decimal SalesWithoutInvoice { get; set; }
+
+    /// <summary>
+    /// Devoluciones sin nota de crédito.
+    /// </summary>
+    [JsonPropertyName("refunds_without_credit_note")]
+    public decimal RefundsWithoutCreditNote { get; set; }
+
+    /// <summary>
+    /// Lo que cobró el origen sin una factura suya. Sin ella no se deduce ni se acredita su IVA.
+    /// </summary>
+    [JsonPropertyName("fees_without_invoice")]
+    public decimal FeesWithoutInvoice { get; set; }
+
+    /// <summary>
+    /// Lo que quedó sin clasificar.
+    /// </summary>
+    [JsonPropertyName("unclassified")]
+    public decimal Unclassified { get; set; }
+
+    /// <summary>
+    /// Facturas PPD sin su complemento de pago.
+    /// </summary>
+    [JsonPropertyName("payment_complements")]
+    public long PaymentComplements { get; set; }
+
+    /// <summary>
+    /// Facturas ligadas que se cancelaron o ya no están.
+    /// </summary>
+    [JsonPropertyName("unavailable_invoices")]
+    public long UnavailableInvoices { get; set; }
+}
+
+/// <summary>
+/// Una operación de una liquidación.
+/// </summary>
+public sealed partial class SettlementOperation
+{
+    /// <summary>
+    /// Identificador del objeto, con su prefijo (iss_, inv_, ret_, cus_, prd_, emp_, bat_, brn_, whs_, stm_, adj_, evt_, whe_).
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Su liquidación (stt_…).
+    /// </summary>
+    [JsonPropertyName("settlement")]
+    public StringOr<Settlement> Settlement { get; set; } = default!;
+
+    /// <summary>
+    /// Qué es.
+    /// <br/>
+    /// Valores: sale, refund, chargeback, fee, fee_tax, shipping, isr_withheld, iva_withheld, reserve, adjustment, unclassified.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public string Type { get; set; } = default!;
+
+    /// <summary>
+    /// Su importe, con su signo.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// El concepto, como lo dice el origen.
+    /// </summary>
+    [JsonPropertyName("description")]
+    public string Description { get; set; } = default!;
+
+    /// <summary>
+    /// Su día (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("date")]
+    public string Date { get; set; } = default!;
+
+    /// <summary>
+    /// Su identificador en el origen, o null.
+    /// </summary>
+    [JsonPropertyName("operation_id")]
+    public string? OperationId { get; set; }
+
+    /// <summary>
+    /// Su pedido o ticket, o null.
+    /// </summary>
+    [JsonPropertyName("order_id")]
+    public string? OrderId { get; set; }
+
+    /// <summary>
+    /// El UUID de la factura que la ampara, o null.
+    /// </summary>
+    [JsonPropertyName("invoice")]
+    public string? Invoice { get; set; }
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class SettlementOperationList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<SettlementOperation> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;SettlementProposedEntryItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class SettlementProposedEntryItem
+{
+    /// <summary>
+    /// El número de la cuenta.
+    /// </summary>
+    [JsonPropertyName("account")]
+    public string Account { get; set; } = default!;
+
+    /// <summary>
+    /// Su nombre.
+    /// </summary>
+    [JsonPropertyName("account_name")]
+    public string AccountName { get; set; } = default!;
+
+    /// <summary>
+    /// Cargo.
+    /// </summary>
+    [JsonPropertyName("debit")]
+    public decimal Debit { get; set; }
+
+    /// <summary>
+    /// Abono.
+    /// </summary>
+    [JsonPropertyName("credit")]
+    public decimal Credit { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;SettlementSaleInvoicesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class SettlementSaleInvoicesItem
+{
+    /// <summary>
+    /// Su UUID.
+    /// </summary>
+    [JsonPropertyName("uuid")]
+    public string Uuid { get; set; } = default!;
+
+    /// <summary>
+    /// El RFC del cliente, o del origen en la de su comisión.
+    /// </summary>
+    [JsonPropertyName("tax_id")]
+    public string? TaxId { get; set; }
+
+    /// <summary>
+    /// Su nombre.
+    /// </summary>
+    [JsonPropertyName("legal_name")]
+    public string? LegalName { get; set; }
+
+    /// <summary>
+    /// Su serie y folio.
+    /// </summary>
+    [JsonPropertyName("folio")]
+    public string? Folio { get; set; }
+
+    /// <summary>
+    /// Lo que se le ligó de esta liquidación.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// De eso, lo que su total alcanza a amparar.
+    /// </summary>
+    [JsonPropertyName("covered")]
+    public decimal Covered { get; set; }
+
+    /// <summary>
+    /// Cuántas operaciones ampara.
+    /// </summary>
+    [JsonPropertyName("operations")]
+    public long Operations { get; set; }
+
+    /// <summary>
+    /// true si se canceló o ya no está en Fiscalisto: no cuenta.
+    /// </summary>
+    [JsonPropertyName("unavailable")]
+    public bool Unavailable { get; set; }
+
+    /// <summary>
+    /// true si es PPD y le falta su complemento de pago.
+    /// </summary>
+    [JsonPropertyName("payment_pending")]
+    public bool PaymentPending { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;SettlementSuggestedDepositsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class SettlementSuggestedDepositsItem
+{
+    /// <summary>
+    /// El depósito (btx_…).
+    /// </summary>
+    [JsonPropertyName("bank_transaction")]
+    public StringOr<BankTransaction> BankTransaction { get; set; } = default!;
+
+    /// <summary>
+    /// Su día.
+    /// </summary>
+    [JsonPropertyName("date")]
+    public string Date { get; set; } = default!;
+
+    /// <summary>
+    /// Su importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// El concepto del banco.
+    /// </summary>
+    [JsonPropertyName("description")]
+    public string Description { get; set; } = default!;
+
+    /// <summary>
+    /// high si es el único que encaja en la semana siguiente.
+    /// <br/>
+    /// Valores: high, medium.
+    /// </summary>
+    [JsonPropertyName("confidence")]
+    public string Confidence { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;SettlementSuggestedFeeInvoicesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class SettlementSuggestedFeeInvoicesItem
+{
+    /// <summary>
+    /// Su UUID.
+    /// </summary>
+    [JsonPropertyName("uuid")]
+    public string Uuid { get; set; } = default!;
+
+    /// <summary>
+    /// Quién la emitió.
+    /// </summary>
+    [JsonPropertyName("legal_name")]
+    public string LegalName { get; set; } = default!;
+
+    /// <summary>
+    /// Su serie y folio.
+    /// </summary>
+    [JsonPropertyName("folio")]
+    public string? Folio { get; set; }
+
+    /// <summary>
+    /// Su fecha.
+    /// </summary>
+    [JsonPropertyName("date")]
+    public string Date { get; set; } = default!;
+
+    /// <summary>
+    /// Su total.
+    /// </summary>
+    [JsonPropertyName("total")]
+    public decimal Total { get; set; }
+}
+
+/// <summary>
+/// La suma de sus operaciones por tipo, con su signo: positivo lo que el origen debe, negativo lo que quitó.
+/// </summary>
+public sealed partial class SettlementTotals
+{
+    /// <summary>
+    /// Ventas.
+    /// </summary>
+    [JsonPropertyName("sale")]
+    public decimal Sale { get; set; }
+
+    /// <summary>
+    /// Devoluciones.
+    /// </summary>
+    [JsonPropertyName("refund")]
+    public decimal Refund { get; set; }
+
+    /// <summary>
+    /// Contracargos.
+    /// </summary>
+    [JsonPropertyName("chargeback")]
+    public decimal Chargeback { get; set; }
+
+    /// <summary>
+    /// Comisiones.
+    /// </summary>
+    [JsonPropertyName("fee")]
+    public decimal Fee { get; set; }
+
+    /// <summary>
+    /// IVA de las comisiones.
+    /// </summary>
+    [JsonPropertyName("fee_tax")]
+    public decimal FeeTax { get; set; }
+
+    /// <summary>
+    /// Envíos que cobró el origen.
+    /// </summary>
+    [JsonPropertyName("shipping")]
+    public decimal Shipping { get; set; }
+
+    /// <summary>
+    /// ISR retenido.
+    /// </summary>
+    [JsonPropertyName("isr_withheld")]
+    public decimal IsrWithheld { get; set; }
+
+    /// <summary>
+    /// IVA retenido.
+    /// </summary>
+    [JsonPropertyName("iva_withheld")]
+    public decimal IvaWithheld { get; set; }
+
+    /// <summary>
+    /// Dinero que el origen retuvo o liberó.
+    /// </summary>
+    [JsonPropertyName("reserve")]
+    public decimal Reserve { get; set; }
+
+    /// <summary>
+    /// Ajustes.
+    /// </summary>
+    [JsonPropertyName("adjustment")]
+    public decimal Adjustment { get; set; }
+
+    /// <summary>
+    /// Sin clasificar.
+    /// </summary>
+    [JsonPropertyName("unclassified")]
+    public decimal Unclassified { get; set; }
+}
+
+/// <summary>
+/// Los impuestos que retuvieron las plataformas en el año, contra sus constancias.
+/// </summary>
+public sealed partial class SettlementWithholdings
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// El año.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long Year { get; set; }
+
+    /// <summary>
+    /// Los meses con retenciones, en orden.
+    /// </summary>
+    [JsonPropertyName("months")]
+    public List<SettlementWithholdingsMonthsItem> Months { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;SettlementWithholdingsMonthsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class SettlementWithholdingsMonthsItem
+{
+    /// <summary>
+    /// El mes de las ventas (AAAA-MM).
+    /// </summary>
+    [JsonPropertyName("month")]
+    public string Month { get; set; } = default!;
+
+    /// <summary>
+    /// Lo que dicen las liquidaciones.
+    /// </summary>
+    [JsonPropertyName("reported")]
+    public SettlementWithholdingsMonthsItemReported Reported { get; set; } = default!;
+
+    /// <summary>
+    /// Lo que dicen las constancias: lo que se puede acreditar.
+    /// </summary>
+    [JsonPropertyName("certified")]
+    public SettlementWithholdingsMonthsItemCertified Certified { get; set; } = default!;
+
+    /// <summary>
+    /// Cuántas constancias hay de ese mes.
+    /// </summary>
+    [JsonPropertyName("certificates")]
+    public long Certificates { get; set; }
+
+    /// <summary>
+    /// matched (iguales), missing (falta la constancia) o different (dicen otro importe).
+    /// <br/>
+    /// Valores: matched, missing, different.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+}
+
+/// <summary>
+/// Lo que dicen las constancias: lo que se puede acreditar.
+/// </summary>
+public sealed partial class SettlementWithholdingsMonthsItemCertified
+{
+    /// <summary>
+    /// ISR retenido.
+    /// </summary>
+    [JsonPropertyName("isr")]
+    public decimal Isr { get; set; }
+
+    /// <summary>
+    /// IVA retenido.
+    /// </summary>
+    [JsonPropertyName("iva")]
+    public decimal Iva { get; set; }
+}
+
+/// <summary>
+/// Lo que dicen las liquidaciones.
+/// </summary>
+public sealed partial class SettlementWithholdingsMonthsItemReported
+{
+    /// <summary>
+    /// ISR retenido.
+    /// </summary>
+    [JsonPropertyName("isr")]
+    public decimal Isr { get; set; }
+
+    /// <summary>
+    /// IVA retenido.
+    /// </summary>
+    [JsonPropertyName("iva")]
+    public decimal Iva { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Firmar el contrato con el PAC».
 /// </summary>
 public sealed partial class SignEfirmaParams
@@ -90160,6 +91314,18 @@ public sealed partial class TrialBalanceTotals
     /// </summary>
     [JsonPropertyName("credit")]
     public decimal Credit { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Quitar una factura de la liquidación».
+/// </summary>
+public sealed partial class UnlinkSettlementInvoiceParams
+{
+    /// <summary>
+    /// La operación de la que se quita (su id).
+    /// </summary>
+    [JsonPropertyName("operation")]
+    public string? Operation { get; set; }
 }
 
 /// <summary>

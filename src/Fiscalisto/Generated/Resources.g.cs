@@ -95,6 +95,11 @@ public sealed partial class FiscalistoClient
     /// <summary>Conciliación bancaria.</summary>
     public BankTransactionsResource BankTransactions => _bankTransactions ??= new BankTransactionsResource(this);
 
+    private SettlementsResource? _settlements;
+
+    /// <summary>Conciliación bancaria.</summary>
+    public SettlementsResource Settlements => _settlements ??= new SettlementsResource(this);
+
     private PurchaseReceiptsResource? _purchaseReceipts;
 
     /// <summary>Tickets de compra.</summary>
@@ -2409,6 +2414,196 @@ public sealed class BankTransactionsResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<BankTransaction> ReopenAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<BankTransaction>("POST", $"/v1/bank_transactions/{Uri.EscapeDataString(id)}/reopen", null, null, options, true, cancellationToken);
+}
+
+/// <summary>
+/// Conciliación bancaria: <c>fiscalisto.Settlements</c>.
+/// </summary>
+public sealed class SettlementsResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal SettlementsResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Mandar una liquidación
+    /// </summary>
+    /// <remarks>
+    /// Lo que explica un depósito de una plataforma, un procesador de pagos o una terminal: sus ventas, comisiones, envíos, devoluciones e impuestos retenidos, cada importe con su signo. opening_balance más la suma de las operaciones, menos payout y closing_balance, debe dar cero; si no, difference dice cuánto falta y no se puede registrar. Lo que ya mandó con el mismo reference no se repite, y una operación que cambió de importe se queda como estaba y sale en warnings.
+    /// <br/>
+    /// <c>POST /v1/settlements</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/conciliacion-bancaria/create-settlement"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<SettlementImport> CreateAsync(CreateSettlementParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<SettlementImport>("POST", "/v1/settlements", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Listar liquidaciones
+    /// </summary>
+    /// <remarks>
+    /// Las más recientes primero. suggested_deposits y suggested_fee_invoices solo vienen al pedir una (null aquí).
+    /// <br/>
+    /// <c>GET /v1/settlements</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/conciliacion-bancaria/list-settlements"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Page<Settlement>> ListAsync(ListSettlementsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAsync<Settlement>("/v1/settlements", @params, null, options, cancellationToken);
+
+    /// <summary>
+    /// Listar liquidaciones: todos, página por página, con await foreach.
+    /// </summary>
+    public IAsyncEnumerable<Settlement> ListAutoPagingAsync(ListSettlementsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAllAsync<Settlement>("/v1/settlements", @params, options, cancellationToken);
+
+    /// <summary>
+    /// Ver una liquidación
+    /// </summary>
+    /// <remarks>
+    /// Con su depósito o los que encajan (suggested_deposits), las facturas de sus ventas y de su comisión, lo que falta y la póliza que se registraría.
+    /// <br/>
+    /// <c>GET /v1/settlements/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/conciliacion-bancaria/get-settlement"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Settlement> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Settlement>("GET", $"/v1/settlements/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Eliminar una liquidación
+    /// </summary>
+    /// <remarks>
+    /// La borra con sus operaciones, y su depósito vuelve a open. Con póliza contesta settlement_invalid: quítela antes.
+    /// <br/>
+    /// <c>DELETE /v1/settlements/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/conciliacion-bancaria/delete-settlement"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<DeletedSettlement> DeleteAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<DeletedSettlement>("DELETE", $"/v1/settlements/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Listar las operaciones de una liquidación
+    /// </summary>
+    /// <remarks>
+    /// En el orden en que se mandaron, cada una con la factura que la ampara.
+    /// <br/>
+    /// <c>GET /v1/settlements/{id}/operations</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/conciliacion-bancaria/list-settlement-operations"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Page<SettlementOperation>> OperationsAsync(string id, ListSettlementOperationsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAsync<SettlementOperation>($"/v1/settlements/{Uri.EscapeDataString(id)}/operations", @params, null, options, cancellationToken);
+
+    /// <summary>
+    /// Listar las operaciones de una liquidación: todos, página por página, con await foreach.
+    /// </summary>
+    public IAsyncEnumerable<SettlementOperation> OperationsAutoPagingAsync(string id, ListSettlementOperationsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAllAsync<SettlementOperation>($"/v1/settlements/{Uri.EscapeDataString(id)}/operations", @params, options, cancellationToken);
+
+    /// <summary>
+    /// Ligar el depósito del banco
+    /// </summary>
+    /// <remarks>
+    /// El depósito (btx_…) que esta liquidación explica: del mismo emisor, sin conciliar, en pesos y por el mismo importe. Queda classified como liquidacion. No registra nada.
+    /// <br/>
+    /// <c>POST /v1/settlements/{id}/deposit</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/conciliacion-bancaria/link-settlement-deposit"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Settlement> LinkDepositAsync(string id, LinkSettlementDepositParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Settlement>("POST", $"/v1/settlements/{Uri.EscapeDataString(id)}/deposit", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Quitar el depósito
+    /// </summary>
+    /// <remarks>
+    /// El depósito vuelve a open. Con póliza contesta settlement_invalid: quítela antes.
+    /// <br/>
+    /// <c>DELETE /v1/settlements/{id}/deposit</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/conciliacion-bancaria/unlink-settlement-deposit"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Settlement> UnlinkDepositAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Settlement>("DELETE", $"/v1/settlements/{Uri.EscapeDataString(id)}/deposit", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Ligar una factura a la liquidación
+    /// </summary>
+    /// <remarks>
+    /// Con operation, la factura (o nota de crédito) que ampara esa venta o devolución; sin él, la factura que el origen le dio por su comisión. Una factura global ampara muchas ventas, y ninguna más de su total.
+    /// <br/>
+    /// <c>POST /v1/settlements/{id}/invoices</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/conciliacion-bancaria/link-settlement-invoice"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Settlement> LinkInvoiceAsync(string id, LinkSettlementInvoiceParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Settlement>("POST", $"/v1/settlements/{Uri.EscapeDataString(id)}/invoices", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Quitar una factura de la liquidación
+    /// </summary>
+    /// <remarks>
+    /// Sin operation, quita la factura de la comisión; con él, la de esa venta o devolución. La factura no cambia.
+    /// <br/>
+    /// <c>DELETE /v1/settlements/{id}/invoices/{uuid}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/conciliacion-bancaria/unlink-settlement-invoice"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Settlement> UnlinkInvoiceAsync(string id, string uuid, UnlinkSettlementInvoiceParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Settlement>("DELETE", $"/v1/settlements/{Uri.EscapeDataString(id)}/invoices/{Uri.EscapeDataString(uuid)}", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Registrar la póliza de una liquidación
+    /// </summary>
+    /// <remarks>
+    /// Registra la póliza de proposed_entry con la fecha del depósito. Las ventas y la comisión ya están en la contabilidad por sus CFDI: la póliza pasa el neto a la cuenta de banco y los impuestos retenidos a su cuenta. Repetirla no crea otra. En un mes cerrado contesta period_closed.
+    /// <br/>
+    /// <c>POST /v1/settlements/{id}/post</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/conciliacion-bancaria/post-settlement"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Settlement> PostAsync(string id, PostSettlementParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Settlement>("POST", $"/v1/settlements/{Uri.EscapeDataString(id)}/post", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Quitar la póliza de una liquidación
+    /// </summary>
+    /// <remarks>
+    /// La póliza sale de la contabilidad; el depósito y las facturas siguen ligados.
+    /// <br/>
+    /// <c>DELETE /v1/settlements/{id}/post</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/conciliacion-bancaria/unpost-settlement"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Settlement> UnpostAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Settlement>("DELETE", $"/v1/settlements/{Uri.EscapeDataString(id)}/post", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Ver los impuestos retenidos por plataformas
+    /// </summary>
+    /// <remarks>
+    /// Mes por mes, el ISR y el IVA que dicen las liquidaciones contra las constancias de retenciones que recibió (clave 26). En la declaración se acredita lo que dice la constancia.
+    /// <br/>
+    /// <c>GET /v1/settlement_withholdings</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/conciliacion-bancaria/get-settlement-withholdings"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<SettlementWithholdings> WithholdingsAsync(GetSettlementWithholdingsParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<SettlementWithholdings>("GET", "/v1/settlement_withholdings", null, @params, options, false, cancellationToken);
 }
 
 /// <summary>

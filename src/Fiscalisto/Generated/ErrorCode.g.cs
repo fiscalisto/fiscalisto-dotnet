@@ -543,6 +543,9 @@ public static class ErrorCode
     /// <summary>Ese cambio ya no se puede deshacer: ya se deshizo, el ajuste cambió otra vez después (deshaga primero el más reciente) o ya no tiene el valor que dejó ese cambio.</summary>
     public const string SettingChangeNotUndoable = "setting_change_not_undoable";
 
+    /// <summary>La liquidación no se puede ligar, registrar o eliminar así (el depósito es de otro importe, la factura es de otro RFC, no cuadra, ya tiene póliza…). El mensaje dice por qué.</summary>
+    public const string SettlementInvalid = "settlement_invalid";
+
     /// <summary>Demasiados timbres seguidos del mismo emisor. Espere lo que dice Retry-After; para muchas facturas use POST /v1/invoice_batches, y para una nómina POST /v1/payroll_batches.</summary>
     public const string StampRateLimit = "stamp_rate_limit";
 
