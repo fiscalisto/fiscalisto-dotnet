@@ -306,7 +306,7 @@ public static class ErrorCode
     /// <summary>La llave solo funciona desde algunas IP (Solo desde estas IP, en Desarrolladores › Llaves) y la solicitud llegó desde otra. El mensaje dice desde cuál.</summary>
     public const string IpNotAllowed = "ip_not_allowed";
 
-    /// <summary>El emisor está archivado: ya no timbra. Sus comprobantes se pueden consultar y cancelar.</summary>
+    /// <summary>El emisor está archivado: ya no timbra. Sus comprobantes se pueden consultar y cancelar, y todavía puede borrar su CSD y su e.firma.</summary>
     public const string IssuerArchived = "issuer_archived";
 
     /// <summary>Se crearon 500 emisores en 24 horas. Mañana puede crear más.</summary>
@@ -609,13 +609,13 @@ public static class ErrorCode
     /// <summary>Esto solo existe en pruebas (como reiniciar los datos de prueba): use su llave fk_test_.</summary>
     public const string TestModeOnly = "test_mode_only";
 
-    /// <summary>Ese folio ya está registrado para el emisor con otro total o con otra propina (409). Con el mismo total se contesta el ticket que ya existe.</summary>
+    /// <summary>Ese folio ya está registrado para el emisor con otra venta (otro total, propina, forma de pago, fecha, sucursal o conceptos), o su ticket se canceló (409). La misma venta otra vez contesta el ticket que ya existe. El mensaje dice qué cambió: corrija el ticket con POST /v1/tickets/{id} o use otro folio.</summary>
     public const string TicketFolioTaken = "ticket_folio_taken";
 
     /// <summary>El ticket no se pudo registrar: el folio trae caracteres no válidos, la fecha de venta está en el futuro o es de hace más de un año, el producto ya no está en el catálogo… El mensaje dice cuál.</summary>
     public const string TicketInvalid = "ticket_invalid";
 
-    /// <summary>El ticket ya se facturó o entró en una factura global: no se puede cancelar.</summary>
+    /// <summary>El ticket ya se facturó o entró en una factura global: no se puede cancelar ni corregir. Cancele primero ese CFDI.</summary>
     public const string TicketNotPending = "ticket_not_pending";
 
     /// <summary>La API no contestó a tiempo (connection_error). Con lo que timbra, repita con la misma Idempotency-Key para saber si se timbró.</summary>

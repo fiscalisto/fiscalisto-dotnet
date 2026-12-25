@@ -1239,7 +1239,7 @@ public sealed class IssuersResource
     /// Archivar un emisor
     /// </summary>
     /// <remarks>
-    /// Deja de timbrar; sus comprobantes se quedan.
+    /// Deja de timbrar; sus comprobantes se quedan. Archivarlo no borra su CSD ni su e.firma: siguen guardados, cifrados, para poder cancelar sus facturas. Para borrarlos, antes o después de archivarlo, use DELETE /v1/issuers/{id}/certificates y DELETE /v1/issuers/{id}/efirma.
     /// <br/>
     /// <c>DELETE /v1/issuers/{id}</c>
     /// <br/>
@@ -1253,7 +1253,7 @@ public sealed class IssuersResource
     /// Subir el CSD
     /// </summary>
     /// <remarks>
-    /// El certificado de sello digital (.cer y .key en base64) y la contraseña de la llave. Se guarda cifrado y solo se usa para sellar. En pruebas se revisa pero se timbra con el CSD de pruebas del SAT.
+    /// El certificado de sello digital (.cer y .key en base64) y la contraseña de la llave. Se guarda cifrado y solo se usa para sellar; puede borrarlo con DELETE. En pruebas se revisa pero se timbra con el CSD de pruebas del SAT.
     /// <br/>
     /// <c>POST /v1/issuers/{id}/certificates</c>
     /// <br/>
@@ -1262,6 +1262,20 @@ public sealed class IssuersResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<Issuer> UploadCertificateAsync(string id, UploadCertificateParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<Issuer>("POST", $"/v1/issuers/{Uri.EscapeDataString(id)}/certificates", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Borrar el CSD
+    /// </summary>
+    /// <remarks>
+    /// Borra para siempre el CSD del emisor: el certificado, la llave y la contraseña, y la copia registrada con el PAC deja de poder usarse. Desde ese momento no timbra ni cancela, tampoco lo programado, lo recurrente ni lo que esté en cola, que falla con el aviso de que falta el CSD; lo que ya se estaba enviando termina. Sus comprobantes se quedan. También funciona con un emisor archivado. Repetirla contesta lo mismo. Para volver a timbrar suba otro CSD. Manda el evento issuer.certificate_deleted. En pruebas el emisor queda en needs_certificate hasta que mande un CSD.
+    /// <br/>
+    /// <c>DELETE /v1/issuers/{id}/certificates</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/emisores/delete-certificate"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Issuer> DeleteCertificateAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Issuer>("DELETE", $"/v1/issuers/{Uri.EscapeDataString(id)}/certificates", null, null, options, false, cancellationToken);
 
     /// <summary>
     /// Ver el diseño del PDF
@@ -1351,7 +1365,7 @@ public sealed class IssuersResource
     /// Firmar el contrato con el PAC
     /// </summary>
     /// <remarks>
-    /// Una sola vez por RFC antes de timbrar en producción: firma el contrato de servicio del PAC con la e.firma del emisor. La e.firma se usa en memoria para esa firma y no se guarda, salvo que mande keep_for_downloads: true para pedirle al SAT las facturas del emisor (POST /v1/sat_downloads); entonces se guarda cifrada y puede borrarla con DELETE. En pruebas no firma nada ni se guarda: con keep_for_downloads se revisa igual y queda su vencimiento en sat_downloads.efirma_expires_at.
+    /// Una sola vez por RFC antes de timbrar en producción: firma el contrato de servicio del PAC con la e.firma del emisor. La e.firma se usa en memoria para esa firma y no se guarda, salvo que mande keep_for_downloads: true para pedirle al SAT las facturas del emisor (POST /v1/sat_downloads); entonces se guarda cifrada y puede borrarla con DELETE. En pruebas no firma nada ni se guarda, pero se revisa igual (también acepta las e.firma de prueba del SAT): con keep_for_downloads queda su vencimiento en sat_downloads.efirma_expires_at.
     /// <br/>
     /// <c>POST /v1/issuers/{id}/efirma</c>
     /// <br/>
@@ -1365,7 +1379,7 @@ public sealed class IssuersResource
     /// Borrar la e.firma guardada
     /// </summary>
     /// <remarks>
-    /// Borra la e.firma que guardó con keep_for_downloads. El emisor sigue timbrando; ya no puede pedir descargas al SAT hasta que la mande de nuevo.
+    /// Borra para siempre la e.firma que guardó con keep_for_downloads: el certificado, la llave y la contraseña. El emisor sigue timbrando; ya no puede pedir descargas al SAT hasta que la mande de nuevo. También funciona con un emisor archivado, que la conserva hasta que la borre. Repetirla contesta lo mismo.
     /// <br/>
     /// <c>DELETE /v1/issuers/{id}/efirma</c>
     /// <br/>
@@ -1884,6 +1898,20 @@ public sealed class InvoicesResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<InvoiceOnlinePayment> SetOnlinePaymentAsync(string id, SetInvoiceOnlinePaymentParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<InvoiceOnlinePayment>("POST", $"/v1/invoices/{Uri.EscapeDataString(id)}/online_payment", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Ver lo que queda por acreditar de una factura
+    /// </summary>
+    /// <remarks>
+    /// Cuánto acreditaron sus notas de crédito, cuánto queda antes y después de impuestos, las unidades que quedan por devolver de cada concepto y los ids de las notas.
+    /// <br/>
+    /// <c>GET /v1/invoices/{id}/creditable</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/pagos-y-notas-de-credito/get-invoice-creditable"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Creditable> CreditableAsync(string id, GetInvoiceCreditableParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Creditable>("GET", $"/v1/invoices/{Uri.EscapeDataString(id)}/creditable", null, @params, options, false, cancellationToken);
 
     /// <summary>
     /// Crear un enlace para descargar una factura
@@ -2839,7 +2867,7 @@ public sealed class CreditNotesResource
     /// Timbrar una nota de crédito
     /// </summary>
     /// <remarks>
-    /// Un egreso (tipo E) relacionado 01 (o 03, devolución) a una factura, con su IVA y retenciones en la misma proporción. amount es antes de impuestos.
+    /// Un egreso (tipo E) relacionado 01 (o 03, devolución) a una factura, con su IVA y retenciones. Mande amount (antes de impuestos, repartido entre toda la factura), total (con impuestos) o items (las unidades o el descuento de ciertos conceptos). Nunca acredita más de lo que queda de la factura ni de cada concepto.
     /// <br/>
     /// <c>POST /v1/credit_notes</c>
     /// <br/>
@@ -2848,6 +2876,20 @@ public sealed class CreditNotesResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<Invoice> CreateAsync(CreateCreditNoteParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<Invoice>("POST", "/v1/credit_notes", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Revisar una nota de crédito sin timbrar
+    /// </summary>
+    /// <remarks>
+    /// El mismo cuerpo y las mismas revisiones que POST /v1/credit_notes, sin timbrar: los conceptos, los impuestos y el total de la nota, y el XML sin sellar. No pide Idempotency-Key y sirve con una llave de solo lectura.
+    /// <br/>
+    /// <c>POST /v1/credit_notes/preview</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/pagos-y-notas-de-credito/preview-credit-note"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<InvoicePreview> PreviewAsync(PreviewCreditNoteParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<InvoicePreview>("POST", "/v1/credit_notes/preview", @params, null, options, true, cancellationToken);
 
     /// <summary>
     /// Ver la devolución de una nota en el inventario
@@ -11951,7 +11993,7 @@ public sealed class TicketsResource
     /// Registrar un ticket
     /// </summary>
     /// <remarks>
-    /// Una venta que su comprador factura él mismo: con el código (code) y el total en el portal del emisor (url, que puede incrustar en su página con fiscalisto.js), da sus datos fiscales y la factura se timbra al momento con los timbres de su cuenta. Lo que nadie factura entra solo en la factura global del periodo. Registrar otra vez el mismo folio con el mismo total contesta el ticket que ya existe (los reintentos son seguros); con otro total, 409. Una venta de varios conceptos (el folio de un hotel) va en lines, cada uno con su clave SAT, descripción, impuestos y monto.
+    /// Una venta que su comprador factura él mismo: con el código (code) y el total en el portal del emisor (url, que puede incrustar en su página con fiscalisto.js), da sus datos fiscales y la factura se timbra al momento con los timbres de su cuenta. Lo que nadie factura entra solo en la factura global del periodo. Registrar otra vez la misma venta con su folio contesta el ticket que ya existe (los reintentos son seguros); con otro total, forma de pago, fecha, sucursal o conceptos, o si ese ticket se canceló, 409 `ticket_folio_taken` y no se registra nada. Para corregirlo, POST /v1/tickets/{id}. Una venta de varios conceptos (el folio de un hotel) va en lines, cada uno con su clave SAT, descripción, impuestos y monto.
     /// <br/>
     /// <c>POST /v1/tickets</c>
     /// <br/>
@@ -11982,6 +12024,20 @@ public sealed class TicketsResource
         => _client.ListAllAsync<Ticket>("/v1/tickets", @params, options, cancellationToken);
 
     /// <summary>
+    /// Registrar varios tickets
+    /// </summary>
+    /// <remarks>
+    /// Hasta 1,000 ventas en una solicitud, cada una como en POST /v1/tickets y con su propia respuesta en `results`, en el orden en que las mandó: `created`, `existing` (la misma venta ya estaba registrada) o `failed` con su error, sin detener a las demás. Repetir la solicitud es seguro: cada folio se registra una vez. Un campo mal escrito en cualquiera rechaza toda la solicitud con `400`, y `param` dice en cuál.
+    /// <br/>
+    /// <c>POST /v1/ticket_batches</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/autofactura/create-ticket-batch"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<TicketBatch> CreateBatchAsync(CreateTicketBatchParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<TicketBatch>("POST", "/v1/ticket_batches", @params, null, options, true, cancellationToken);
+
+    /// <summary>
     /// Ver un ticket
     /// </summary>
     /// <remarks>
@@ -11994,6 +12050,20 @@ public sealed class TicketsResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<Ticket> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<Ticket>("GET", $"/v1/tickets/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Corregir un ticket
+    /// </summary>
+    /// <remarks>
+    /// Corrige una venta registrada con un error (total, conceptos, forma de pago, fecha, sucursal, quién pagó) mientras nadie la ha facturado: conserva su folio y su código. También cambia su plazo (`invoiceable_until`) o lo asocia a una factura que ya timbró por esa venta (`invoice`). Si ya se facturó o entró en una factura global, contesta `ticket_not_pending`: cancele primero ese CFDI. Un ticket de una caja, o los importes de uno de su tienda en línea o de Stripe, se corrigen donde se hizo la venta.
+    /// <br/>
+    /// <c>POST /v1/tickets/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/autofactura/update-ticket"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Ticket> UpdateAsync(string id, UpdateTicketParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Ticket>("POST", $"/v1/tickets/{Uri.EscapeDataString(id)}", @params, null, options, true, cancellationToken);
 
     /// <summary>
     /// Cancelar un ticket

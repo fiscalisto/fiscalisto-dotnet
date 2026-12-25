@@ -17303,13 +17303,25 @@ public sealed partial class CreateCreditNoteParams
     public required string Invoice { get; set; }
 
     /// <summary>
-    /// Importe de la nota antes de impuestos: Fiscalisto agrega el IVA y las retenciones de la factura en la misma proporción.
+    /// Importe de la nota antes de impuestos: Fiscalisto agrega el IVA y las retenciones de la factura en la misma proporción. Mande amount, total o items, solo uno.
     /// </summary>
     [JsonPropertyName("amount")]
-    public required decimal Amount { get; set; }
+    public decimal? Amount { get; set; }
 
     /// <summary>
-    /// Descripción del concepto de la nota (Descripcion), como «Descuento por pronto pago».
+    /// En lugar de amount: el total de la nota con impuestos, lo que le devuelve al cliente. Fiscalisto calcula el importe y el IVA para que sume exactamente eso.
+    /// </summary>
+    [JsonPropertyName("total")]
+    public decimal? Total { get; set; }
+
+    /// <summary>
+    /// En lugar de amount: los conceptos de la factura que se devuelven o se descuentan, cada uno con su propio IVA, IEPS y retenciones. Las unidades devueltas llevan la clave, la unidad y el precio de la factura.
+    /// </summary>
+    [JsonPropertyName("items")]
+    public List<CreateCreditNoteParamsItemsItem>? Items { get; set; }
+
+    /// <summary>
+    /// Descripción del concepto de la nota (Descripcion), como «Descuento por pronto pago». Con items va antes de la descripción de cada concepto.
     /// </summary>
     [JsonPropertyName("description")]
     public string? Description { get; set; }
@@ -17327,6 +17339,24 @@ public sealed partial class CreateCreditNoteParams
     /// </summary>
     [JsonPropertyName("relationship")]
     public string? Relationship { get; set; }
+
+    /// <summary>
+    /// Serie (Serie), hasta 25 caracteres. Cada serie lleva sus propios folios.
+    /// </summary>
+    [JsonPropertyName("series")]
+    public string? Series { get; set; }
+
+    /// <summary>
+    /// Folio (Folio). Fiscalisto asigna el siguiente de la serie; mande uno solo si debe ser ese.
+    /// </summary>
+    [JsonPropertyName("folio")]
+    public JsonElement? Folio { get; set; }
+
+    /// <summary>
+    /// Con un folio elegido: true para que los siguientes sigan desde ese número.
+    /// </summary>
+    [JsonPropertyName("continue_sequence")]
+    public bool? ContinueSequence { get; set; }
 
     /// <summary>
     /// true para mandar el PDF y el XML por correo al timbrar, con el diseño de Fiscalisto. Por omisión no se envía. A un cliente con «Enviar al timbrar: Nunca» no se le envía aunque sea true: warnings lo dice y POST /v1/invoices/{id}/send sí se la manda.
@@ -17351,6 +17381,30 @@ public sealed partial class CreateCreditNoteParams
     /// </summary>
     [JsonPropertyName("metadata")]
     public Dictionary<string, string>? Metadata { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CreateCreditNoteParamsItemsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CreateCreditNoteParamsItemsItem
+{
+    /// <summary>
+    /// Qué concepto de la factura, por su lugar en `items`: 0 es el primero. GET /v1/invoices/{id}/creditable los lista con lo que le queda a cada uno.
+    /// </summary>
+    [JsonPropertyName("item")]
+    public required long Item { get; set; }
+
+    /// <summary>
+    /// Cuántas unidades se devuelven. Sin quantity ni amount, todas las que le quedan.
+    /// </summary>
+    [JsonPropertyName("quantity")]
+    public decimal? Quantity { get; set; }
+
+    /// <summary>
+    /// En lugar de quantity: cuánto se descuenta de ese concepto, antes de impuestos.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal? Amount { get; set; }
 }
 
 /// <summary>
@@ -20883,6 +20937,18 @@ public sealed partial class CreatePaymentParams
     /// </summary>
     [JsonPropertyName("series")]
     public string? Series { get; set; }
+
+    /// <summary>
+    /// Folio (Folio). Fiscalisto asigna el siguiente de la serie; mande uno solo si debe ser ese.
+    /// </summary>
+    [JsonPropertyName("folio")]
+    public JsonElement? Folio { get; set; }
+
+    /// <summary>
+    /// Con un folio elegido: true para que los siguientes sigan desde ese número.
+    /// </summary>
+    [JsonPropertyName("continue_sequence")]
+    public bool? ContinueSequence { get; set; }
 
     /// <summary>
     /// El complemento de pago que este sustituye (inv_… o su UUID): se timbra el corregido relacionado 04, con su parcialidad y el saldo de antes, y después se cancela el anterior con motivo 01.
@@ -29380,6 +29446,290 @@ public sealed partial class CreateTestClockParams
 }
 
 /// <summary>
+/// Los campos de «Registrar varios tickets».
+/// </summary>
+public sealed partial class CreateTicketBatchParams
+{
+    /// <summary>
+    /// El emisor (iss_…) que vendió. Por omisión, su único emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Las ventas, hasta 1,000, cada una como en POST /v1/tickets.
+    /// </summary>
+    [JsonPropertyName("tickets")]
+    public required List<CreateTicketBatchParamsTicketsItem> Tickets { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CreateTicketBatchParamsTicketsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CreateTicketBatchParamsTicketsItem
+{
+    /// <summary>
+    /// El folio de la venta en su sistema, único por emisor: letras, números, - _ / y punto. Repetir la misma venta responde el ticket que ya existe; con otros datos, o si ese ticket se canceló, 409 `ticket_folio_taken`.
+    /// </summary>
+    [JsonPropertyName("folio")]
+    public required string Folio { get; set; }
+
+    /// <summary>
+    /// Lo que se cobró, impuestos incluidos y sin propina. Con `lines` puede omitirlo (es su suma); si lo manda, debe ser igual.
+    /// </summary>
+    [JsonPropertyName("total")]
+    public decimal? Total { get; set; }
+
+    /// <summary>
+    /// Moneda de la venta (c_Moneda, ISO 4217, p. ej. MXN o USD). Por omisión MXN.
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string? Currency { get; set; }
+
+    /// <summary>
+    /// Tipo de cambio en pesos (hasta 6 decimales) cuando `currency` no es MXN. Si se omite, Fiscalisto toma el FIX del DOF al timbrar.
+    /// </summary>
+    [JsonPropertyName("exchange_rate")]
+    public decimal? ExchangeRate { get; set; }
+
+    /// <summary>
+    /// Propina: no va en la factura. El cliente puede escribir el total con ella o sin ella.
+    /// </summary>
+    [JsonPropertyName("tip")]
+    public decimal? Tip { get; set; }
+
+    /// <summary>
+    /// c_FormaPago de la venta: 01 efectivo, 04 tarjeta de crédito… Si se pagó con varias, la de mayor monto (Guía de llenado del CFDI, FormaPago); con montos iguales, la que usted elija.
+    /// </summary>
+    [JsonPropertyName("payment_form")]
+    public required string PaymentForm { get; set; }
+
+    /// <summary>
+    /// Cuándo se vendió: ISO 8601 (2026-10-02T13:45:00-06:00) o la hora de la Ciudad de México sin zona. Por omisión, ahora.
+    /// </summary>
+    [JsonPropertyName("sold_at")]
+    public string? SoldAt { get; set; }
+
+    /// <summary>
+    /// Un producto (prd_…) de su catálogo: el concepto de la factura.
+    /// </summary>
+    [JsonPropertyName("product")]
+    public string? Product { get; set; }
+
+    /// <summary>
+    /// El concepto. Con `product`, reemplaza su descripción; sin él, va con `product_key`.
+    /// </summary>
+    [JsonPropertyName("description")]
+    public string? Description { get; set; }
+
+    /// <summary>
+    /// c_ClaveProdServ (8 dígitos), si no usa `product`.
+    /// </summary>
+    [JsonPropertyName("product_key")]
+    public string? ProductKey { get; set; }
+
+    /// <summary>
+    /// c_ClaveUnidad. Por omisión, la de la clave del producto.
+    /// </summary>
+    [JsonPropertyName("unit_key")]
+    public string? UnitKey { get; set; }
+
+    /// <summary>
+    /// Tasa de IVA incluida en el total. Por omisión 0.16; también como número (0.16 o 16).
+    /// <br/>
+    /// Valores: 0, 0.16, 0.08, exento.
+    /// </summary>
+    [JsonPropertyName("iva")]
+    public string? Iva { get; set; }
+
+    /// <summary>
+    /// Impuestos locales incluidos en su total, como el ISH 3.5% de hospedaje, con `product_key` (un producto lleva los suyos). Cada uno se calcula sobre la base de este concepto y la factura los suma por nombre y tasa en el complemento de impuestos locales.
+    /// </summary>
+    [JsonPropertyName("local_taxes")]
+    public List<CreateTicketBatchParamsTicketsItemLocalTaxesItem>? LocalTaxes { get; set; }
+
+    /// <summary>
+    /// IEPS incluido en su total, con `product_key` (un producto lleva el suyo): una tasa de c_TasaOCuota como 0.08 (botanas) o, con `ieps_factor` `Cuota`, pesos por unidad. La factura global lo desglosa aparte (RMF 2026 regla 2.7.1.21); la factura de un cliente que no paga IEPS lo lleva dentro del precio (LIEPS art. 19 fr. II).
+    /// </summary>
+    [JsonPropertyName("ieps")]
+    public decimal? Ieps { get; set; }
+
+    /// <summary>
+    /// `Tasa` (por omisión) o `Cuota` (pesos por unidad).
+    /// <br/>
+    /// Valores: Tasa, Cuota.
+    /// </summary>
+    [JsonPropertyName("ieps_factor")]
+    public string? IepsFactor { get; set; }
+
+    /// <summary>
+    /// Quién pagó, para reconocer la venta en Tickets. No es el receptor de la factura (eso lo escribe el comprador en el portal) y no se le manda nada.
+    /// </summary>
+    [JsonPropertyName("buyer")]
+    public CreateTicketBatchParamsTicketsItemBuyer? Buyer { get; set; }
+
+    /// <summary>
+    /// Sucursal (brn_…) donde se hizo la venta: su factura se timbra desde ahí (su código postal en LugarExpedicion) y el portal muestra el nombre comercial y el logo de la sucursal. Sin ella, la Matriz.
+    /// </summary>
+    [JsonPropertyName("branch")]
+    public string? Branch { get; set; }
+
+    /// <summary>
+    /// Una venta de varios conceptos (el folio de un hotel: noches, desayunos, lavandería), cada uno con su producto o sus claves, sus impuestos y lo que se cobró por él; hasta 200. En lugar de `product`, `description`, `product_key`, `unit_key` e `iva`. La factura del cliente lleva un concepto por línea; la factura global, uno por cada combinación de impuestos del ticket.
+    /// </summary>
+    [JsonPropertyName("lines")]
+    public List<CreateTicketBatchParamsTicketsItemLinesItem>? Lines { get; set; }
+
+    /// <summary>
+    /// Sus propios datos: hasta 50 llaves de 40 caracteres con valores de texto de hasta 500. No van al CFDI; vuelven en el objeto y en los webhooks.
+    /// </summary>
+    [JsonPropertyName("metadata")]
+    public Dictionary<string, string>? Metadata { get; set; }
+}
+
+/// <summary>
+/// Quién pagó, para reconocer la venta en Tickets. No es el receptor de la factura (eso lo escribe el comprador en el portal) y no se le manda nada.
+/// </summary>
+public sealed partial class CreateTicketBatchParamsTicketsItemBuyer
+{
+    /// <summary>
+    /// Su nombre o el de su empresa, como lo conoce su sistema.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; set; }
+
+    /// <summary>
+    /// Su correo.
+    /// </summary>
+    [JsonPropertyName("email")]
+    public string? Email { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CreateTicketBatchParamsTicketsItemLinesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CreateTicketBatchParamsTicketsItemLinesItem
+{
+    /// <summary>
+    /// Un producto (prd_…) de su catálogo: sus claves, IVA e impuestos locales.
+    /// </summary>
+    [JsonPropertyName("product")]
+    public string? Product { get; set; }
+
+    /// <summary>
+    /// El concepto. Con `product`, reemplaza su descripción; sin él, va con `product_key`.
+    /// </summary>
+    [JsonPropertyName("description")]
+    public string? Description { get; set; }
+
+    /// <summary>
+    /// c_ClaveProdServ (8 dígitos), si no usa `product`.
+    /// </summary>
+    [JsonPropertyName("product_key")]
+    public string? ProductKey { get; set; }
+
+    /// <summary>
+    /// c_ClaveUnidad. Por omisión, la de la clave del producto.
+    /// </summary>
+    [JsonPropertyName("unit_key")]
+    public string? UnitKey { get; set; }
+
+    /// <summary>
+    /// Tasa de IVA incluida en su total. Por omisión 0.16; también como número (0.16 o 16).
+    /// <br/>
+    /// Valores: 0, 0.16, 0.08, exento.
+    /// </summary>
+    [JsonPropertyName("iva")]
+    public string? Iva { get; set; }
+
+    /// <summary>
+    /// Impuestos locales incluidos en su total, como el ISH 3.5% de hospedaje, con `product_key` (un producto lleva los suyos). Cada uno se calcula sobre la base de este concepto y la factura los suma por nombre y tasa en el complemento de impuestos locales.
+    /// </summary>
+    [JsonPropertyName("local_taxes")]
+    public List<CreateTicketBatchParamsTicketsItemLinesItemLocalTaxesItem>? LocalTaxes { get; set; }
+
+    /// <summary>
+    /// IEPS incluido en su total, con `product_key` (un producto lleva el suyo): una tasa de c_TasaOCuota como 0.08 (botanas) o, con `ieps_factor` `Cuota`, pesos por unidad. La factura global lo desglosa aparte (RMF 2026 regla 2.7.1.21); la factura de un cliente que no paga IEPS lo lleva dentro del precio (LIEPS art. 19 fr. II).
+    /// </summary>
+    [JsonPropertyName("ieps")]
+    public decimal? Ieps { get; set; }
+
+    /// <summary>
+    /// `Tasa` (por omisión) o `Cuota` (pesos por unidad).
+    /// <br/>
+    /// Valores: Tasa, Cuota.
+    /// </summary>
+    [JsonPropertyName("ieps_factor")]
+    public string? IepsFactor { get; set; }
+
+    /// <summary>
+    /// Lo que solo dice esta venta, como las noches, fechas y número de reservación de una estancia. Con él, la factura dice «Hospedaje · 6 noches, del 14 al 20 de noviembre»; cuándo va lo decide `invoice_concepts.line_detail` de la autofactura (por omisión, el cliente lo elige en el portal).
+    /// </summary>
+    [JsonPropertyName("detail")]
+    public string? Detail { get; set; }
+
+    /// <summary>
+    /// Unidades (noches, piezas). Por omisión 1.
+    /// </summary>
+    [JsonPropertyName("quantity")]
+    public decimal? Quantity { get; set; }
+
+    /// <summary>
+    /// Lo que se cobró por este concepto, impuestos incluidos.
+    /// </summary>
+    [JsonPropertyName("total")]
+    public required decimal Total { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CreateTicketBatchParamsTicketsItemLinesItemLocalTaxesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CreateTicketBatchParamsTicketsItemLinesItemLocalTaxesItem
+{
+    /// <summary>
+    /// `false`: un traslado local que se suma (el ISH). `true`: una retención local que el cliente resta (el cedular); la factura global, a público en general, no la lleva.
+    /// </summary>
+    [JsonPropertyName("retention")]
+    public required bool Retention { get; set; }
+
+    /// <summary>
+    /// Su nombre en el CFDI (ImpLocTrasladado o ImpLocRetenido), como «ISH».
+    /// </summary>
+    [JsonPropertyName("name")]
+    public required string Name { get; set; }
+
+    /// <summary>
+    /// La tasa en porcentaje: 3.5 es 3.5%.
+    /// </summary>
+    [JsonPropertyName("rate")]
+    public required decimal Rate { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CreateTicketBatchParamsTicketsItemLocalTaxesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CreateTicketBatchParamsTicketsItemLocalTaxesItem
+{
+    /// <summary>
+    /// `false`: un traslado local que se suma (el ISH). `true`: una retención local que el cliente resta (el cedular); la factura global, a público en general, no la lleva.
+    /// </summary>
+    [JsonPropertyName("retention")]
+    public required bool Retention { get; set; }
+
+    /// <summary>
+    /// Su nombre en el CFDI (ImpLocTrasladado o ImpLocRetenido), como «ISH».
+    /// </summary>
+    [JsonPropertyName("name")]
+    public required string Name { get; set; }
+
+    /// <summary>
+    /// La tasa en porcentaje: 3.5 es 3.5%.
+    /// </summary>
+    [JsonPropertyName("rate")]
+    public required decimal Rate { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Registrar un ticket».
 /// </summary>
 public sealed partial class CreateTicketParams
@@ -29391,7 +29741,7 @@ public sealed partial class CreateTicketParams
     public string? Issuer { get; set; }
 
     /// <summary>
-    /// El folio de la venta en su sistema, único por emisor: letras, números, - _ / y punto. Registrar el mismo folio con el mismo total responde el ticket que ya existe.
+    /// El folio de la venta en su sistema, único por emisor: letras, números, - _ / y punto. Repetir la misma venta responde el ticket que ya existe; con otros datos, o si ese ticket se canceló, 409 `ticket_folio_taken`.
     /// </summary>
     [JsonPropertyName("folio")]
     public required string Folio { get; set; }
@@ -29951,6 +30301,144 @@ public sealed partial class CreateWebhookEndpointParams
     /// </summary>
     [JsonPropertyName("metadata")]
     public Dictionary<string, string>? Metadata { get; set; }
+}
+
+/// <summary>
+/// Lo que queda por acreditar de una factura y sus notas de crédito.
+/// </summary>
+public sealed partial class Creditable
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// La factura (inv_… o su UUID).
+    /// </summary>
+    [JsonPropertyName("invoice")]
+    public StringOr<Invoice> Invoice { get; set; } = default!;
+
+    /// <summary>
+    /// Folio fiscal que asigna el SAT (UUID del Timbre Fiscal Digital), en mayúsculas.
+    /// </summary>
+    [JsonPropertyName("uuid")]
+    public string Uuid { get; set; } = default!;
+
+    /// <summary>
+    /// Moneda, clave ISO 4217 de c_Moneda (MXN, USD, EUR…). Por omisión MXN.
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string Currency { get; set; } = default!;
+
+    /// <summary>
+    /// El subtotal de la factura, antes de impuestos.
+    /// </summary>
+    [JsonPropertyName("subtotal")]
+    public decimal Subtotal { get; set; }
+
+    /// <summary>
+    /// Lo que ya acreditaron sus notas de crédito vigentes, antes de impuestos, también las que emitió fuera de Fiscalisto.
+    /// </summary>
+    [JsonPropertyName("amount_credited")]
+    public decimal AmountCredited { get; set; }
+
+    /// <summary>
+    /// Lo que queda por acreditar, antes de impuestos: el máximo de `amount`.
+    /// </summary>
+    [JsonPropertyName("amount_available")]
+    public decimal AmountAvailable { get; set; }
+
+    /// <summary>
+    /// Lo que queda por acreditar con impuestos: el máximo de `total`. null si no está el XML de la factura.
+    /// </summary>
+    [JsonPropertyName("total_available")]
+    public decimal? TotalAvailable { get; set; }
+
+    /// <summary>
+    /// Los conceptos de la factura, para `items` de la nota.
+    /// </summary>
+    [JsonPropertyName("items")]
+    public List<CreditableItemsItem> Items { get; set; } = default!;
+
+    /// <summary>
+    /// Sus notas de crédito vigentes o en proceso.
+    /// </summary>
+    [JsonPropertyName("credit_notes")]
+    public List<CreditableCreditNotesItem> CreditNotes { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;CreditableCreditNotesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CreditableCreditNotesItem
+{
+    /// <summary>
+    /// Su id (inv_…), o null si se timbró fuera de Fiscalisto.
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string? Id { get; set; }
+
+    /// <summary>
+    /// Folio fiscal que asigna el SAT (UUID del Timbre Fiscal Digital), en mayúsculas.
+    /// </summary>
+    [JsonPropertyName("uuid")]
+    public string? Uuid { get; set; }
+
+    /// <summary>
+    /// Lo que acreditó, antes de impuestos.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CreditableItemsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CreditableItemsItem
+{
+    /// <summary>
+    /// El lugar del concepto en la factura: 0 es el primero.
+    /// </summary>
+    [JsonPropertyName("item")]
+    public long Item { get; set; }
+
+    /// <summary>
+    /// Descripción del concepto (Descripcion), hasta 1,000 caracteres.
+    /// </summary>
+    [JsonPropertyName("description")]
+    public string Description { get; set; } = default!;
+
+    /// <summary>
+    /// Cantidad (Cantidad). Por omisión 1.
+    /// </summary>
+    [JsonPropertyName("quantity")]
+    public decimal Quantity { get; set; }
+
+    /// <summary>
+    /// Las unidades que ninguna nota ha devuelto.
+    /// </summary>
+    [JsonPropertyName("quantity_available")]
+    public decimal QuantityAvailable { get; set; }
+
+    /// <summary>
+    /// Su importe menos su descuento, antes de impuestos.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// Lo que le queda por acreditar, antes de impuestos. Una nota por importe se reparte entre todos los conceptos: baja lo que queda de cada tasa de IVA, no las unidades.
+    /// </summary>
+    [JsonPropertyName("amount_available")]
+    public decimal AmountAvailable { get; set; }
 }
 
 /// <summary>
@@ -34535,7 +35023,7 @@ public sealed partial class Event
     public string Object { get; set; } = default!;
 
     /// <summary>
-    /// Qué pasó: invoice.stamped, invoice.failed, invoice.canceled, invoice.cancellation_pending, invoice.cancellation_rejected, invoice.cancellation_failed, invoice.paid, invoice.partially_paid, retention.stamped, retention.failed, retention.canceled, invoice_batch.completed, payroll_batch.completed, retention_batch.completed, customer.created, customer.updated, customer.deleted, product.created, product.updated, product.deleted, customer_data_request.completed, sat_download.completed, sat_download.failed, sat_declaration.created, sat_declaration.updated, sat_refresh.completed, sat_refresh.failed, idse_lote.processed, idse_submission.failed, idse_emision.ready, idse_connection.failed, ticket.invoiced, ticket.included_in_global, pos.shift_closed, recurring_invoice.failed, quote.viewed, quote.accepted, quote.changes_requested, quote.rejected, quote.withdrawn, sales_order.confirmed, sales_order.customer_confirmed, sales_order.delivered, sales_order.paid, sales_order.canceled, purchase_order.created, purchase_order.approved, purchase_order.rejected, purchase_order.sent, purchase_order.partially_received, purchase_order.received, purchase_order.paid, purchase_order.closed, purchase_order.canceled, supplier_invoice.received, supplier_invoice.approved, supplier_invoice.rejected, supplier_invoice.scheduled, supplier_invoice.paid, portal_supplier.approved, payout.approved, payout.paid, payout.partially_paid, payout.failed, payout.canceled, payout_transfer.succeeded, payout_transfer.failed, payout_transfer.returned, issuer.ready, balance.low, usage.high, test_clock.ready o rule.matched.
+    /// Qué pasó: invoice.stamped, invoice.failed, invoice.canceled, invoice.cancellation_pending, invoice.cancellation_rejected, invoice.cancellation_failed, invoice.paid, invoice.partially_paid, retention.stamped, retention.failed, retention.canceled, invoice_batch.completed, payroll_batch.completed, retention_batch.completed, customer.created, customer.updated, customer.deleted, product.created, product.updated, product.deleted, customer_data_request.completed, sat_download.completed, sat_download.failed, sat_declaration.created, sat_declaration.updated, sat_refresh.completed, sat_refresh.failed, idse_lote.processed, idse_submission.failed, idse_emision.ready, idse_connection.failed, ticket.invoiced, ticket.included_in_global, pos.shift_closed, recurring_invoice.failed, quote.viewed, quote.accepted, quote.changes_requested, quote.rejected, quote.withdrawn, sales_order.confirmed, sales_order.customer_confirmed, sales_order.delivered, sales_order.paid, sales_order.canceled, purchase_order.created, purchase_order.approved, purchase_order.rejected, purchase_order.sent, purchase_order.partially_received, purchase_order.received, purchase_order.paid, purchase_order.closed, purchase_order.canceled, supplier_invoice.received, supplier_invoice.approved, supplier_invoice.rejected, supplier_invoice.scheduled, supplier_invoice.paid, portal_supplier.approved, payout.approved, payout.paid, payout.partially_paid, payout.failed, payout.canceled, payout_transfer.succeeded, payout_transfer.failed, payout_transfer.returned, issuer.ready, issuer.certificate_deleted, balance.low, usage.high, test_clock.ready o rule.matched.
     /// </summary>
     [JsonPropertyName("type")]
     public string Type { get; set; } = default!;
@@ -39793,6 +40281,18 @@ public sealed partial class GetInventorySettingsParams
 /// Los campos de «Descargar el acuse de cancelación».
 /// </summary>
 public sealed partial class GetInvoiceCancellationReceiptParams
+{
+    /// <summary>
+    /// Con un UUID en vez del id, el emisor (iss_…) si la cuenta tiene varios.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Ver lo que queda por acreditar de una factura».
+/// </summary>
+public sealed partial class GetInvoiceCreditableParams
 {
     /// <summary>
     /// Con un UUID en vez del id, el emisor (iss_…) si la cuenta tiene varios.
@@ -55324,7 +55824,7 @@ public sealed partial class ListEventsParams
     /// <summary>
     /// Solo de este tipo (invoice.stamped), o todos los de un recurso con un comodín (invoice.*).
     /// <br/>
-    /// Valores: invoice.stamped, invoice.failed, invoice.canceled, invoice.cancellation_pending, invoice.cancellation_rejected, invoice.cancellation_failed, invoice.paid, invoice.partially_paid, invoice.email_bounced, invoice.email_complained, invoice.draft_created, invoice.draft_updated, invoice.draft_deleted, retention.stamped, retention.failed, retention.canceled, invoice_batch.completed, payroll_batch.completed, retention_batch.completed, idse_lote.processed, idse_submission.failed, idse_emision.ready, idse_connection.failed, customer.created, customer.updated, customer.deleted, product.created, product.updated, product.deleted, customer_data_request.completed, sat_download.completed, sat_download.failed, sat_declaration.created, sat_declaration.updated, sat_refresh.completed, sat_refresh.failed, pos.shift_closed, ticket.invoiced, ticket.included_in_global, recurring_invoice.failed, quote.viewed, quote.accepted, quote.changes_requested, quote.rejected, quote.withdrawn, sales_order.confirmed, sales_order.customer_confirmed, sales_order.delivered, sales_order.paid, sales_order.canceled, purchase_order.created, purchase_order.approved, purchase_order.rejected, purchase_order.sent, purchase_order.partially_received, purchase_order.received, purchase_order.paid, purchase_order.closed, purchase_order.canceled, supplier_invoice.received, supplier_invoice.approved, supplier_invoice.rejected, supplier_invoice.scheduled, supplier_invoice.paid, portal_supplier.approved, payout.approved, payout.paid, payout.partially_paid, payout.failed, payout.canceled, payout_transfer.succeeded, payout_transfer.failed, payout_transfer.returned, issuer.ready, balance.low, storage.high, usage.high, test_clock.ready, rule.matched, invoice.*, invoice_batch.*, payroll_batch.*, retention_batch.*, idse_lote.*, idse_submission.*, idse_emision.*, idse_connection.*, recurring_invoice.*, quote.*, sales_order.*, purchase_order.*, supplier_invoice.*, portal_supplier.*, payout.*, payout_transfer.*, pos.*, ticket.*, retention.*, customer.*, product.*, customer_data_request.*, sat_download.*, sat_declaration.*, sat_refresh.*, issuer.*, balance.*, storage.*, usage.*, test_clock.*, rule.*.
+    /// Valores: invoice.stamped, invoice.failed, invoice.canceled, invoice.cancellation_pending, invoice.cancellation_rejected, invoice.cancellation_failed, invoice.paid, invoice.partially_paid, invoice.email_bounced, invoice.email_complained, invoice.draft_created, invoice.draft_updated, invoice.draft_deleted, retention.stamped, retention.failed, retention.canceled, invoice_batch.completed, payroll_batch.completed, retention_batch.completed, idse_lote.processed, idse_submission.failed, idse_emision.ready, idse_connection.failed, customer.created, customer.updated, customer.deleted, product.created, product.updated, product.deleted, customer_data_request.completed, sat_download.completed, sat_download.failed, sat_declaration.created, sat_declaration.updated, sat_refresh.completed, sat_refresh.failed, pos.shift_closed, ticket.invoiced, ticket.included_in_global, recurring_invoice.failed, quote.viewed, quote.accepted, quote.changes_requested, quote.rejected, quote.withdrawn, sales_order.confirmed, sales_order.customer_confirmed, sales_order.delivered, sales_order.paid, sales_order.canceled, purchase_order.created, purchase_order.approved, purchase_order.rejected, purchase_order.sent, purchase_order.partially_received, purchase_order.received, purchase_order.paid, purchase_order.closed, purchase_order.canceled, supplier_invoice.received, supplier_invoice.approved, supplier_invoice.rejected, supplier_invoice.scheduled, supplier_invoice.paid, portal_supplier.approved, payout.approved, payout.paid, payout.partially_paid, payout.failed, payout.canceled, payout_transfer.succeeded, payout_transfer.failed, payout_transfer.returned, issuer.ready, issuer.certificate_deleted, balance.low, storage.high, usage.high, test_clock.ready, rule.matched, invoice.*, invoice_batch.*, payroll_batch.*, retention_batch.*, idse_lote.*, idse_submission.*, idse_emision.*, idse_connection.*, recurring_invoice.*, quote.*, sales_order.*, purchase_order.*, supplier_invoice.*, portal_supplier.*, payout.*, payout_transfer.*, pos.*, ticket.*, retention.*, customer.*, product.*, customer_data_request.*, sat_download.*, sat_declaration.*, sat_refresh.*, issuer.*, balance.*, storage.*, usage.*, test_clock.*, rule.*.
     /// </summary>
     [JsonPropertyName("type")]
     public string? Type { get; set; }
@@ -70757,6 +71257,128 @@ public sealed partial class PreviewApplyAdvanceParamsRemainder
 }
 
 /// <summary>
+/// Los campos de «Revisar una nota de crédito sin timbrar».
+/// </summary>
+public sealed partial class PreviewCreditNoteParams
+{
+    /// <summary>
+    /// Emisor (iss_…). Si la llave tiene un solo emisor o la cuenta tiene uno solo, puede omitirse.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// La factura (inv_… o su UUID).
+    /// </summary>
+    [JsonPropertyName("invoice")]
+    public required string Invoice { get; set; }
+
+    /// <summary>
+    /// Importe de la nota antes de impuestos: Fiscalisto agrega el IVA y las retenciones de la factura en la misma proporción. Mande amount, total o items, solo uno.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal? Amount { get; set; }
+
+    /// <summary>
+    /// En lugar de amount: el total de la nota con impuestos, lo que le devuelve al cliente. Fiscalisto calcula el importe y el IVA para que sume exactamente eso.
+    /// </summary>
+    [JsonPropertyName("total")]
+    public decimal? Total { get; set; }
+
+    /// <summary>
+    /// En lugar de amount: los conceptos de la factura que se devuelven o se descuentan, cada uno con su propio IVA, IEPS y retenciones. Las unidades devueltas llevan la clave, la unidad y el precio de la factura.
+    /// </summary>
+    [JsonPropertyName("items")]
+    public List<PreviewCreditNoteParamsItemsItem>? Items { get; set; }
+
+    /// <summary>
+    /// Descripción del concepto de la nota (Descripcion), como «Descuento por pronto pago». Con items va antes de la descripción de cada concepto.
+    /// </summary>
+    [JsonPropertyName("description")]
+    public string? Description { get; set; }
+
+    /// <summary>
+    /// Forma de pago (FormaPago), clave de c_FormaPago: 01 efectivo, 03 transferencia, 04 tarjeta de crédito, 28 débito, 99 por definir… Obligatoria con PUE; con PPD es 99.
+    /// </summary>
+    [JsonPropertyName("payment_form")]
+    public required string PaymentForm { get; set; }
+
+    /// <summary>
+    /// Tipo de relación (TipoRelacion) con la factura: 01 nota de crédito (por omisión) o 03 devolución de mercancía.
+    /// <br/>
+    /// Valores: 01, 03.
+    /// </summary>
+    [JsonPropertyName("relationship")]
+    public string? Relationship { get; set; }
+
+    /// <summary>
+    /// Serie (Serie), hasta 25 caracteres. Cada serie lleva sus propios folios.
+    /// </summary>
+    [JsonPropertyName("series")]
+    public string? Series { get; set; }
+
+    /// <summary>
+    /// Folio (Folio). Fiscalisto asigna el siguiente de la serie; mande uno solo si debe ser ese.
+    /// </summary>
+    [JsonPropertyName("folio")]
+    public JsonElement? Folio { get; set; }
+
+    /// <summary>
+    /// Con un folio elegido: true para que los siguientes sigan desde ese número.
+    /// </summary>
+    [JsonPropertyName("continue_sequence")]
+    public bool? ContinueSequence { get; set; }
+
+    /// <summary>
+    /// true para mandar el PDF y el XML por correo al timbrar, con el diseño de Fiscalisto. Por omisión no se envía. A un cliente con «Enviar al timbrar: Nunca» no se le envía aunque sea true: warnings lo dice y POST /v1/invoices/{id}/send sí se la manda.
+    /// </summary>
+    [JsonPropertyName("send_email")]
+    public bool? SendEmail { get; set; }
+
+    /// <summary>
+    /// Correo a donde se envía (varios separados por comas). Solo se usa si se pide enviarlo.
+    /// </summary>
+    [JsonPropertyName("email")]
+    public string? Email { get; set; }
+
+    /// <summary>
+    /// Correos con copia, separados por comas.
+    /// </summary>
+    [JsonPropertyName("email_cc")]
+    public string? EmailCc { get; set; }
+
+    /// <summary>
+    /// Sus propios datos: hasta 50 llaves de 40 caracteres con valores de texto de hasta 500. No van al CFDI; vuelven en el objeto y en los webhooks.
+    /// </summary>
+    [JsonPropertyName("metadata")]
+    public Dictionary<string, string>? Metadata { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;PreviewCreditNoteParamsItemsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class PreviewCreditNoteParamsItemsItem
+{
+    /// <summary>
+    /// Qué concepto de la factura, por su lugar en `items`: 0 es el primero. GET /v1/invoices/{id}/creditable los lista con lo que le queda a cada uno.
+    /// </summary>
+    [JsonPropertyName("item")]
+    public required long Item { get; set; }
+
+    /// <summary>
+    /// Cuántas unidades se devuelven. Sin quantity ni amount, todas las que le quedan.
+    /// </summary>
+    [JsonPropertyName("quantity")]
+    public decimal? Quantity { get; set; }
+
+    /// <summary>
+    /// En lugar de quantity: cuánto se descuenta de ese concepto, antes de impuestos.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal? Amount { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Calcular un aguinaldo, PTU o finiquito sin timbrar».
 /// </summary>
 public sealed partial class PreviewExtraordinaryPayrollReceiptParams
@@ -70904,6 +71526,18 @@ public sealed partial class PreviewPaymentParams
     /// </summary>
     [JsonPropertyName("series")]
     public string? Series { get; set; }
+
+    /// <summary>
+    /// Folio (Folio). Fiscalisto asigna el siguiente de la serie; mande uno solo si debe ser ese.
+    /// </summary>
+    [JsonPropertyName("folio")]
+    public JsonElement? Folio { get; set; }
+
+    /// <summary>
+    /// Con un folio elegido: true para que los siguientes sigan desde ese número.
+    /// </summary>
+    [JsonPropertyName("continue_sequence")]
+    public bool? ContinueSequence { get; set; }
 
     /// <summary>
     /// El complemento de pago que este sustituye (inv_… o su UUID): se timbra el corregido relacionado 04, con su parcialidad y el saldo de antes, y después se cancela el anterior con motivo 01.
@@ -93016,7 +93650,7 @@ public sealed partial class TestWebhookEndpointParams
     /// <summary>
     /// El evento a mandar. Por omisión invoice.stamped.
     /// <br/>
-    /// Valores: invoice.stamped, invoice.failed, invoice.canceled, invoice.cancellation_pending, invoice.cancellation_rejected, invoice.cancellation_failed, invoice.paid, invoice.partially_paid, invoice.email_bounced, invoice.email_complained, invoice.draft_created, invoice.draft_updated, invoice.draft_deleted, retention.stamped, retention.failed, retention.canceled, invoice_batch.completed, payroll_batch.completed, retention_batch.completed, idse_lote.processed, idse_submission.failed, idse_emision.ready, idse_connection.failed, customer.created, customer.updated, customer.deleted, product.created, product.updated, product.deleted, customer_data_request.completed, sat_download.completed, sat_download.failed, sat_declaration.created, sat_declaration.updated, sat_refresh.completed, sat_refresh.failed, pos.shift_closed, ticket.invoiced, ticket.included_in_global, recurring_invoice.failed, quote.viewed, quote.accepted, quote.changes_requested, quote.rejected, quote.withdrawn, sales_order.confirmed, sales_order.customer_confirmed, sales_order.delivered, sales_order.paid, sales_order.canceled, purchase_order.created, purchase_order.approved, purchase_order.rejected, purchase_order.sent, purchase_order.partially_received, purchase_order.received, purchase_order.paid, purchase_order.closed, purchase_order.canceled, supplier_invoice.received, supplier_invoice.approved, supplier_invoice.rejected, supplier_invoice.scheduled, supplier_invoice.paid, portal_supplier.approved, payout.approved, payout.paid, payout.partially_paid, payout.failed, payout.canceled, payout_transfer.succeeded, payout_transfer.failed, payout_transfer.returned, issuer.ready, balance.low, storage.high, usage.high, test_clock.ready, rule.matched.
+    /// Valores: invoice.stamped, invoice.failed, invoice.canceled, invoice.cancellation_pending, invoice.cancellation_rejected, invoice.cancellation_failed, invoice.paid, invoice.partially_paid, invoice.email_bounced, invoice.email_complained, invoice.draft_created, invoice.draft_updated, invoice.draft_deleted, retention.stamped, retention.failed, retention.canceled, invoice_batch.completed, payroll_batch.completed, retention_batch.completed, idse_lote.processed, idse_submission.failed, idse_emision.ready, idse_connection.failed, customer.created, customer.updated, customer.deleted, product.created, product.updated, product.deleted, customer_data_request.completed, sat_download.completed, sat_download.failed, sat_declaration.created, sat_declaration.updated, sat_refresh.completed, sat_refresh.failed, pos.shift_closed, ticket.invoiced, ticket.included_in_global, recurring_invoice.failed, quote.viewed, quote.accepted, quote.changes_requested, quote.rejected, quote.withdrawn, sales_order.confirmed, sales_order.customer_confirmed, sales_order.delivered, sales_order.paid, sales_order.canceled, purchase_order.created, purchase_order.approved, purchase_order.rejected, purchase_order.sent, purchase_order.partially_received, purchase_order.received, purchase_order.paid, purchase_order.closed, purchase_order.canceled, supplier_invoice.received, supplier_invoice.approved, supplier_invoice.rejected, supplier_invoice.scheduled, supplier_invoice.paid, portal_supplier.approved, payout.approved, payout.paid, payout.partially_paid, payout.failed, payout.canceled, payout_transfer.succeeded, payout_transfer.failed, payout_transfer.returned, issuer.ready, issuer.certificate_deleted, balance.low, storage.high, usage.high, test_clock.ready, rule.matched.
     /// </summary>
     [JsonPropertyName("type")]
     public string? Type { get; set; }
@@ -93190,6 +93824,116 @@ public sealed partial class Ticket
     /// </summary>
     [JsonPropertyName("created_at")]
     public string? CreatedAt { get; set; }
+}
+
+/// <summary>
+/// Lo que pasó con cada venta de la solicitud.
+/// </summary>
+public sealed partial class TicketBatch
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción, false en pruebas.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor (iss_…) que vendió.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public StringOr<Issuer> Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// Cuántas se registraron ahora.
+    /// </summary>
+    [JsonPropertyName("created")]
+    public long Created { get; set; }
+
+    /// <summary>
+    /// Cuántas ya estaban registradas igual.
+    /// </summary>
+    [JsonPropertyName("existing")]
+    public long Existing { get; set; }
+
+    /// <summary>
+    /// Cuántas no se registraron.
+    /// </summary>
+    [JsonPropertyName("failed")]
+    public long Failed { get; set; }
+
+    /// <summary>
+    /// Una respuesta por venta, en el orden en que las mandó.
+    /// </summary>
+    [JsonPropertyName("results")]
+    public List<TicketBatchResultsItem> Results { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;TicketBatchResultsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class TicketBatchResultsItem
+{
+    /// <summary>
+    /// Folio del ticket.
+    /// </summary>
+    [JsonPropertyName("folio")]
+    public string Folio { get; set; } = default!;
+
+    /// <summary>
+    /// `created`: se registró ahora; `existing`: la misma venta ya estaba; `failed`: no se registró, vea `error`.
+    /// <br/>
+    /// Valores: created, existing, failed.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+
+    /// <summary>
+    /// Su ticket (tkt_…).
+    /// </summary>
+    [JsonPropertyName("ticket")]
+    public StringOr<Ticket>? Ticket { get; set; }
+
+    /// <summary>
+    /// El código con el que el comprador lo factura.
+    /// </summary>
+    [JsonPropertyName("code")]
+    public string? Code { get; set; }
+
+    /// <summary>
+    /// El enlace para que el comprador lo facture.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string? Url { get; set; }
+
+    /// <summary>
+    /// Por qué no se registró, o null.
+    /// </summary>
+    [JsonPropertyName("error")]
+    public TicketBatchResultsItemError? Error { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;TicketBatchResultsItemError&lt;/c&gt;.
+/// </summary>
+public sealed partial class TicketBatchResultsItemError
+{
+    /// <summary>
+    /// El mismo código que contestaría POST /v1/tickets, como `ticket_folio_taken`.
+    /// </summary>
+    [JsonPropertyName("code")]
+    public string Code { get; set; } = default!;
+
+    /// <summary>
+    /// Qué pasó y cómo corregirlo.
+    /// </summary>
+    [JsonPropertyName("message")]
+    public string Message { get; set; } = default!;
 }
 
 /// <summary>
@@ -107560,6 +108304,272 @@ public sealed partial class UpdateTagParams
     /// </summary>
     [JsonPropertyName("metadata")]
     public Dictionary<string, string>? Metadata { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Corregir un ticket».
+/// </summary>
+public sealed partial class UpdateTicketParams
+{
+    /// <summary>
+    /// c_FormaPago con la que se pagó. Si se pagó con varias, la de mayor monto; con montos iguales, la que usted elija.
+    /// </summary>
+    [JsonPropertyName("payment_form")]
+    public string? PaymentForm { get; set; }
+
+    /// <summary>
+    /// Lo que se cobró, impuestos incluidos y sin propina. Solo, cambia el importe de un ticket de un concepto; en uno de varios mande `lines` completas.
+    /// </summary>
+    [JsonPropertyName("total")]
+    public decimal? Total { get; set; }
+
+    /// <summary>
+    /// Tipo de cambio en pesos de un ticket en otra moneda. `null` en USD: el FIX del DOF al timbrar.
+    /// </summary>
+    [JsonPropertyName("exchange_rate")]
+    public decimal? ExchangeRate { get; set; }
+
+    /// <summary>
+    /// Propina: no va en la factura.
+    /// </summary>
+    [JsonPropertyName("tip")]
+    public decimal? Tip { get; set; }
+
+    /// <summary>
+    /// Cuándo se vendió: ISO 8601, o la hora de la Ciudad de México sin zona.
+    /// </summary>
+    [JsonPropertyName("sold_at")]
+    public string? SoldAt { get; set; }
+
+    /// <summary>
+    /// La sucursal (brn_…) de la venta. `null`: la Matriz.
+    /// </summary>
+    [JsonPropertyName("branch")]
+    public string? Branch { get; set; }
+
+    /// <summary>
+    /// Quién pagó. Reemplaza al que tenía; `null` lo quita.
+    /// </summary>
+    [JsonPropertyName("buyer")]
+    public UpdateTicketParamsBuyer? Buyer { get; set; }
+
+    /// <summary>
+    /// El concepto corregido: un producto (prd_…) de su catálogo que no lleve existencias.
+    /// </summary>
+    [JsonPropertyName("product")]
+    public string? Product { get; set; }
+
+    /// <summary>
+    /// El concepto. Con `product`, reemplaza su descripción; sin él, va con `product_key`.
+    /// </summary>
+    [JsonPropertyName("description")]
+    public string? Description { get; set; }
+
+    /// <summary>
+    /// c_ClaveProdServ (8 dígitos), si no usa `product`.
+    /// </summary>
+    [JsonPropertyName("product_key")]
+    public string? ProductKey { get; set; }
+
+    /// <summary>
+    /// c_ClaveUnidad. Por omisión, la de la clave del producto.
+    /// </summary>
+    [JsonPropertyName("unit_key")]
+    public string? UnitKey { get; set; }
+
+    /// <summary>
+    /// Tasa de IVA incluida en el total. Por omisión 0.16; también como número (0.16 o 16).
+    /// <br/>
+    /// Valores: 0, 0.16, 0.08, exento.
+    /// </summary>
+    [JsonPropertyName("iva")]
+    public string? Iva { get; set; }
+
+    /// <summary>
+    /// Impuestos locales incluidos en su total, como el ISH 3.5% de hospedaje, con `product_key` (un producto lleva los suyos). Cada uno se calcula sobre la base de este concepto y la factura los suma por nombre y tasa en el complemento de impuestos locales.
+    /// </summary>
+    [JsonPropertyName("local_taxes")]
+    public List<UpdateTicketParamsLocalTaxesItem>? LocalTaxes { get; set; }
+
+    /// <summary>
+    /// IEPS incluido en su total, con `product_key` (un producto lleva el suyo): una tasa de c_TasaOCuota como 0.08 (botanas) o, con `ieps_factor` `Cuota`, pesos por unidad. La factura global lo desglosa aparte (RMF 2026 regla 2.7.1.21); la factura de un cliente que no paga IEPS lo lleva dentro del precio (LIEPS art. 19 fr. II).
+    /// </summary>
+    [JsonPropertyName("ieps")]
+    public decimal? Ieps { get; set; }
+
+    /// <summary>
+    /// `Tasa` (por omisión) o `Cuota` (pesos por unidad).
+    /// <br/>
+    /// Valores: Tasa, Cuota.
+    /// </summary>
+    [JsonPropertyName("ieps_factor")]
+    public string? IepsFactor { get; set; }
+
+    /// <summary>
+    /// Todos los conceptos de la venta, ya corregidos: reemplazan a los que tenía. Se mandan como al registrarla.
+    /// </summary>
+    [JsonPropertyName("lines")]
+    public List<UpdateTicketParamsLinesItem>? Lines { get; set; }
+
+    /// <summary>
+    /// El último día (AAAA-MM-DD) en que su comprador puede facturarlo, en vez del plazo del emisor: hasta un año desde la venta. `null` regresa al plazo del emisor. Va solo en la solicitud.
+    /// </summary>
+    [JsonPropertyName("invoiceable_until")]
+    public string? InvoiceableUntil { get; set; }
+
+    /// <summary>
+    /// Una factura de ingreso vigente (inv_…) que ya le timbró a su cliente por esta venta: el ticket queda `invoiced` con ella y fuera de la factura global. `null` quita una factura asociada así. Va sola en la solicitud.
+    /// </summary>
+    [JsonPropertyName("invoice")]
+    public string? Invoice { get; set; }
+
+    /// <summary>
+    /// Sus propios datos: hasta 50 llaves de 40 caracteres con valores de texto de hasta 500. No van al CFDI; vuelven en el objeto y en los webhooks.
+    /// </summary>
+    [JsonPropertyName("metadata")]
+    public Dictionary<string, string>? Metadata { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;UpdateTicketParamsBuyer&lt;/c&gt;.
+/// </summary>
+public sealed partial class UpdateTicketParamsBuyer
+{
+    /// <summary>
+    /// Su nombre o el de su empresa, como lo conoce su sistema.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; set; }
+
+    /// <summary>
+    /// Su correo.
+    /// </summary>
+    [JsonPropertyName("email")]
+    public string? Email { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;UpdateTicketParamsLinesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class UpdateTicketParamsLinesItem
+{
+    /// <summary>
+    /// Un producto (prd_…) de su catálogo: sus claves, IVA e impuestos locales.
+    /// </summary>
+    [JsonPropertyName("product")]
+    public string? Product { get; set; }
+
+    /// <summary>
+    /// El concepto. Con `product`, reemplaza su descripción; sin él, va con `product_key`.
+    /// </summary>
+    [JsonPropertyName("description")]
+    public string? Description { get; set; }
+
+    /// <summary>
+    /// c_ClaveProdServ (8 dígitos), si no usa `product`.
+    /// </summary>
+    [JsonPropertyName("product_key")]
+    public string? ProductKey { get; set; }
+
+    /// <summary>
+    /// c_ClaveUnidad. Por omisión, la de la clave del producto.
+    /// </summary>
+    [JsonPropertyName("unit_key")]
+    public string? UnitKey { get; set; }
+
+    /// <summary>
+    /// Tasa de IVA incluida en su total. Por omisión 0.16; también como número (0.16 o 16).
+    /// <br/>
+    /// Valores: 0, 0.16, 0.08, exento.
+    /// </summary>
+    [JsonPropertyName("iva")]
+    public string? Iva { get; set; }
+
+    /// <summary>
+    /// Impuestos locales incluidos en su total, como el ISH 3.5% de hospedaje, con `product_key` (un producto lleva los suyos). Cada uno se calcula sobre la base de este concepto y la factura los suma por nombre y tasa en el complemento de impuestos locales.
+    /// </summary>
+    [JsonPropertyName("local_taxes")]
+    public List<UpdateTicketParamsLinesItemLocalTaxesItem>? LocalTaxes { get; set; }
+
+    /// <summary>
+    /// IEPS incluido en su total, con `product_key` (un producto lleva el suyo): una tasa de c_TasaOCuota como 0.08 (botanas) o, con `ieps_factor` `Cuota`, pesos por unidad. La factura global lo desglosa aparte (RMF 2026 regla 2.7.1.21); la factura de un cliente que no paga IEPS lo lleva dentro del precio (LIEPS art. 19 fr. II).
+    /// </summary>
+    [JsonPropertyName("ieps")]
+    public decimal? Ieps { get; set; }
+
+    /// <summary>
+    /// `Tasa` (por omisión) o `Cuota` (pesos por unidad).
+    /// <br/>
+    /// Valores: Tasa, Cuota.
+    /// </summary>
+    [JsonPropertyName("ieps_factor")]
+    public string? IepsFactor { get; set; }
+
+    /// <summary>
+    /// Lo que solo dice esta venta, como las noches, fechas y número de reservación de una estancia. Con él, la factura dice «Hospedaje · 6 noches, del 14 al 20 de noviembre»; cuándo va lo decide `invoice_concepts.line_detail` de la autofactura (por omisión, el cliente lo elige en el portal).
+    /// </summary>
+    [JsonPropertyName("detail")]
+    public string? Detail { get; set; }
+
+    /// <summary>
+    /// Unidades (noches, piezas). Por omisión 1.
+    /// </summary>
+    [JsonPropertyName("quantity")]
+    public decimal? Quantity { get; set; }
+
+    /// <summary>
+    /// Lo que se cobró por este concepto, impuestos incluidos.
+    /// </summary>
+    [JsonPropertyName("total")]
+    public required decimal Total { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;UpdateTicketParamsLinesItemLocalTaxesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class UpdateTicketParamsLinesItemLocalTaxesItem
+{
+    /// <summary>
+    /// `false`: un traslado local que se suma (el ISH). `true`: una retención local que el cliente resta (el cedular); la factura global, a público en general, no la lleva.
+    /// </summary>
+    [JsonPropertyName("retention")]
+    public required bool Retention { get; set; }
+
+    /// <summary>
+    /// Su nombre en el CFDI (ImpLocTrasladado o ImpLocRetenido), como «ISH».
+    /// </summary>
+    [JsonPropertyName("name")]
+    public required string Name { get; set; }
+
+    /// <summary>
+    /// La tasa en porcentaje: 3.5 es 3.5%.
+    /// </summary>
+    [JsonPropertyName("rate")]
+    public required decimal Rate { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;UpdateTicketParamsLocalTaxesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class UpdateTicketParamsLocalTaxesItem
+{
+    /// <summary>
+    /// `false`: un traslado local que se suma (el ISH). `true`: una retención local que el cliente resta (el cedular); la factura global, a público en general, no la lleva.
+    /// </summary>
+    [JsonPropertyName("retention")]
+    public required bool Retention { get; set; }
+
+    /// <summary>
+    /// Su nombre en el CFDI (ImpLocTrasladado o ImpLocRetenido), como «ISH».
+    /// </summary>
+    [JsonPropertyName("name")]
+    public required string Name { get; set; }
+
+    /// <summary>
+    /// La tasa en porcentaje: 3.5 es 3.5%.
+    /// </summary>
+    [JsonPropertyName("rate")]
+    public required decimal Rate { get; set; }
 }
 
 /// <summary>
