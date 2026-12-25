@@ -18124,6 +18124,112 @@ public sealed partial class CreateEmployeeDeductionParams
 }
 
 /// <summary>
+/// Los campos de «Preparar un documento de un empleado».
+/// </summary>
+public sealed partial class CreateEmployeeDocumentParams
+{
+    /// <summary>
+    /// El empleado (emp_…).
+    /// </summary>
+    [JsonPropertyName("employee")]
+    public required string Employee { get; set; }
+
+    /// <summary>
+    /// Qué documento es. La renuncia no está: la escribe el trabajador en «Mi nómina».
+    /// <br/>
+    /// Valores: contrato, anexo, teletrabajo, aviso, convenio, rescision, constancia, otro.
+    /// </summary>
+    [JsonPropertyName("kind")]
+    public required string Kind { get; set; }
+
+    /// <summary>
+    /// El título del documento. null u omitido: el nombre de su tipo.
+    /// </summary>
+    [JsonPropertyName("title")]
+    public string? Title { get; set; }
+
+    /// <summary>
+    /// El texto, en Markdown sencillo: títulos con «## », listas con «- » o «1. » y **negritas**. Los campos entre llaves, como {{empleado}}, {{puesto}} o {{salario_diario}}, toman el dato de la nómina.
+    /// </summary>
+    [JsonPropertyName("text")]
+    public string? Text { get; set; }
+
+    /// <summary>
+    /// El nombre completo de quien firma por la empresa. Hace falta para enviarlo.
+    /// </summary>
+    [JsonPropertyName("representative")]
+    public string? Representative { get; set; }
+
+    /// <summary>
+    /// Quién firma, solo en aviso y otro: employee, employer o los dos (por omisión). Los demás tipos ya lo tienen definido.
+    /// </summary>
+    [JsonPropertyName("signers")]
+    public List<string>? Signers { get; set; }
+
+    /// <summary>
+    /// Cuándo se firma o se expide (AAAA-MM-DD). Por omisión, hoy.
+    /// </summary>
+    [JsonPropertyName("dated_on")]
+    public string? DatedOn { get; set; }
+
+    /// <summary>
+    /// Hasta cuándo vale (AAAA-MM-DD), o null.
+    /// </summary>
+    [JsonPropertyName("expires_on")]
+    public string? ExpiresOn { get; set; }
+
+    /// <summary>
+    /// Una nota para su equipo. El empleado no la ve.
+    /// </summary>
+    [JsonPropertyName("note")]
+    public string? Note { get; set; }
+
+    /// <summary>
+    /// Un texto guardado (edt_…) para empezar, en lugar de text. Debe ser del mismo tipo.
+    /// </summary>
+    [JsonPropertyName("template")]
+    public string? Template { get; set; }
+
+    /// <summary>
+    /// El documento (edo_…) del mismo empleado que este reemplaza.
+    /// </summary>
+    [JsonPropertyName("replaces")]
+    public string? Replaces { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Guardar un texto para documentos».
+/// </summary>
+public sealed partial class CreateEmployeeDocumentTemplateParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Para qué documento es.
+    /// <br/>
+    /// Valores: contrato, anexo, teletrabajo, aviso, convenio, rescision, constancia, otro.
+    /// </summary>
+    [JsonPropertyName("kind")]
+    public required string Kind { get; set; }
+
+    /// <summary>
+    /// Cómo se llama en su lista de textos.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public required string Name { get; set; }
+
+    /// <summary>
+    /// El texto, en Markdown sencillo: títulos con «## », listas con «- » o «1. » y **negritas**. Los campos entre llaves, como {{empleado}}, {{puesto}} o {{salario_diario}}, toman el dato de la nómina.
+    /// </summary>
+    [JsonPropertyName("text")]
+    public required string Text { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Importar empleados».
 /// </summary>
 public sealed partial class CreateEmployeeImportParams
@@ -19177,6 +19283,18 @@ public sealed partial class CreateExtraordinaryPayrollReceiptParams
     public decimal? DailyCommissions { get; set; }
 
     /// <summary>
+    /// finiquito: lo que se descuenta de los préstamos y anticipos que debe. Sin loans no se descuenta nada. Entre todos, hasta un mes de salario (LFT art. 110 fr. I) y sin pasar del neto; no se permite a quien gana el salario mínimo (art. 97) ni con exit_reason death.
+    /// </summary>
+    [JsonPropertyName("loans")]
+    public List<CreateExtraordinaryPayrollReceiptParamsLoansItem>? Loans { get; set; }
+
+    /// <summary>
+    /// finiquito con loans: true si el empleado está de acuerdo con el descuento (LFT art. 110 fr. I). Obligatorio para timbrar, no para calcular.
+    /// </summary>
+    [JsonPropertyName("loans_agreed")]
+    public bool? LoansAgreed { get; set; }
+
+    /// <summary>
     /// true para mandar el PDF y el XML por correo al timbrar, con el diseño de Fiscalisto. Por omisión no se envía. A un cliente con «Enviar al timbrar: Nunca» no se le envía aunque sea true: warnings lo dice y POST /v1/invoices/{id}/send sí se la manda.
     /// </summary>
     [JsonPropertyName("send_email")]
@@ -19193,6 +19311,24 @@ public sealed partial class CreateExtraordinaryPayrollReceiptParams
     /// </summary>
     [JsonPropertyName("confirmation_token")]
     public string? ConfirmationToken { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CreateExtraordinaryPayrollReceiptParamsLoansItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CreateExtraordinaryPayrollReceiptParamsLoansItem
+{
+    /// <summary>
+    /// El préstamo o anticipo (edd_…, kind prestamo o anticipo en GET /v1/employee_deductions).
+    /// </summary>
+    [JsonPropertyName("deduction")]
+    public required string Deduction { get; set; }
+
+    /// <summary>
+    /// Lo que se le descuenta en este finiquito, en pesos.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public required decimal Amount { get; set; }
 }
 
 /// <summary>
@@ -26984,6 +27120,192 @@ public sealed partial class CreateReviewObjectiveParams
 }
 
 /// <summary>
+/// Los campos de «Registrar un riesgo de trabajo».
+/// </summary>
+public sealed partial class CreateRiskCaseParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// El empleado que lo tuvo (emp_…). De él salen el nombre, el NSS, la CURP y el registro patronal que no mande. Sin él, mande worker_name.
+    /// </summary>
+    [JsonPropertyName("employee")]
+    public string? Employee { get; set; }
+
+    /// <summary>
+    /// El nombre de quien lo tuvo, si no es un empleado de Nómina.
+    /// </summary>
+    [JsonPropertyName("worker_name")]
+    public string? WorkerName { get; set; }
+
+    /// <summary>
+    /// Su NSS. Por omisión, el del empleado.
+    /// </summary>
+    [JsonPropertyName("social_security_number")]
+    public string? SocialSecurityNumber { get; set; }
+
+    /// <summary>
+    /// Su CURP. Por omisión, la del empleado.
+    /// </summary>
+    [JsonPropertyName("curp")]
+    public string? Curp { get; set; }
+
+    /// <summary>
+    /// El registro patronal donde ocurrió, de los del emisor. Por omisión, el del empleado o el principal.
+    /// </summary>
+    [JsonPropertyName("employer_registration")]
+    public string? EmployerRegistration { get; set; }
+
+    /// <summary>
+    /// accidente (accidente de trabajo), enfermedad (enfermedad de trabajo) o trayecto (accidente entre su casa y el trabajo, que no cuenta para la prima: LSS art. 72).
+    /// <br/>
+    /// Valores: accidente, enfermedad, trayecto.
+    /// </summary>
+    [JsonPropertyName("kind")]
+    public required string Kind { get; set; }
+
+    /// <summary>
+    /// caso (uno nuevo, por omisión), recaida (solo sus días subsidiados) o revision (solo lo que aumentó el porcentaje de incapacidad permanente). RACERF art. 37.
+    /// <br/>
+    /// Valores: caso, recaida, revision.
+    /// </summary>
+    [JsonPropertyName("stage")]
+    public string? Stage { get; set; }
+
+    /// <summary>
+    /// Cuándo ocurrió (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("occurred_on")]
+    public required string OccurredOn { get; set; }
+
+    /// <summary>
+    /// Cuándo terminó: el alta, el dictamen de incapacidad permanente o la defunción. null mientras siga abierto. El caso cuenta en el año en que termina.
+    /// </summary>
+    [JsonPropertyName("ended_on")]
+    public string? EndedOn { get; set; }
+
+    /// <summary>
+    /// Días subsidiados por incapacidad temporal, de sus certificados. Por omisión 0.
+    /// </summary>
+    [JsonPropertyName("subsidized_days")]
+    public long? SubsidizedDays { get; set; }
+
+    /// <summary>
+    /// Incapacidad permanente del dictamen del IMSS, en por ciento, de 0 a 100: 15 es 15%. Por omisión 0.
+    /// </summary>
+    [JsonPropertyName("permanent_disability_percent")]
+    public decimal? PermanentDisabilityPercent { get; set; }
+
+    /// <summary>
+    /// true si la persona falleció por este riesgo.
+    /// </summary>
+    [JsonPropertyName("death")]
+    public bool? Death { get; set; }
+
+    /// <summary>
+    /// El folio del IMSS.
+    /// </summary>
+    [JsonPropertyName("folio")]
+    public string? Folio { get; set; }
+
+    /// <summary>
+    /// Una nota.
+    /// </summary>
+    [JsonPropertyName("note")]
+    public string? Note { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Guardar la prima de riesgo del año».
+/// </summary>
+public sealed partial class CreateRiskPremiumParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// El año que se revisa, de enero a diciembre. Su prima rige desde el 1 de marzo del siguiente.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public required long Year { get; set; }
+
+    /// <summary>
+    /// El registro patronal. Los que tiene en un mismo municipio, o en la Ciudad de México, van juntos; los de otro municipio, aparte (RACERF art. 32 fr. VIII).
+    /// </summary>
+    [JsonPropertyName("employer_registrations")]
+    public required List<string> EmployerRegistrations { get; set; }
+
+    /// <summary>
+    /// siniestralidad (por omisión: la fórmula del art. 72 de la LSS) o media (la prima media de su clase, solo con menos de 10 trabajadores).
+    /// <br/>
+    /// Valores: siniestralidad, media.
+    /// </summary>
+    [JsonPropertyName("method")]
+    public string? Method { get; set; }
+
+    /// <summary>
+    /// Con media: la clase de riesgo de su actividad, de 1 (clase I) a 5 (clase V).
+    /// </summary>
+    [JsonPropertyName("risk_class")]
+    public long? RiskClass { get; set; }
+
+    /// <summary>
+    /// true si la STPS acreditó su sistema de administración y seguridad en el trabajo: el factor de prima es 2.2 en vez de 2.3 (RACERF art. 39).
+    /// </summary>
+    [JsonPropertyName("accredited_safety_system")]
+    public bool? AccreditedSafetySystem { get; set; }
+
+    /// <summary>
+    /// Días subsidiados del año. Por omisión, los de los casos que terminaron en él.
+    /// </summary>
+    [JsonPropertyName("subsidized_days")]
+    public long? SubsidizedDays { get; set; }
+
+    /// <summary>
+    /// Suma de las incapacidades permanentes del año, en por ciento: 15 es 15%, y dos de 60% suman 120. Por omisión, la de los casos.
+    /// </summary>
+    [JsonPropertyName("permanent_disability_percent")]
+    public decimal? PermanentDisabilityPercent { get; set; }
+
+    /// <summary>
+    /// Defunciones del año por riesgos de trabajo. Por omisión, las de los casos.
+    /// </summary>
+    [JsonPropertyName("deaths")]
+    public long? Deaths { get; set; }
+
+    /// <summary>
+    /// Días cotizados en el año por todos los trabajadores, como los da el SUA. Por omisión, los de los recibos de nómina timbrados.
+    /// </summary>
+    [JsonPropertyName("insured_days")]
+    public decimal? InsuredDays { get; set; }
+
+    /// <summary>
+    /// La prima que paga hasta febrero, como fracción: 0.0054355 es 0.54355%. Por omisión, la registrada. La nueva no puede subir ni bajar más de 0.01, un punto (LSS art. 74).
+    /// </summary>
+    [JsonPropertyName("previous_premium")]
+    public decimal? PreviousPremium { get; set; }
+
+    /// <summary>
+    /// El día en que presentó la determinación al IMSS, en IDSE o SUA. null u omitido si falta presentarla.
+    /// </summary>
+    [JsonPropertyName("filed_on")]
+    public string? FiledOn { get; set; }
+
+    /// <summary>
+    /// El folio del acuse del IMSS.
+    /// </summary>
+    [JsonPropertyName("folio")]
+    public string? Folio { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Crear un rol».
 /// </summary>
 public sealed partial class CreateRoleParams
@@ -28873,6 +29195,162 @@ public sealed partial class CreateShareMovementParams
     /// </summary>
     [JsonPropertyName("note")]
     public string? Note { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Revisar un puesto (Ley Silla)».
+/// </summary>
+public sealed partial class CreateStandingJobParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// El puesto, como en los empleados. Mayúsculas y acentos no distinguen un puesto de otro.
+    /// </summary>
+    [JsonPropertyName("position")]
+    public required string Position { get; set; }
+
+    /// <summary>
+    /// La sucursal (brn_…), si ahí el puesto se revisa aparte. null u omitido: todas.
+    /// </summary>
+    [JsonPropertyName("branch")]
+    public string? Branch { get; set; }
+
+    /// <summary>
+    /// Primera pregunta del anexo único: si quienes tienen el puesto trabajan de pie. Con false, las disposiciones no aplican al puesto. null mientras no se conteste.
+    /// </summary>
+    [JsonPropertyName("works_standing")]
+    public bool? WorksStanding { get; set; }
+
+    /// <summary>
+    /// Segunda pregunta: si pueden hacer sus actividades sentados.
+    /// </summary>
+    [JsonPropertyName("can_sit")]
+    public bool? CanSit { get; set; }
+
+    /// <summary>
+    /// Con can_sit true: si hay espacio en su puesto de trabajo para un asiento o silla con respaldo.
+    /// </summary>
+    [JsonPropertyName("seat_at_post")]
+    public bool? SeatAtPost { get; set; }
+
+    /// <summary>
+    /// Si no pueden sentarse o no hay espacio en el puesto: si lo hay cerca. Con false se determina un lugar alejado, dentro de las mismas instalaciones.
+    /// </summary>
+    [JsonPropertyName("seat_nearby")]
+    public bool? SeatNearby { get; set; }
+
+    /// <summary>
+    /// true si es un grupo que trabaja de pie permanentemente en un área común: descansa por turnos (quinta, fr. II b)).
+    /// </summary>
+    [JsonPropertyName("group")]
+    public bool? Group { get; set; }
+
+    /// <summary>
+    /// Dónde está el asiento o silla con respaldo, en sus palabras.
+    /// </summary>
+    [JsonPropertyName("seat_place")]
+    public string? SeatPlace { get; set; }
+
+    /// <summary>
+    /// La jornada. La comida cuenta como descanso y al terminar el tiempo empieza de nuevo (quinta, fr. V).
+    /// </summary>
+    [JsonPropertyName("workday")]
+    public CreateStandingJobParamsWorkday? Workday { get; set; }
+
+    /// <summary>
+    /// Los descansos de la jornada, hasta 24. Se guardan como los mande: si no cumplen, break_problems dice por qué.
+    /// </summary>
+    [JsonPropertyName("breaks")]
+    public List<CreateStandingJobParamsBreaksItem>? Breaks { get; set; }
+
+    /// <summary>
+    /// El día en que acordó con las personas trabajadoras el lugar y los descansos (anexo único), o null.
+    /// </summary>
+    [JsonPropertyName("agreed_on")]
+    public string? AgreedOn { get; set; }
+
+    /// <summary>
+    /// El día en que les informó los riesgos y las medidas de prevención (quinta, fr. IX), o null.
+    /// </summary>
+    [JsonPropertyName("informed_on")]
+    public string? InformedOn { get; set; }
+
+    /// <summary>
+    /// true si el área de los asientos está señalizada (quinta, fr. X).
+    /// </summary>
+    [JsonPropertyName("signaled")]
+    public bool? Signaled { get; set; }
+
+    /// <summary>
+    /// true si las medidas ya están en el Reglamento Interior de Trabajo (quinta, fr. IV).
+    /// </summary>
+    [JsonPropertyName("in_work_rules")]
+    public bool? InWorkRules { get; set; }
+
+    /// <summary>
+    /// true si ya están en el diagnóstico de la NOM-030-STPS-2009 (quinta, fr. IV).
+    /// </summary>
+    [JsonPropertyName("in_safety_diagnosis")]
+    public bool? InSafetyDiagnosis { get; set; }
+
+    /// <summary>
+    /// Las características del puesto: espacio, tipo de piso, tiempo de pie, calzado (quinta, fr. VI).
+    /// </summary>
+    [JsonPropertyName("note")]
+    public string? Note { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CreateStandingJobParamsBreaksItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CreateStandingJobParamsBreaksItem
+{
+    /// <summary>
+    /// La hora en que se sientan (HH:MM).
+    /// </summary>
+    [JsonPropertyName("start")]
+    public required string Start { get; set; }
+
+    /// <summary>
+    /// Cuántos minutos, sin el traslado. La norma pide 10 o más (quinta, fr. III y VIII).
+    /// </summary>
+    [JsonPropertyName("minutes")]
+    public required long Minutes { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;CreateStandingJobParamsWorkday&lt;/c&gt;.
+/// </summary>
+public sealed partial class CreateStandingJobParamsWorkday
+{
+    /// <summary>
+    /// La entrada (HH:MM).
+    /// </summary>
+    [JsonPropertyName("start")]
+    public required string Start { get; set; }
+
+    /// <summary>
+    /// La salida (HH:MM), con las horas extra. Si es a la misma hora de la entrada o antes, es del día siguiente.
+    /// </summary>
+    [JsonPropertyName("end")]
+    public required string End { get; set; }
+
+    /// <summary>
+    /// Cuándo empieza la comida (HH:MM). Va con meal_end.
+    /// </summary>
+    [JsonPropertyName("meal_start")]
+    public string? MealStart { get; set; }
+
+    /// <summary>
+    /// Cuándo termina la comida (HH:MM).
+    /// </summary>
+    [JsonPropertyName("meal_end")]
+    public string? MealEnd { get; set; }
 }
 
 /// <summary>
@@ -33158,6 +33636,18 @@ public sealed partial class DiotLinesItemReturns
 }
 
 /// <summary>
+/// Los campos de «Apagar una conexión automática».
+/// </summary>
+public sealed partial class DisableSettlementConnectionParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Esconder un pendiente».
 /// </summary>
 public sealed partial class DismissPendingItemParams
@@ -33698,6 +34188,144 @@ public sealed partial class Employee
 }
 
 /// <summary>
+/// Lo que el contrato debe decir (LFT art. 25) y la nómina no guarda, de un empleado.
+/// </summary>
+public sealed partial class EmployeeContractData
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El empleado (emp_…).
+    /// </summary>
+    [JsonPropertyName("employee")]
+    public StringOr<Employee> Employee { get; set; } = default!;
+
+    /// <summary>
+    /// Su nacionalidad.
+    /// </summary>
+    [JsonPropertyName("nationality")]
+    public string? Nationality { get; set; }
+
+    /// <summary>
+    /// Su estado civil.
+    /// </summary>
+    [JsonPropertyName("marital_status")]
+    public string? MaritalStatus { get; set; }
+
+    /// <summary>
+    /// Su domicilio.
+    /// </summary>
+    [JsonPropertyName("address")]
+    public string? Address { get; set; }
+
+    /// <summary>
+    /// Su número de teléfono.
+    /// </summary>
+    [JsonPropertyName("phone")]
+    public string? Phone { get; set; }
+
+    /// <summary>
+    /// Los servicios que presta.
+    /// </summary>
+    [JsonPropertyName("duties")]
+    public string? Duties { get; set; }
+
+    /// <summary>
+    /// Dónde trabaja.
+    /// </summary>
+    [JsonPropertyName("work_place")]
+    public string? WorkPlace { get; set; }
+
+    /// <summary>
+    /// Su horario, en palabras.
+    /// </summary>
+    [JsonPropertyName("schedule")]
+    public string? Schedule { get; set; }
+
+    /// <summary>
+    /// Sus horas a la semana.
+    /// </summary>
+    [JsonPropertyName("weekly_hours")]
+    public decimal? WeeklyHours { get; set; }
+
+    /// <summary>
+    /// Sus días de descanso.
+    /// </summary>
+    [JsonPropertyName("rest_days")]
+    public string? RestDays { get; set; }
+
+    /// <summary>
+    /// Dónde se le paga.
+    /// </summary>
+    [JsonPropertyName("pay_place")]
+    public string? PayPlace { get; set; }
+
+    /// <summary>
+    /// Qué día se le paga.
+    /// </summary>
+    [JsonPropertyName("pay_day")]
+    public string? PayDay { get; set; }
+
+    /// <summary>
+    /// Sus beneficiarios (arts. 25, fr. X, y 501).
+    /// </summary>
+    [JsonPropertyName("beneficiaries")]
+    public List<EmployeeContractDataBeneficiariesItem> Beneficiaries { get; set; } = default!;
+
+    /// <summary>
+    /// A quién llamar en una emergencia, o null.
+    /// </summary>
+    [JsonPropertyName("emergency_name")]
+    public string? EmergencyName { get; set; }
+
+    /// <summary>
+    /// El teléfono de esa persona, o null.
+    /// </summary>
+    [JsonPropertyName("emergency_phone")]
+    public string? EmergencyPhone { get; set; }
+
+    /// <summary>
+    /// Un aviso si los porcentajes de los beneficiarios no suman 100, o null. Se guardan como los mande.
+    /// </summary>
+    [JsonPropertyName("warning")]
+    public string? Warning { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;EmployeeContractDataBeneficiariesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class EmployeeContractDataBeneficiariesItem
+{
+    /// <summary>
+    /// El nombre del beneficiario.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+
+    /// <summary>
+    /// El parentesco, o null.
+    /// </summary>
+    [JsonPropertyName("relation")]
+    public string? Relation { get; set; }
+
+    /// <summary>
+    /// Su porcentaje, de 0 a 100.
+    /// </summary>
+    [JsonPropertyName("share_percent")]
+    public decimal SharePercent { get; set; }
+}
+
+/// <summary>
 /// Un descuento que se repite en cada recibo ordinario de un empleado: Infonavit, Fonacot, pensión alimenticia, préstamo, caja de ahorro o cuota sindical. Cada recibo lo toma con los límites de la Ley Federal del Trabajo.
 /// </summary>
 public sealed partial class EmployeeDeduction
@@ -33837,6 +34465,408 @@ public sealed partial class EmployeeDeductionList
     /// </summary>
     [JsonPropertyName("url")]
     public string Url { get; set; } = default!;
+}
+
+/// <summary>
+/// Un documento o archivo del expediente de un empleado. Como Nómina › Documentos en la app.
+/// </summary>
+public sealed partial class EmployeeDocument
+{
+    /// <summary>
+    /// El documento (edo_…).
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public StringOr<Issuer> Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// El empleado (emp_…).
+    /// </summary>
+    [JsonPropertyName("employee")]
+    public StringOr<Employee> Employee { get; set; } = default!;
+
+    /// <summary>
+    /// El nombre del empleado.
+    /// </summary>
+    [JsonPropertyName("employee_name")]
+    public string EmployeeName { get; set; } = default!;
+
+    /// <summary>
+    /// Qué es: un documento que se firma (contrato, anexo, teletrabajo, aviso, convenio, rescision, constancia, otro, renuncia) o un archivo del expediente (identificacion, curp, domicilio…).
+    /// <br/>
+    /// Valores: contrato, anexo, teletrabajo, aviso, convenio, rescision, constancia, otro, renuncia, identificacion, curp, constancia_fiscal, nss, domicilio, acta, cuenta, infonavit, estudios, licencia, medico, alta_imss, acuse_rescision, convenio_ratificado, aviso_pension, otro_archivo.
+    /// </summary>
+    [JsonPropertyName("kind")]
+    public string Kind { get; set; } = default!;
+
+    /// <summary>
+    /// El título.
+    /// </summary>
+    [JsonPropertyName("title")]
+    public string Title { get; set; } = default!;
+
+    /// <summary>
+    /// draft: borrador. sent: enviado, falta una firma. signed: firmado por todos. paper: firmado en papel. file: archivo del expediente. void: retirado.
+    /// <br/>
+    /// Valores: draft, sent, signed, paper, file, void.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+
+    /// <summary>
+    /// Lo que dice, con los datos ya puestos. null en las listas y en los archivos subidos.
+    /// </summary>
+    [JsonPropertyName("text")]
+    public string? Text { get; set; }
+
+    /// <summary>
+    /// En un borrador, el texto con sus campos entre llaves; si no, null.
+    /// </summary>
+    [JsonPropertyName("template_text")]
+    public string? TemplateText { get; set; }
+
+    /// <summary>
+    /// Los campos del borrador que no tienen dato. Con alguno no se envía.
+    /// </summary>
+    [JsonPropertyName("missing_fields")]
+    public List<string> MissingFields { get; set; } = default!;
+
+    /// <summary>
+    /// La huella SHA-256 de lo que dice. La que se manda para enviarlo, y la que lleva cada firma y el PDF.
+    /// </summary>
+    [JsonPropertyName("content_hash")]
+    public string? ContentHash { get; set; }
+
+    /// <summary>
+    /// Quién lo firma. Vacío en los archivos.
+    /// </summary>
+    [JsonPropertyName("signers")]
+    public List<EmployeeDocumentSignersItem> Signers { get; set; } = default!;
+
+    /// <summary>
+    /// true si es un archivo subido.
+    /// </summary>
+    [JsonPropertyName("has_file")]
+    public bool HasFile { get; set; }
+
+    /// <summary>
+    /// Su fecha (AAAA-MM-DD). En una renuncia, el último día de trabajo.
+    /// </summary>
+    [JsonPropertyName("dated_on")]
+    public string? DatedOn { get; set; }
+
+    /// <summary>
+    /// Hasta cuándo vale, o null.
+    /// </summary>
+    [JsonPropertyName("expires_on")]
+    public string? ExpiresOn { get; set; }
+
+    /// <summary>
+    /// La nota para su equipo.
+    /// </summary>
+    [JsonPropertyName("note")]
+    public string? Note { get; set; }
+
+    /// <summary>
+    /// El documento (edo_…) que reemplaza, o null.
+    /// </summary>
+    [JsonPropertyName("replaces")]
+    public string? Replaces { get; set; }
+
+    /// <summary>
+    /// Cuándo se envió, o null.
+    /// </summary>
+    [JsonPropertyName("sent_at")]
+    public string? SentAt { get; set; }
+
+    /// <summary>
+    /// Cuándo quedó firmado por todos o se subió el de papel, o null.
+    /// </summary>
+    [JsonPropertyName("completed_at")]
+    public string? CompletedAt { get; set; }
+
+    /// <summary>
+    /// Cuándo se retiró, o null.
+    /// </summary>
+    [JsonPropertyName("withdrawn_at")]
+    public string? WithdrawnAt { get; set; }
+
+    /// <summary>
+    /// Por qué se retiró, o null.
+    /// </summary>
+    [JsonPropertyName("withdrawn_reason")]
+    public string? WithdrawnReason { get; set; }
+
+    /// <summary>
+    /// Cuándo se creó, ISO 8601 con la hora de la Ciudad de México (-06:00).
+    /// </summary>
+    [JsonPropertyName("created_at")]
+    public string? CreatedAt { get; set; }
+
+    /// <summary>
+    /// Cuándo cambió por última vez, ISO 8601 (-06:00).
+    /// </summary>
+    [JsonPropertyName("updated_at")]
+    public string? UpdatedAt { get; set; }
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class EmployeeDocumentList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<EmployeeDocument> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;EmployeeDocumentSignersItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class EmployeeDocumentSignersItem
+{
+    /// <summary>
+    /// employee: el empleado. employer: la empresa.
+    /// <br/>
+    /// Valores: employee, employer.
+    /// </summary>
+    [JsonPropertyName("party")]
+    public string Party { get; set; } = default!;
+
+    /// <summary>
+    /// El nombre impreso bajo su línea, o null si falta.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; set; }
+
+    /// <summary>
+    /// El nombre que escribió al firmar, o null si no ha firmado.
+    /// </summary>
+    [JsonPropertyName("signed_name")]
+    public string? SignedName { get; set; }
+
+    /// <summary>
+    /// Cuándo firmó, o null si no ha firmado.
+    /// </summary>
+    [JsonPropertyName("signed_at")]
+    public string? SignedAt { get; set; }
+}
+
+/// <summary>
+/// Un texto de la empresa para hacer documentos de sus empleados.
+/// </summary>
+public sealed partial class EmployeeDocumentTemplate
+{
+    /// <summary>
+    /// El texto (edt_…).
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public StringOr<Issuer> Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// Para qué documento es.
+    /// <br/>
+    /// Valores: contrato, anexo, teletrabajo, aviso, convenio, rescision, constancia, otro.
+    /// </summary>
+    [JsonPropertyName("kind")]
+    public string Kind { get; set; } = default!;
+
+    /// <summary>
+    /// Cómo se llama.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+
+    /// <summary>
+    /// El texto con sus campos entre llaves.
+    /// </summary>
+    [JsonPropertyName("text")]
+    public string Text { get; set; } = default!;
+
+    /// <summary>
+    /// Cuándo cambió por última vez, ISO 8601 (-06:00).
+    /// </summary>
+    [JsonPropertyName("updated_at")]
+    public string? UpdatedAt { get; set; }
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class EmployeeDocumentTemplateList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<EmployeeDocumentTemplate> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
+}
+
+/// <summary>
+/// Lo que falta de la salida de un empleado, con el plazo de cada paso.
+/// </summary>
+public sealed partial class EmployeeExitSteps
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El empleado (emp_…).
+    /// </summary>
+    [JsonPropertyName("employee")]
+    public StringOr<Employee> Employee { get; set; } = default!;
+
+    /// <summary>
+    /// Su último día trabajado, o null si sigue activo.
+    /// </summary>
+    [JsonPropertyName("end_date")]
+    public string? EndDate { get; set; }
+
+    /// <summary>
+    /// El plazo más próximo de lo que falta (AAAA-MM-DD), o null.
+    /// </summary>
+    [JsonPropertyName("next_due_date")]
+    public string? NextDueDate { get; set; }
+
+    /// <summary>
+    /// Los pasos de su salida, primero los que tienen plazo.
+    /// </summary>
+    [JsonPropertyName("steps")]
+    public List<EmployeeExitStepsStepsItem> Steps { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;EmployeeExitStepsStepsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class EmployeeExitStepsStepsItem
+{
+    /// <summary>
+    /// rescision: entregar el aviso (LFT art. 47). constancia: darle su constancia de servicios (art. 132, fr. VIII). pension: avisar al juzgado de la pensión alimenticia (art. 110, fr. V). baja_imss: presentar la baja (LSS art. 15, fr. I). finiquito: timbrarlo. renuncia: guardarla. convenio: ratificarlo (LFT art. 33).
+    /// <br/>
+    /// Valores: rescision, constancia, pension, baja_imss, finiquito, renuncia, convenio.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public string Type { get; set; } = default!;
+
+    /// <summary>
+    /// done: existe su prueba. pending: falta. late: falta y pasó su último día.
+    /// <br/>
+    /// Valores: done, pending, late.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+
+    /// <summary>
+    /// Qué hay que hacer.
+    /// </summary>
+    [JsonPropertyName("title")]
+    public string Title { get; set; } = default!;
+
+    /// <summary>
+    /// Cómo se cumple, en una explicación.
+    /// </summary>
+    [JsonPropertyName("detail")]
+    public string Detail { get; set; } = default!;
+
+    /// <summary>
+    /// El artículo que lo pide, o null si ninguno lo pide.
+    /// </summary>
+    [JsonPropertyName("law")]
+    public string? Law { get; set; }
+
+    /// <summary>
+    /// Su último día (AAAA-MM-DD), o null si la ley no pone plazo.
+    /// </summary>
+    [JsonPropertyName("due_date")]
+    public string? DueDate { get; set; }
+
+    /// <summary>
+    /// El documento (edo_…) que lo prueba o el que falta terminar.
+    /// </summary>
+    [JsonPropertyName("document")]
+    public string? Document { get; set; }
 }
 
 /// <summary>
@@ -34021,6 +35051,12 @@ public sealed partial class EmployeeNoticeSettings
     public bool Review { get; set; }
 
     /// <summary>
+    /// Avisar cuando se le envía un documento para firmar.
+    /// </summary>
+    [JsonPropertyName("document")]
+    public bool Document { get; set; }
+
+    /// <summary>
     /// Los días después de timbrarse en que se le recuerda, una vez, firmar un recibo sin firmar; 0: nunca.
     /// </summary>
     [JsonPropertyName("sign_reminder_days")]
@@ -34117,9 +35153,9 @@ public sealed partial class EmployeePortal
 public sealed partial class EmployeePortalNoticesItem
 {
     /// <summary>
-    /// receipt: recibo nuevo; receipt_canceled: se canceló uno; vacation_approved / vacation_rejected: la respuesta a sus vacaciones; sign_reminder: tiene un recibo por firmar; survey: tiene una encuesta de clima laboral por contestar; review: tiene evaluaciones de desempeño por hacer.
+    /// receipt: recibo nuevo; receipt_canceled: se canceló uno; vacation_approved / vacation_rejected: la respuesta a sus vacaciones; sign_reminder: tiene un recibo por firmar; survey: tiene una encuesta de clima laboral por contestar; review: tiene evaluaciones de desempeño por hacer; document: tiene un documento por firmar.
     /// <br/>
-    /// Valores: receipt, receipt_canceled, vacation_approved, vacation_rejected, sign_reminder, survey, review.
+    /// Valores: receipt, receipt_canceled, vacation_approved, vacation_rejected, sign_reminder, survey, review, document.
     /// </summary>
     [JsonPropertyName("kind")]
     public string Kind { get; set; } = default!;
@@ -34263,6 +35299,80 @@ public sealed partial class EmployeeRaiseEmployeesItem
     /// </summary>
     [JsonPropertyName("error")]
     public string? Error { get; set; }
+}
+
+/// <summary>
+/// Los archivos que la empresa pide y lo que falta de cada empleado.
+/// </summary>
+public sealed partial class EmployeeRequiredFiles
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public StringOr<Issuer> Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// Los archivos que se piden a cada empleado.
+    /// </summary>
+    [JsonPropertyName("kinds")]
+    public List<string> Kinds { get; set; } = default!;
+
+    /// <summary>
+    /// Los empleados del emisor, también los que ya salieron.
+    /// </summary>
+    [JsonPropertyName("employees")]
+    public List<EmployeeRequiredFilesEmployeesItem> Employees { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;EmployeeRequiredFilesEmployeesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class EmployeeRequiredFilesEmployeesItem
+{
+    /// <summary>
+    /// El empleado (emp_…).
+    /// </summary>
+    [JsonPropertyName("employee")]
+    public StringOr<Employee> Employee { get; set; } = default!;
+
+    /// <summary>
+    /// Su nombre.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+
+    /// <summary>
+    /// El estado de su contrato, o null si no tiene ninguno en Fiscalisto.
+    /// <br/>
+    /// Valores: draft, sent, signed, paper.
+    /// </summary>
+    [JsonPropertyName("contract")]
+    public string? Contract { get; set; }
+
+    /// <summary>
+    /// Cuántos documentos suyos esperan una firma.
+    /// </summary>
+    [JsonPropertyName("waiting_signature")]
+    public long WaitingSignature { get; set; }
+
+    /// <summary>
+    /// Los archivos que faltan de los que se piden.
+    /// </summary>
+    [JsonPropertyName("missing")]
+    public List<string> Missing { get; set; } = default!;
 }
 
 /// <summary>
@@ -34589,6 +35699,24 @@ public sealed partial class EmployeeVacationsYearsItem
     /// </summary>
     [JsonPropertyName("status")]
     public string Status { get; set; } = default!;
+}
+
+/// <summary>
+/// Los campos de «Encender una conexión automática».
+/// </summary>
+public sealed partial class EnableSettlementConnectionParams
+{
+    /// <summary>
+    /// Emisor (iss_…). Si la llave tiene un solo emisor o la cuenta tiene uno solo, puede omitirse.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Desde qué día traer los depósitos (AAAA-MM-DD), hasta 5 años atrás. Los que ya estaban no se repiten.
+    /// </summary>
+    [JsonPropertyName("since")]
+    public required string Since { get; set; }
 }
 
 /// <summary>
@@ -37007,6 +38135,12 @@ public sealed partial class ExtraordinaryPayrollReceiptPreview
     public ExtraordinaryPayrollReceiptPreviewSeparation? Separation { get; set; }
 
     /// <summary>
+    /// finiquito: los préstamos y anticipos que debe el empleado; null si no debe ninguno.
+    /// </summary>
+    [JsonPropertyName("loans")]
+    public ExtraordinaryPayrollReceiptPreviewLoans? Loans { get; set; }
+
+    /// <summary>
     /// El cálculo del ISR del periodo: base, tarifa, subsidio y resultado.
     /// </summary>
     [JsonPropertyName("isr")]
@@ -37109,6 +38243,86 @@ public sealed partial class ExtraordinaryPayrollReceiptPreviewLinesItem
     /// </summary>
     [JsonPropertyName("exempt")]
     public decimal Exempt { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;ExtraordinaryPayrollReceiptPreviewLoans&lt;/c&gt;.
+/// </summary>
+public sealed partial class ExtraordinaryPayrollReceiptPreviewLoans
+{
+    /// <summary>
+    /// Un mes de su salario: lo más que se le puede descontar entre todos (LFT art. 110 fr. I).
+    /// </summary>
+    [JsonPropertyName("month_of_salary")]
+    public decimal MonthOfSalary { get; set; }
+
+    /// <summary>
+    /// Lo más que este finiquito puede descontar: lo que debe, el mes de salario o el neto después de ISR y pensión alimenticia, lo que sea menor.
+    /// </summary>
+    [JsonPropertyName("available")]
+    public decimal Available { get; set; }
+
+    /// <summary>
+    /// Por qué no se le puede descontar nada (salario mínimo o fallecimiento).
+    /// </summary>
+    [JsonPropertyName("refused_reason")]
+    public string? RefusedReason { get; set; }
+
+    /// <summary>
+    /// Aviso si el descuento pasa del 30% de lo que un mes de su salario excede del mínimo; no impide timbrar.
+    /// </summary>
+    [JsonPropertyName("notice")]
+    public string? Notice { get; set; }
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<ExtraordinaryPayrollReceiptPreviewLoansDataItem> Data { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;ExtraordinaryPayrollReceiptPreviewLoansDataItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class ExtraordinaryPayrollReceiptPreviewLoansDataItem
+{
+    /// <summary>
+    /// El préstamo o anticipo (edd_…).
+    /// </summary>
+    [JsonPropertyName("deduction")]
+    public StringOr<EmployeeDeduction> Deduction { get; set; } = default!;
+
+    /// <summary>
+    /// prestamo (deducción 004) o anticipo (012).
+    /// <br/>
+    /// Valores: prestamo, anticipo.
+    /// </summary>
+    [JsonPropertyName("kind")]
+    public string Kind { get; set; } = default!;
+
+    /// <summary>
+    /// Su identificador de esta factura (su número de pedido), hasta 100 caracteres.
+    /// </summary>
+    [JsonPropertyName("reference")]
+    public string? Reference { get; set; }
+
+    /// <summary>
+    /// Lo que debe antes de este finiquito; null si el préstamo no tiene total.
+    /// </summary>
+    [JsonPropertyName("balance")]
+    public decimal? Balance { get; set; }
+
+    /// <summary>
+    /// Lo que este finiquito le descuenta (de loans).
+    /// </summary>
+    [JsonPropertyName("taken")]
+    public decimal Taken { get; set; }
+
+    /// <summary>
+    /// Lo que queda debiendo: sigue como saldo del descuento; no se perdona ni se cobra.
+    /// </summary>
+    [JsonPropertyName("remaining")]
+    public decimal? Remaining { get; set; }
 }
 
 /// <summary>
@@ -39960,6 +41174,18 @@ public sealed partial class GetEmployeePayStatementParams
 }
 
 /// <summary>
+/// Los campos de «Ver qué archivos faltan de cada empleado».
+/// </summary>
+public sealed partial class GetEmployeeRequiredFilesParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Constancia de vacaciones».
 /// </summary>
 public sealed partial class GetEmployeeVacationCertificateParams
@@ -40691,6 +41917,30 @@ public sealed partial class GetRetentionXmlParams
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Cifras del año para la prima de riesgo».
+/// </summary>
+public sealed partial class GetRiskPremiumFiguresParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// El año que se revisa, desde 2020. Por omisión, en enero y febrero el que terminó; después, el actual.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long? Year { get; set; }
+
+    /// <summary>
+    /// Solo las de este registro patronal.
+    /// </summary>
+    [JsonPropertyName("employer_registration")]
+    public string? EmployerRegistration { get; set; }
 }
 
 /// <summary>
@@ -55709,6 +56959,92 @@ public sealed partial class ListEmployeeDeductionsParams
 }
 
 /// <summary>
+/// Los campos de «Listar los textos para documentos».
+/// </summary>
+public sealed partial class ListEmployeeDocumentTemplatesParams
+{
+    /// <summary>
+    /// Cuántos por página, de 1 a 100. Por omisión 10.
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public long? Limit { get; set; }
+
+    /// <summary>
+    /// El id del último de la página anterior, para la siguiente.
+    /// </summary>
+    [JsonPropertyName("starting_after")]
+    public string? StartingAfter { get; set; }
+
+    /// <summary>
+    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Listar documentos de los empleados».
+/// </summary>
+public sealed partial class ListEmployeeDocumentsParams
+{
+    /// <summary>
+    /// Cuántos por página, de 1 a 100. Por omisión 10.
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public long? Limit { get; set; }
+
+    /// <summary>
+    /// El id del último de la página anterior, para la siguiente.
+    /// </summary>
+    [JsonPropertyName("starting_after")]
+    public string? StartingAfter { get; set; }
+
+    /// <summary>
+    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Solo los de este empleado (emp_…).
+    /// </summary>
+    [JsonPropertyName("employee")]
+    public string? Employee { get; set; }
+
+    /// <summary>
+    /// draft (borrador), sent (falta una firma), signed (firmado por todos), paper (firmado en papel), file (archivo del expediente) o void (retirado).
+    /// <br/>
+    /// Valores: draft, sent, signed, paper, file, void.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string? Status { get; set; }
+
+    /// <summary>
+    /// Creados desde, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gte]")]
+    public string? CreatedGte { get; set; }
+
+    /// <summary>
+    /// Creados después de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gt]")]
+    public string? CreatedGt { get; set; }
+
+    /// <summary>
+    /// Creados hasta, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lte]")]
+    public string? CreatedLte { get; set; }
+
+    /// <summary>
+    /// Creados antes de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lt]")]
+    public string? CreatedLt { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Listar empleados».
 /// </summary>
 public sealed partial class ListEmployeesParams
@@ -58571,6 +59907,126 @@ public sealed partial class ListReviewCyclesParams
 }
 
 /// <summary>
+/// Los campos de «Listar riesgos de trabajo».
+/// </summary>
+public sealed partial class ListRiskCasesParams
+{
+    /// <summary>
+    /// Cuántos por página, de 1 a 100. Por omisión 10.
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public long? Limit { get; set; }
+
+    /// <summary>
+    /// El id del último de la página anterior, para la siguiente.
+    /// </summary>
+    [JsonPropertyName("starting_after")]
+    public string? StartingAfter { get; set; }
+
+    /// <summary>
+    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Solo los que tocan este año.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long? Year { get; set; }
+
+    /// <summary>
+    /// Solo los de este registro patronal.
+    /// </summary>
+    [JsonPropertyName("employer_registration")]
+    public string? EmployerRegistration { get; set; }
+
+    /// <summary>
+    /// Creados desde, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gte]")]
+    public string? CreatedGte { get; set; }
+
+    /// <summary>
+    /// Creados después de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gt]")]
+    public string? CreatedGt { get; set; }
+
+    /// <summary>
+    /// Creados hasta, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lte]")]
+    public string? CreatedLte { get; set; }
+
+    /// <summary>
+    /// Creados antes de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lt]")]
+    public string? CreatedLt { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Listar primas de riesgo».
+/// </summary>
+public sealed partial class ListRiskPremiumsParams
+{
+    /// <summary>
+    /// Cuántos por página, de 1 a 100. Por omisión 10.
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public long? Limit { get; set; }
+
+    /// <summary>
+    /// El id del último de la página anterior, para la siguiente.
+    /// </summary>
+    [JsonPropertyName("starting_after")]
+    public string? StartingAfter { get; set; }
+
+    /// <summary>
+    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Solo las de este año.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long? Year { get; set; }
+
+    /// <summary>
+    /// Solo las de este registro patronal.
+    /// </summary>
+    [JsonPropertyName("employer_registration")]
+    public string? EmployerRegistration { get; set; }
+
+    /// <summary>
+    /// Creados desde, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gte]")]
+    public string? CreatedGte { get; set; }
+
+    /// <summary>
+    /// Creados después de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gt]")]
+    public string? CreatedGt { get; set; }
+
+    /// <summary>
+    /// Creados hasta, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lte]")]
+    public string? CreatedLte { get; set; }
+
+    /// <summary>
+    /// Creados antes de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lt]")]
+    public string? CreatedLt { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Listar roles».
 /// </summary>
 public sealed partial class ListRolesParams
@@ -59481,6 +60937,18 @@ public sealed partial class ListSettingChangesParams
 }
 
 /// <summary>
+/// Los campos de «Listar las conexiones automáticas de liquidaciones».
+/// </summary>
+public sealed partial class ListSettlementConnectionsParams
+{
+    /// <summary>
+    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Listar las operaciones de una liquidación».
 /// </summary>
 public sealed partial class ListSettlementOperationsParams
@@ -59646,6 +61114,66 @@ public sealed partial class ListStampQueueParams
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Ver los puestos sin revisar (Ley Silla)».
+/// </summary>
+public sealed partial class ListStandingJobPositionsParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Listar puestos revisados (Ley Silla)».
+/// </summary>
+public sealed partial class ListStandingJobsParams
+{
+    /// <summary>
+    /// Cuántos por página, de 1 a 100. Por omisión 10.
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public long? Limit { get; set; }
+
+    /// <summary>
+    /// El id del último de la página anterior, para la siguiente.
+    /// </summary>
+    [JsonPropertyName("starting_after")]
+    public string? StartingAfter { get; set; }
+
+    /// <summary>
+    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Creados desde, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gte]")]
+    public string? CreatedGte { get; set; }
+
+    /// <summary>
+    /// Creados después de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gt]")]
+    public string? CreatedGt { get; set; }
+
+    /// <summary>
+    /// Creados hasta, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lte]")]
+    public string? CreatedLte { get; set; }
+
+    /// <summary>
+    /// Creados antes de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lt]")]
+    public string? CreatedLt { get; set; }
 }
 
 /// <summary>
@@ -71462,6 +72990,18 @@ public sealed partial class PreviewExtraordinaryPayrollReceiptParams
     public decimal? DailyCommissions { get; set; }
 
     /// <summary>
+    /// finiquito: lo que se descuenta de los préstamos y anticipos que debe. Sin loans no se descuenta nada. Entre todos, hasta un mes de salario (LFT art. 110 fr. I) y sin pasar del neto; no se permite a quien gana el salario mínimo (art. 97) ni con exit_reason death.
+    /// </summary>
+    [JsonPropertyName("loans")]
+    public List<PreviewExtraordinaryPayrollReceiptParamsLoansItem>? Loans { get; set; }
+
+    /// <summary>
+    /// finiquito con loans: true si el empleado está de acuerdo con el descuento (LFT art. 110 fr. I). Obligatorio para timbrar, no para calcular.
+    /// </summary>
+    [JsonPropertyName("loans_agreed")]
+    public bool? LoansAgreed { get; set; }
+
+    /// <summary>
     /// true para mandar el PDF y el XML por correo al timbrar, con el diseño de Fiscalisto. Por omisión no se envía. A un cliente con «Enviar al timbrar: Nunca» no se le envía aunque sea true: warnings lo dice y POST /v1/invoices/{id}/send sí se la manda.
     /// </summary>
     [JsonPropertyName("send_email")]
@@ -71478,6 +73018,24 @@ public sealed partial class PreviewExtraordinaryPayrollReceiptParams
     /// </summary>
     [JsonPropertyName("end_date")]
     public string? EndDate { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;PreviewExtraordinaryPayrollReceiptParamsLoansItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class PreviewExtraordinaryPayrollReceiptParamsLoansItem
+{
+    /// <summary>
+    /// El préstamo o anticipo (edd_…, kind prestamo o anticipo en GET /v1/employee_deductions).
+    /// </summary>
+    [JsonPropertyName("deduction")]
+    public required string Deduction { get; set; }
+
+    /// <summary>
+    /// Lo que se le descuenta en este finiquito, en pesos.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public required decimal Amount { get; set; }
 }
 
 /// <summary>
@@ -71824,6 +73382,194 @@ public sealed partial class PreviewPayrollReceiptParamsPeriod
     /// </summary>
     [JsonPropertyName("payment_date")]
     public string? PaymentDate { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Calcular la prima de riesgo sin guardarla».
+/// </summary>
+public sealed partial class PreviewRiskPremiumParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// El año que se revisa, de enero a diciembre. Su prima rige desde el 1 de marzo del siguiente.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public required long Year { get; set; }
+
+    /// <summary>
+    /// El registro patronal. Los que tiene en un mismo municipio, o en la Ciudad de México, van juntos; los de otro municipio, aparte (RACERF art. 32 fr. VIII).
+    /// </summary>
+    [JsonPropertyName("employer_registrations")]
+    public required List<string> EmployerRegistrations { get; set; }
+
+    /// <summary>
+    /// siniestralidad (por omisión: la fórmula del art. 72 de la LSS) o media (la prima media de su clase, solo con menos de 10 trabajadores).
+    /// <br/>
+    /// Valores: siniestralidad, media.
+    /// </summary>
+    [JsonPropertyName("method")]
+    public string? Method { get; set; }
+
+    /// <summary>
+    /// Con media: la clase de riesgo de su actividad, de 1 (clase I) a 5 (clase V).
+    /// </summary>
+    [JsonPropertyName("risk_class")]
+    public long? RiskClass { get; set; }
+
+    /// <summary>
+    /// true si la STPS acreditó su sistema de administración y seguridad en el trabajo: el factor de prima es 2.2 en vez de 2.3 (RACERF art. 39).
+    /// </summary>
+    [JsonPropertyName("accredited_safety_system")]
+    public bool? AccreditedSafetySystem { get; set; }
+
+    /// <summary>
+    /// Días subsidiados del año. Por omisión, los de los casos que terminaron en él.
+    /// </summary>
+    [JsonPropertyName("subsidized_days")]
+    public long? SubsidizedDays { get; set; }
+
+    /// <summary>
+    /// Suma de las incapacidades permanentes del año, en por ciento: 15 es 15%, y dos de 60% suman 120. Por omisión, la de los casos.
+    /// </summary>
+    [JsonPropertyName("permanent_disability_percent")]
+    public decimal? PermanentDisabilityPercent { get; set; }
+
+    /// <summary>
+    /// Defunciones del año por riesgos de trabajo. Por omisión, las de los casos.
+    /// </summary>
+    [JsonPropertyName("deaths")]
+    public long? Deaths { get; set; }
+
+    /// <summary>
+    /// Días cotizados en el año por todos los trabajadores, como los da el SUA. Por omisión, los de los recibos de nómina timbrados.
+    /// </summary>
+    [JsonPropertyName("insured_days")]
+    public decimal? InsuredDays { get; set; }
+
+    /// <summary>
+    /// La prima que paga hasta febrero, como fracción: 0.0054355 es 0.54355%. Por omisión, la registrada. La nueva no puede subir ni bajar más de 0.01, un punto (LSS art. 74).
+    /// </summary>
+    [JsonPropertyName("previous_premium")]
+    public decimal? PreviousPremium { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Probar las respuestas y los descansos sin guardar (Ley Silla)».
+/// </summary>
+public sealed partial class PreviewStandingJobParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Primera pregunta del anexo único: si quienes tienen el puesto trabajan de pie. Con false, las disposiciones no aplican al puesto. null mientras no se conteste.
+    /// </summary>
+    [JsonPropertyName("works_standing")]
+    public bool? WorksStanding { get; set; }
+
+    /// <summary>
+    /// Segunda pregunta: si pueden hacer sus actividades sentados.
+    /// </summary>
+    [JsonPropertyName("can_sit")]
+    public bool? CanSit { get; set; }
+
+    /// <summary>
+    /// Con can_sit true: si hay espacio en su puesto de trabajo para un asiento o silla con respaldo.
+    /// </summary>
+    [JsonPropertyName("seat_at_post")]
+    public bool? SeatAtPost { get; set; }
+
+    /// <summary>
+    /// Si no pueden sentarse o no hay espacio en el puesto: si lo hay cerca. Con false se determina un lugar alejado, dentro de las mismas instalaciones.
+    /// </summary>
+    [JsonPropertyName("seat_nearby")]
+    public bool? SeatNearby { get; set; }
+
+    /// <summary>
+    /// true si es un grupo que trabaja de pie permanentemente en un área común: descansa por turnos (quinta, fr. II b)).
+    /// </summary>
+    [JsonPropertyName("group")]
+    public bool? Group { get; set; }
+
+    /// <summary>
+    /// La jornada. La comida cuenta como descanso y al terminar el tiempo empieza de nuevo (quinta, fr. V).
+    /// </summary>
+    [JsonPropertyName("workday")]
+    public PreviewStandingJobParamsWorkday? Workday { get; set; }
+
+    /// <summary>
+    /// Los descansos que quiere revisar. Sin ellos, los propone.
+    /// </summary>
+    [JsonPropertyName("breaks")]
+    public List<PreviewStandingJobParamsBreaksItem>? Breaks { get; set; }
+
+    /// <summary>
+    /// Para proponerlos: cuántos minutos de pie a lo más, de 15 a 150 (el máximo de la quinta, fr. III). Por omisión, 120.
+    /// </summary>
+    [JsonPropertyName("interval_minutes")]
+    public long? IntervalMinutes { get; set; }
+
+    /// <summary>
+    /// Para proponerlos: cuánto dura cada uno, de 10 (el mínimo de la quinta, fr. III) a 120 minutos. Por omisión, 10.
+    /// </summary>
+    [JsonPropertyName("break_minutes")]
+    public long? BreakMinutes { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;PreviewStandingJobParamsBreaksItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class PreviewStandingJobParamsBreaksItem
+{
+    /// <summary>
+    /// La hora en que se sientan (HH:MM).
+    /// </summary>
+    [JsonPropertyName("start")]
+    public required string Start { get; set; }
+
+    /// <summary>
+    /// Cuántos minutos, sin el traslado. La norma pide 10 o más (quinta, fr. III y VIII).
+    /// </summary>
+    [JsonPropertyName("minutes")]
+    public required long Minutes { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;PreviewStandingJobParamsWorkday&lt;/c&gt;.
+/// </summary>
+public sealed partial class PreviewStandingJobParamsWorkday
+{
+    /// <summary>
+    /// La entrada (HH:MM).
+    /// </summary>
+    [JsonPropertyName("start")]
+    public required string Start { get; set; }
+
+    /// <summary>
+    /// La salida (HH:MM), con las horas extra. Si es a la misma hora de la entrada o antes, es del día siguiente.
+    /// </summary>
+    [JsonPropertyName("end")]
+    public required string End { get; set; }
+
+    /// <summary>
+    /// Cuándo empieza la comida (HH:MM). Va con meal_end.
+    /// </summary>
+    [JsonPropertyName("meal_start")]
+    public string? MealStart { get; set; }
+
+    /// <summary>
+    /// Cuándo termina la comida (HH:MM).
+    /// </summary>
+    [JsonPropertyName("meal_end")]
+    public string? MealEnd { get; set; }
 }
 
 /// <summary>
@@ -79971,6 +81717,640 @@ public sealed partial class ReviewSatInvoiceFindingsParams
 }
 
 /// <summary>
+/// Un riesgo de trabajo del registro que lleva el patrón (RACERF art. 34): un accidente o una enfermedad de trabajo, su recaída o su revisión. Como Nómina › Prima de riesgo › Casos en la app.
+/// </summary>
+public sealed partial class RiskCase
+{
+    /// <summary>
+    /// El riesgo de trabajo (rsk_…).
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public StringOr<Issuer> Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// El registro patronal donde ocurrió.
+    /// </summary>
+    [JsonPropertyName("employer_registration")]
+    public string EmployerRegistration { get; set; } = default!;
+
+    /// <summary>
+    /// El empleado (emp_…), o null si no es uno de Nómina.
+    /// </summary>
+    [JsonPropertyName("employee")]
+    public StringOr<Employee>? Employee { get; set; }
+
+    /// <summary>
+    /// El nombre de quien lo tuvo.
+    /// </summary>
+    [JsonPropertyName("worker_name")]
+    public string WorkerName { get; set; } = default!;
+
+    /// <summary>
+    /// Su NSS.
+    /// </summary>
+    [JsonPropertyName("social_security_number")]
+    public string? SocialSecurityNumber { get; set; }
+
+    /// <summary>
+    /// Su CURP.
+    /// </summary>
+    [JsonPropertyName("curp")]
+    public string? Curp { get; set; }
+
+    /// <summary>
+    /// accidente (de trabajo), enfermedad (de trabajo) o trayecto, que no cuenta para la prima (LSS art. 72).
+    /// <br/>
+    /// Valores: accidente, enfermedad, trayecto.
+    /// </summary>
+    [JsonPropertyName("kind")]
+    public string Kind { get; set; } = default!;
+
+    /// <summary>
+    /// caso (uno nuevo), recaida o revision de la incapacidad permanente; las dos últimas suman sus días o su aumento, pero no son otro caso (RACERF art. 37).
+    /// <br/>
+    /// Valores: caso, recaida, revision.
+    /// </summary>
+    [JsonPropertyName("stage")]
+    public string Stage { get; set; } = default!;
+
+    /// <summary>
+    /// Cuándo ocurrió (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("occurred_on")]
+    public string OccurredOn { get; set; } = default!;
+
+    /// <summary>
+    /// Cuándo terminó, o null mientras siga abierto. Cuenta en el año en que termina.
+    /// </summary>
+    [JsonPropertyName("ended_on")]
+    public string? EndedOn { get; set; }
+
+    /// <summary>
+    /// Días subsidiados por incapacidad temporal.
+    /// </summary>
+    [JsonPropertyName("subsidized_days")]
+    public long SubsidizedDays { get; set; }
+
+    /// <summary>
+    /// Incapacidad permanente en por ciento, de 0 a 100: 15 es 15%.
+    /// </summary>
+    [JsonPropertyName("permanent_disability_percent")]
+    public decimal PermanentDisabilityPercent { get; set; }
+
+    /// <summary>
+    /// true si la persona falleció por este riesgo.
+    /// </summary>
+    [JsonPropertyName("death")]
+    public bool Death { get; set; }
+
+    /// <summary>
+    /// El folio del IMSS.
+    /// </summary>
+    [JsonPropertyName("folio")]
+    public string? Folio { get; set; }
+
+    /// <summary>
+    /// Una nota.
+    /// </summary>
+    [JsonPropertyName("note")]
+    public string? Note { get; set; }
+
+    /// <summary>
+    /// Cuándo se creó, ISO 8601 con la hora de la Ciudad de México (-06:00).
+    /// </summary>
+    [JsonPropertyName("created_at")]
+    public string? CreatedAt { get; set; }
+
+    /// <summary>
+    /// Cuándo cambió por última vez, ISO 8601 (-06:00).
+    /// </summary>
+    [JsonPropertyName("updated_at")]
+    public string? UpdatedAt { get; set; }
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class RiskCaseList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<RiskCase> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
+}
+
+/// <summary>
+/// La determinación anual de la prima de riesgo de trabajo de uno o varios registros patronales (LSS arts. 72 a 74). Fiscalisto da las cifras; usted la presenta en IDSE o SUA.
+/// </summary>
+public sealed partial class RiskPremium
+{
+    /// <summary>
+    /// La determinación (rpm_…).
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public StringOr<Issuer> Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// El año que se revisa.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long Year { get; set; }
+
+    /// <summary>
+    /// Los registros patronales que se determinan juntos.
+    /// </summary>
+    [JsonPropertyName("employer_registrations")]
+    public List<string> EmployerRegistrations { get; set; } = default!;
+
+    /// <summary>
+    /// siniestralidad (la fórmula del art. 72 de la LSS) o media (la prima media de su clase).
+    /// <br/>
+    /// Valores: siniestralidad, media.
+    /// </summary>
+    [JsonPropertyName("method")]
+    public string Method { get; set; } = default!;
+
+    /// <summary>
+    /// Con media, la clase de riesgo, de 1 a 5; si no, null.
+    /// </summary>
+    [JsonPropertyName("risk_class")]
+    public long? RiskClass { get; set; }
+
+    /// <summary>
+    /// true si se calculó con el factor 2.2, por tener acreditado su sistema de seguridad en el trabajo.
+    /// </summary>
+    [JsonPropertyName("accredited_safety_system")]
+    public bool AccreditedSafetySystem { get; set; }
+
+    /// <summary>
+    /// Cuántos casos nuevos del registro terminaron en el año, sin los de trayecto.
+    /// </summary>
+    [JsonPropertyName("cases")]
+    public long Cases { get; set; }
+
+    /// <summary>
+    /// Los días subsidiados con que se calcula.
+    /// </summary>
+    [JsonPropertyName("subsidized_days")]
+    public long SubsidizedDays { get; set; }
+
+    /// <summary>
+    /// La suma de las incapacidades permanentes con que se calcula, en por ciento: 15 es 15%.
+    /// </summary>
+    [JsonPropertyName("permanent_disability_percent")]
+    public decimal PermanentDisabilityPercent { get; set; }
+
+    /// <summary>
+    /// Las defunciones con que se calcula.
+    /// </summary>
+    [JsonPropertyName("deaths")]
+    public long Deaths { get; set; }
+
+    /// <summary>
+    /// Los días cotizados en el año por todos los trabajadores; null con la prima media.
+    /// </summary>
+    [JsonPropertyName("insured_days")]
+    public decimal? InsuredDays { get; set; }
+
+    /// <summary>
+    /// La prima que paga hasta febrero, como fracción: 0.0054355 es 0.54355%.
+    /// </summary>
+    [JsonPropertyName("previous_premium")]
+    public decimal PreviousPremium { get; set; }
+
+    /// <summary>
+    /// La que da la fórmula antes de los límites del art. 74 de la LSS, como fracción.
+    /// </summary>
+    [JsonPropertyName("calculated_premium")]
+    public decimal CalculatedPremium { get; set; }
+
+    /// <summary>
+    /// La prima nueva, como fracción: 0.0092009 es 0.92009%. Va de 0.005 a 0.15 y cambia a lo más 0.01 por año (LSS art. 74); la prima media no lleva ese límite.
+    /// </summary>
+    [JsonPropertyName("premium")]
+    public decimal Premium { get; set; }
+
+    /// <summary>
+    /// Desde cuándo rige: el 1 de marzo del año siguiente (RACERF art. 32 fr. III).
+    /// </summary>
+    [JsonPropertyName("effective_from")]
+    public string EffectiveFrom { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay que presentarla al IMSS en febrero. No se presenta si quedó igual o eligió la prima media (RACERF art. 32 fr. V y LSS art. 72).
+    /// </summary>
+    [JsonPropertyName("filing_required")]
+    public bool FilingRequired { get; set; }
+
+    /// <summary>
+    /// El día en que se presentó al IMSS (AAAA-MM-DD), o null.
+    /// </summary>
+    [JsonPropertyName("filed_on")]
+    public string? FiledOn { get; set; }
+
+    /// <summary>
+    /// El folio del acuse del IMSS.
+    /// </summary>
+    [JsonPropertyName("folio")]
+    public string? Folio { get; set; }
+
+    /// <summary>
+    /// Cuándo se creó, ISO 8601 con la hora de la Ciudad de México (-06:00).
+    /// </summary>
+    [JsonPropertyName("created_at")]
+    public string? CreatedAt { get; set; }
+
+    /// <summary>
+    /// Cuándo cambió por última vez, ISO 8601 (-06:00).
+    /// </summary>
+    [JsonPropertyName("updated_at")]
+    public string? UpdatedAt { get; set; }
+}
+
+/// <summary>
+/// Lo que hace falta para determinar la prima de riesgo de un año: los casos que terminaron en él y los días cotizados, por registro patronal.
+/// </summary>
+public sealed partial class RiskPremiumFigures
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public StringOr<Issuer> Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// El año que se revisa.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long Year { get; set; }
+
+    /// <summary>
+    /// Desde cuándo rige la prima de ese año: el 1 de marzo del siguiente.
+    /// </summary>
+    [JsonPropertyName("effective_from")]
+    public string EffectiveFrom { get; set; } = default!;
+
+    /// <summary>
+    /// Las cifras del año de cada registro patronal del emisor.
+    /// </summary>
+    [JsonPropertyName("employer_registrations")]
+    public List<RiskPremiumFiguresEmployerRegistrationsItem> EmployerRegistrations { get; set; } = default!;
+
+    /// <summary>
+    /// Incapacidades por riesgo de trabajo de Asistencia que ningún caso cubre: probablemente falta registrarlo.
+    /// </summary>
+    [JsonPropertyName("leave_without_case")]
+    public List<RiskPremiumFiguresLeaveWithoutCaseItem> LeaveWithoutCase { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;RiskPremiumFiguresEmployerRegistrationsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class RiskPremiumFiguresEmployerRegistrationsItem
+{
+    /// <summary>
+    /// El registro patronal.
+    /// </summary>
+    [JsonPropertyName("employer_registration")]
+    public string EmployerRegistration { get; set; } = default!;
+
+    /// <summary>
+    /// Su etiqueta.
+    /// </summary>
+    [JsonPropertyName("label")]
+    public string? Label { get; set; }
+
+    /// <summary>
+    /// Casos nuevos que terminaron en el año, sin los de trayecto.
+    /// </summary>
+    [JsonPropertyName("cases")]
+    public long Cases { get; set; }
+
+    /// <summary>
+    /// Días subsidiados de los casos que terminaron en el año.
+    /// </summary>
+    [JsonPropertyName("subsidized_days")]
+    public long SubsidizedDays { get; set; }
+
+    /// <summary>
+    /// Suma de sus incapacidades permanentes, en por ciento: 15 es 15%.
+    /// </summary>
+    [JsonPropertyName("permanent_disability_percent")]
+    public decimal PermanentDisabilityPercent { get; set; }
+
+    /// <summary>
+    /// Defunciones.
+    /// </summary>
+    [JsonPropertyName("deaths")]
+    public long Deaths { get; set; }
+
+    /// <summary>
+    /// Días cotizados que suman los recibos de nómina timbrados del año (RACERF art. 36). Si el SUA da otra cifra, use la del SUA.
+    /// </summary>
+    [JsonPropertyName("insured_days")]
+    public decimal InsuredDays { get; set; }
+
+    /// <summary>
+    /// Meses (AAAA-MM) en que alguien trabajó y no hay recibos timbrados: sus días faltan en insured_days.
+    /// </summary>
+    [JsonPropertyName("months_without_receipts")]
+    public List<string> MonthsWithoutReceipts { get; set; } = default!;
+
+    /// <summary>
+    /// La prima que paga hasta febrero, como fracción (0.0054355 es 0.54355%), o null si no la ha registrado.
+    /// </summary>
+    [JsonPropertyName("previous_premium")]
+    public decimal? PreviousPremium { get; set; }
+
+    /// <summary>
+    /// true si todos sus empleados entraron ese año: la primera revisión pide un año completo, de enero a diciembre (RACERF art. 32 fr. IV).
+    /// </summary>
+    [JsonPropertyName("started_in_year")]
+    public bool StartedInYear { get; set; }
+
+    /// <summary>
+    /// La determinación ya guardada de ese año (rpm_…), o null.
+    /// </summary>
+    [JsonPropertyName("risk_premium")]
+    public string? RiskPremium { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;RiskPremiumFiguresLeaveWithoutCaseItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class RiskPremiumFiguresLeaveWithoutCaseItem
+{
+    /// <summary>
+    /// El empleado (emp_…).
+    /// </summary>
+    [JsonPropertyName("employee")]
+    public StringOr<Employee> Employee { get; set; } = default!;
+
+    /// <summary>
+    /// Su nombre.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+
+    /// <summary>
+    /// Su registro patronal.
+    /// </summary>
+    [JsonPropertyName("employer_registration")]
+    public string? EmployerRegistration { get; set; }
+
+    /// <summary>
+    /// Primer día.
+    /// </summary>
+    [JsonPropertyName("start_date")]
+    public string StartDate { get; set; } = default!;
+
+    /// <summary>
+    /// Último día.
+    /// </summary>
+    [JsonPropertyName("end_date")]
+    public string EndDate { get; set; } = default!;
+
+    /// <summary>
+    /// Cuántos días seguidos.
+    /// </summary>
+    [JsonPropertyName("days")]
+    public long Days { get; set; }
+
+    /// <summary>
+    /// El folio del certificado de incapacidad.
+    /// </summary>
+    [JsonPropertyName("folio")]
+    public string? Folio { get; set; }
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class RiskPremiumList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<RiskPremium> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
+}
+
+/// <summary>
+/// La prima de riesgo de trabajo calculada, sin guardarla.
+/// </summary>
+public sealed partial class RiskPremiumPreview
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public StringOr<Issuer> Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// El año que se revisa.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long Year { get; set; }
+
+    /// <summary>
+    /// Los registros patronales que se determinan juntos.
+    /// </summary>
+    [JsonPropertyName("employer_registrations")]
+    public List<string> EmployerRegistrations { get; set; } = default!;
+
+    /// <summary>
+    /// siniestralidad (la fórmula del art. 72 de la LSS) o media (la prima media de su clase).
+    /// <br/>
+    /// Valores: siniestralidad, media.
+    /// </summary>
+    [JsonPropertyName("method")]
+    public string Method { get; set; } = default!;
+
+    /// <summary>
+    /// Con media, la clase de riesgo, de 1 a 5; si no, null.
+    /// </summary>
+    [JsonPropertyName("risk_class")]
+    public long? RiskClass { get; set; }
+
+    /// <summary>
+    /// true si se calculó con el factor 2.2, por tener acreditado su sistema de seguridad en el trabajo.
+    /// </summary>
+    [JsonPropertyName("accredited_safety_system")]
+    public bool AccreditedSafetySystem { get; set; }
+
+    /// <summary>
+    /// Cuántos casos nuevos del registro terminaron en el año, sin los de trayecto.
+    /// </summary>
+    [JsonPropertyName("cases")]
+    public long Cases { get; set; }
+
+    /// <summary>
+    /// Los días subsidiados con que se calcula.
+    /// </summary>
+    [JsonPropertyName("subsidized_days")]
+    public long SubsidizedDays { get; set; }
+
+    /// <summary>
+    /// La suma de las incapacidades permanentes con que se calcula, en por ciento: 15 es 15%.
+    /// </summary>
+    [JsonPropertyName("permanent_disability_percent")]
+    public decimal PermanentDisabilityPercent { get; set; }
+
+    /// <summary>
+    /// Las defunciones con que se calcula.
+    /// </summary>
+    [JsonPropertyName("deaths")]
+    public long Deaths { get; set; }
+
+    /// <summary>
+    /// Los días cotizados en el año por todos los trabajadores; null con la prima media.
+    /// </summary>
+    [JsonPropertyName("insured_days")]
+    public decimal? InsuredDays { get; set; }
+
+    /// <summary>
+    /// La prima que paga hasta febrero, como fracción: 0.0054355 es 0.54355%.
+    /// </summary>
+    [JsonPropertyName("previous_premium")]
+    public decimal PreviousPremium { get; set; }
+
+    /// <summary>
+    /// La que da la fórmula antes de los límites del art. 74 de la LSS, como fracción.
+    /// </summary>
+    [JsonPropertyName("calculated_premium")]
+    public decimal CalculatedPremium { get; set; }
+
+    /// <summary>
+    /// La prima nueva, como fracción: 0.0092009 es 0.92009%. Va de 0.005 a 0.15 y cambia a lo más 0.01 por año (LSS art. 74); la prima media no lleva ese límite.
+    /// </summary>
+    [JsonPropertyName("premium")]
+    public decimal Premium { get; set; }
+
+    /// <summary>
+    /// Desde cuándo rige: el 1 de marzo del año siguiente (RACERF art. 32 fr. III).
+    /// </summary>
+    [JsonPropertyName("effective_from")]
+    public string EffectiveFrom { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay que presentarla al IMSS en febrero. No se presenta si quedó igual o eligió la prima media (RACERF art. 32 fr. V y LSS art. 72).
+    /// </summary>
+    [JsonPropertyName("filing_required")]
+    public bool FilingRequired { get; set; }
+
+    /// <summary>
+    /// Promedio de trabajadores expuestos, insured_days entre 365 a un decimal (CLEM-22). Con la prima media es null.
+    /// </summary>
+    [JsonPropertyName("average_workers")]
+    public decimal? AverageWorkers { get; set; }
+
+    /// <summary>
+    /// Qué límite del art. 74 de la LSS fijó la prima: sube o baja (un punto, lo más por año), minima (0.5%) o maxima (15%). null si es la de la fórmula.
+    /// <br/>
+    /// Valores: sube, baja, minima, maxima.
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public string? Limit { get; set; }
+}
+
+/// <summary>
 /// Un rol de la empresa: un nombre y sus permisos.
 /// </summary>
 public sealed partial class Role
@@ -81448,6 +83828,18 @@ public sealed partial class RuleVersionList
     /// </summary>
     [JsonPropertyName("url")]
     public string Url { get; set; } = default!;
+}
+
+/// <summary>
+/// Los campos de «Traer los depósitos ahora».
+/// </summary>
+public sealed partial class RunSettlementConnectionParams
+{
+    /// <summary>
+    /// Emisor (iss_…). Si la llave tiene un solo emisor o la cuenta tiene uno solo, puede omitirse.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
 }
 
 /// <summary>
@@ -88181,6 +90573,18 @@ public sealed partial class SelfInvoicing
 }
 
 /// <summary>
+/// Los campos de «Enviar un documento a firmar».
+/// </summary>
+public sealed partial class SendEmployeeDocumentParams
+{
+    /// <summary>
+    /// El content_hash del borrador que revisó. Si el texto o sus datos cambiaron desde entonces, no se envía.
+    /// </summary>
+    [JsonPropertyName("content_hash")]
+    public required string ContentHash { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Enviar por correo».
 /// </summary>
 public sealed partial class SendInvoiceParams
@@ -89246,9 +91650,9 @@ public sealed partial class Settlement
     public decimal Difference { get; set; }
 
     /// <summary>
-    /// unbalanced (no cuadra), awaiting_deposit (falta su depósito), ready_to_post (lista para registrar), outdated (su póliza ya no coincide), posted (registrada) o reconciled (con su depósito y sin nada que registrar).
+    /// unbalanced (no cuadra), awaiting_deposit (falta su depósito), returned (el banco devolvió el depósito al origen: no hay nada que ligar), ready_to_post (lista para registrar), outdated (su póliza ya no coincide), posted (registrada) o reconciled (con su depósito y sin nada que registrar).
     /// <br/>
-    /// Valores: unbalanced, awaiting_deposit, ready_to_post, outdated, posted, reconciled.
+    /// Valores: unbalanced, awaiting_deposit, returned, ready_to_post, outdated, posted, reconciled.
     /// </summary>
     [JsonPropertyName("status")]
     public string Status { get; set; } = default!;
@@ -89318,6 +91722,174 @@ public sealed partial class Settlement
     /// </summary>
     [JsonPropertyName("created_at")]
     public string? CreatedAt { get; set; }
+}
+
+/// <summary>
+/// Una cuenta de Stripe o Mercado Pago cuyos depósitos pueden llegar solos como liquidaciones.
+/// </summary>
+public sealed partial class SettlementConnection
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// De quién es la cuenta.
+    /// <br/>
+    /// Valores: stripe, mercado_pago.
+    /// </summary>
+    [JsonPropertyName("origin")]
+    public string Origin { get; set; } = default!;
+
+    /// <summary>
+    /// Si el emisor tiene conectada una cuenta (se conecta en la app, en Cobros en línea).
+    /// </summary>
+    [JsonPropertyName("connected")]
+    public bool Connected { get; set; }
+
+    /// <summary>
+    /// El nombre de la cuenta, si el origen lo da.
+    /// </summary>
+    [JsonPropertyName("account")]
+    public string? Account { get; set; }
+
+    /// <summary>
+    /// Si sus depósitos llegan solos.
+    /// </summary>
+    [JsonPropertyName("enabled")]
+    public bool Enabled { get; set; }
+
+    /// <summary>
+    /// Desde qué día se traen (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("since")]
+    public string? Since { get; set; }
+
+    /// <summary>
+    /// Cuándo se leyó completa por última vez.
+    /// </summary>
+    [JsonPropertyName("last_read_at")]
+    public string? LastReadAt { get; set; }
+
+    /// <summary>
+    /// Mercado Pago está preparando el reporte.
+    /// </summary>
+    [JsonPropertyName("preparing")]
+    public bool Preparing { get; set; }
+
+    /// <summary>
+    /// Por qué no se está leyendo, o null.
+    /// </summary>
+    [JsonPropertyName("problem")]
+    public SettlementConnectionProblem? Problem { get; set; }
+
+    /// <summary>
+    /// Los depósitos que no se trajeron, y por qué.
+    /// </summary>
+    [JsonPropertyName("skipped_deposits")]
+    public List<SettlementConnectionSkippedDepositsItem> SkippedDeposits { get; set; } = default!;
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class SettlementConnectionList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<SettlementConnection> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;SettlementConnectionProblem&lt;/c&gt;.
+/// </summary>
+public sealed partial class SettlementConnectionProblem
+{
+    /// <summary>
+    /// reconnect (hay que conectar la cuenta de nuevo), account_changed (el RFC conectó otra cuenta: enciéndala otra vez), report_columns (a su reporte de Mercado Pago le faltan columnas) u origin_unavailable (el origen no respondió; se reintenta solo).
+    /// <br/>
+    /// Valores: reconnect, account_changed, report_columns, origin_unavailable.
+    /// </summary>
+    [JsonPropertyName("code")]
+    public string Code { get; set; } = default!;
+
+    /// <summary>
+    /// Qué pasó y cómo resolverlo.
+    /// </summary>
+    [JsonPropertyName("message")]
+    public string Message { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;SettlementConnectionSkippedDepositsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class SettlementConnectionSkippedDepositsItem
+{
+    /// <summary>
+    /// El identificador del depósito en el origen.
+    /// </summary>
+    [JsonPropertyName("reference")]
+    public string Reference { get; set; } = default!;
+
+    /// <summary>
+    /// El día del depósito (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("date")]
+    public string Date { get; set; } = default!;
+
+    /// <summary>
+    /// Lo depositado.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// La moneda.
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string Currency { get; set; } = default!;
+
+    /// <summary>
+    /// manual_payout (un retiro a mano no dice qué ventas trae), unbalanced (sus operaciones no suman lo depositado), currency (una moneda que no se lee) o too_large (demasiadas operaciones: mándelas con POST /v1/settlements).
+    /// <br/>
+    /// Valores: manual_payout, unbalanced, currency, too_large.
+    /// </summary>
+    [JsonPropertyName("reason")]
+    public string Reason { get; set; } = default!;
 }
 
 /// <summary>
@@ -90148,6 +92720,570 @@ public sealed partial class SignEfirmaParams
     /// </summary>
     [JsonPropertyName("keep_for_downloads")]
     public bool? KeepForDownloads { get; set; }
+}
+
+/// <summary>
+/// Un puesto revisado con las disposiciones de la STPS sobre el trabajo de pie, la Ley Silla (DOF 3 de diciembre de 2026). Como Nómina › Ley Silla en la app.
+/// </summary>
+public sealed partial class StandingJob
+{
+    /// <summary>
+    /// El puesto revisado (stj_…).
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public StringOr<Issuer> Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// El puesto.
+    /// </summary>
+    [JsonPropertyName("position")]
+    public string Position { get; set; } = default!;
+
+    /// <summary>
+    /// La sucursal (brn_…) donde se revisa aparte, o null si es para todas.
+    /// </summary>
+    [JsonPropertyName("branch")]
+    public string? Branch { get; set; }
+
+    /// <summary>
+    /// Cuántos empleados activos lo tienen. En la revisión de todas las sucursales, sin los de una con su propia revisión.
+    /// </summary>
+    [JsonPropertyName("employees")]
+    public long Employees { get; set; }
+
+    /// <summary>
+    /// Si quienes tienen el puesto trabajan de pie; null si falta contestar.
+    /// </summary>
+    [JsonPropertyName("works_standing")]
+    public bool? WorksStanding { get; set; }
+
+    /// <summary>
+    /// Si pueden hacer sus actividades sentados; null si falta contestar o no se pregunta.
+    /// </summary>
+    [JsonPropertyName("can_sit")]
+    public bool? CanSit { get; set; }
+
+    /// <summary>
+    /// Si hay espacio en su puesto para un asiento con respaldo; null si falta contestar o no se pregunta.
+    /// </summary>
+    [JsonPropertyName("seat_at_post")]
+    public bool? SeatAtPost { get; set; }
+
+    /// <summary>
+    /// Si hay espacio cerca del puesto; null si falta contestar o no se pregunta.
+    /// </summary>
+    [JsonPropertyName("seat_nearby")]
+    public bool? SeatNearby { get; set; }
+
+    /// <summary>
+    /// true si es un grupo que trabaja de pie permanentemente en un área común y descansa por turnos (quinta, fr. II b)).
+    /// </summary>
+    [JsonPropertyName("group")]
+    public bool Group { get; set; }
+
+    /// <summary>
+    /// El resultado del anexo único: no_aplica (no trabajan de pie), asiento_en_puesto (sin descansos periódicos: quinta, fr. VII b)), asiento_cerca o asiento_alejado (con descansos periódicos). null si faltan respuestas.
+    /// <br/>
+    /// Valores: no_aplica, asiento_en_puesto, asiento_cerca, asiento_alejado.
+    /// </summary>
+    [JsonPropertyName("outcome")]
+    public string? Outcome { get; set; }
+
+    /// <summary>
+    /// La jornada con que se revisan los descansos, o null.
+    /// </summary>
+    [JsonPropertyName("workday")]
+    public StandingJobWorkday? Workday { get; set; }
+
+    /// <summary>
+    /// Los descansos, en el orden de la jornada.
+    /// </summary>
+    [JsonPropertyName("breaks")]
+    public List<StandingJobBreaksItem> Breaks { get; set; } = default!;
+
+    /// <summary>
+    /// Lo más que pasan de pie sin un descanso, en minutos. El máximo es 150 (quinta, fr. III). null si no lleva descansos o falta la jornada.
+    /// </summary>
+    [JsonPropertyName("longest_standing_minutes")]
+    public long? LongestStandingMinutes { get; set; }
+
+    /// <summary>
+    /// Lo que no cumple de los descansos; vacío si cumplen.
+    /// </summary>
+    [JsonPropertyName("break_problems")]
+    public List<StandingJobBreakProblemsItem> BreakProblems { get; set; } = default!;
+
+    /// <summary>
+    /// Dónde está el asiento.
+    /// </summary>
+    [JsonPropertyName("seat_place")]
+    public string? SeatPlace { get; set; }
+
+    /// <summary>
+    /// Cuándo se acordó con las personas trabajadoras (AAAA-MM-DD), o null.
+    /// </summary>
+    [JsonPropertyName("agreed_on")]
+    public string? AgreedOn { get; set; }
+
+    /// <summary>
+    /// Cuándo se les informaron los riesgos (AAAA-MM-DD), o null.
+    /// </summary>
+    [JsonPropertyName("informed_on")]
+    public string? InformedOn { get; set; }
+
+    /// <summary>
+    /// true si el área de los asientos está señalizada (quinta, fr. X).
+    /// </summary>
+    [JsonPropertyName("signaled")]
+    public bool Signaled { get; set; }
+
+    /// <summary>
+    /// true si ya está en el Reglamento Interior de Trabajo (quinta, fr. IV).
+    /// </summary>
+    [JsonPropertyName("in_work_rules")]
+    public bool InWorkRules { get; set; }
+
+    /// <summary>
+    /// true si ya está en el diagnóstico de la NOM-030-STPS-2009 (quinta, fr. IV).
+    /// </summary>
+    [JsonPropertyName("in_safety_diagnosis")]
+    public bool InSafetyDiagnosis { get; set; }
+
+    /// <summary>
+    /// Lo que falta para cumplir, por el campo donde se anota; answers son las preguntas del anexo único. Vacío si no falta nada.
+    /// </summary>
+    [JsonPropertyName("missing")]
+    public List<string> Missing { get; set; } = default!;
+
+    /// <summary>
+    /// Las características del puesto.
+    /// </summary>
+    [JsonPropertyName("note")]
+    public string? Note { get; set; }
+
+    /// <summary>
+    /// Cuándo se creó, ISO 8601 con la hora de la Ciudad de México (-06:00).
+    /// </summary>
+    [JsonPropertyName("created_at")]
+    public string? CreatedAt { get; set; }
+
+    /// <summary>
+    /// Cuándo cambió por última vez, ISO 8601 (-06:00).
+    /// </summary>
+    [JsonPropertyName("updated_at")]
+    public string? UpdatedAt { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;StandingJobBreakProblemsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class StandingJobBreakProblemsItem
+{
+    /// <summary>
+    /// tramo_largo (más de 150 minutos de pie), descanso_corto (menos de 10 minutos: no cuenta), fuera_de_jornada, comida_corta (menos de media hora) o sin_comida (LFT art. 63).
+    /// <br/>
+    /// Valores: tramo_largo, descanso_corto, fuera_de_jornada, comida_corta, sin_comida.
+    /// </summary>
+    [JsonPropertyName("kind")]
+    public string Kind { get; set; } = default!;
+
+    /// <summary>
+    /// Dónde empieza (HH:MM).
+    /// </summary>
+    [JsonPropertyName("from")]
+    public string From { get; set; } = default!;
+
+    /// <summary>
+    /// Dónde termina (HH:MM).
+    /// </summary>
+    [JsonPropertyName("to")]
+    public string To { get; set; } = default!;
+
+    /// <summary>
+    /// Cuántos minutos dura.
+    /// </summary>
+    [JsonPropertyName("minutes")]
+    public long Minutes { get; set; }
+
+    /// <summary>
+    /// El aviso en palabras, con su numeral.
+    /// </summary>
+    [JsonPropertyName("message")]
+    public string Message { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;StandingJobBreaksItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class StandingJobBreaksItem
+{
+    /// <summary>
+    /// La hora en que se sientan (HH:MM).
+    /// </summary>
+    [JsonPropertyName("start")]
+    public string Start { get; set; } = default!;
+
+    /// <summary>
+    /// Cuántos minutos, sin el traslado.
+    /// </summary>
+    [JsonPropertyName("minutes")]
+    public long Minutes { get; set; }
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class StandingJobList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<StandingJob> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
+}
+
+/// <summary>
+/// Los puestos de los empleados que faltan de revisar con la Ley Silla.
+/// </summary>
+public sealed partial class StandingJobPositions
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public StringOr<Issuer> Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// Desde cuándo rigen las disposiciones: 90 días después de su publicación en el DOF.
+    /// </summary>
+    [JsonPropertyName("in_force_from")]
+    public string InForceFrom { get; set; } = default!;
+
+    /// <summary>
+    /// Cuántas revisiones hay.
+    /// </summary>
+    [JsonPropertyName("reviewed")]
+    public long Reviewed { get; set; }
+
+    /// <summary>
+    /// Los puestos que faltan de revisar, el de más personas primero.
+    /// </summary>
+    [JsonPropertyName("unreviewed")]
+    public List<StandingJobPositionsUnreviewedItem> Unreviewed { get; set; } = default!;
+
+    /// <summary>
+    /// Empleados activos sin puesto en su expediente.
+    /// </summary>
+    [JsonPropertyName("employees_without_position")]
+    public long EmployeesWithoutPosition { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;StandingJobPositionsUnreviewedItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class StandingJobPositionsUnreviewedItem
+{
+    /// <summary>
+    /// El puesto.
+    /// </summary>
+    [JsonPropertyName("position")]
+    public string Position { get; set; } = default!;
+
+    /// <summary>
+    /// Cuántos empleados activos lo tienen sin revisión.
+    /// </summary>
+    [JsonPropertyName("employees")]
+    public long Employees { get; set; }
+}
+
+/// <summary>
+/// El resultado del anexo único de la Ley Silla y los descansos de una jornada, sin guardarlos.
+/// </summary>
+public sealed partial class StandingJobPreview
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public StringOr<Issuer> Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// Si quienes tienen el puesto trabajan de pie; null si falta contestar.
+    /// </summary>
+    [JsonPropertyName("works_standing")]
+    public bool? WorksStanding { get; set; }
+
+    /// <summary>
+    /// Si pueden hacer sus actividades sentados; null si falta contestar o no se pregunta.
+    /// </summary>
+    [JsonPropertyName("can_sit")]
+    public bool? CanSit { get; set; }
+
+    /// <summary>
+    /// Si hay espacio en su puesto para un asiento con respaldo; null si falta contestar o no se pregunta.
+    /// </summary>
+    [JsonPropertyName("seat_at_post")]
+    public bool? SeatAtPost { get; set; }
+
+    /// <summary>
+    /// Si hay espacio cerca del puesto; null si falta contestar o no se pregunta.
+    /// </summary>
+    [JsonPropertyName("seat_nearby")]
+    public bool? SeatNearby { get; set; }
+
+    /// <summary>
+    /// true si es un grupo que trabaja de pie permanentemente en un área común y descansa por turnos (quinta, fr. II b)).
+    /// </summary>
+    [JsonPropertyName("group")]
+    public bool Group { get; set; }
+
+    /// <summary>
+    /// El resultado del anexo único: no_aplica (no trabajan de pie), asiento_en_puesto (sin descansos periódicos: quinta, fr. VII b)), asiento_cerca o asiento_alejado (con descansos periódicos). null si faltan respuestas.
+    /// <br/>
+    /// Valores: no_aplica, asiento_en_puesto, asiento_cerca, asiento_alejado.
+    /// </summary>
+    [JsonPropertyName("outcome")]
+    public string? Outcome { get; set; }
+
+    /// <summary>
+    /// La jornada con que se revisan los descansos, o null.
+    /// </summary>
+    [JsonPropertyName("workday")]
+    public StandingJobPreviewWorkday? Workday { get; set; }
+
+    /// <summary>
+    /// Los descansos, en el orden de la jornada.
+    /// </summary>
+    [JsonPropertyName("breaks")]
+    public List<StandingJobPreviewBreaksItem> Breaks { get; set; } = default!;
+
+    /// <summary>
+    /// Lo más que pasan de pie sin un descanso, en minutos. El máximo es 150 (quinta, fr. III). null si no lleva descansos o falta la jornada.
+    /// </summary>
+    [JsonPropertyName("longest_standing_minutes")]
+    public long? LongestStandingMinutes { get; set; }
+
+    /// <summary>
+    /// Lo que no cumple de los descansos; vacío si cumplen.
+    /// </summary>
+    [JsonPropertyName("break_problems")]
+    public List<StandingJobPreviewBreakProblemsItem> BreakProblems { get; set; } = default!;
+
+    /// <summary>
+    /// El campo de la pregunta que sigue, o null si ya hay resultado.
+    /// <br/>
+    /// Valores: works_standing, can_sit, seat_at_post, seat_nearby.
+    /// </summary>
+    [JsonPropertyName("next_question")]
+    public string? NextQuestion { get; set; }
+
+    /// <summary>
+    /// Lo que toca hacer con ese resultado.
+    /// </summary>
+    [JsonPropertyName("obligations")]
+    public List<StandingJobPreviewObligationsItem> Obligations { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;StandingJobPreviewBreakProblemsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class StandingJobPreviewBreakProblemsItem
+{
+    /// <summary>
+    /// tramo_largo (más de 150 minutos de pie), descanso_corto (menos de 10 minutos: no cuenta), fuera_de_jornada, comida_corta (menos de media hora) o sin_comida (LFT art. 63).
+    /// <br/>
+    /// Valores: tramo_largo, descanso_corto, fuera_de_jornada, comida_corta, sin_comida.
+    /// </summary>
+    [JsonPropertyName("kind")]
+    public string Kind { get; set; } = default!;
+
+    /// <summary>
+    /// Dónde empieza (HH:MM).
+    /// </summary>
+    [JsonPropertyName("from")]
+    public string From { get; set; } = default!;
+
+    /// <summary>
+    /// Dónde termina (HH:MM).
+    /// </summary>
+    [JsonPropertyName("to")]
+    public string To { get; set; } = default!;
+
+    /// <summary>
+    /// Cuántos minutos dura.
+    /// </summary>
+    [JsonPropertyName("minutes")]
+    public long Minutes { get; set; }
+
+    /// <summary>
+    /// El aviso en palabras, con su numeral.
+    /// </summary>
+    [JsonPropertyName("message")]
+    public string Message { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;StandingJobPreviewBreaksItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class StandingJobPreviewBreaksItem
+{
+    /// <summary>
+    /// La hora en que se sientan (HH:MM).
+    /// </summary>
+    [JsonPropertyName("start")]
+    public string Start { get; set; } = default!;
+
+    /// <summary>
+    /// Cuántos minutos, sin el traslado.
+    /// </summary>
+    [JsonPropertyName("minutes")]
+    public long Minutes { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;StandingJobPreviewObligationsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class StandingJobPreviewObligationsItem
+{
+    /// <summary>
+    /// Cuál es.
+    /// <br/>
+    /// Valores: asiento, sin_descansos, descansos, rotacion, acordar, reglamento, diagnostico, senalizar, riesgos, informar, atencion_medica.
+    /// </summary>
+    [JsonPropertyName("kind")]
+    public string Kind { get; set; } = default!;
+
+    /// <summary>
+    /// Qué hay que hacer.
+    /// </summary>
+    [JsonPropertyName("text")]
+    public string Text { get; set; } = default!;
+
+    /// <summary>
+    /// Su fundamento: el numeral de las disposiciones o de la LFT.
+    /// </summary>
+    [JsonPropertyName("basis")]
+    public string Basis { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;StandingJobPreviewWorkday&lt;/c&gt;.
+/// </summary>
+public sealed partial class StandingJobPreviewWorkday
+{
+    /// <summary>
+    /// La entrada (HH:MM).
+    /// </summary>
+    [JsonPropertyName("start")]
+    public string Start { get; set; } = default!;
+
+    /// <summary>
+    /// La salida (HH:MM).
+    /// </summary>
+    [JsonPropertyName("end")]
+    public string End { get; set; } = default!;
+
+    /// <summary>
+    /// Cuándo empieza la comida (HH:MM), o null.
+    /// </summary>
+    [JsonPropertyName("meal_start")]
+    public string? MealStart { get; set; }
+
+    /// <summary>
+    /// Cuándo termina la comida (HH:MM), o null.
+    /// </summary>
+    [JsonPropertyName("meal_end")]
+    public string? MealEnd { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;StandingJobWorkday&lt;/c&gt;.
+/// </summary>
+public sealed partial class StandingJobWorkday
+{
+    /// <summary>
+    /// La entrada (HH:MM).
+    /// </summary>
+    [JsonPropertyName("start")]
+    public string Start { get; set; } = default!;
+
+    /// <summary>
+    /// La salida (HH:MM).
+    /// </summary>
+    [JsonPropertyName("end")]
+    public string End { get; set; } = default!;
+
+    /// <summary>
+    /// Cuándo empieza la comida (HH:MM), o null.
+    /// </summary>
+    [JsonPropertyName("meal_start")]
+    public string? MealStart { get; set; }
+
+    /// <summary>
+    /// Cuándo termina la comida (HH:MM), o null.
+    /// </summary>
+    [JsonPropertyName("meal_end")]
+    public string? MealEnd { get; set; }
 }
 
 /// <summary>
@@ -97267,6 +100403,120 @@ public sealed partial class UpdateCustomerParamsForeign
 }
 
 /// <summary>
+/// Los campos de «Guardar los datos del contrato de un empleado».
+/// </summary>
+public sealed partial class UpdateEmployeeContractDataParams
+{
+    /// <summary>
+    /// La nacionalidad (art. 25, fr. I).
+    /// </summary>
+    [JsonPropertyName("nationality")]
+    public string? Nationality { get; set; }
+
+    /// <summary>
+    /// El estado civil (art. 25, fr. I).
+    /// </summary>
+    [JsonPropertyName("marital_status")]
+    public string? MaritalStatus { get; set; }
+
+    /// <summary>
+    /// El domicilio del trabajador (art. 25, fr. I).
+    /// </summary>
+    [JsonPropertyName("address")]
+    public string? Address { get; set; }
+
+    /// <summary>
+    /// Su teléfono.
+    /// </summary>
+    [JsonPropertyName("phone")]
+    public string? Phone { get; set; }
+
+    /// <summary>
+    /// Los servicios que presta, con la mayor precisión posible (art. 25, fr. III).
+    /// </summary>
+    [JsonPropertyName("duties")]
+    public string? Duties { get; set; }
+
+    /// <summary>
+    /// El lugar o los lugares de trabajo (art. 25, fr. IV).
+    /// </summary>
+    [JsonPropertyName("work_place")]
+    public string? WorkPlace { get; set; }
+
+    /// <summary>
+    /// El horario, en palabras (art. 25, fr. V).
+    /// </summary>
+    [JsonPropertyName("schedule")]
+    public string? Schedule { get; set; }
+
+    /// <summary>
+    /// Las horas a la semana (art. 25, fr. V).
+    /// </summary>
+    [JsonPropertyName("weekly_hours")]
+    public decimal? WeeklyHours { get; set; }
+
+    /// <summary>
+    /// Los días de descanso (art. 25, fr. IX).
+    /// </summary>
+    [JsonPropertyName("rest_days")]
+    public string? RestDays { get; set; }
+
+    /// <summary>
+    /// El lugar de pago (art. 25, fr. VII).
+    /// </summary>
+    [JsonPropertyName("pay_place")]
+    public string? PayPlace { get; set; }
+
+    /// <summary>
+    /// El día de pago (art. 25, fr. VII).
+    /// </summary>
+    [JsonPropertyName("pay_day")]
+    public string? PayDay { get; set; }
+
+    /// <summary>
+    /// A quién se pagan salarios y prestaciones si el trabajador muere o desaparece (arts. 25, fr. X, y 501). Reemplaza la lista.
+    /// </summary>
+    [JsonPropertyName("beneficiaries")]
+    public List<UpdateEmployeeContractDataParamsBeneficiariesItem>? Beneficiaries { get; set; }
+
+    /// <summary>
+    /// A quién llamar en una emergencia.
+    /// </summary>
+    [JsonPropertyName("emergency_name")]
+    public string? EmergencyName { get; set; }
+
+    /// <summary>
+    /// El teléfono de esa persona.
+    /// </summary>
+    [JsonPropertyName("emergency_phone")]
+    public string? EmergencyPhone { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;UpdateEmployeeContractDataParamsBeneficiariesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class UpdateEmployeeContractDataParamsBeneficiariesItem
+{
+    /// <summary>
+    /// El nombre del beneficiario.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public required string Name { get; set; }
+
+    /// <summary>
+    /// El parentesco o la relación.
+    /// </summary>
+    [JsonPropertyName("relation")]
+    public string? Relation { get; set; }
+
+    /// <summary>
+    /// Su porcentaje, de 0 a 100.
+    /// </summary>
+    [JsonPropertyName("share_percent")]
+    public required decimal SharePercent { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Cambiar un descuento».
 /// </summary>
 public sealed partial class UpdateEmployeeDeductionParams
@@ -97331,6 +100581,88 @@ public sealed partial class UpdateEmployeeDeductionParams
 }
 
 /// <summary>
+/// Los campos de «Cambiar un borrador».
+/// </summary>
+public sealed partial class UpdateEmployeeDocumentParams
+{
+    /// <summary>
+    /// Qué documento es. La renuncia no está: la escribe el trabajador en «Mi nómina».
+    /// <br/>
+    /// Valores: contrato, anexo, teletrabajo, aviso, convenio, rescision, constancia, otro.
+    /// </summary>
+    [JsonPropertyName("kind")]
+    public string? Kind { get; set; }
+
+    /// <summary>
+    /// El título del documento. null u omitido: el nombre de su tipo.
+    /// </summary>
+    [JsonPropertyName("title")]
+    public string? Title { get; set; }
+
+    /// <summary>
+    /// El texto, en Markdown sencillo: títulos con «## », listas con «- » o «1. » y **negritas**. Los campos entre llaves, como {{empleado}}, {{puesto}} o {{salario_diario}}, toman el dato de la nómina.
+    /// </summary>
+    [JsonPropertyName("text")]
+    public string? Text { get; set; }
+
+    /// <summary>
+    /// El nombre completo de quien firma por la empresa. Hace falta para enviarlo.
+    /// </summary>
+    [JsonPropertyName("representative")]
+    public string? Representative { get; set; }
+
+    /// <summary>
+    /// Quién firma, solo en aviso y otro: employee, employer o los dos (por omisión). Los demás tipos ya lo tienen definido.
+    /// </summary>
+    [JsonPropertyName("signers")]
+    public List<string>? Signers { get; set; }
+
+    /// <summary>
+    /// Cuándo se firma o se expide (AAAA-MM-DD). Por omisión, hoy.
+    /// </summary>
+    [JsonPropertyName("dated_on")]
+    public string? DatedOn { get; set; }
+
+    /// <summary>
+    /// Hasta cuándo vale (AAAA-MM-DD), o null.
+    /// </summary>
+    [JsonPropertyName("expires_on")]
+    public string? ExpiresOn { get; set; }
+
+    /// <summary>
+    /// Una nota para su equipo. El empleado no la ve.
+    /// </summary>
+    [JsonPropertyName("note")]
+    public string? Note { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Cambiar un texto para documentos».
+/// </summary>
+public sealed partial class UpdateEmployeeDocumentTemplateParams
+{
+    /// <summary>
+    /// Para qué documento es.
+    /// <br/>
+    /// Valores: contrato, anexo, teletrabajo, aviso, convenio, rescision, constancia, otro.
+    /// </summary>
+    [JsonPropertyName("kind")]
+    public string? Kind { get; set; }
+
+    /// <summary>
+    /// Cómo se llama en su lista de textos.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; set; }
+
+    /// <summary>
+    /// El texto, en Markdown sencillo: títulos con «## », listas con «- » o «1. » y **negritas**. Los campos entre llaves, como {{empleado}}, {{puesto}} o {{salario_diario}}, toman el dato de la nómina.
+    /// </summary>
+    [JsonPropertyName("text")]
+    public string? Text { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Cambiar los avisos a empleados».
 /// </summary>
 public sealed partial class UpdateEmployeeNoticeSettingsParams
@@ -97370,6 +100702,12 @@ public sealed partial class UpdateEmployeeNoticeSettingsParams
     /// </summary>
     [JsonPropertyName("review")]
     public bool? Review { get; set; }
+
+    /// <summary>
+    /// Cuando se le envía un documento para firmar (POST /v1/employee_documents/{id}/send).
+    /// </summary>
+    [JsonPropertyName("document")]
+    public bool? Document { get; set; }
 
     /// <summary>
     /// Si un recibo sigue sin firmar de recibido estos días después de timbrarse, se le recuerda una vez. 0: nunca.
@@ -97658,6 +100996,24 @@ public sealed partial class UpdateEmployeePortalParams
     /// </summary>
     [JsonPropertyName("send_email")]
     public bool? SendEmail { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Elegir qué archivos pide a los empleados».
+/// </summary>
+public sealed partial class UpdateEmployeeRequiredFilesParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// Los archivos que pide a cada empleado. Reemplaza la lista; [] no pide nada.
+    /// </summary>
+    [JsonPropertyName("kinds")]
+    public required List<string> Kinds { get; set; }
 }
 
 /// <summary>
@@ -105513,6 +108869,100 @@ public sealed partial class UpdateReviewObjectiveParams
 }
 
 /// <summary>
+/// Los campos de «Cambiar un riesgo de trabajo».
+/// </summary>
+public sealed partial class UpdateRiskCaseParams
+{
+    /// <summary>
+    /// El empleado que lo tuvo (emp_…). De él salen el nombre, el NSS, la CURP y el registro patronal que no mande. Sin él, mande worker_name.
+    /// </summary>
+    [JsonPropertyName("employee")]
+    public string? Employee { get; set; }
+
+    /// <summary>
+    /// El nombre de quien lo tuvo, si no es un empleado de Nómina.
+    /// </summary>
+    [JsonPropertyName("worker_name")]
+    public string? WorkerName { get; set; }
+
+    /// <summary>
+    /// Su NSS. Por omisión, el del empleado.
+    /// </summary>
+    [JsonPropertyName("social_security_number")]
+    public string? SocialSecurityNumber { get; set; }
+
+    /// <summary>
+    /// Su CURP. Por omisión, la del empleado.
+    /// </summary>
+    [JsonPropertyName("curp")]
+    public string? Curp { get; set; }
+
+    /// <summary>
+    /// El registro patronal donde ocurrió, de los del emisor. Por omisión, el del empleado o el principal.
+    /// </summary>
+    [JsonPropertyName("employer_registration")]
+    public string? EmployerRegistration { get; set; }
+
+    /// <summary>
+    /// accidente (accidente de trabajo), enfermedad (enfermedad de trabajo) o trayecto (accidente entre su casa y el trabajo, que no cuenta para la prima: LSS art. 72).
+    /// <br/>
+    /// Valores: accidente, enfermedad, trayecto.
+    /// </summary>
+    [JsonPropertyName("kind")]
+    public string? Kind { get; set; }
+
+    /// <summary>
+    /// caso (uno nuevo, por omisión), recaida (solo sus días subsidiados) o revision (solo lo que aumentó el porcentaje de incapacidad permanente). RACERF art. 37.
+    /// <br/>
+    /// Valores: caso, recaida, revision.
+    /// </summary>
+    [JsonPropertyName("stage")]
+    public string? Stage { get; set; }
+
+    /// <summary>
+    /// Cuándo ocurrió (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("occurred_on")]
+    public string? OccurredOn { get; set; }
+
+    /// <summary>
+    /// Cuándo terminó: el alta, el dictamen de incapacidad permanente o la defunción. null mientras siga abierto. El caso cuenta en el año en que termina.
+    /// </summary>
+    [JsonPropertyName("ended_on")]
+    public string? EndedOn { get; set; }
+
+    /// <summary>
+    /// Días subsidiados por incapacidad temporal, de sus certificados. Por omisión 0.
+    /// </summary>
+    [JsonPropertyName("subsidized_days")]
+    public long? SubsidizedDays { get; set; }
+
+    /// <summary>
+    /// Incapacidad permanente del dictamen del IMSS, en por ciento, de 0 a 100: 15 es 15%. Por omisión 0.
+    /// </summary>
+    [JsonPropertyName("permanent_disability_percent")]
+    public decimal? PermanentDisabilityPercent { get; set; }
+
+    /// <summary>
+    /// true si la persona falleció por este riesgo.
+    /// </summary>
+    [JsonPropertyName("death")]
+    public bool? Death { get; set; }
+
+    /// <summary>
+    /// El folio del IMSS.
+    /// </summary>
+    [JsonPropertyName("folio")]
+    public string? Folio { get; set; }
+
+    /// <summary>
+    /// Una nota.
+    /// </summary>
+    [JsonPropertyName("note")]
+    public string? Note { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Cambiar un rol».
 /// </summary>
 public sealed partial class UpdateRoleParams
@@ -108045,6 +111495,156 @@ public sealed partial class UpdateShareMovementParams
 }
 
 /// <summary>
+/// Los campos de «Cambiar un puesto revisado (Ley Silla)».
+/// </summary>
+public sealed partial class UpdateStandingJobParams
+{
+    /// <summary>
+    /// El puesto, como en los empleados. Mayúsculas y acentos no distinguen un puesto de otro.
+    /// </summary>
+    [JsonPropertyName("position")]
+    public string? Position { get; set; }
+
+    /// <summary>
+    /// La sucursal (brn_…), si ahí el puesto se revisa aparte. null u omitido: todas.
+    /// </summary>
+    [JsonPropertyName("branch")]
+    public string? Branch { get; set; }
+
+    /// <summary>
+    /// Primera pregunta del anexo único: si quienes tienen el puesto trabajan de pie. Con false, las disposiciones no aplican al puesto. null mientras no se conteste.
+    /// </summary>
+    [JsonPropertyName("works_standing")]
+    public bool? WorksStanding { get; set; }
+
+    /// <summary>
+    /// Segunda pregunta: si pueden hacer sus actividades sentados.
+    /// </summary>
+    [JsonPropertyName("can_sit")]
+    public bool? CanSit { get; set; }
+
+    /// <summary>
+    /// Con can_sit true: si hay espacio en su puesto de trabajo para un asiento o silla con respaldo.
+    /// </summary>
+    [JsonPropertyName("seat_at_post")]
+    public bool? SeatAtPost { get; set; }
+
+    /// <summary>
+    /// Si no pueden sentarse o no hay espacio en el puesto: si lo hay cerca. Con false se determina un lugar alejado, dentro de las mismas instalaciones.
+    /// </summary>
+    [JsonPropertyName("seat_nearby")]
+    public bool? SeatNearby { get; set; }
+
+    /// <summary>
+    /// true si es un grupo que trabaja de pie permanentemente en un área común: descansa por turnos (quinta, fr. II b)).
+    /// </summary>
+    [JsonPropertyName("group")]
+    public bool? Group { get; set; }
+
+    /// <summary>
+    /// Dónde está el asiento o silla con respaldo, en sus palabras.
+    /// </summary>
+    [JsonPropertyName("seat_place")]
+    public string? SeatPlace { get; set; }
+
+    /// <summary>
+    /// La jornada. La comida cuenta como descanso y al terminar el tiempo empieza de nuevo (quinta, fr. V).
+    /// </summary>
+    [JsonPropertyName("workday")]
+    public UpdateStandingJobParamsWorkday? Workday { get; set; }
+
+    /// <summary>
+    /// Los descansos de la jornada, hasta 24. Se guardan como los mande: si no cumplen, break_problems dice por qué.
+    /// </summary>
+    [JsonPropertyName("breaks")]
+    public List<UpdateStandingJobParamsBreaksItem>? Breaks { get; set; }
+
+    /// <summary>
+    /// El día en que acordó con las personas trabajadoras el lugar y los descansos (anexo único), o null.
+    /// </summary>
+    [JsonPropertyName("agreed_on")]
+    public string? AgreedOn { get; set; }
+
+    /// <summary>
+    /// El día en que les informó los riesgos y las medidas de prevención (quinta, fr. IX), o null.
+    /// </summary>
+    [JsonPropertyName("informed_on")]
+    public string? InformedOn { get; set; }
+
+    /// <summary>
+    /// true si el área de los asientos está señalizada (quinta, fr. X).
+    /// </summary>
+    [JsonPropertyName("signaled")]
+    public bool? Signaled { get; set; }
+
+    /// <summary>
+    /// true si las medidas ya están en el Reglamento Interior de Trabajo (quinta, fr. IV).
+    /// </summary>
+    [JsonPropertyName("in_work_rules")]
+    public bool? InWorkRules { get; set; }
+
+    /// <summary>
+    /// true si ya están en el diagnóstico de la NOM-030-STPS-2009 (quinta, fr. IV).
+    /// </summary>
+    [JsonPropertyName("in_safety_diagnosis")]
+    public bool? InSafetyDiagnosis { get; set; }
+
+    /// <summary>
+    /// Las características del puesto: espacio, tipo de piso, tiempo de pie, calzado (quinta, fr. VI).
+    /// </summary>
+    [JsonPropertyName("note")]
+    public string? Note { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;UpdateStandingJobParamsBreaksItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class UpdateStandingJobParamsBreaksItem
+{
+    /// <summary>
+    /// La hora en que se sientan (HH:MM).
+    /// </summary>
+    [JsonPropertyName("start")]
+    public required string Start { get; set; }
+
+    /// <summary>
+    /// Cuántos minutos, sin el traslado. La norma pide 10 o más (quinta, fr. III y VIII).
+    /// </summary>
+    [JsonPropertyName("minutes")]
+    public required long Minutes { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;UpdateStandingJobParamsWorkday&lt;/c&gt;.
+/// </summary>
+public sealed partial class UpdateStandingJobParamsWorkday
+{
+    /// <summary>
+    /// La entrada (HH:MM).
+    /// </summary>
+    [JsonPropertyName("start")]
+    public required string Start { get; set; }
+
+    /// <summary>
+    /// La salida (HH:MM), con las horas extra. Si es a la misma hora de la entrada o antes, es del día siguiente.
+    /// </summary>
+    [JsonPropertyName("end")]
+    public required string End { get; set; }
+
+    /// <summary>
+    /// Cuándo empieza la comida (HH:MM). Va con meal_end.
+    /// </summary>
+    [JsonPropertyName("meal_start")]
+    public string? MealStart { get; set; }
+
+    /// <summary>
+    /// Cuándo termina la comida (HH:MM).
+    /// </summary>
+    [JsonPropertyName("meal_end")]
+    public string? MealEnd { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Cambiar cómo se vuelven tickets sus pedidos».
 /// </summary>
 public sealed partial class UpdateStoreConnectionParams
@@ -109000,6 +112600,62 @@ public sealed partial class UploadCertificateParams
     /// </summary>
     [JsonPropertyName("password")]
     public required string Password { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Subir un archivo al expediente».
+/// </summary>
+public sealed partial class UploadEmployeeDocumentParams
+{
+    /// <summary>
+    /// El empleado (emp_…).
+    /// </summary>
+    [JsonPropertyName("employee")]
+    public required string Employee { get; set; }
+
+    /// <summary>
+    /// Qué es. Un archivo del expediente (identificacion, curp, domicilio…) queda como file; un documento firmado en papel (contrato, convenio, renuncia…), como paper.
+    /// <br/>
+    /// Valores: identificacion, curp, constancia_fiscal, nss, domicilio, acta, cuenta, infonavit, estudios, licencia, medico, alta_imss, acuse_rescision, convenio_ratificado, aviso_pension, otro_archivo, contrato, anexo, teletrabajo, aviso, convenio, rescision, constancia, otro, renuncia.
+    /// </summary>
+    [JsonPropertyName("kind")]
+    public required string Kind { get; set; }
+
+    /// <summary>
+    /// El archivo en base64: PDF, imagen, Word o Excel.
+    /// </summary>
+    [JsonPropertyName("file")]
+    public required string File { get; set; }
+
+    /// <summary>
+    /// El nombre del archivo con su extensión, por ejemplo contrato.pdf.
+    /// </summary>
+    [JsonPropertyName("file_name")]
+    public required string FileName { get; set; }
+
+    /// <summary>
+    /// El título del documento. null u omitido: el nombre de su tipo.
+    /// </summary>
+    [JsonPropertyName("title")]
+    public string? Title { get; set; }
+
+    /// <summary>
+    /// Cuándo se firma o se expide (AAAA-MM-DD), o null.
+    /// </summary>
+    [JsonPropertyName("dated_on")]
+    public string? DatedOn { get; set; }
+
+    /// <summary>
+    /// Hasta cuándo vale (AAAA-MM-DD), o null.
+    /// </summary>
+    [JsonPropertyName("expires_on")]
+    public string? ExpiresOn { get; set; }
+
+    /// <summary>
+    /// Una nota para su equipo. El empleado no la ve.
+    /// </summary>
+    [JsonPropertyName("note")]
+    public string? Note { get; set; }
 }
 
 /// <summary>
@@ -110446,6 +114102,18 @@ public sealed partial class WhatsappCollectionReminderParams
     /// </summary>
     [JsonPropertyName("date")]
     public string? Date { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Retirar un documento».
+/// </summary>
+public sealed partial class WithdrawEmployeeDocumentParams
+{
+    /// <summary>
+    /// Por qué se retira. Queda en la historia del documento.
+    /// </summary>
+    [JsonPropertyName("reason")]
+    public required string Reason { get; set; }
 }
 
 /// <summary>

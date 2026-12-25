@@ -245,6 +245,31 @@ public sealed partial class FiscalistoClient
     /// <summary>Nómina.</summary>
     public RepseReturnsResource RepseReturns => _repseReturns ??= new RepseReturnsResource(this);
 
+    private RiskCasesResource? _riskCases;
+
+    /// <summary>Nómina.</summary>
+    public RiskCasesResource RiskCases => _riskCases ??= new RiskCasesResource(this);
+
+    private RiskPremiumsResource? _riskPremiums;
+
+    /// <summary>Nómina.</summary>
+    public RiskPremiumsResource RiskPremiums => _riskPremiums ??= new RiskPremiumsResource(this);
+
+    private StandingJobsResource? _standingJobs;
+
+    /// <summary>Nómina.</summary>
+    public StandingJobsResource StandingJobs => _standingJobs ??= new StandingJobsResource(this);
+
+    private EmployeeDocumentsResource? _employeeDocuments;
+
+    /// <summary>Nómina.</summary>
+    public EmployeeDocumentsResource EmployeeDocuments => _employeeDocuments ??= new EmployeeDocumentsResource(this);
+
+    private EmployeeDocumentTemplatesResource? _employeeDocumentTemplates;
+
+    /// <summary>Nómina.</summary>
+    public EmployeeDocumentTemplatesResource EmployeeDocumentTemplates => _employeeDocumentTemplates ??= new EmployeeDocumentTemplatesResource(this);
+
     private PayrollOrgChartResource? _payrollOrgChart;
 
     /// <summary>Nómina.</summary>
@@ -2660,6 +2685,62 @@ public sealed class SettlementsResource
         => _client.RequestAsync<Settlement>("DELETE", $"/v1/settlements/{Uri.EscapeDataString(id)}/post", null, null, options, false, cancellationToken);
 
     /// <summary>
+    /// Listar las conexiones automáticas de liquidaciones
+    /// </summary>
+    /// <remarks>
+    /// Las cuentas de Stripe y Mercado Pago que el emisor ya conectó en Cobros en línea, y si sus depósitos llegan solos. Con skipped_deposits, los que no se pudieron traer y por qué.
+    /// <br/>
+    /// <c>GET /v1/settlement_connections</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/conciliacion-bancaria/list-settlement-connections"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<SettlementConnectionList> ConnectionsAsync(ListSettlementConnectionsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<SettlementConnectionList>("GET", "/v1/settlement_connections", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Encender una conexión automática
+    /// </summary>
+    /// <remarks>
+    /// Desde since, cada depósito de la cuenta llega como liquidación con sus ventas, comisiones e impuestos. Fiscalisto solo lee: no confirma depósitos ni registra pólizas. Sin una cuenta conectada contesta settlement_invalid. Repetirla con otro since vuelve a leer desde ese día sin duplicar.
+    /// <br/>
+    /// <c>POST /v1/settlement_connections/{origin}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/conciliacion-bancaria/enable-settlement-connection"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<SettlementConnection> EnableConnectionAsync(string origin, EnableSettlementConnectionParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<SettlementConnection>("POST", $"/v1/settlement_connections/{Uri.EscapeDataString(origin)}", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Apagar una conexión automática
+    /// </summary>
+    /// <remarks>
+    /// Las liquidaciones que ya trajo se quedan.
+    /// <br/>
+    /// <c>DELETE /v1/settlement_connections/{origin}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/conciliacion-bancaria/disable-settlement-connection"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<SettlementConnection> DisableConnectionAsync(string origin, DisableSettlementConnectionParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<SettlementConnection>("DELETE", $"/v1/settlement_connections/{Uri.EscapeDataString(origin)}", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Traer los depósitos ahora
+    /// </summary>
+    /// <remarks>
+    /// Lee la cuenta en ese momento, hasta 20 segundos; lo que falte sigue solo. Mercado Pago tarda unos minutos en preparar su reporte: mientras, preparing es true. Si ya se está leyendo contesta settlement_invalid.
+    /// <br/>
+    /// <c>POST /v1/settlement_connections/{origin}/run</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/conciliacion-bancaria/run-settlement-connection"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<SettlementConnection> RunConnectionAsync(string origin, RunSettlementConnectionParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<SettlementConnection>("POST", $"/v1/settlement_connections/{Uri.EscapeDataString(origin)}/run", @params, null, options, true, cancellationToken);
+
+    /// <summary>
     /// Ver los impuestos retenidos por plataformas
     /// </summary>
     /// <remarks>
@@ -3354,6 +3435,48 @@ public sealed class EmployeesResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<EmployeePortal> UpdatePortalAsync(string id, UpdateEmployeePortalParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<EmployeePortal>("POST", $"/v1/employees/{Uri.EscapeDataString(id)}/portal", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Ver los datos del contrato de un empleado
+    /// </summary>
+    /// <remarks>
+    /// Lo que el artículo 25 de la Ley Federal del Trabajo pide en el contrato y la nómina no guarda: domicilio, servicios, lugar, horario, pago y beneficiarios.
+    /// <br/>
+    /// <c>GET /v1/employees/{id}/contract_data</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/get-employee-contract-data"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<EmployeeContractData> GetContractDataAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<EmployeeContractData>("GET", $"/v1/employees/{Uri.EscapeDataString(id)}/contract_data", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Guardar los datos del contrato de un empleado
+    /// </summary>
+    /// <remarks>
+    /// Cambia lo que mande; null borra el dato. Los borradores toman el dato nuevo; lo ya enviado no cambia.
+    /// <br/>
+    /// <c>POST /v1/employees/{id}/contract_data</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/update-employee-contract-data"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<EmployeeContractData> UpdateContractDataAsync(string id, UpdateEmployeeContractDataParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<EmployeeContractData>("POST", $"/v1/employees/{Uri.EscapeDataString(id)}/contract_data", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Ver qué falta de la salida de un empleado
+    /// </summary>
+    /// <remarks>
+    /// Con end_date en el pasado o de hoy: la constancia de servicios, el aviso de rescisión, el aviso de la pensión alimenticia, la baja al IMSS, el finiquito, la renuncia y el convenio, según su caso, con su fundamento y su último día. Cada paso queda hecho cuando existe su prueba: el documento firmado, el archivo guardado, el recibo timbrado o el movimiento presentado. steps viene vacío mientras el empleado sigue activo.
+    /// <br/>
+    /// <c>GET /v1/employees/{id}/exit_steps</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/get-employee-exit-steps"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<EmployeeExitSteps> GetExitStepsAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<EmployeeExitSteps>("GET", $"/v1/employees/{Uri.EscapeDataString(id)}/exit_steps", null, null, options, false, cancellationToken);
 
     /// <summary>
     /// Capacitación de un empleado
@@ -4630,6 +4753,562 @@ public sealed class RepseReturnsResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<RepseReturn> GetAsync(string period, GetRepseReturnParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<RepseReturn>("GET", $"/v1/repse_returns/{Uri.EscapeDataString(period)}", null, @params, options, false, cancellationToken);
+}
+
+/// <summary>
+/// Nómina: <c>fiscalisto.RiskCases</c>.
+/// </summary>
+public sealed class RiskCasesResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal RiskCasesResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Registrar un riesgo de trabajo
+    /// </summary>
+    /// <remarks>
+    /// Un accidente o una enfermedad de trabajo, su recaída o su revisión, para el registro que el patrón lleva (RACERF art. 34), como «Nómina › Prima de riesgo › Nuevo caso» en la app. Un caso abierto va sin ended_on: complételo con POST /v1/risk_cases/{id} cuando termine. Cuenta para la prima del año en que termina, menos los de trayecto (LSS art. 72). Es de un empleado (employee) o de alguien que no está en Nómina (worker_name).
+    /// <br/>
+    /// <c>POST /v1/risk_cases</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/create-risk-case"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<RiskCase> CreateAsync(CreateRiskCaseParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<RiskCase>("POST", "/v1/risk_cases", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Listar riesgos de trabajo
+    /// </summary>
+    /// <remarks>
+    /// Los casos del emisor, el más reciente primero por la fecha en que ocurrió. Con year, solo los que tocan ese año: ocurrieron a más tardar en él y siguen abiertos o terminaron en él o después.
+    /// <br/>
+    /// <c>GET /v1/risk_cases</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/list-risk-cases"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Page<RiskCase>> ListAsync(ListRiskCasesParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAsync<RiskCase>("/v1/risk_cases", @params, null, options, cancellationToken);
+
+    /// <summary>
+    /// Listar riesgos de trabajo: todos, página por página, con await foreach.
+    /// </summary>
+    public IAsyncEnumerable<RiskCase> ListAutoPagingAsync(ListRiskCasesParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAllAsync<RiskCase>("/v1/risk_cases", @params, options, cancellationToken);
+
+    /// <summary>
+    /// Ver un riesgo de trabajo
+    /// </summary>
+    /// <remarks>
+    /// Un caso con sus fechas, días subsidiados e incapacidad permanente.
+    /// <br/>
+    /// <c>GET /v1/risk_cases/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/get-risk-case"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<RiskCase> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<RiskCase>("GET", $"/v1/risk_cases/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Cambiar un riesgo de trabajo
+    /// </summary>
+    /// <remarks>
+    /// Cambia lo que mande; lo demás queda. Al terminar el caso, mande ended_on con sus subsidized_days y, si lo hubo, permanent_disability_percent. Con otro employee, el nombre, el NSS y la CURP que no mande pasan a ser los suyos. No cambia una prima ya guardada: guárdela otra vez con POST /v1/risk_premiums.
+    /// <br/>
+    /// <c>POST /v1/risk_cases/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/update-risk-case"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<RiskCase> UpdateAsync(string id, UpdateRiskCaseParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<RiskCase>("POST", $"/v1/risk_cases/{Uri.EscapeDataString(id)}", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Borrar un riesgo de trabajo
+    /// </summary>
+    /// <remarks>
+    /// Lo borra del registro. No cambia una prima ya guardada.
+    /// <br/>
+    /// <c>DELETE /v1/risk_cases/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/delete-risk-case"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Deleted> DeleteAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Deleted>("DELETE", $"/v1/risk_cases/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+}
+
+/// <summary>
+/// Nómina: <c>fiscalisto.RiskPremiums</c>.
+/// </summary>
+public sealed class RiskPremiumsResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal RiskPremiumsResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Cifras del año para la prima de riesgo
+    /// </summary>
+    /// <remarks>
+    /// Por registro patronal, lo que pide la fórmula: casos, días subsidiados, incapacidades permanentes y defunciones de los riesgos que terminaron en el año, los días cotizados de los recibos timbrados y la prima que paga hoy. También dice en qué meses faltan recibos y qué incapacidades por riesgo de trabajo de Asistencia no tienen su caso.
+    /// <br/>
+    /// <c>GET /v1/risk_premiums/figures</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/get-risk-premium-figures"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<RiskPremiumFigures> FiguresAsync(GetRiskPremiumFiguresParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<RiskPremiumFigures>("GET", "/v1/risk_premiums/figures", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Calcular la prima de riesgo sin guardarla
+    /// </summary>
+    /// <remarks>
+    /// Prima = [(S ÷ 365) + 28 × (I + D)] × (F ÷ N) + 0.005 (LSS art. 72): S son los días subsidiados, I la suma de incapacidades permanentes entre 100, D las defunciones, F el factor 2.3 (2.2 con el sistema de seguridad acreditado) y N los días cotizados entre 365. Luego aplica los límites del art. 74. Lo que no mande sale de los casos, de los recibos timbrados y de la prima registrada. No guarda nada, y también sirve antes de que termine el año.
+    /// <br/>
+    /// <c>POST /v1/risk_premiums/preview</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/preview-risk-premium"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<RiskPremiumPreview> PreviewAsync(PreviewRiskPremiumParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<RiskPremiumPreview>("POST", "/v1/risk_premiums/preview", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Guardar la prima de riesgo del año
+    /// </summary>
+    /// <remarks>
+    /// Calcula como POST /v1/risk_premiums/preview y la guarda desde el 1 de enero del año siguiente. Queda como la prima de sus registros patronales: las cuotas de marzo en adelante se calculan con ella, y las de enero y febrero, con la anterior. Guardar otra vez el mismo año la reemplaza completa: mande también lo que ya había escrito, como insured_days o filed_on. Si ya hay una de un año posterior, contesta parameter_invalid en year. Fiscalisto no la presenta al IMSS: preséntela en IDSE o SUA en febrero y anote filed_on y folio.
+    /// <br/>
+    /// <c>POST /v1/risk_premiums</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/create-risk-premium"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<RiskPremium> CreateAsync(CreateRiskPremiumParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<RiskPremium>("POST", "/v1/risk_premiums", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Listar primas de riesgo
+    /// </summary>
+    /// <remarks>
+    /// Las determinaciones guardadas del emisor, la del año más reciente primero.
+    /// <br/>
+    /// <c>GET /v1/risk_premiums</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/list-risk-premiums"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Page<RiskPremium>> ListAsync(ListRiskPremiumsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAsync<RiskPremium>("/v1/risk_premiums", @params, null, options, cancellationToken);
+
+    /// <summary>
+    /// Listar primas de riesgo: todos, página por página, con await foreach.
+    /// </summary>
+    public IAsyncEnumerable<RiskPremium> ListAutoPagingAsync(ListRiskPremiumsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAllAsync<RiskPremium>("/v1/risk_premiums", @params, options, cancellationToken);
+
+    /// <summary>
+    /// Ver una prima de riesgo
+    /// </summary>
+    /// <remarks>
+    /// Una determinación con las cifras con que se calculó.
+    /// <br/>
+    /// <c>GET /v1/risk_premiums/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/get-risk-premium"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<RiskPremium> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<RiskPremium>("GET", $"/v1/risk_premiums/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Quitar una prima de riesgo
+    /// </summary>
+    /// <remarks>
+    /// Solo la más reciente de sus registros. Regresan a previous_premium, salvo que después les haya registrado otra. Las cuotas que ya registró no cambian.
+    /// <br/>
+    /// <c>DELETE /v1/risk_premiums/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/delete-risk-premium"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Deleted> DeleteAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Deleted>("DELETE", $"/v1/risk_premiums/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+}
+
+/// <summary>
+/// Nómina: <c>fiscalisto.StandingJobs</c>.
+/// </summary>
+public sealed class StandingJobsResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal StandingJobsResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Revisar un puesto (Ley Silla)
+    /// </summary>
+    /// <remarks>
+    /// Guarda la revisión de un puesto con las disposiciones de la STPS sobre el trabajo de pie (DOF 3 de diciembre de 2026), como «Nómina › Ley Silla › Revisar puesto» en la app: las respuestas del anexo único, dónde está el asiento, la jornada con sus descansos y lo que ya hizo. Cada puesto se revisa una vez para todas las sucursales, y aparte en la sucursal que lo necesite. Los descansos se guardan como los mande; pruébelos antes con POST /v1/standing_jobs/preview.
+    /// <br/>
+    /// <c>POST /v1/standing_jobs</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/create-standing-job"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<StandingJob> CreateAsync(CreateStandingJobParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<StandingJob>("POST", "/v1/standing_jobs", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Listar puestos revisados (Ley Silla)
+    /// </summary>
+    /// <remarks>
+    /// Los puestos revisados del emisor, por nombre, con su resultado, sus descansos, cuántos empleados activos los tienen y qué falta en missing.
+    /// <br/>
+    /// <c>GET /v1/standing_jobs</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/list-standing-jobs"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Page<StandingJob>> ListAsync(ListStandingJobsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAsync<StandingJob>("/v1/standing_jobs", @params, null, options, cancellationToken);
+
+    /// <summary>
+    /// Listar puestos revisados (Ley Silla): todos, página por página, con await foreach.
+    /// </summary>
+    public IAsyncEnumerable<StandingJob> ListAutoPagingAsync(ListStandingJobsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAllAsync<StandingJob>("/v1/standing_jobs", @params, options, cancellationToken);
+
+    /// <summary>
+    /// Ver los puestos sin revisar (Ley Silla)
+    /// </summary>
+    /// <remarks>
+    /// Los puestos de los empleados activos del emisor que ninguna revisión cubre, con cuántas personas los tienen, y cuántos empleados no tienen puesto en su expediente.
+    /// <br/>
+    /// <c>GET /v1/standing_jobs/positions</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/list-standing-job-positions"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<StandingJobPositions> PositionsAsync(ListStandingJobPositionsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<StandingJobPositions>("GET", "/v1/standing_jobs/positions", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Probar las respuestas y los descansos sin guardar (Ley Silla)
+    /// </summary>
+    /// <remarks>
+    /// Con las respuestas dice el resultado del anexo único, o en next_question la pregunta que sigue, y las obligaciones con su fundamento. Si el puesto necesita descansos y manda workday, los propone: los menos posibles para que nadie pase más de interval_minutes de pie. Si manda breaks, los revisa: break_problems dice qué tramo pasa de 150 minutos o qué descanso dura menos de 10 (quinta, fr. III).
+    /// <br/>
+    /// <c>POST /v1/standing_jobs/preview</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/preview-standing-job"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<StandingJobPreview> PreviewAsync(PreviewStandingJobParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<StandingJobPreview>("POST", "/v1/standing_jobs/preview", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Ver un puesto revisado (Ley Silla)
+    /// </summary>
+    /// <remarks>
+    /// Un puesto con sus respuestas, su resultado, sus descansos y lo que falta.
+    /// <br/>
+    /// <c>GET /v1/standing_jobs/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/get-standing-job"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<StandingJob> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<StandingJob>("GET", $"/v1/standing_jobs/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Cambiar un puesto revisado (Ley Silla)
+    /// </summary>
+    /// <remarks>
+    /// Cambia lo que mande; lo demás queda. workday y breaks se reemplazan completos. Si cambia una respuesta, se quitan las que ya no siguen en el diagrama del anexo único.
+    /// <br/>
+    /// <c>POST /v1/standing_jobs/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/update-standing-job"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<StandingJob> UpdateAsync(string id, UpdateStandingJobParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<StandingJob>("POST", $"/v1/standing_jobs/{Uri.EscapeDataString(id)}", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Borrar la revisión de un puesto (Ley Silla)
+    /// </summary>
+    /// <remarks>
+    /// Borra la revisión. Los empleados y su puesto no cambian.
+    /// <br/>
+    /// <c>DELETE /v1/standing_jobs/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/delete-standing-job"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Deleted> DeleteAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Deleted>("DELETE", $"/v1/standing_jobs/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+}
+
+/// <summary>
+/// Nómina: <c>fiscalisto.EmployeeDocuments</c>.
+/// </summary>
+public sealed class EmployeeDocumentsResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal EmployeeDocumentsResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Preparar un documento de un empleado
+    /// </summary>
+    /// <remarks>
+    /// Hace un borrador, como «Nómina › Documentos › Nuevo documento» en la app: un contrato, un anexo, un aviso, un convenio. Parte de text o de un texto guardado en template, y sus campos toman los datos de la nómina. missing_fields dice los que faltan. El empleado no lo ve hasta que lo envíe. Por la API nadie firma: cada parte lo hace en su propia sesión.
+    /// <br/>
+    /// <c>POST /v1/employee_documents</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/create-employee-document"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<EmployeeDocument> CreateAsync(CreateEmployeeDocumentParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<EmployeeDocument>("POST", "/v1/employee_documents", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Listar documentos de los empleados
+    /// </summary>
+    /// <remarks>
+    /// Los documentos y archivos del expediente, los más recientes primero y sin su texto: para leerlo, pida cada uno.
+    /// <br/>
+    /// <c>GET /v1/employee_documents</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/list-employee-documents"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Page<EmployeeDocument>> ListAsync(ListEmployeeDocumentsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAsync<EmployeeDocument>("/v1/employee_documents", @params, null, options, cancellationToken);
+
+    /// <summary>
+    /// Listar documentos de los empleados: todos, página por página, con await foreach.
+    /// </summary>
+    public IAsyncEnumerable<EmployeeDocument> ListAutoPagingAsync(ListEmployeeDocumentsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAllAsync<EmployeeDocument>("/v1/employee_documents", @params, options, cancellationToken);
+
+    /// <summary>
+    /// Subir un archivo al expediente
+    /// </summary>
+    /// <remarks>
+    /// Guarda un archivo del empleado, como su identificación, o un documento que ya se firmó en papel. Uno en papel queda con el estado paper, nunca como firmado en Fiscalisto.
+    /// <br/>
+    /// <c>POST /v1/employee_documents/upload</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/upload-employee-document"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<EmployeeDocument> UploadAsync(UploadEmployeeDocumentParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<EmployeeDocument>("POST", "/v1/employee_documents/upload", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Ver qué archivos faltan de cada empleado
+    /// </summary>
+    /// <remarks>
+    /// Los archivos que pide a todos y, por empleado, cuáles faltan, el estado de su contrato y cuántos documentos esperan una firma.
+    /// <br/>
+    /// <c>GET /v1/employee_documents/required_files</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/get-employee-required-files"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<EmployeeRequiredFiles> GetRequiredFilesAsync(GetEmployeeRequiredFilesParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<EmployeeRequiredFiles>("GET", "/v1/employee_documents/required_files", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Elegir qué archivos pide a los empleados
+    /// </summary>
+    /// <remarks>
+    /// Reemplaza la lista de archivos que pide a todos los empleados del emisor. Los que ya tiene no se borran.
+    /// <br/>
+    /// <c>POST /v1/employee_documents/required_files</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/update-employee-required-files"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<EmployeeRequiredFiles> UpdateRequiredFilesAsync(UpdateEmployeeRequiredFilesParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<EmployeeRequiredFiles>("POST", "/v1/employee_documents/required_files", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Ver un documento de un empleado
+    /// </summary>
+    /// <remarks>
+    /// El documento con su texto, quién lo firmó y cuándo. Mientras es borrador, el texto lleva los datos de hoy.
+    /// <br/>
+    /// <c>GET /v1/employee_documents/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/get-employee-document"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<EmployeeDocument> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<EmployeeDocument>("GET", $"/v1/employee_documents/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Cambiar un borrador
+    /// </summary>
+    /// <remarks>
+    /// Cambia lo que mande; lo demás queda. Solo mientras es borrador: lo enviado no cambia. Para corregirlo, retírelo y haga otro con replaces.
+    /// <br/>
+    /// <c>POST /v1/employee_documents/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/update-employee-document"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<EmployeeDocument> UpdateAsync(string id, UpdateEmployeeDocumentParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<EmployeeDocument>("POST", $"/v1/employee_documents/{Uri.EscapeDataString(id)}", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Borrar un borrador o un archivo
+    /// </summary>
+    /// <remarks>
+    /// Borra un borrador o un archivo del expediente. Lo que se envió, o se firmó en papel, se retira en lugar de borrarse.
+    /// <br/>
+    /// <c>DELETE /v1/employee_documents/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/delete-employee-document"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Deleted> DeleteAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Deleted>("DELETE", $"/v1/employee_documents/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Enviar un documento a firmar
+    /// </summary>
+    /// <remarks>
+    /// Fija el texto y lo manda a «Mi nómina», donde el empleado lo lee y lo firma. Mande el content_hash del borrador que revisó: si cambió, no se envía. No se envía con datos por llenar ni sin el nombre de quien firma por la empresa.
+    /// <br/>
+    /// <c>POST /v1/employee_documents/{id}/send</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/send-employee-document"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<EmployeeDocument> SendAsync(string id, SendEmployeeDocumentParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<EmployeeDocument>("POST", $"/v1/employee_documents/{Uri.EscapeDataString(id)}/send", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Retirar un documento
+    /// </summary>
+    /// <remarks>
+    /// Retira un documento al que le falta una firma, o uno en papel, con su motivo. Ya no se puede firmar y queda en la historia. Uno firmado por todos no se retira: haga otro que lo reemplace.
+    /// <br/>
+    /// <c>POST /v1/employee_documents/{id}/withdraw</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/withdraw-employee-document"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<EmployeeDocument> WithdrawAsync(string id, WithdrawEmployeeDocumentParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<EmployeeDocument>("POST", $"/v1/employee_documents/{Uri.EscapeDataString(id)}/withdraw", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Descargar un documento
+    /// </summary>
+    /// <remarks>
+    /// El PDF con las firmas y la huella del texto, el mismo que descarga el empleado. De un archivo subido, ese archivo.
+    /// <br/>
+    /// <c>GET /v1/employee_documents/{id}/file</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/download-employee-document"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<string> DownloadAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestTextAsync("GET", $"/v1/employee_documents/{Uri.EscapeDataString(id)}/file", null, null, options, false, cancellationToken);
+}
+
+/// <summary>
+/// Nómina: <c>fiscalisto.EmployeeDocumentTemplates</c>.
+/// </summary>
+public sealed class EmployeeDocumentTemplatesResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal EmployeeDocumentTemplatesResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Guardar un texto para documentos
+    /// </summary>
+    /// <remarks>
+    /// Guarda un texto de su empresa para hacer documentos con él. Sus campos, como {{empleado}}, se llenan con los datos de cada empleado.
+    /// <br/>
+    /// <c>POST /v1/employee_document_templates</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/create-employee-document-template"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<EmployeeDocumentTemplate> CreateAsync(CreateEmployeeDocumentTemplateParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<EmployeeDocumentTemplate>("POST", "/v1/employee_document_templates", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Listar los textos para documentos
+    /// </summary>
+    /// <remarks>
+    /// Los textos que guardó para hacer documentos, por nombre.
+    /// <br/>
+    /// <c>GET /v1/employee_document_templates</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/list-employee-document-templates"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Page<EmployeeDocumentTemplate>> ListAsync(ListEmployeeDocumentTemplatesParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAsync<EmployeeDocumentTemplate>("/v1/employee_document_templates", @params, null, options, cancellationToken);
+
+    /// <summary>
+    /// Listar los textos para documentos: todos, página por página, con await foreach.
+    /// </summary>
+    public IAsyncEnumerable<EmployeeDocumentTemplate> ListAutoPagingAsync(ListEmployeeDocumentTemplatesParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAllAsync<EmployeeDocumentTemplate>("/v1/employee_document_templates", @params, options, cancellationToken);
+
+    /// <summary>
+    /// Ver un texto para documentos
+    /// </summary>
+    /// <remarks>
+    /// Un texto con sus campos entre llaves.
+    /// <br/>
+    /// <c>GET /v1/employee_document_templates/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/get-employee-document-template"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<EmployeeDocumentTemplate> GetAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<EmployeeDocumentTemplate>("GET", $"/v1/employee_document_templates/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Cambiar un texto para documentos
+    /// </summary>
+    /// <remarks>
+    /// Cambia lo que mande. Los documentos ya hechos con él quedan como están.
+    /// <br/>
+    /// <c>POST /v1/employee_document_templates/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/update-employee-document-template"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<EmployeeDocumentTemplate> UpdateAsync(string id, UpdateEmployeeDocumentTemplateParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<EmployeeDocumentTemplate>("POST", $"/v1/employee_document_templates/{Uri.EscapeDataString(id)}", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Borrar un texto para documentos
+    /// </summary>
+    /// <remarks>
+    /// Lo quita de la lista. Los documentos hechos con él quedan como están.
+    /// <br/>
+    /// <c>DELETE /v1/employee_document_templates/{id}</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/nomina/delete-employee-document-template"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Deleted> DeleteAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<Deleted>("DELETE", $"/v1/employee_document_templates/{Uri.EscapeDataString(id)}", null, null, options, false, cancellationToken);
 }
 
 /// <summary>
