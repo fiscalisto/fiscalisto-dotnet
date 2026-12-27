@@ -178,6 +178,34 @@ public class ClientTests
     }
 
     [Fact]
+    public async Task AutoPagingKeepsDraftFiltersAndReplacesStartingAfterWithTheCursor()
+    {
+        var (client, handler, _) = Client(new FakeHandler()
+            .Answer(200, """{"data":[{"id":"inv_2"}],"has_more":true,"next_cursor":"draft+/="}""")
+            .Answer(200, """{"data":[{"id":"inv_1"}],"has_more":false,"next_cursor":"ignored"}"""));
+        var query = new ListInvoicesParams { Limit = 1, Status = "draft", StartingAfter = "inv_3" };
+        var ids = new List<string>();
+        await foreach (var invoice in client.Invoices.ListAutoPagingAsync(query))
+            ids.Add(invoice.Id);
+        Assert.Equal(new[] { "inv_2", "inv_1" }, ids);
+        Assert.Equal("?limit=1&starting_after=inv_3&status=draft", handler.Sent[0].Request.RequestUri!.Query);
+        Assert.Equal("?limit=1&status=draft&starting_after=draft%2B%2F%3D", handler.Sent[1].Request.RequestUri!.Query);
+    }
+
+    [Fact]
+    public async Task EndingBeforeUsesTheFirstIdAndStopsOnAnEmptyPage()
+    {
+        var (client, handler, _) = Client(new FakeHandler()
+            .Answer(200, """{"data":[{"id":"evt_2"},{"id":"evt_1"}],"has_more":true,"next_cursor":"ignored"}""")
+            .Answer(200, """{"data":[],"has_more":true,"next_cursor":"ignored"}"""));
+        var ids = new List<string>();
+        await foreach (var item in client.Events.ListAutoPagingAsync(new ListEventsParams { EndingBefore = "evt_0" }))
+            ids.Add(item.Id);
+        Assert.Equal(new[] { "evt_1", "evt_2" }, ids);
+        Assert.Equal("?ending_before=evt_2", handler.Sent[1].Request.RequestUri!.Query);
+    }
+
+    [Fact]
     public async Task ExpandReadsTheIdOrTheObject()
     {
         var (client, handler, _) = Client(new FakeHandler()

@@ -78,6 +78,10 @@ public sealed class Page<T>
     [JsonPropertyName("has_more")]
     public bool HasMore { get; set; }
 
+    /// <summary>Si viene, úselo como starting_after para pedir la página siguiente.</summary>
+    [JsonPropertyName("next_cursor")]
+    public string? NextCursor { get; set; }
+
     /// <summary>La ruta de la lista.</summary>
     [JsonPropertyName("url")]
     public string? Url { get; set; }
@@ -96,7 +100,7 @@ public sealed class Page<T>
 public sealed partial class FiscalistoClient : IDisposable
 {
     /// <summary>La versión del SDK.</summary>
-    public const string Version = "0.1.265";
+    public const string Version = "0.1.266";
 
     /// <summary>La versión de la API para la que se hizo este SDK (encabezado Fiscalisto-Version).</summary>
     public const string ApiVersion = "2026-12-24";
@@ -193,11 +197,11 @@ public sealed partial class FiscalistoClient : IDisposable
         var forward = QueryPairs(query).Any(p => p.Key == "ending_before" && p.Value != "");
         while (true)
         {
-            var (page, nextId) = await PageAsync<T>(path, query, after, options, cancellationToken).ConfigureAwait(false);
+            var (page, cursor) = await PageAsync<T>(path, query, after, options, cancellationToken).ConfigureAwait(false);
             for (var i = 0; i < page.Data.Count; i++)
                 yield return page.Data[forward ? page.Data.Count - 1 - i : i];
-            if (!page.HasMore || page.Data.Count == 0 || nextId is null) yield break;
-            after = nextId;
+            if (!page.HasMore || page.Data.Count == 0 || cursor is null) yield break;
+            after = cursor;
         }
     }
 
@@ -214,12 +218,15 @@ public sealed partial class FiscalistoClient : IDisposable
             pairs.Add(new(cursorKey, startingAfter));
         }
         var bytes = await SendAsync("GET", path, null, pairs, options, false, cancellationToken, expectJson: true).ConfigureAwait(false);
+        var page = JsonSerializer.Deserialize<Page<T>>(bytes, JsonOptions)!;
+        if (!forward && !string.IsNullOrEmpty(page.NextCursor))
+            return (page, page.NextCursor);
         using var doc = JsonDocument.Parse(bytes);
         string? nextId = null;
         if (doc.RootElement.TryGetProperty("data", out var data) && data.GetArrayLength() > 0
             && data[forward ? 0 : data.GetArrayLength() - 1].TryGetProperty("id", out var id))
             nextId = id.GetString();
-        return (JsonSerializer.Deserialize<Page<T>>(bytes, JsonOptions)!, nextId);
+        return (page, nextId);
     }
 
     /// <summary>A query object's fields as name=value (an anonymous object, a dictionary or a Params class).</summary>

@@ -517,7 +517,7 @@ public sealed partial class Advance
     public string Uuid { get; set; } = default!;
 
     /// <summary>
-    /// Fecha de emisión (Fecha), hora de la Ciudad de México.
+    /// Fecha de emisión (Fecha), en la hora del lugar de expedición.
     /// </summary>
     [JsonPropertyName("date")]
     public string Date { get; set; } = default!;
@@ -1351,7 +1351,7 @@ public sealed partial class AnnualReturnCapturedTaxAccounts
 public sealed partial class AnnualReturnCapturedTaxAccountsMovementsItem
 {
     /// <summary>
-    /// Fecha de emisión (Fecha), hora de la Ciudad de México.
+    /// Fecha de emisión (Fecha), en la hora del lugar de expedición.
     /// </summary>
     [JsonPropertyName("date")]
     public string Date { get; set; } = default!;
@@ -3274,6 +3274,232 @@ public sealed partial class ApiKeyList
 }
 
 /// <summary>
+/// Solicitudes y operaciones diarias de la cuenta. Consultarlas no aparta capacidad ni descuenta timbres.
+/// </summary>
+public sealed partial class ApiUsage
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true si los límites diarios son de producción. Las solicitudes de 30 días siempre son de producción.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// Solicitudes de producción de toda la cuenta en los últimos 30 días, incluido hoy.
+    /// </summary>
+    [JsonPropertyName("live_requests")]
+    public ApiUsageLiveRequests LiveRequests { get; set; } = default!;
+
+    /// <summary>
+    /// Servicios de producción del mes en curso que usan timbres sin timbrar. Las emisiones de CFDI se cuentan aparte.
+    /// </summary>
+    [JsonPropertyName("live_services")]
+    public ApiUsageLiveServices LiveServices { get; set; } = default!;
+
+    /// <summary>
+    /// Límites de operaciones por día de Ciudad de México.
+    /// </summary>
+    [JsonPropertyName("daily")]
+    public ApiUsageDaily Daily { get; set; } = default!;
+}
+
+/// <summary>
+/// Límites de operaciones por día de Ciudad de México.
+/// </summary>
+public sealed partial class ApiUsageDaily
+{
+    /// <summary>
+    /// Día de uso de la API en Ciudad de México.
+    /// </summary>
+    [JsonPropertyName("day")]
+    public string Day { get; set; } = default!;
+
+    /// <summary>
+    /// Próxima medianoche de Ciudad de México. Solo se renuevan los límites diarios.
+    /// </summary>
+    [JsonPropertyName("resets_at")]
+    public string ResetsAt { get; set; } = default!;
+
+    /// <summary>
+    /// Contadores diarios del modo de la llave, incluso los que siguen en cero.
+    /// </summary>
+    [JsonPropertyName("metrics")]
+    public List<ApiUsageDailyMetricsItem> Metrics { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;ApiUsageDailyMetricsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class ApiUsageDailyMetricsItem
+{
+    /// <summary>
+    /// Nombre del contador, por ejemplo purchase_orders_live para órdenes de compra de producción.
+    /// </summary>
+    [JsonPropertyName("metric")]
+    public string Metric { get; set; } = default!;
+
+    /// <summary>
+    /// account comparte el límite entre las llaves de la cuenta. sandbox se aplica al entorno de prueba seleccionado. unavailable indica que no hay un entorno seleccionado.
+    /// <br/>
+    /// Valores: account, sandbox, unavailable.
+    /// </summary>
+    [JsonPropertyName("scope")]
+    public string Scope { get; set; } = default!;
+
+    /// <summary>
+    /// Unidades registradas hoy en este contador. null si no se puede consultar el entorno.
+    /// </summary>
+    [JsonPropertyName("used")]
+    public long? Used { get; set; }
+
+    /// <summary>
+    /// Tope diario de esta operación para el modo de la llave.
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public long Limit { get; set; }
+
+    /// <summary>
+    /// Unidades disponibles hoy. null si no se puede consultar el entorno.
+    /// </summary>
+    [JsonPropertyName("remaining")]
+    public long? Remaining { get; set; }
+}
+
+/// <summary>
+/// Solicitudes de producción de toda la cuenta en los últimos 30 días, incluido hoy.
+/// </summary>
+public sealed partial class ApiUsageLiveRequests
+{
+    /// <summary>
+    /// Días naturales que cuenta la ventana móvil.
+    /// </summary>
+    [JsonPropertyName("days")]
+    public long Days { get; set; }
+
+    /// <summary>
+    /// Primer día incluido en el uso de producción, en Ciudad de México.
+    /// </summary>
+    [JsonPropertyName("from")]
+    public string From { get; set; } = default!;
+
+    /// <summary>
+    /// Último día incluido en el uso de producción, en Ciudad de México.
+    /// </summary>
+    [JsonPropertyName("through")]
+    public string Through { get; set; } = default!;
+
+    /// <summary>
+    /// Solicitudes de producción registradas. Las últimas pueden tardar en aparecer.
+    /// </summary>
+    [JsonPropertyName("used")]
+    public long Used { get; set; }
+
+    /// <summary>
+    /// Solicitudes incluidas en estos días con las ampliaciones vigentes. null si no hay límite.
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public long? Limit { get; set; }
+
+    /// <summary>
+    /// Solicitudes de producción disponibles antes del límite. null si no hay límite.
+    /// </summary>
+    [JsonPropertyName("remaining")]
+    public long? Remaining { get; set; }
+
+    /// <summary>
+    /// Al pasar el límite, blocked rechaza solicitudes con 429 y throttled reduce el ritmo. unlimited indica que no hay límite de 30 días.
+    /// <br/>
+    /// Valores: blocked, throttled, unlimited.
+    /// </summary>
+    [JsonPropertyName("policy")]
+    public string Policy { get; set; } = default!;
+
+    /// <summary>
+    /// Solicitudes del plan más las que suman los timbres de la API usados en la ventana, antes de una ampliación.
+    /// </summary>
+    [JsonPropertyName("planned")]
+    public long Planned { get; set; }
+
+    /// <summary>
+    /// Ampliación vigente de solicitudes de 30 días, si la hay.
+    /// </summary>
+    [JsonPropertyName("manual")]
+    public ApiUsageLiveRequestsManual? Manual { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;ApiUsageLiveRequestsManual&lt;/c&gt;.
+/// </summary>
+public sealed partial class ApiUsageLiveRequestsManual
+{
+    /// <summary>
+    /// Límite ampliado de solicitudes en la ventana de producción.
+    /// </summary>
+    [JsonPropertyName("requests")]
+    public long Requests { get; set; }
+
+    /// <summary>
+    /// Último día de la ampliación, incluido. null si no tiene fecha de fin.
+    /// </summary>
+    [JsonPropertyName("until")]
+    public string? Until { get; set; }
+}
+
+/// <summary>
+/// Servicios de producción del mes en curso que usan timbres sin timbrar. Las emisiones de CFDI se cuentan aparte.
+/// </summary>
+public sealed partial class ApiUsageLiveServices
+{
+    /// <summary>
+    /// Mes natural de los servicios medidos, en Ciudad de México (AAAA-MM).
+    /// </summary>
+    [JsonPropertyName("month")]
+    public string Month { get; set; } = default!;
+
+    /// <summary>
+    /// Uso de cada servicio de producción que se mide en timbres.
+    /// </summary>
+    [JsonPropertyName("items")]
+    public List<ApiUsageLiveServicesItemsItem> Items { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;ApiUsageLiveServicesItemsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class ApiUsageLiveServicesItemsItem
+{
+    /// <summary>
+    /// Servicio que usa timbres sin emitir un CFDI, como sat_checks.
+    /// </summary>
+    [JsonPropertyName("service")]
+    public string Service { get; set; } = default!;
+
+    /// <summary>
+    /// Unidades de servicio usadas en el mes. Una operación puede procesar varias unidades.
+    /// </summary>
+    [JsonPropertyName("units")]
+    public long Units { get; set; }
+
+    /// <summary>
+    /// Timbres correspondientes a estas unidades, incluidos los adicionales de descargas grandes.
+    /// </summary>
+    [JsonPropertyName("stamps")]
+    public long Stamps { get; set; }
+
+    /// <summary>
+    /// Unidades aún cubiertas por el último grupo de este mes. Cero si se cobra por unidad o si no se ha usado.
+    /// </summary>
+    [JsonPropertyName("included")]
+    public long Included { get; set; }
+}
+
+/// <summary>
 /// El cuerpo de POST /v1/invoices (la factura de lo vendido) con method, amount, remainder y additional_advances. related se omite: la factura se relaciona sola con los anticipos que aplica.
 /// </summary>
 public sealed partial class ApplyAdvanceParams
@@ -3561,7 +3787,7 @@ public sealed partial class ApplyAdvanceParams
     public bool? ContinueSequence { get; set; }
 
     /// <summary>
-    /// Fecha de emisión (Fecha) si no es ahora, AAAA-MM-DDTHH:MM:SS hora de la Ciudad de México: hasta 72 horas antes.
+    /// Fecha de emisión (Fecha) si no es ahora, AAAA-MM-DDTHH:MM:SS en la hora del lugar de expedición: la del código postal de la sucursal (branch) o, sin ella, la del emisor. Hasta 72 horas antes. Para facturar en el momento, omítala.
     /// </summary>
     [JsonPropertyName("date")]
     public string? Date { get; set; }
@@ -11728,6 +11954,216 @@ public sealed partial class CloseStep
 }
 
 /// <summary>
+/// Avance del cierre mensual y cobertura de las descargas del SAT.
+/// </summary>
+public sealed partial class CloseSteps
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// El mes (AAAA-MM).
+    /// </summary>
+    [JsonPropertyName("period")]
+    public string Period { get; set; } = default!;
+
+    /// <summary>
+    /// true si la contabilidad de este mes está cerrada.
+    /// </summary>
+    [JsonPropertyName("closed")]
+    public bool Closed { get; set; }
+
+    /// <summary>
+    /// Último mes cerrado (AAAA-MM), o null.
+    /// </summary>
+    [JsonPropertyName("closed_through")]
+    public string? ClosedThrough { get; set; }
+
+    /// <summary>
+    /// closed si el mes está cerrado. reason_required si faltan pasos de este RFC. check_in_dashboard si ya completó los pasos de este RFC y debe revisar el cierre en Fiscalisto. Las solicitudes de complemento de la empresa pueden requerir un motivo.
+    /// <br/>
+    /// Valores: closed, reason_required, check_in_dashboard.
+    /// </summary>
+    [JsonPropertyName("closing_review")]
+    public string ClosingReview { get; set; } = default!;
+
+    /// <summary>
+    /// Pasos completados por una persona o verificados por Fiscalisto.
+    /// </summary>
+    [JsonPropertyName("done")]
+    public long Done { get; set; }
+
+    /// <summary>
+    /// Pasos que corresponden al RFC en ese mes.
+    /// </summary>
+    [JsonPropertyName("total")]
+    public long Total { get; set; }
+
+    /// <summary>
+    /// Hay datos para revisar los XML recibidos, aunque la descarga del mes puede estar incompleta.
+    /// </summary>
+    [JsonPropertyName("received_xml_available")]
+    public bool ReceivedXmlAvailable { get; set; }
+
+    /// <summary>
+    /// Pasos del cierre en el orden de la app.
+    /// </summary>
+    [JsonPropertyName("steps")]
+    public List<CloseStepsStepsItem> Steps { get; set; } = default!;
+
+    /// <summary>
+    /// Cobertura por dirección y formato, en intervalos de fechas incluidos ambos extremos.
+    /// </summary>
+    [JsonPropertyName("coverage")]
+    public List<CloseStepsCoverageItem> Coverage { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;CloseStepsCoverageItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CloseStepsCoverageItem
+{
+    /// <summary>
+    /// issued para emitidas y received para recibidas.
+    /// <br/>
+    /// Valores: issued, received.
+    /// </summary>
+    [JsonPropertyName("direction")]
+    public string Direction { get; set; } = default!;
+
+    /// <summary>
+    /// Formato de la descarga del SAT.
+    /// <br/>
+    /// Valores: xml, metadata.
+    /// </summary>
+    [JsonPropertyName("format")]
+    public string Format { get; set; } = default!;
+
+    /// <summary>
+    /// Días cubiertos por las descargas.
+    /// </summary>
+    [JsonPropertyName("covered")]
+    public List<CloseStepsCoverageItemCoveredItem> Covered { get; set; } = default!;
+
+    /// <summary>
+    /// Días sin cubrir, incluidos los que faltan por confirmar.
+    /// </summary>
+    [JsonPropertyName("missing")]
+    public List<CloseStepsCoverageItemMissingItem> Missing { get; set; } = default!;
+
+    /// <summary>
+    /// Días descargados antes de que el SAT terminara de listarlos.
+    /// </summary>
+    [JsonPropertyName("unconfirmed")]
+    public List<CloseStepsCoverageItemUnconfirmedItem> Unconfirmed { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;CloseStepsCoverageItemCoveredItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CloseStepsCoverageItemCoveredItem
+{
+    /// <summary>
+    /// Primer día incluido (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("from")]
+    public string From { get; set; } = default!;
+
+    /// <summary>
+    /// Último día incluido (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("to")]
+    public string To { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;CloseStepsCoverageItemMissingItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CloseStepsCoverageItemMissingItem
+{
+    /// <summary>
+    /// Primer día incluido (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("from")]
+    public string From { get; set; } = default!;
+
+    /// <summary>
+    /// Último día incluido (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("to")]
+    public string To { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;CloseStepsCoverageItemUnconfirmedItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CloseStepsCoverageItemUnconfirmedItem
+{
+    /// <summary>
+    /// Primer día incluido (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("from")]
+    public string From { get; set; } = default!;
+
+    /// <summary>
+    /// Último día incluido (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("to")]
+    public string To { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;CloseStepsStepsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class CloseStepsStepsItem
+{
+    /// <summary>
+    /// Clave del paso para POST /v1/accounting/close_steps.
+    /// </summary>
+    [JsonPropertyName("step")]
+    public string Step { get; set; } = default!;
+
+    /// <summary>
+    /// Nombre del paso en Cierre del mes.
+    /// </summary>
+    [JsonPropertyName("title")]
+    public string Title { get; set; } = default!;
+
+    /// <summary>
+    /// true si quedó hecho.
+    /// </summary>
+    [JsonPropertyName("done")]
+    public bool Done { get; set; }
+
+    /// <summary>
+    /// true si Fiscalisto lo verificó automáticamente.
+    /// </summary>
+    [JsonPropertyName("auto_verified")]
+    public bool AutoVerified { get; set; }
+
+    /// <summary>
+    /// Lo que falta saber para decir si se debe, o null.
+    /// </summary>
+    [JsonPropertyName("to_confirm")]
+    public string? ToConfirm { get; set; }
+}
+
+/// <summary>
 /// Hasta qué mes está cerrada la contabilidad del emisor: lo capturado (pólizas a mano y de banco, bajas de activos, saldos iniciales) con fecha en un mes cerrado no se registra, corrige ni borra.
 /// </summary>
 public sealed partial class ClosedPeriod
@@ -12084,6 +12520,156 @@ public sealed partial class CollectionReminderCustomer
 }
 
 /// <summary>
+/// Un registro de Cobranza automática en la pestaña Lo que hizo.
+/// </summary>
+public sealed partial class CollectionReminderHistoryEntry
+{
+    /// <summary>
+    /// Identifica el registro aunque filtre por cliente. Para continuar, pase el último id en starting_after con los mismos filtros.
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// recorded indica que se registró el aviso. Con not_sent, vea el motivo en reason. Con failed, el intento falló pero el correo pudo salir. Revise el historial del cliente antes de volver a enviar el aviso.
+    /// <br/>
+    /// Valores: recorded, not_sent, failed.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+
+    /// <summary>
+    /// Día del registro en la empresa (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("date")]
+    public string Date { get; set; } = default!;
+
+    /// <summary>
+    /// Cuándo se registró la solicitud. Con not_sent o failed solo se conoce el día y este campo vale null.
+    /// </summary>
+    [JsonPropertyName("recorded_at")]
+    public string? RecordedAt { get; set; }
+
+    /// <summary>
+    /// Estado de la solicitud de cobro. También se considera resuelta cuando ya no queda ninguna factura vigente por cobrar. No confirma el pago ni la entrega del correo. Con not_sent o failed, vale null.
+    /// <br/>
+    /// Valores: open, resolved, canceled.
+    /// </summary>
+    [JsonPropertyName("request_status")]
+    public string? RequestStatus { get; set; }
+
+    /// <summary>
+    /// Último estado que reportó el proveedor para el correo principal, sin contar las copias. Sin seguimiento, incluso si el correo está retenido, vale null.
+    /// <br/>
+    /// Valores: sent, delayed, delivered, opened, bounced, complained.
+    /// </summary>
+    [JsonPropertyName("email_status")]
+    public string? EmailStatus { get; set; }
+
+    /// <summary>
+    /// Correo o WhatsApp manual. Con not_sent o failed, vale null.
+    /// <br/>
+    /// Valores: email, whatsapp.
+    /// </summary>
+    [JsonPropertyName("channel")]
+    public string? Channel { get; set; }
+
+    /// <summary>
+    /// Cliente (Receptor): el id de uno de su catálogo (cus_…) o sus datos en un objeto.
+    /// </summary>
+    [JsonPropertyName("customer")]
+    public CollectionReminderHistoryEntryCustomer Customer { get; set; } = default!;
+
+    /// <summary>
+    /// Qué mensaje: before_due antes de que venza, due_today el día que vence, overdue ya vencida, thank_you gracias por su pago.
+    /// <br/>
+    /// Valores: before_due, due_today, overdue, thank_you.
+    /// </summary>
+    [JsonPropertyName("message")]
+    public string Message { get; set; } = default!;
+
+    /// <summary>
+    /// Cuántas facturas incluía el aviso.
+    /// </summary>
+    [JsonPropertyName("invoice_count")]
+    public long InvoiceCount { get; set; }
+
+    /// <summary>
+    /// Motivo de la omisión o del intento fallido. Con recorded, vale null.
+    /// <br/>
+    /// Valores: off, paused, no_email, no_whatsapp, below_minimum, missing_fx, recently, whatsapp, no_mail, failed.
+    /// </summary>
+    [JsonPropertyName("reason")]
+    public string? Reason { get; set; }
+}
+
+/// <summary>
+/// Cliente (Receptor): el id de uno de su catálogo (cus_…) o sus datos en un objeto.
+/// </summary>
+public sealed partial class CollectionReminderHistoryEntryCustomer
+{
+    /// <summary>
+    /// RFC (Rfc), 12 caracteres una persona moral y 13 una física.
+    /// </summary>
+    [JsonPropertyName("tax_id")]
+    public string TaxId { get; set; } = default!;
+
+    /// <summary>
+    /// Nombre o razón social tal como está en la constancia de situación fiscal, sin el régimen de capital (sin «S.A. de C.V.»).
+    /// </summary>
+    [JsonPropertyName("legal_name")]
+    public string? LegalName { get; set; }
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class CollectionReminderHistoryEntryList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<CollectionReminderHistoryEntry> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
+}
+
+/// <summary>
 /// &lt;c&gt;CollectionReminderInvoicesItem&lt;/c&gt;.
 /// </summary>
 public sealed partial class CollectionReminderInvoicesItem
@@ -12107,7 +12693,7 @@ public sealed partial class CollectionReminderInvoicesItem
     public string? Folio { get; set; }
 
     /// <summary>
-    /// Fecha de emisión (Fecha), hora de la Ciudad de México.
+    /// Fecha de emisión (Fecha), en la hora del lugar de expedición.
     /// </summary>
     [JsonPropertyName("date")]
     public string Date { get; set; } = default!;
@@ -19649,7 +20235,7 @@ public sealed partial class CreateInvitationParams
     public required string Role { get; set; }
 
     /// <summary>
-    /// true: todos los permisos, incluidos los que se agreguen después (además de los del rol).
+    /// true: todos los permisos, incluidos los que se agreguen después (además de los del rol), menos nomina:medico (certificados médicos), que se da aparte.
     /// </summary>
     [JsonPropertyName("all_permissions")]
     public bool? AllPermissions { get; set; }
@@ -19959,7 +20545,7 @@ public sealed partial class CreateInvoiceBatchParamsInvoicesItem
     public bool? ContinueSequence { get; set; }
 
     /// <summary>
-    /// Fecha de emisión (Fecha) si no es ahora, AAAA-MM-DDTHH:MM:SS hora de la Ciudad de México: hasta 72 horas antes.
+    /// Fecha de emisión (Fecha) si no es ahora, AAAA-MM-DDTHH:MM:SS en la hora del lugar de expedición: la del código postal de la sucursal (branch) o, sin ella, la del emisor. Hasta 72 horas antes. Para facturar en el momento, omítala.
     /// </summary>
     [JsonPropertyName("date")]
     public string? Date { get; set; }
@@ -24657,7 +25243,7 @@ public sealed partial class CreateRecurringInvoiceParamsInvoice
     public bool? ContinueSequence { get; set; }
 
     /// <summary>
-    /// Fecha de emisión (Fecha) si no es ahora, AAAA-MM-DDTHH:MM:SS hora de la Ciudad de México: hasta 72 horas antes.
+    /// Fecha de emisión (Fecha) si no es ahora, AAAA-MM-DDTHH:MM:SS en la hora del lugar de expedición: la del código postal de la sucursal (branch) o, sin ella, la del emisor. Hasta 72 horas antes. Para facturar en el momento, omítala.
     /// </summary>
     [JsonPropertyName("date")]
     public string? Date { get; set; }
@@ -27329,7 +27915,7 @@ public sealed partial class CreateRoleParams
     public string? Description { get; set; }
 
     /// <summary>
-    /// true: todos los permisos, incluidos los que se agreguen después.
+    /// true: todos los permisos, incluidos los que se agreguen después, menos nomina:medico (certificados médicos), que se nombra en permissions.
     /// </summary>
     [JsonPropertyName("all_permissions")]
     public bool? AllPermissions { get; set; }
@@ -28263,7 +28849,7 @@ public sealed partial class CreateSalesOrderParams
     public List<CreateSalesOrderParamsItemsItem>? Items { get; set; }
 
     /// <summary>
-    /// Confirmarlo en el mismo paso (por omisión false: queda en draft). Confirmado, aparta lo pedido en el almacén.
+    /// Confirmar aparta lo pedido en el almacén y requiere permiso para editar pedidos. Si omite confirm se guarda un borrador, excepto al convertir una cotización con permiso para confirmar.
     /// </summary>
     [JsonPropertyName("confirm")]
     public bool? Confirm { get; set; }
@@ -34509,7 +35095,7 @@ public sealed partial class EmployeeDocument
     public string EmployeeName { get; set; } = default!;
 
     /// <summary>
-    /// Qué es: un documento que se firma (contrato, anexo, teletrabajo, aviso, convenio, rescision, constancia, otro, renuncia) o un archivo del expediente (identificacion, curp, domicilio…).
+    /// Qué es: un documento que se firma (contrato, anexo, teletrabajo, aviso, convenio, rescision, constancia, otro, renuncia) o un archivo del expediente (identificacion, curp, domicilio…). De un certificado médico (medico) la API solo dice que existe: su nota y sus fechas van en null.
     /// <br/>
     /// Valores: contrato, anexo, teletrabajo, aviso, convenio, rescision, constancia, otro, renuncia, identificacion, curp, constancia_fiscal, nss, domicilio, acta, cuenta, infonavit, estudios, licencia, medico, alta_imss, acuse_rescision, convenio_ratificado, aviso_pension, otro_archivo.
     /// </summary>
@@ -37027,6 +37613,508 @@ public sealed partial class ExpenseReportPayroll
     /// </summary>
     [JsonPropertyName("net")]
     public decimal Net { get; set; }
+}
+
+/// <summary>
+/// Gastos para revisar de un emisor.
+/// </summary>
+public sealed partial class ExpenseReview
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// Meses que se revisan, incluido el mes de la fecha de corte.
+    /// </summary>
+    [JsonPropertyName("months")]
+    public long Months { get; set; }
+
+    /// <summary>
+    /// Primer día del periodo de avisos.
+    /// </summary>
+    [JsonPropertyName("from")]
+    public string From { get; set; } = default!;
+
+    /// <summary>
+    /// Último día incluido. Es el 31 de diciembre de un año anterior o la fecha local del emisor al consultar la primera página.
+    /// </summary>
+    [JsonPropertyName("through")]
+    public string Through { get; set; } = default!;
+
+    /// <summary>
+    /// Moneda de los importes y umbrales.
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string Currency { get; set; } = default!;
+
+    /// <summary>
+    /// CFDI recibidos sin tipo de cambio válido en el periodo y los 12 meses previos de comparación. Faltan sus importes en pesos.
+    /// </summary>
+    [JsonPropertyName("missing_fx")]
+    public long MissingFx { get; set; }
+
+    /// <summary>
+    /// Reglas de la empresa. Un umbral en null no se aplica.
+    /// </summary>
+    [JsonPropertyName("thresholds")]
+    public ExpenseReviewThresholds Thresholds { get; set; } = default!;
+
+    /// <summary>
+    /// Avisos del mes más reciente al más antiguo, de mayor a menor importe.
+    /// </summary>
+    [JsonPropertyName("items")]
+    public List<ExpenseReviewItemsItem> Items { get; set; } = default!;
+
+    /// <summary>
+    /// true si quedan más avisos para la siguiente página.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// Cursor para continuar con los mismos filtros y emisor. Es null cuando no quedan avisos.
+    /// </summary>
+    [JsonPropertyName("next_cursor")]
+    public string? NextCursor { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;ExpenseReviewItemsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class ExpenseReviewItemsItem
+{
+    /// <summary>
+    /// Clave del aviso en Para revisar.
+    /// </summary>
+    [JsonPropertyName("key")]
+    public string Key { get; set; } = default!;
+
+    /// <summary>
+    /// Proveedor nuevo, gasto inusual por categoría o proveedor, aumento de precio o de cobro por servicio.
+    /// <br/>
+    /// Valores: new_supplier, category_spike, supplier_spike, price_increase, service_charge_increase.
+    /// </summary>
+    [JsonPropertyName("kind")]
+    public string Kind { get; set; } = default!;
+
+    /// <summary>
+    /// El mes (AAAA-MM).
+    /// </summary>
+    [JsonPropertyName("month")]
+    public string Month { get; set; } = default!;
+
+    /// <summary>
+    /// Título del aviso en la app.
+    /// </summary>
+    [JsonPropertyName("title")]
+    public string Title { get; set; } = default!;
+
+    /// <summary>
+    /// Por qué conviene revisarlo.
+    /// </summary>
+    [JsonPropertyName("detail")]
+    public string Detail { get; set; } = default!;
+
+    /// <summary>
+    /// RFC del proveedor, o null en un aviso por categoría.
+    /// </summary>
+    [JsonPropertyName("supplier_tax_id")]
+    public string? SupplierTaxId { get; set; }
+
+    /// <summary>
+    /// Importe sin impuestos en pesos. Para un alza es el precio unitario o el cobro por servicio del último mes de compra.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
+
+    /// <summary>
+    /// Un CFDI relacionado (sat_…), o null si no hay uno disponible.
+    /// </summary>
+    [JsonPropertyName("sat_invoice")]
+    public string? SatInvoice { get; set; }
+
+    /// <summary>
+    /// Abierto (open) o revisado (reviewed).
+    /// <br/>
+    /// Valores: open, reviewed.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+
+    /// <summary>
+    /// Cuándo se revisó, o null si está abierto.
+    /// </summary>
+    [JsonPropertyName("reviewed_at")]
+    public string? ReviewedAt { get; set; }
+}
+
+/// <summary>
+/// Reglas de la empresa. Un umbral en null no se aplica.
+/// </summary>
+public sealed partial class ExpenseReviewThresholds
+{
+    /// <summary>
+    /// Factura mínima para revisar a un proveedor nuevo.
+    /// </summary>
+    [JsonPropertyName("new_supplier_amount")]
+    public decimal? NewSupplierAmount { get; set; }
+
+    /// <summary>
+    /// Gasto mensual mínimo para revisar un aumento inusual.
+    /// </summary>
+    [JsonPropertyName("spike_amount")]
+    public decimal? SpikeAmount { get; set; }
+
+    /// <summary>
+    /// Cuántas veces debe superar el promedio mensual.
+    /// </summary>
+    [JsonPropertyName("spike_multiplier")]
+    public decimal? SpikeMultiplier { get; set; }
+
+    /// <summary>
+    /// Alza porcentual por encima de la cual se avisa.
+    /// </summary>
+    [JsonPropertyName("price_increase_percent")]
+    public decimal? PriceIncreasePercent { get; set; }
+
+    /// <summary>
+    /// Reglas activas que necesitan un monto para empezar a revisar.
+    /// </summary>
+    [JsonPropertyName("waiting_for")]
+    public List<string> WaitingFor { get; set; } = default!;
+}
+
+/// <summary>
+/// Gasto de un emisor por fecha del CFDI, con el periodo anterior, las categorías y los principales proveedores.
+/// </summary>
+public sealed partial class ExpenseSummary
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// Moneda, clave ISO 4217 de c_Moneda (MXN, USD, EUR…). Por omisión MXN.
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string Currency { get; set; } = default!;
+
+    /// <summary>
+    /// Gasto del periodo elegido. Las fechas incluyen ambos extremos.
+    /// </summary>
+    [JsonPropertyName("current")]
+    public ExpenseSummaryCurrent Current { get; set; } = default!;
+
+    /// <summary>
+    /// Gasto del periodo de comparación. Las fechas incluyen ambos extremos.
+    /// </summary>
+    [JsonPropertyName("previous")]
+    public ExpenseSummaryPrevious Previous { get; set; } = default!;
+
+    /// <summary>
+    /// Movimientos de fondos del periodo elegido que se excluyeron del gasto. invoice_count cuenta las facturas de ingreso.
+    /// </summary>
+    [JsonPropertyName("excluded_transfers")]
+    public ExpenseSummaryExcludedTransfers ExcludedTransfers { get; set; } = default!;
+
+    /// <summary>
+    /// Importes conocidos del periodo elegido por categoría, de mayor a menor.
+    /// </summary>
+    [JsonPropertyName("categories")]
+    public List<ExpenseSummaryCategoriesItem> Categories { get; set; } = default!;
+
+    /// <summary>
+    /// Gasto de cada mes (AAAA-MM) antes de redondear las categorías. Úselo para conciliar centavos y detectar meses incompletos.
+    /// </summary>
+    [JsonPropertyName("monthly_totals")]
+    public List<ExpenseSummaryMonthlyTotalsItem> MonthlyTotals { get; set; } = default!;
+
+    /// <summary>
+    /// Importes conocidos por mes (AAAA-MM) y categoría del periodo elegido. Se omiten las combinaciones sin registros.
+    /// </summary>
+    [JsonPropertyName("by_month")]
+    public List<ExpenseSummaryByMonthItem> ByMonth { get; set; } = default!;
+
+    /// <summary>
+    /// Número de proveedores con gasto conocido positivo, antes de limitar la lista a 25.
+    /// </summary>
+    [JsonPropertyName("supplier_count")]
+    public long SupplierCount { get; set; }
+
+    /// <summary>
+    /// Hasta 25 proveedores con mayor gasto conocido en el periodo elegido. previous_known_value corresponde al periodo de comparación e invoice_count cuenta las facturas de ingreso del periodo elegido.
+    /// </summary>
+    [JsonPropertyName("suppliers")]
+    public List<ExpenseSummarySuppliersItem> Suppliers { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;ExpenseSummaryByMonthItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class ExpenseSummaryByMonthItem
+{
+    /// <summary>
+    /// Un solo mes, del 1 al 12 (MesIni y MesFin iguales).
+    /// </summary>
+    [JsonPropertyName("month")]
+    public string Month { get; set; } = default!;
+
+    /// <summary>
+    /// Categoría del gasto en este mes.
+    /// </summary>
+    [JsonPropertyName("category")]
+    public string Category { get; set; } = default!;
+
+    /// <summary>
+    /// Gasto neto conocido del mes y la categoría en pesos antes de impuestos.
+    /// </summary>
+    [JsonPropertyName("known_value")]
+    public decimal KnownValue { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;ExpenseSummaryCategoriesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class ExpenseSummaryCategoriesItem
+{
+    /// <summary>
+    /// Nombre.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+
+    /// <summary>
+    /// Gasto neto conocido de la categoría en pesos antes de impuestos, en el periodo elegido.
+    /// </summary>
+    [JsonPropertyName("known_value")]
+    public decimal KnownValue { get; set; }
+}
+
+/// <summary>
+/// Gasto del periodo elegido. Las fechas incluyen ambos extremos.
+/// </summary>
+public sealed partial class ExpenseSummaryCurrent
+{
+    /// <summary>
+    /// Primer día del periodo de gasto, incluido.
+    /// </summary>
+    [JsonPropertyName("from")]
+    public string From { get; set; } = default!;
+
+    /// <summary>
+    /// Último día del periodo de gasto, incluido.
+    /// </summary>
+    [JsonPropertyName("through")]
+    public string Through { get; set; } = default!;
+
+    /// <summary>
+    /// Importe en pesos. Es null si falta el tipo de cambio de algún CFDI con importe neto distinto de cero.
+    /// </summary>
+    [JsonPropertyName("value")]
+    public decimal? Value { get; set; }
+
+    /// <summary>
+    /// Importe neto que sí se pudo expresar en pesos, aun si el total está incompleto.
+    /// </summary>
+    [JsonPropertyName("known_value")]
+    public decimal KnownValue { get; set; }
+
+    /// <summary>
+    /// Número de CFDI con importe neto distinto de cero que no se pudieron convertir a pesos.
+    /// </summary>
+    [JsonPropertyName("missing_exchange_rate_count")]
+    public long MissingExchangeRateCount { get; set; }
+
+    /// <summary>
+    /// Id de un CFDI sin tipo de cambio válido para consultar en GET /v1/sat_invoices/{id}. Es null cuando no falta ninguno.
+    /// </summary>
+    [JsonPropertyName("example_missing_exchange_rate_invoice")]
+    public string? ExampleMissingExchangeRateInvoice { get; set; }
+}
+
+/// <summary>
+/// Movimientos de fondos del periodo elegido que se excluyeron del gasto. invoice_count cuenta las facturas de ingreso.
+/// </summary>
+public sealed partial class ExpenseSummaryExcludedTransfers
+{
+    /// <summary>
+    /// Facturas de ingreso clasificadas como movimientos de fondos en el periodo elegido. No incluye notas de crédito.
+    /// </summary>
+    [JsonPropertyName("invoice_count")]
+    public long InvoiceCount { get; set; }
+
+    /// <summary>
+    /// Notas de crédito clasificadas como movimientos fuera del gasto en el periodo elegido.
+    /// </summary>
+    [JsonPropertyName("credit_note_count")]
+    public long CreditNoteCount { get; set; }
+
+    /// <summary>
+    /// Importe en pesos. Es null si falta el tipo de cambio de algún CFDI con importe neto distinto de cero.
+    /// </summary>
+    [JsonPropertyName("value")]
+    public decimal? Value { get; set; }
+
+    /// <summary>
+    /// Importe neto que sí se pudo expresar en pesos, aun si el total está incompleto.
+    /// </summary>
+    [JsonPropertyName("known_value")]
+    public decimal KnownValue { get; set; }
+
+    /// <summary>
+    /// Número de CFDI con importe neto distinto de cero que no se pudieron convertir a pesos.
+    /// </summary>
+    [JsonPropertyName("missing_exchange_rate_count")]
+    public long MissingExchangeRateCount { get; set; }
+
+    /// <summary>
+    /// Id de un CFDI sin tipo de cambio válido para consultar en GET /v1/sat_invoices/{id}. Es null cuando no falta ninguno.
+    /// </summary>
+    [JsonPropertyName("example_missing_exchange_rate_invoice")]
+    public string? ExampleMissingExchangeRateInvoice { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;ExpenseSummaryMonthlyTotalsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class ExpenseSummaryMonthlyTotalsItem
+{
+    /// <summary>
+    /// Un solo mes, del 1 al 12 (MesIni y MesFin iguales).
+    /// </summary>
+    [JsonPropertyName("month")]
+    public string Month { get; set; } = default!;
+
+    /// <summary>
+    /// Importe en pesos. Es null si falta el tipo de cambio de algún CFDI con importe neto distinto de cero.
+    /// </summary>
+    [JsonPropertyName("value")]
+    public decimal? Value { get; set; }
+
+    /// <summary>
+    /// Importe neto que sí se pudo expresar en pesos, aun si el total está incompleto.
+    /// </summary>
+    [JsonPropertyName("known_value")]
+    public decimal KnownValue { get; set; }
+
+    /// <summary>
+    /// Número de CFDI con importe neto distinto de cero que no se pudieron convertir a pesos.
+    /// </summary>
+    [JsonPropertyName("missing_exchange_rate_count")]
+    public long MissingExchangeRateCount { get; set; }
+
+    /// <summary>
+    /// Id de un CFDI sin tipo de cambio válido para consultar en GET /v1/sat_invoices/{id}. Es null cuando no falta ninguno.
+    /// </summary>
+    [JsonPropertyName("example_missing_exchange_rate_invoice")]
+    public string? ExampleMissingExchangeRateInvoice { get; set; }
+}
+
+/// <summary>
+/// Gasto del periodo de comparación. Las fechas incluyen ambos extremos.
+/// </summary>
+public sealed partial class ExpenseSummaryPrevious
+{
+    /// <summary>
+    /// Primer día del periodo de gasto, incluido.
+    /// </summary>
+    [JsonPropertyName("from")]
+    public string From { get; set; } = default!;
+
+    /// <summary>
+    /// Último día del periodo de gasto, incluido.
+    /// </summary>
+    [JsonPropertyName("through")]
+    public string Through { get; set; } = default!;
+
+    /// <summary>
+    /// Importe en pesos. Es null si falta el tipo de cambio de algún CFDI con importe neto distinto de cero.
+    /// </summary>
+    [JsonPropertyName("value")]
+    public decimal? Value { get; set; }
+
+    /// <summary>
+    /// Importe neto que sí se pudo expresar en pesos, aun si el total está incompleto.
+    /// </summary>
+    [JsonPropertyName("known_value")]
+    public decimal KnownValue { get; set; }
+
+    /// <summary>
+    /// Número de CFDI con importe neto distinto de cero que no se pudieron convertir a pesos.
+    /// </summary>
+    [JsonPropertyName("missing_exchange_rate_count")]
+    public long MissingExchangeRateCount { get; set; }
+
+    /// <summary>
+    /// Id de un CFDI sin tipo de cambio válido para consultar en GET /v1/sat_invoices/{id}. Es null cuando no falta ninguno.
+    /// </summary>
+    [JsonPropertyName("example_missing_exchange_rate_invoice")]
+    public string? ExampleMissingExchangeRateInvoice { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;ExpenseSummarySuppliersItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class ExpenseSummarySuppliersItem
+{
+    /// <summary>
+    /// RFC (Rfc), 12 caracteres una persona moral y 13 una física.
+    /// </summary>
+    [JsonPropertyName("tax_id")]
+    public string TaxId { get; set; } = default!;
+
+    /// <summary>
+    /// Nombre.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; set; }
+
+    /// <summary>
+    /// Gasto neto conocido con el proveedor en pesos antes de impuestos, en el periodo elegido.
+    /// </summary>
+    [JsonPropertyName("known_value")]
+    public decimal KnownValue { get; set; }
+
+    /// <summary>
+    /// Gasto neto conocido con el proveedor en pesos antes de impuestos, en el periodo de comparación.
+    /// </summary>
+    [JsonPropertyName("previous_known_value")]
+    public decimal PreviousKnownValue { get; set; }
+
+    /// <summary>
+    /// Facturas de ingreso del proveedor en el periodo elegido, sin movimientos de fondos ni notas de crédito.
+    /// </summary>
+    [JsonPropertyName("invoice_count")]
+    public long InvoiceCount { get; set; }
 }
 
 /// <summary>
@@ -40295,7 +41383,7 @@ public sealed partial class FxRevaluationDocumentsItem
     public string? SeriesFolio { get; set; }
 
     /// <summary>
-    /// Fecha de emisión (Fecha), hora de la Ciudad de México.
+    /// Fecha de emisión (Fecha), en la hora del lugar de expedición.
     /// </summary>
     [JsonPropertyName("date")]
     public string Date { get; set; } = default!;
@@ -40435,7 +41523,7 @@ public sealed partial class GeneralLedgerAccountsItem
 public sealed partial class GeneralLedgerAccountsItemMovementsItem
 {
     /// <summary>
-    /// Fecha de emisión (Fecha), hora de la Ciudad de México.
+    /// Fecha de emisión (Fecha), en la hora del lugar de expedición.
     /// </summary>
     [JsonPropertyName("date")]
     public string Date { get; set; } = default!;
@@ -40797,6 +41885,24 @@ public sealed partial class GetClimateParams
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Consultar el avance del cierre mensual».
+/// </summary>
+public sealed partial class GetCloseStepsParams
+{
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public required string Issuer { get; set; }
+
+    /// <summary>
+    /// El mes (AAAA-MM).
+    /// </summary>
+    [JsonPropertyName("period")]
+    public required string Period { get; set; }
 }
 
 /// <summary>
@@ -41252,6 +42358,70 @@ public sealed partial class GetExpensePolicyParams
 }
 
 /// <summary>
+/// Los campos de «Consultar gastos para revisar».
+/// </summary>
+public sealed partial class GetExpenseReviewParams
+{
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public required string Issuer { get; set; }
+
+    /// <summary>
+    /// Año del cierre de la consulta, de 2014 al año actual. Para años anteriores, los avisos terminan en diciembre. Se aplican las reglas y marcas de revisión actuales.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long? Year { get; set; }
+
+    /// <summary>
+    /// Periodo de 3, 6 o 12 meses hasta la fecha de corte. Por omisión 3.
+    /// <br/>
+    /// Valores: 3, 6, 12.
+    /// </summary>
+    [JsonPropertyName("months")]
+    public long? Months { get; set; }
+
+    /// <summary>
+    /// Solo abiertos (open) o solo revisados (reviewed).
+    /// <br/>
+    /// Valores: open, reviewed.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string? Status { get; set; }
+
+    /// <summary>
+    /// Cuántos por página, de 1 a 100. Por omisión 10.
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public long? Limit { get; set; }
+
+    /// <summary>
+    /// El next_cursor de la página anterior. Conserve el emisor, el año, los meses y el filtro de estado.
+    /// </summary>
+    [JsonPropertyName("starting_after")]
+    public string? StartingAfter { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Comparar gastos de un emisor».
+/// </summary>
+public sealed partial class GetExpenseSummaryParams
+{
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public required string Issuer { get; set; }
+
+    /// <summary>
+    /// Año de 2014 al año actual del emisor. Si se omite, se toman el mes en curso hasta hoy y los 11 meses anteriores.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long? Year { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Ver las razones financieras».
 /// </summary>
 public sealed partial class GetFinancialRatiosParams
@@ -41588,6 +42758,42 @@ public sealed partial class GetLegalReserveParams
 }
 
 /// <summary>
+/// Los campos de «Consultar qué XML faltan del SAT».
+/// </summary>
+public sealed partial class GetMissingSatDocumentsParams
+{
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public required string Issuer { get; set; }
+
+    /// <summary>
+    /// Máximo de documentos y de intervalos por separado. De 1 a 500, por omisión 500.
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public long? Limit { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Consultar la estimación de impuestos del mes».
+/// </summary>
+public sealed partial class GetMonthlyTaxSummaryParams
+{
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public required string Issuer { get; set; }
+
+    /// <summary>
+    /// Mes del RFC (AAAA-MM), desde 2014-01 hasta el mes actual.
+    /// </summary>
+    [JsonPropertyName("period")]
+    public required string Period { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Calcular la declaración anual de una persona moral con fines no lucrativos».
 /// </summary>
 public sealed partial class GetNonprofitAnnualReturnParams
@@ -41818,6 +43024,100 @@ public sealed partial class GetPurchaseApprovalStepsParams
 }
 
 /// <summary>
+/// Los campos de «Consultar compras, recepciones y pagos».
+/// </summary>
+public sealed partial class GetPurchaseSpendSummaryParams
+{
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public required string Issuer { get; set; }
+
+    /// <summary>
+    /// Primer día del periodo de compra o pago, incluido.
+    /// </summary>
+    [JsonPropertyName("from")]
+    public required string From { get; set; }
+
+    /// <summary>
+    /// Último día del periodo de compra o pago, incluido.
+    /// </summary>
+    [JsonPropertyName("to")]
+    public required string To { get; set; }
+
+    /// <summary>
+    /// ordered para lo pedido sin remanentes cancelados, received para lo recibido de esas órdenes o paid por fecha del pago, anticipo o compra directa.
+    /// <br/>
+    /// Valores: ordered, received, paid.
+    /// </summary>
+    [JsonPropertyName("basis")]
+    public string? Basis { get; set; }
+
+    /// <summary>
+    /// Ruta o nombre único de la categoría, o sin categoría. No se usa con paid.
+    /// </summary>
+    [JsonPropertyName("category")]
+    public string? Category { get; set; }
+
+    /// <summary>
+    /// Producto del catálogo (prd_…). No se usa con paid.
+    /// </summary>
+    [JsonPropertyName("product")]
+    public string? Product { get; set; }
+
+    /// <summary>
+    /// Solo las que llegan a este almacén (whs_…).
+    /// </summary>
+    [JsonPropertyName("warehouse")]
+    public string? Warehouse { get; set; }
+
+    /// <summary>
+    /// RFC o clave del proveedor. Para distinguir a proveedores con el mismo RFC genérico use supplier_order en su lugar.
+    /// </summary>
+    [JsonPropertyName("supplier")]
+    public string? Supplier { get; set; }
+
+    /// <summary>
+    /// Una orden (pur_…) de suppliers para consultar a ese proveedor. No se combina con supplier.
+    /// </summary>
+    [JsonPropertyName("supplier_order")]
+    public string? SupplierOrder { get; set; }
+
+    /// <summary>
+    /// Nombre de una etiqueta de órdenes de compra.
+    /// </summary>
+    [JsonPropertyName("tag")]
+    public string? Tag { get; set; }
+
+    /// <summary>
+    /// Movimientos del periodo elegido (current) o del anterior (previous). No cambia los totales.
+    /// <br/>
+    /// Valores: current, previous.
+    /// </summary>
+    [JsonPropertyName("detail_period")]
+    public string? DetailPeriod { get; set; }
+
+    /// <summary>
+    /// Con true, el detalle solo incluye movimientos sin tipo de cambio. Conserva los totales del periodo.
+    /// </summary>
+    [JsonPropertyName("missing_fx")]
+    public bool? MissingFx { get; set; }
+
+    /// <summary>
+    /// Cuántos elementos saltar en cada lista. Empiece en cero y continúe con next_offset.
+    /// </summary>
+    [JsonPropertyName("offset")]
+    public long? Offset { get; set; }
+
+    /// <summary>
+    /// Cuántos por página, de 1 a 100. Por omisión 10.
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public long? Limit { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Ver los datos del sujeto obligado».
 /// </summary>
 public sealed partial class GetRepseProfileParams
@@ -41995,6 +43295,140 @@ public sealed partial class GetSatDeclarationCalendarParams
     /// </summary>
     [JsonPropertyName("year")]
     public long? Year { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Resumir facturas del SAT».
+/// </summary>
+public sealed partial class GetSatInvoiceSummaryParams
+{
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public required string Issuer { get; set; }
+
+    /// <summary>
+    /// received (por omisión) o issued.
+    /// <br/>
+    /// Valores: received, issued.
+    /// </summary>
+    [JsonPropertyName("direction")]
+    public string? Direction { get; set; }
+
+    /// <summary>
+    /// Total, subtotal, IVA trasladado (iva), IVA retenido (iva_withheld), ISR retenido (isr_withheld), saldo pendiente (outstanding_balance) o número de CFDI (count). Las notas de crédito se restan salvo en outstanding_balance y count.
+    /// <br/>
+    /// Valores: total, subtotal, iva, iva_withheld, isr_withheld, outstanding_balance, count.
+    /// </summary>
+    [JsonPropertyName("metric")]
+    public string? Metric { get; set; }
+
+    /// <summary>
+    /// Por mes, año, proveedor en recibidas o cliente en emitidas (counterparty), categoría, tipo de CFDI o forma de pago. Use none para omitir el desglose.
+    /// <br/>
+    /// Valores: month, year, counterparty, category, type, payment_form, none.
+    /// </summary>
+    [JsonPropertyName("group_by")]
+    public string? GroupBy { get; set; }
+
+    /// <summary>
+    /// Sin type se incluyen ingresos (I) y notas de crédito (E). Para un solo tipo, indique su clave. La nómina emitida (N) requiere nomina:ver. Para pagos (P) y traslados (T) use metric=count porque el total del XML es cero.
+    /// <br/>
+    /// Valores: I, E, P, T, N.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public string? Type { get; set; }
+
+    /// <summary>
+    /// El RFC de quien la emitió (recibidas) o de quien la recibió (emitidas).
+    /// </summary>
+    [JsonPropertyName("counterparty_tax_id")]
+    public string? CounterpartyTaxId { get; set; }
+
+    /// <summary>
+    /// Nombre o RFC, completo o en parte, del proveedor (recibidas) o cliente (emitidas). Busca las primeras ocho palabras en cualquier orden, sin distinguir acentos ni mayúsculas. Se combina con counterparty_tax_id.
+    /// </summary>
+    [JsonPropertyName("counterparty_search")]
+    public string? CounterpartySearch { get; set; }
+
+    /// <summary>
+    /// Moneda de la factura en tres letras mayúsculas, como MXN o USD. El filtro MXN también incluye XXX y los comprobantes sin moneda. Use XXX para pedir solo esa clave.
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string? Currency { get; set; }
+
+    /// <summary>
+    /// Con missing, solo ingresos, notas de crédito y recibos de nómina en otra moneda con total distinto de cero y sin tipo de cambio positivo. Se mantienen los filtros de tipo y cancelación.
+    /// <br/>
+    /// Valores: missing.
+    /// </summary>
+    [JsonPropertyName("exchange_rate")]
+    public string? ExchangeRate { get; set; }
+
+    /// <summary>
+    /// Método de pago (MetodoPago): PUE (en una sola exhibición) o PPD (en parcialidades o diferido).
+    /// <br/>
+    /// Valores: PUE, PPD.
+    /// </summary>
+    [JsonPropertyName("payment_method")]
+    public string? PaymentMethod { get; set; }
+
+    /// <summary>
+    /// Total mínimo, incluido, en la moneda de cada factura, sin conversión.
+    /// </summary>
+    [JsonPropertyName("total[gte]")]
+    public decimal? TotalGte { get; set; }
+
+    /// <summary>
+    /// Total máximo, incluido, en la moneda de cada factura, sin conversión.
+    /// </summary>
+    [JsonPropertyName("total[lte]")]
+    public decimal? TotalLte { get; set; }
+
+    /// <summary>
+    /// Fecha del CFDI desde este día, incluido (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("date[gte]")]
+    public string? DateGte { get; set; }
+
+    /// <summary>
+    /// Fecha del CFDI hasta este día, incluido (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("date[lte]")]
+    public string? DateLte { get; set; }
+
+    /// <summary>
+    /// Categoría de gasto de Fiscalisto, por ejemplo Combustible.
+    /// <br/>
+    /// Valores: Renta y arrendamiento, Servicios profesionales, Nómina y personal, Transporte y fletes, Combustible, Viáticos y viajes, Alimentos y representación, Telecomunicaciones e internet, Energía y agua, Software y suscripciones, Equipo de cómputo, Papelería y oficina, Mantenimiento y reparaciones, Publicidad y marketing, Seguros y fianzas, Comisiones bancarias y financieras, Impuestos y derechos, Compras de mercancía e inventario, Materias primas y producción, Activo fijo y mobiliario, Vehículos, Capacitación, Donativos, Otros gastos.
+    /// </summary>
+    [JsonPropertyName("category")]
+    public string? Category { get; set; }
+
+    /// <summary>
+    /// Busca todas las palabras en los conceptos del CFDI. El cálculo incluye el comprobante completo.
+    /// </summary>
+    [JsonPropertyName("concept_search")]
+    public string? ConceptSearch { get; set; }
+
+    /// <summary>
+    /// Solo CFDI pendientes de pago o con pagos parciales.
+    /// </summary>
+    [JsonPropertyName("only_outstanding")]
+    public bool? OnlyOutstanding { get; set; }
+
+    /// <summary>
+    /// Incluya también los CFDI cancelados en el cálculo.
+    /// </summary>
+    [JsonPropertyName("include_canceled")]
+    public bool? IncludeCanceled { get; set; }
+
+    /// <summary>
+    /// Máximo de grupos, de 1 a 50. Por omisión son 36 para month y year, y 20 para los demás desgloses.
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public long? Limit { get; set; }
 }
 
 /// <summary>
@@ -44265,7 +45699,7 @@ public sealed partial class ImssMovement
     public string MovementType { get; set; } = default!;
 
     /// <summary>
-    /// Fecha de emisión (Fecha), hora de la Ciudad de México.
+    /// Fecha de emisión (Fecha), en la hora del lugar de expedición.
     /// </summary>
     [JsonPropertyName("date")]
     public string Date { get; set; } = default!;
@@ -47817,7 +49251,7 @@ public sealed partial class Invitation
     public string Role { get; set; } = default!;
 
     /// <summary>
-    /// true: todos los permisos, incluidos los que se agreguen después.
+    /// true: todos los permisos, incluidos los que se agreguen después, menos nomina:medico (certificados médicos), que se da aparte.
     /// </summary>
     [JsonPropertyName("all_permissions")]
     public bool AllPermissions { get; set; }
@@ -48015,7 +49449,7 @@ public sealed partial class Invoice
     public string? Folio { get; set; }
 
     /// <summary>
-    /// Fecha de emisión (Fecha), hora de la Ciudad de México.
+    /// Fecha de emisión (Fecha), en la hora del lugar de expedición.
     /// </summary>
     [JsonPropertyName("date")]
     public string? Date { get; set; }
@@ -48177,6 +49611,12 @@ public sealed partial class Invoice
     /// </summary>
     [JsonPropertyName("error")]
     public InvoiceError? Error { get; set; }
+
+    /// <summary>
+    /// Solo con `status: processing`: por qué sigue sin confirmarse cuando el PAC sí contestó. O rechazó el reenvío mientras se revisa si un envío anterior sin respuesta se timbró, o tiene un CFDI que no se puede distinguir de este. No la mande otra vez: termina en `valid` o `rejected`.
+    /// </summary>
+    [JsonPropertyName("processing_reason")]
+    public string? ProcessingReason { get; set; }
 
     /// <summary>
     /// La factura recurrente (rin_…) que la timbró sola, o null si se timbró con una llamada.
@@ -49083,7 +50523,7 @@ public sealed partial class InvoiceCreate
     public bool? ContinueSequence { get; set; }
 
     /// <summary>
-    /// Fecha de emisión (Fecha) si no es ahora, AAAA-MM-DDTHH:MM:SS hora de la Ciudad de México: hasta 72 horas antes.
+    /// Fecha de emisión (Fecha) si no es ahora, AAAA-MM-DDTHH:MM:SS en la hora del lugar de expedición: la del código postal de la sucursal (branch) o, sin ella, la del emisor. Hasta 72 horas antes. Para facturar en el momento, omítala.
     /// </summary>
     [JsonPropertyName("date")]
     public string? Date { get; set; }
@@ -51857,7 +53297,7 @@ public sealed partial class InvoiceCreateNotariosOperation
     public required long InstrumentNumber { get; set; }
 
     /// <summary>
-    /// Fecha de emisión (Fecha), hora de la Ciudad de México.
+    /// Fecha de emisión (Fecha), en la hora del lugar de expedición.
     /// </summary>
     [JsonPropertyName("date")]
     public required string Date { get; set; }
@@ -52279,6 +53719,18 @@ public sealed partial class InvoiceDraft
     public string? ScheduledAt { get; set; }
 
     /// <summary>
+    /// Falta elegir la moneda del borrador. Revise los importes antes de timbrar. Un traslado sin importe no necesita moneda.
+    /// </summary>
+    [JsonPropertyName("currency_pending")]
+    public bool CurrencyPending { get; set; }
+
+    /// <summary>
+    /// El último intento de timbrado programado falló. Revise el borrador en Fiscalisto antes de volver a intentarlo.
+    /// </summary>
+    [JsonPropertyName("schedule_failed")]
+    public bool ScheduleFailed { get; set; }
+
+    /// <summary>
     /// Al timbrarlo se manda por correo a customer.email.
     /// </summary>
     [JsonPropertyName("send_email")]
@@ -52428,10 +53880,16 @@ public sealed partial class InvoiceList
     public List<Invoice> Data { get; set; } = default!;
 
     /// <summary>
-    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// Si es true, pida otra página con starting_after. Use next_cursor si aparece o el id del último elemento en los demás casos.
     /// </summary>
     [JsonPropertyName("has_more")]
     public bool HasMore { get; set; }
+
+    /// <summary>
+    /// Para seguir con status=draft, envíe este valor en starting_after sin cambiar los filtros. La página puede continuar aunque alguien descarte el último borrador que vio.
+    /// </summary>
+    [JsonPropertyName("next_cursor")]
+    public string? NextCursor { get; set; }
 
     /// <summary>
     /// La ruta de esta lista.
@@ -53514,7 +54972,7 @@ public sealed partial class InvoicePreview
     public string? Folio { get; set; }
 
     /// <summary>
-    /// Fecha de emisión (Fecha), hora de la Ciudad de México.
+    /// Fecha de emisión (Fecha), en la hora del lugar de expedición.
     /// </summary>
     [JsonPropertyName("date")]
     public string? Date { get; set; }
@@ -56481,6 +57939,36 @@ public sealed partial class ListClimateSurveysParams
 }
 
 /// <summary>
+/// Los campos de «Consultar el historial de recordatorios de cobro».
+/// </summary>
+public sealed partial class ListCollectionReminderHistoryParams
+{
+    /// <summary>
+    /// Cuántos por página, de 1 a 100. Por omisión 10.
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public long? Limit { get; set; }
+
+    /// <summary>
+    /// El id del último de la página anterior, para la siguiente.
+    /// </summary>
+    [JsonPropertyName("starting_after")]
+    public string? StartingAfter { get; set; }
+
+    /// <summary>
+    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// RFC del cliente o su id (cus_…). Si el RFC es genérico, use el id para distinguir al cliente por nombre.
+    /// </summary>
+    [JsonPropertyName("customer")]
+    public string? Customer { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Listar recordatorios de cobro».
 /// </summary>
 public sealed partial class ListCollectionRemindersParams
@@ -57790,7 +59278,7 @@ public sealed partial class ListInvoicesParams
     public long? Limit { get; set; }
 
     /// <summary>
-    /// El id del último de la página anterior, para la siguiente.
+    /// Para la siguiente página, envíe next_cursor si está disponible con status=draft. En los demás casos envíe el id del último elemento.
     /// </summary>
     [JsonPropertyName("starting_after")]
     public string? StartingAfter { get; set; }
@@ -57822,6 +59310,12 @@ public sealed partial class ListInvoicesParams
     /// </summary>
     [JsonPropertyName("customer")]
     public string? Customer { get; set; }
+
+    /// <summary>
+    /// Nombre o RFC del cliente, completo o en parte (hasta 120 caracteres). Busca las primeras ocho palabras en cualquier orden, también con status=draft. Si envía customer, se aplican ambos filtros.
+    /// </summary>
+    [JsonPropertyName("customer_search")]
+    public string? CustomerSearch { get; set; }
 
     /// <summary>
     /// Método de pago (MetodoPago): PUE (en una sola exhibición) o PPD (en parcialidades o diferido).
@@ -59296,6 +60790,34 @@ public sealed partial class ListPurchaseOrdersParams
     public string? Issuer { get; set; }
 
     /// <summary>
+    /// receive para entregas pendientes, invoice para partidas recibidas que esperan factura y approval para solicitudes de aprobación.
+    /// <br/>
+    /// Valores: receive, invoice, approval.
+    /// </summary>
+    [JsonPropertyName("pending")]
+    public string? Pending { get; set; }
+
+    /// <summary>
+    /// Pagadas, pagadas en parte o sin pagar. Se necesita permiso para ver costos.
+    /// <br/>
+    /// Valores: paid, partial, unpaid.
+    /// </summary>
+    [JsonPropertyName("payment_status")]
+    public string? PaymentStatus { get; set; }
+
+    /// <summary>
+    /// Nombre del proveedor, RFC o folio de la orden de compra.
+    /// </summary>
+    [JsonPropertyName("search")]
+    public string? Search { get; set; }
+
+    /// <summary>
+    /// Solo las órdenes con esta etiqueta activa. Indique su nombre.
+    /// </summary>
+    [JsonPropertyName("tag")]
+    public string? Tag { get; set; }
+
+    /// <summary>
     /// draft, sent, partially_received, received, closed o canceled.
     /// <br/>
     /// Valores: draft, sent, partially_received, received, closed, canceled.
@@ -60188,6 +61710,14 @@ public sealed partial class ListSalesOrdersParams
     public string? Issuer { get; set; }
 
     /// <summary>
+    /// Pedidos por confirmar, entregar, con entrega vencida, por facturar o con saldo por cobrar confirmado.
+    /// <br/>
+    /// Valores: to_confirm, to_deliver, late, to_invoice, to_collect.
+    /// </summary>
+    [JsonPropertyName("queue")]
+    public string? Queue { get; set; }
+
+    /// <summary>
     /// Solo los que estén en este estado.
     /// <br/>
     /// Valores: draft, confirmed, partially_delivered, delivered, invoiced, paid, closed, canceled.
@@ -60360,6 +61890,12 @@ public sealed partial class ListSatDownloadsParams
     /// </summary>
     [JsonPropertyName("issuer")]
     public string? Issuer { get; set; }
+
+    /// <summary>
+    /// true para incluir también las descargas de XML de facturas de la aplicación en los emisores propios en producción. En pruebas y para emisores conectados solo aparecen las de la API.
+    /// </summary>
+    [JsonPropertyName("include_app")]
+    public bool? IncludeApp { get; set; }
 
     /// <summary>
     /// Creados desde, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
@@ -60539,6 +62075,24 @@ public sealed partial class ListSatFindingsParams
 }
 
 /// <summary>
+/// Los campos de «Consultar las parcialidades de una factura».
+/// </summary>
+public sealed partial class ListSatInvoicePaymentsParams
+{
+    /// <summary>
+    /// Cuántos por página, de 1 a 100. Por omisión 10.
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public long? Limit { get; set; }
+
+    /// <summary>
+    /// El id del último de la página anterior, para la siguiente.
+    /// </summary>
+    [JsonPropertyName("starting_after")]
+    public string? StartingAfter { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Listar facturas del SAT».
 /// </summary>
 public sealed partial class ListSatInvoicesParams
@@ -60570,6 +62124,24 @@ public sealed partial class ListSatInvoicesParams
     public string? Direction { get; set; }
 
     /// <summary>
+    /// Folio fiscal completo de la factura, sin distinguir mayúsculas de minúsculas.
+    /// </summary>
+    [JsonPropertyName("uuid")]
+    public string? Uuid { get; set; }
+
+    /// <summary>
+    /// Serie exacta del XML. Respete las mayúsculas y minúsculas.
+    /// </summary>
+    [JsonPropertyName("series")]
+    public string? Series { get; set; }
+
+    /// <summary>
+    /// Folio exacto del XML. Conserve los ceros a la izquierda. Puede combinarlo con series y counterparty_tax_id.
+    /// </summary>
+    [JsonPropertyName("folio")]
+    public string? Folio { get; set; }
+
+    /// <summary>
     /// I, E, P, T o N.
     /// <br/>
     /// Valores: I, E, P, T, N.
@@ -60582,6 +62154,46 @@ public sealed partial class ListSatInvoicesParams
     /// </summary>
     [JsonPropertyName("counterparty_tax_id")]
     public string? CounterpartyTaxId { get; set; }
+
+    /// <summary>
+    /// Nombre o RFC, completo o en parte, del proveedor (recibidas) o cliente (emitidas). Busca las primeras ocho palabras en cualquier orden, sin distinguir acentos ni mayúsculas. Se combina con counterparty_tax_id.
+    /// </summary>
+    [JsonPropertyName("counterparty_search")]
+    public string? CounterpartySearch { get; set; }
+
+    /// <summary>
+    /// Moneda de la factura en tres letras mayúsculas, como MXN o USD. El filtro MXN también incluye XXX y los comprobantes sin moneda. Use XXX para pedir solo esa clave.
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string? Currency { get; set; }
+
+    /// <summary>
+    /// Con missing, muestra los ingresos, notas de crédito y recibos de nómina en otra moneda con un total distinto de cero y sin tipo de cambio positivo. También pueden aparecer canceladas.
+    /// <br/>
+    /// Valores: missing.
+    /// </summary>
+    [JsonPropertyName("exchange_rate")]
+    public string? ExchangeRate { get; set; }
+
+    /// <summary>
+    /// Método de pago (MetodoPago): PUE (en una sola exhibición) o PPD (en parcialidades o diferido).
+    /// <br/>
+    /// Valores: PUE, PPD.
+    /// </summary>
+    [JsonPropertyName("payment_method")]
+    public string? PaymentMethod { get; set; }
+
+    /// <summary>
+    /// Total mínimo, incluido, en la moneda de cada factura, sin conversión.
+    /// </summary>
+    [JsonPropertyName("total[gte]")]
+    public decimal? TotalGte { get; set; }
+
+    /// <summary>
+    /// Total máximo, incluido, en la moneda de cada factura, sin conversión.
+    /// </summary>
+    [JsonPropertyName("total[lte]")]
+    public decimal? TotalLte { get; set; }
 
     /// <summary>
     /// Con fecha desde, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
@@ -61601,6 +63213,48 @@ public sealed partial class ListSupplierGroupsParams
 }
 
 /// <summary>
+/// Los campos de «Leer la conversación de una factura».
+/// </summary>
+public sealed partial class ListSupplierInvoiceMessagesParams
+{
+    /// <summary>
+    /// Cuántos por página, de 1 a 100. Por omisión 10.
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public long? Limit { get; set; }
+
+    /// <summary>
+    /// El id del último de la página anterior, para la siguiente.
+    /// </summary>
+    [JsonPropertyName("starting_after")]
+    public string? StartingAfter { get; set; }
+
+    /// <summary>
+    /// Creados desde, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gte]")]
+    public string? CreatedGte { get; set; }
+
+    /// <summary>
+    /// Creados después de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[gt]")]
+    public string? CreatedGt { get; set; }
+
+    /// <summary>
+    /// Creados hasta, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lte]")]
+    public string? CreatedLte { get; set; }
+
+    /// <summary>
+    /// Creados antes de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("created[lt]")]
+    public string? CreatedLt { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Listar facturas de proveedores».
 /// </summary>
 public sealed partial class ListSupplierInvoicesParams
@@ -61636,6 +63290,22 @@ public sealed partial class ListSupplierInvoicesParams
     /// </summary>
     [JsonPropertyName("supplier")]
     public string? Supplier { get; set; }
+
+    /// <summary>
+    /// ready sin hallazgos, findings con errores, avisos o diferencias abiertas, o blocked solo con errores que impiden aprobar.
+    /// <br/>
+    /// Valores: ready, findings, blocked.
+    /// </summary>
+    [JsonPropertyName("validation")]
+    public string? Validation { get; set; }
+
+    /// <summary>
+    /// with_po si la factura indica una orden de compra o without_po si no la indica.
+    /// <br/>
+    /// Valores: with_po, without_po.
+    /// </summary>
+    [JsonPropertyName("purchase_order")]
+    public string? PurchaseOrder { get; set; }
 
     /// <summary>
     /// Llegadas desde, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
@@ -63180,7 +64850,7 @@ public sealed partial class Member
     public string Role { get; set; } = default!;
 
     /// <summary>
-    /// true: todos los permisos, incluidos los que se agreguen después.
+    /// true: todos los permisos, incluidos los que se agreguen después, menos nomina:medico (certificados médicos), que se da aparte.
     /// </summary>
     [JsonPropertyName("all_permissions")]
     public bool AllPermissions { get; set; }
@@ -63268,6 +64938,656 @@ public sealed partial class MessageSupplierInvoiceParams
     /// </summary>
     [JsonPropertyName("text")]
     public required string Text { get; set; }
+}
+
+/// <summary>
+/// XML que faltan de un RFC y días pendientes de revisión.
+/// </summary>
+public sealed partial class MissingSatDocuments
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// RFC de su empresa que se revisó.
+    /// </summary>
+    [JsonPropertyName("tax_id")]
+    public string TaxId { get; set; } = default!;
+
+    /// <summary>
+    /// Lo que puede ver quien creó la llave. Los totales también respetan estos permisos.
+    /// </summary>
+    [JsonPropertyName("scope")]
+    public MissingSatDocumentsScope Scope { get; set; } = default!;
+
+    /// <summary>
+    /// XML que se sabe que faltan, antes de aplicar limit.
+    /// </summary>
+    [JsonPropertyName("total")]
+    public long Total { get; set; }
+
+    /// <summary>
+    /// true si faltan más XML de los que aparecen en documents.
+    /// </summary>
+    [JsonPropertyName("truncated")]
+    public bool Truncated { get; set; }
+
+    /// <summary>
+    /// XML vigentes que faltan, del más antiguo al más reciente.
+    /// </summary>
+    [JsonPropertyName("documents")]
+    public List<MissingSatDocumentsDocumentsItem> Documents { get; set; } = default!;
+
+    /// <summary>
+    /// Intervalos que faltan por revisar, antes de aplicar limit. Si hay alguno, pueden faltar más XML aunque total sea cero.
+    /// </summary>
+    [JsonPropertyName("uncounted_total")]
+    public long UncountedTotal { get; set; }
+
+    /// <summary>
+    /// true si hay más intervalos que los de uncounted_ranges.
+    /// </summary>
+    [JsonPropertyName("uncounted_truncated")]
+    public bool UncountedTruncated { get; set; }
+
+    /// <summary>
+    /// Días que quedaron fuera de la bóveda y aún no se han contado.
+    /// </summary>
+    [JsonPropertyName("uncounted_ranges")]
+    public List<MissingSatDocumentsUncountedRangesItem> UncountedRanges { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;MissingSatDocumentsDocumentsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class MissingSatDocumentsDocumentsItem
+{
+    /// <summary>
+    /// CFDI emitido (issued), recibido (received) o constancia de retenciones (retention).
+    /// <br/>
+    /// Valores: issued, received, retention.
+    /// </summary>
+    [JsonPropertyName("kind")]
+    public string Kind { get; set; } = default!;
+
+    /// <summary>
+    /// Folio fiscal del XML que falta.
+    /// </summary>
+    [JsonPropertyName("uuid")]
+    public string Uuid { get; set; } = default!;
+
+    /// <summary>
+    /// Fecha de emisión según el SAT, o null si no la indicó.
+    /// </summary>
+    [JsonPropertyName("date")]
+    public string? Date { get; set; }
+
+    /// <summary>
+    /// RFC de quien lo emitió, o null.
+    /// </summary>
+    [JsonPropertyName("issuer_tax_id")]
+    public string? IssuerTaxId { get; set; }
+
+    /// <summary>
+    /// RFC de quien lo recibió, o null.
+    /// </summary>
+    [JsonPropertyName("recipient_tax_id")]
+    public string? RecipientTaxId { get; set; }
+
+    /// <summary>
+    /// Importe según el SAT, sin conversión de moneda, o null.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal? Amount { get; set; }
+
+    /// <summary>
+    /// Estado de la recuperación del XML o de la revisión de estos días.
+    /// <br/>
+    /// Valores: out_of_range, vault_full, upload_xml, efirma_required, retry_pending, scheduled, requested.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+
+    /// <summary>
+    /// Qué sigue, en español. Use status para decidir en su sistema.
+    /// </summary>
+    [JsonPropertyName("next_step")]
+    public string NextStep { get; set; } = default!;
+}
+
+/// <summary>
+/// Lo que puede ver quien creó la llave. Los totales también respetan estos permisos.
+/// </summary>
+public sealed partial class MissingSatDocumentsScope
+{
+    /// <summary>
+    /// Incluye CFDI emitidos.
+    /// </summary>
+    [JsonPropertyName("issued")]
+    public bool Issued { get; set; }
+
+    /// <summary>
+    /// Incluye CFDI recibidos.
+    /// </summary>
+    [JsonPropertyName("received")]
+    public bool Received { get; set; }
+
+    /// <summary>
+    /// Incluye recibos de nómina emitidos.
+    /// </summary>
+    [JsonPropertyName("issued_payroll")]
+    public bool IssuedPayroll { get; set; }
+
+    /// <summary>
+    /// Incluye constancias de retenciones.
+    /// </summary>
+    [JsonPropertyName("retentions")]
+    public bool Retentions { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;MissingSatDocumentsUncountedRangesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class MissingSatDocumentsUncountedRangesItem
+{
+    /// <summary>
+    /// issued para emitidas y received para recibidas.
+    /// <br/>
+    /// Valores: issued, received.
+    /// </summary>
+    [JsonPropertyName("direction")]
+    public string Direction { get; set; } = default!;
+
+    /// <summary>
+    /// Primer día incluido (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("from")]
+    public string From { get; set; } = default!;
+
+    /// <summary>
+    /// Último día incluido (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("to")]
+    public string To { get; set; } = default!;
+
+    /// <summary>
+    /// Estado de la recuperación del XML o de la revisión de estos días.
+    /// <br/>
+    /// Valores: out_of_range, vault_full, upload_xml, efirma_required, retry_pending, scheduled, requested.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+
+    /// <summary>
+    /// Qué sigue, en español. Use status para decidir en su sistema.
+    /// </summary>
+    [JsonPropertyName("next_step")]
+    public string NextStep { get; set; } = default!;
+}
+
+/// <summary>
+/// Estimación mensual de IVA e ISR según los CFDI disponibles.
+/// </summary>
+public sealed partial class MonthlyTaxSummary
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// Mes del RFC (AAAA-MM), desde 2014-01 hasta el mes actual.
+    /// </summary>
+    [JsonPropertyName("period")]
+    public string Period { get; set; } = default!;
+
+    /// <summary>
+    /// Moneda, clave ISO 4217 de c_Moneda (MXN, USD, EUR…). Por omisión MXN.
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string Currency { get; set; } = default!;
+
+    /// <summary>
+    /// cash indica flujo de efectivo según los CFDI disponibles.
+    /// </summary>
+    [JsonPropertyName("basis")]
+    public string Basis { get; set; } = default!;
+
+    /// <summary>
+    /// true si el mes está en curso, falta confirmar XML del SAT o faltan datos de pagos o de tipo de cambio. El ISR informa su propio estado.
+    /// </summary>
+    [JsonPropertyName("partial")]
+    public bool Partial { get; set; }
+
+    /// <summary>
+    /// Motivos de la estimación parcial, en español.
+    /// </summary>
+    [JsonPropertyName("reasons")]
+    public List<string> Reasons { get; set; } = default!;
+
+    /// <summary>
+    /// Documentos del mes que no se sumaron por falta de tipo de cambio.
+    /// </summary>
+    [JsonPropertyName("missing_exchange_rate_count")]
+    public long MissingExchangeRateCount { get; set; }
+
+    /// <summary>
+    /// Pagos sin desglose de impuestos cuya factura no está disponible.
+    /// </summary>
+    [JsonPropertyName("unresolved_payment_count")]
+    public long UnresolvedPaymentCount { get; set; }
+
+    /// <summary>
+    /// IVA neto del mes antes de saldos anteriores. Positivo a cargo, negativo a favor y null si partial es true.
+    /// </summary>
+    [JsonPropertyName("vat_net")]
+    public decimal? VatNet { get; set; }
+
+    /// <summary>
+    /// Avisos de Impuestos para el mes y el ejercicio, en español.
+    /// </summary>
+    [JsonPropertyName("warnings")]
+    public List<string> Warnings { get; set; } = default!;
+
+    /// <summary>
+    /// Cobertura de los XML emitidos y recibidos en el periodo.
+    /// </summary>
+    [JsonPropertyName("coverage")]
+    public MonthlyTaxSummaryCoverage Coverage { get; set; } = default!;
+
+    /// <summary>
+    /// Importes en pesos calculados con los datos disponibles, incluso si partial es true.
+    /// </summary>
+    [JsonPropertyName("known")]
+    public MonthlyTaxSummaryKnown Known { get; set; } = default!;
+
+    /// <summary>
+    /// Pago provisional de ISR y datos que faltan para estimarlo.
+    /// </summary>
+    [JsonPropertyName("income_tax")]
+    public MonthlyTaxSummaryIncomeTax IncomeTax { get; set; } = default!;
+}
+
+/// <summary>
+/// Cobertura de los XML emitidos y recibidos en el periodo.
+/// </summary>
+public sealed partial class MonthlyTaxSummaryCoverage
+{
+    /// <summary>
+    /// Último día que se revisa en la cobertura del SAT, como máximo ayer. Es null si aún no ha transcurrido un día completo del mes.
+    /// </summary>
+    [JsonPropertyName("through")]
+    public string? Through { get; set; }
+
+    /// <summary>
+    /// Días que conviene verificar si hay facturas PPD con saldo y no se confirmó la descarga de los XML del 1 al 5 del mes siguiente. Es null si esta revisión no detectó un faltante.
+    /// </summary>
+    [JsonPropertyName("pending_payment_xml")]
+    public MonthlyTaxSummaryCoveragePendingPaymentXml? PendingPaymentXml { get; set; }
+
+    /// <summary>
+    /// Cobertura de las descargas del SAT para los XML que emitió el RFC seleccionado.
+    /// </summary>
+    [JsonPropertyName("issued")]
+    public MonthlyTaxSummaryCoverageIssued Issued { get; set; } = default!;
+
+    /// <summary>
+    /// Cobertura de las descargas del SAT para los XML que recibió el RFC seleccionado.
+    /// </summary>
+    [JsonPropertyName("received")]
+    public MonthlyTaxSummaryCoverageReceived Received { get; set; } = default!;
+}
+
+/// <summary>
+/// Cobertura de las descargas del SAT para los XML que emitió el RFC seleccionado.
+/// </summary>
+public sealed partial class MonthlyTaxSummaryCoverageIssued
+{
+    /// <summary>
+    /// Cobertura de los XML del SAT hasta through. Un XML cargado a mano no acredita por sí solo todos los días.
+    /// <br/>
+    /// Valores: complete, partial, missing, future, unknown.
+    /// </summary>
+    [JsonPropertyName("state")]
+    public string State { get; set; } = default!;
+
+    /// <summary>
+    /// Días cubiertos por las descargas.
+    /// </summary>
+    [JsonPropertyName("covered")]
+    public List<MonthlyTaxSummaryCoverageIssuedCoveredItem> Covered { get; set; } = default!;
+
+    /// <summary>
+    /// Días sin cobertura confirmada de XML del SAT.
+    /// </summary>
+    [JsonPropertyName("missing")]
+    public List<MonthlyTaxSummaryCoverageIssuedMissingItem> Missing { get; set; } = default!;
+
+    /// <summary>
+    /// Días incluidos en un intento de descarga aún sin confirmar.
+    /// </summary>
+    [JsonPropertyName("unconfirmed")]
+    public List<MonthlyTaxSummaryCoverageIssuedUnconfirmedItem> Unconfirmed { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;MonthlyTaxSummaryCoverageIssuedCoveredItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class MonthlyTaxSummaryCoverageIssuedCoveredItem
+{
+    /// <summary>
+    /// Primer día incluido (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("from")]
+    public string From { get; set; } = default!;
+
+    /// <summary>
+    /// Último día incluido (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("to")]
+    public string To { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;MonthlyTaxSummaryCoverageIssuedMissingItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class MonthlyTaxSummaryCoverageIssuedMissingItem
+{
+    /// <summary>
+    /// Primer día incluido (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("from")]
+    public string From { get; set; } = default!;
+
+    /// <summary>
+    /// Último día incluido (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("to")]
+    public string To { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;MonthlyTaxSummaryCoverageIssuedUnconfirmedItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class MonthlyTaxSummaryCoverageIssuedUnconfirmedItem
+{
+    /// <summary>
+    /// Primer día incluido (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("from")]
+    public string From { get; set; } = default!;
+
+    /// <summary>
+    /// Último día incluido (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("to")]
+    public string To { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;MonthlyTaxSummaryCoveragePendingPaymentXml&lt;/c&gt;.
+/// </summary>
+public sealed partial class MonthlyTaxSummaryCoveragePendingPaymentXml
+{
+    /// <summary>
+    /// Primer día del mes siguiente al pago.
+    /// </summary>
+    [JsonPropertyName("from")]
+    public string From { get; set; } = default!;
+
+    /// <summary>
+    /// Último día de la ventana de complementos que se revisa.
+    /// </summary>
+    [JsonPropertyName("through")]
+    public string Through { get; set; } = default!;
+
+    /// <summary>
+    /// true si falta confirmar la descarga de complementos emitidos.
+    /// </summary>
+    [JsonPropertyName("issued")]
+    public bool Issued { get; set; }
+
+    /// <summary>
+    /// true si falta confirmar la descarga de complementos recibidos.
+    /// </summary>
+    [JsonPropertyName("received")]
+    public bool Received { get; set; }
+}
+
+/// <summary>
+/// Cobertura de las descargas del SAT para los XML que recibió el RFC seleccionado.
+/// </summary>
+public sealed partial class MonthlyTaxSummaryCoverageReceived
+{
+    /// <summary>
+    /// Cobertura de los XML del SAT hasta through. Un XML cargado a mano no acredita por sí solo todos los días.
+    /// <br/>
+    /// Valores: complete, partial, missing, future, unknown.
+    /// </summary>
+    [JsonPropertyName("state")]
+    public string State { get; set; } = default!;
+
+    /// <summary>
+    /// Días cubiertos por las descargas.
+    /// </summary>
+    [JsonPropertyName("covered")]
+    public List<MonthlyTaxSummaryCoverageReceivedCoveredItem> Covered { get; set; } = default!;
+
+    /// <summary>
+    /// Días sin cobertura confirmada de XML del SAT.
+    /// </summary>
+    [JsonPropertyName("missing")]
+    public List<MonthlyTaxSummaryCoverageReceivedMissingItem> Missing { get; set; } = default!;
+
+    /// <summary>
+    /// Días incluidos en un intento de descarga aún sin confirmar.
+    /// </summary>
+    [JsonPropertyName("unconfirmed")]
+    public List<MonthlyTaxSummaryCoverageReceivedUnconfirmedItem> Unconfirmed { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;MonthlyTaxSummaryCoverageReceivedCoveredItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class MonthlyTaxSummaryCoverageReceivedCoveredItem
+{
+    /// <summary>
+    /// Primer día incluido (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("from")]
+    public string From { get; set; } = default!;
+
+    /// <summary>
+    /// Último día incluido (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("to")]
+    public string To { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;MonthlyTaxSummaryCoverageReceivedMissingItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class MonthlyTaxSummaryCoverageReceivedMissingItem
+{
+    /// <summary>
+    /// Primer día incluido (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("from")]
+    public string From { get; set; } = default!;
+
+    /// <summary>
+    /// Último día incluido (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("to")]
+    public string To { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;MonthlyTaxSummaryCoverageReceivedUnconfirmedItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class MonthlyTaxSummaryCoverageReceivedUnconfirmedItem
+{
+    /// <summary>
+    /// Primer día incluido (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("from")]
+    public string From { get; set; } = default!;
+
+    /// <summary>
+    /// Último día incluido (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("to")]
+    public string To { get; set; } = default!;
+}
+
+/// <summary>
+/// Pago provisional de ISR y datos que faltan para estimarlo.
+/// </summary>
+public sealed partial class MonthlyTaxSummaryIncomeTax
+{
+    /// <summary>
+    /// Estado del cálculo de ISR. Solo estimated incluye un pago provisional en estimated_payment.
+    /// <br/>
+    /// Valores: unavailable, no_monthly_payment, regime_required, coefficient_required, prior_payments_required, review_required, partial, estimated.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+
+    /// <summary>
+    /// Régimen elegido en Impuestos, o null sin configurar.
+    /// </summary>
+    [JsonPropertyName("regime")]
+    public string? Regime { get; set; }
+
+    /// <summary>
+    /// Pago provisional de ISR estimado en pesos. Es null cuando faltan datos o se debe revisar el cálculo.
+    /// </summary>
+    [JsonPropertyName("estimated_payment")]
+    public decimal? EstimatedPayment { get; set; }
+
+    /// <summary>
+    /// Estimación con los importes disponibles, o null si aún no hay una sola cifra.
+    /// </summary>
+    [JsonPropertyName("known_payment")]
+    public decimal? KnownPayment { get; set; }
+
+    /// <summary>
+    /// Meses anteriores del año cuyos pagos faltan por capturar, de 1 a 12.
+    /// </summary>
+    [JsonPropertyName("previous_payment_months_missing")]
+    public List<long> PreviousPaymentMonthsMissing { get; set; } = default!;
+
+    /// <summary>
+    /// Facturas emitidas sin tipo de cambio omitidas de los ingresos nominales acumulados de la persona moral.
+    /// </summary>
+    [JsonPropertyName("missing_exchange_rate_count")]
+    public long MissingExchangeRateCount { get; set; }
+
+    /// <summary>
+    /// Meses con datos incompletos para el ISR del periodo elegido, en formato AAAA-MM. Pueden incluir meses anteriores aunque el IVA del mes esté completo.
+    /// </summary>
+    [JsonPropertyName("incomplete_periods")]
+    public List<string> IncompletePeriods { get; set; } = default!;
+
+    /// <summary>
+    /// Meses cerrados que aún requieren revaluación cambiaria en el cálculo de ISR.
+    /// </summary>
+    [JsonPropertyName("pending_revaluation_periods")]
+    public List<string> PendingRevaluationPeriods { get; set; } = default!;
+
+    /// <summary>
+    /// Avisos de ISR para interpretar el cálculo.
+    /// </summary>
+    [JsonPropertyName("warnings")]
+    public List<string> Warnings { get; set; } = default!;
+}
+
+/// <summary>
+/// Importes en pesos calculados con los datos disponibles, incluso si partial es true.
+/// </summary>
+public sealed partial class MonthlyTaxSummaryKnown
+{
+    /// <summary>
+    /// Ingresos cobrados sin IVA que se pudieron calcular.
+    /// </summary>
+    [JsonPropertyName("income")]
+    public decimal Income { get; set; }
+
+    /// <summary>
+    /// Gastos pagados sin IVA que se pudieron calcular.
+    /// </summary>
+    [JsonPropertyName("expenses")]
+    public decimal Expenses { get; set; }
+
+    /// <summary>
+    /// IVA trasladado cobrado en el mes.
+    /// </summary>
+    [JsonPropertyName("vat_charged")]
+    public decimal VatCharged { get; set; }
+
+    /// <summary>
+    /// IVA acreditable del mes calculado en Impuestos.
+    /// </summary>
+    [JsonPropertyName("vat_creditable")]
+    public decimal VatCreditable { get; set; }
+
+    /// <summary>
+    /// IVA que le retuvieron sus clientes.
+    /// </summary>
+    [JsonPropertyName("vat_withheld_by_customers")]
+    public decimal VatWithheldByCustomers { get; set; }
+
+    /// <summary>
+    /// IVA neto con los datos disponibles, antes de acreditar saldos anteriores.
+    /// </summary>
+    [JsonPropertyName("vat_net")]
+    public decimal VatNet { get; set; }
+
+    /// <summary>
+    /// ISR que le retuvieron sus clientes.
+    /// </summary>
+    [JsonPropertyName("income_tax_withheld_by_customers")]
+    public decimal IncomeTaxWithheldByCustomers { get; set; }
+
+    /// <summary>
+    /// IVA que retuvo a sus proveedores.
+    /// </summary>
+    [JsonPropertyName("vat_withheld_from_suppliers")]
+    public decimal VatWithheldFromSuppliers { get; set; }
+
+    /// <summary>
+    /// ISR que retuvo a sus proveedores.
+    /// </summary>
+    [JsonPropertyName("income_tax_withheld_from_suppliers")]
+    public decimal IncomeTaxWithheldFromSuppliers { get; set; }
 }
 
 /// <summary>
@@ -66204,7 +68524,7 @@ public sealed partial class PaymentPreview
     public PaymentPreviewCustomer Customer { get; set; } = default!;
 
     /// <summary>
-    /// Fecha de emisión (Fecha), hora de la Ciudad de México.
+    /// Fecha de emisión (Fecha), en la hora del lugar de expedición.
     /// </summary>
     [JsonPropertyName("date")]
     public string Date { get; set; } = default!;
@@ -72712,7 +75032,7 @@ public sealed partial class PreviewApplyAdvanceParams
     public bool? ContinueSequence { get; set; }
 
     /// <summary>
-    /// Fecha de emisión (Fecha) si no es ahora, AAAA-MM-DDTHH:MM:SS hora de la Ciudad de México: hasta 72 horas antes.
+    /// Fecha de emisión (Fecha) si no es ahora, AAAA-MM-DDTHH:MM:SS en la hora del lugar de expedición: la del código postal de la sucursal (branch) o, sin ella, la del emisor. Hasta 72 horas antes. Para facturar en el momento, omítala.
     /// </summary>
     [JsonPropertyName("date")]
     public string? Date { get; set; }
@@ -74909,7 +77229,7 @@ public sealed partial class PurchaseApprovalStepsStepsItemGroupsItemRowsItem
 }
 
 /// <summary>
-/// Una orden de compra: lo que se le pide a un proveedor, aprobado si hace falta, enviado, recibido, facturado y pagado.
+/// Una orden de compra incluye el proveedor, las partidas y el avance de las entregas. Sin inventario:costos, se omiten los precios, importes, cuotas de IEPS, retenciones y el estado de pago.
 /// </summary>
 public sealed partial class PurchaseOrder
 {
@@ -75047,25 +77367,25 @@ public sealed partial class PurchaseOrder
     /// Antes de descuentos e impuestos.
     /// </summary>
     [JsonPropertyName("subtotal")]
-    public decimal Subtotal { get; set; }
+    public decimal? Subtotal { get; set; }
 
     /// <summary>
     /// Su IVA.
     /// </summary>
     [JsonPropertyName("tax")]
-    public decimal Tax { get; set; }
+    public decimal? Tax { get; set; }
 
     /// <summary>
     /// Lo que se paga: menos descuentos, más IEPS e IVA, menos retenciones.
     /// </summary>
     [JsonPropertyName("total")]
-    public decimal Total { get; set; }
+    public decimal? Total { get; set; }
 
     /// <summary>
-    /// Lo pagado: su anticipo y los pagos no anulados.
+    /// Incluye el anticipo, los pagos vigentes y, si registró una compra directa pagada, el pago de esa compra.
     /// </summary>
     [JsonPropertyName("amount_paid")]
-    public decimal AmountPaid { get; set; }
+    public decimal? AmountPaid { get; set; }
 
     /// <summary>
     /// Sin pagar, en parte o pagada.
@@ -75073,7 +77393,13 @@ public sealed partial class PurchaseOrder
     /// Valores: unpaid, partial, paid.
     /// </summary>
     [JsonPropertyName("payment_status")]
-    public string PaymentStatus { get; set; } = default!;
+    public string? PaymentStatus { get; set; }
+
+    /// <summary>
+    /// La compra tiene fecha de pago pero su registro quedó incompleto. Si es true, revise la orden antes de pagar de nuevo.
+    /// </summary>
+    [JsonPropertyName("payment_needs_review")]
+    public bool? PaymentNeedsReview { get; set; }
 
     /// <summary>
     /// Lo que respondió el proveedor en su página: confirmed, o changes (propuso cambios; POST /v1/purchase_orders/{id}/accept_changes los acepta).
@@ -75332,7 +77658,7 @@ public sealed partial class PurchaseOrderHistoryEntry
     public string Type { get; set; } = default!;
 
     /// <summary>
-    /// Lo que se muestra: qué cambió, el comentario, la factura.
+    /// El cambio, comentario o factura. Sin inventario:costos, los eventos que pueden incluir importes llevan null.
     /// </summary>
     [JsonPropertyName("detail")]
     public string? Detail { get; set; }
@@ -75539,7 +77865,7 @@ public sealed partial class PurchaseOrderLinesItem
     /// Precio por unidad antes de impuestos, en la moneda de la orden.
     /// </summary>
     [JsonPropertyName("unit_price")]
-    public decimal UnitPrice { get; set; }
+    public decimal? UnitPrice { get; set; }
 
     /// <summary>
     /// Su tasa de IVA.
@@ -75592,7 +77918,7 @@ public sealed partial class PurchaseOrderLinesItem
     public decimal QuantityInvoiced { get; set; }
 
     /// <summary>
-    /// Lo que falta por llegar.
+    /// Lo que aún puede llegar. Vale cero si se cerró o canceló la orden o se canceló el resto.
     /// </summary>
     [JsonPropertyName("quantity_pending")]
     public decimal QuantityPending { get; set; }
@@ -76705,6 +79031,864 @@ public sealed partial class PurchaseScheduleSupplier
 }
 
 /// <summary>
+/// Compras del emisor por categoría, producto y proveedor o pagos registrados por proveedor, con las órdenes que explican cada importe.
+/// </summary>
+public sealed partial class PurchaseSpendSummary
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// ordered o received por fecha de la orden, o paid por fecha del pago registrado.
+    /// <br/>
+    /// Valores: ordered, received, paid.
+    /// </summary>
+    [JsonPropertyName("basis")]
+    public string Basis { get; set; } = default!;
+
+    /// <summary>
+    /// Los totales y precios promedio se expresan en pesos mexicanos.
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string Currency { get; set; } = default!;
+
+    /// <summary>
+    /// Meses del periodo elegido que tienen movimientos, en orden cronológico.
+    /// </summary>
+    [JsonPropertyName("monthly")]
+    public List<PurchaseSpendSummaryMonthlyItem> Monthly { get; set; } = default!;
+
+    /// <summary>
+    /// Periodo elegido con sus fechas, movimientos y cobertura en pesos.
+    /// </summary>
+    [JsonPropertyName("current")]
+    public PurchaseSpendSummaryCurrent Current { get; set; } = default!;
+
+    /// <summary>
+    /// Periodo anterior comparable y su propia cobertura en pesos.
+    /// </summary>
+    [JsonPropertyName("previous")]
+    public PurchaseSpendSummaryPrevious Previous { get; set; } = default!;
+
+    /// <summary>
+    /// Cuánto cambió el importe en pesos por cantidad y por precio promedio para los mismos productos. Los exclusivos de cada periodo van por separado. Null en Pagado o si falta conversión.
+    /// </summary>
+    [JsonPropertyName("change")]
+    public PurchaseSpendSummaryChange? Change { get; set; }
+
+    /// <summary>
+    /// Productos asignados a la categoría consultada, fuera de sus subcategorías. Null si no hay ambos grupos.
+    /// </summary>
+    [JsonPropertyName("direct_in_category")]
+    public PurchaseSpendSummaryDirectInCategory? DirectInCategory { get; set; }
+
+    /// <summary>
+    /// Categorías en este nivel con movimientos en cualquiera de los dos periodos, antes de paginar.
+    /// </summary>
+    [JsonPropertyName("category_count")]
+    public long CategoryCount { get; set; }
+
+    /// <summary>
+    /// Productos con movimientos en cualquiera de los dos periodos antes de paginar. En pagos es cero.
+    /// </summary>
+    [JsonPropertyName("product_count")]
+    public long ProductCount { get; set; }
+
+    /// <summary>
+    /// Proveedores con movimientos en cualquiera de los dos periodos antes de paginar.
+    /// </summary>
+    [JsonPropertyName("supplier_count")]
+    public long SupplierCount { get; set; }
+
+    /// <summary>
+    /// Categorías del siguiente nivel. Las partidas asignadas directamente a la categoría consultada se ven en products.
+    /// </summary>
+    [JsonPropertyName("categories")]
+    public List<PurchaseSpendSummaryCategoriesItem> Categories { get; set; } = default!;
+
+    /// <summary>
+    /// Productos y cantidades con precio en pesos. Los pagos no se reparten entre productos.
+    /// </summary>
+    [JsonPropertyName("products")]
+    public List<PurchaseSpendSummaryProductsItem> Products { get; set; } = default!;
+
+    /// <summary>
+    /// Cada proveedor incluye una orden de referencia para consultarlo aunque comparta un RFC genérico.
+    /// </summary>
+    [JsonPropertyName("suppliers")]
+    public List<PurchaseSpendSummarySuppliersItem> Suppliers { get; set; } = default!;
+
+    /// <summary>
+    /// Periodo al que corresponden los movimientos de entries.
+    /// <br/>
+    /// Valores: current, previous.
+    /// </summary>
+    [JsonPropertyName("detail_period")]
+    public string DetailPeriod { get; set; } = default!;
+
+    /// <summary>
+    /// Si es true, entries solo contiene movimientos sin tipo de cambio válido. Los totales conservan todos los movimientos.
+    /// </summary>
+    [JsonPropertyName("missing_fx_only")]
+    public bool MissingFxOnly { get; set; }
+
+    /// <summary>
+    /// Total de movimientos del detalle antes de paginar y después de aplicar missing_fx.
+    /// </summary>
+    [JsonPropertyName("entry_count")]
+    public long EntryCount { get; set; }
+
+    /// <summary>
+    /// Partidas o movimientos de pago con su orden. original conserva la moneda de la orden y amount_mxn es null sin tipo de cambio.
+    /// </summary>
+    [JsonPropertyName("entries")]
+    public List<PurchaseSpendSummaryEntriesItem> Entries { get; set; } = default!;
+
+    /// <summary>
+    /// Máximo de filas por lista en esta página.
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public long Limit { get; set; }
+
+    /// <summary>
+    /// Número de filas omitidas al inicio de cada lista.
+    /// </summary>
+    [JsonPropertyName("offset")]
+    public long Offset { get; set; }
+
+    /// <summary>
+    /// Envíelo en offset con los mismos filtros y límite. Es null cuando se agotan todas las listas.
+    /// </summary>
+    [JsonPropertyName("next_offset")]
+    public long? NextOffset { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;PurchaseSpendSummaryCategoriesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class PurchaseSpendSummaryCategoriesItem
+{
+    /// <summary>
+    /// Nombre.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+
+    /// <summary>
+    /// Ruta completa de la categoría, o null en Sin categoría.
+    /// </summary>
+    [JsonPropertyName("path")]
+    public string? Path { get; set; }
+
+    /// <summary>
+    /// Productos distintos de este grupo en el periodo elegido.
+    /// </summary>
+    [JsonPropertyName("product_count")]
+    public long ProductCount { get; set; }
+
+    /// <summary>
+    /// Proveedores distintos de este grupo en el periodo elegido.
+    /// </summary>
+    [JsonPropertyName("supplier_count")]
+    public long SupplierCount { get; set; }
+
+    /// <summary>
+    /// Importe del grupo en el periodo elegido y su cobertura en pesos.
+    /// </summary>
+    [JsonPropertyName("current")]
+    public PurchaseSpendSummaryCategoriesItemCurrent Current { get; set; } = default!;
+
+    /// <summary>
+    /// Importe del grupo en el periodo anterior y su cobertura en pesos.
+    /// </summary>
+    [JsonPropertyName("previous")]
+    public PurchaseSpendSummaryCategoriesItemPrevious Previous { get; set; } = default!;
+}
+
+/// <summary>
+/// Importe del grupo en el periodo elegido y su cobertura en pesos.
+/// </summary>
+public sealed partial class PurchaseSpendSummaryCategoriesItemCurrent
+{
+    /// <summary>
+    /// Total en pesos o null si falta algún tipo de cambio.
+    /// </summary>
+    [JsonPropertyName("value")]
+    public decimal? Value { get; set; }
+
+    /// <summary>
+    /// Importe que sí se pudo convertir a pesos.
+    /// </summary>
+    [JsonPropertyName("known")]
+    public decimal Known { get; set; }
+
+    /// <summary>
+    /// Partidas o pagos sin tipo de cambio válido.
+    /// </summary>
+    [JsonPropertyName("missing_fx")]
+    public long MissingFx { get; set; }
+}
+
+/// <summary>
+/// Importe del grupo en el periodo anterior y su cobertura en pesos.
+/// </summary>
+public sealed partial class PurchaseSpendSummaryCategoriesItemPrevious
+{
+    /// <summary>
+    /// Total en pesos o null si falta algún tipo de cambio.
+    /// </summary>
+    [JsonPropertyName("value")]
+    public decimal? Value { get; set; }
+
+    /// <summary>
+    /// Importe que sí se pudo convertir a pesos.
+    /// </summary>
+    [JsonPropertyName("known")]
+    public decimal Known { get; set; }
+
+    /// <summary>
+    /// Partidas o pagos sin tipo de cambio válido.
+    /// </summary>
+    [JsonPropertyName("missing_fx")]
+    public long MissingFx { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;PurchaseSpendSummaryChange&lt;/c&gt;.
+/// </summary>
+public sealed partial class PurchaseSpendSummaryChange
+{
+    /// <summary>
+    /// Cambio de unidades de cada producto al precio promedio anterior, en pesos.
+    /// </summary>
+    [JsonPropertyName("quantity_effect")]
+    public decimal QuantityEffect { get; set; }
+
+    /// <summary>
+    /// Cambio del precio promedio en pesos por las unidades del periodo elegido.
+    /// </summary>
+    [JsonPropertyName("price_effect")]
+    public decimal PriceEffect { get; set; }
+
+    /// <summary>
+    /// Total de los productos que solo aparecen en el periodo elegido, en pesos.
+    /// </summary>
+    [JsonPropertyName("current_only")]
+    public decimal CurrentOnly { get; set; }
+
+    /// <summary>
+    /// Importe con signo negativo de los productos exclusivos del periodo anterior, en pesos.
+    /// </summary>
+    [JsonPropertyName("previous_only")]
+    public decimal PreviousOnly { get; set; }
+
+    /// <summary>
+    /// Importe actual menos el anterior en pesos. Es la suma de los cuatro efectos con signo.
+    /// </summary>
+    [JsonPropertyName("net")]
+    public decimal Net { get; set; }
+}
+
+/// <summary>
+/// Periodo elegido con sus fechas, movimientos y cobertura en pesos.
+/// </summary>
+public sealed partial class PurchaseSpendSummaryCurrent
+{
+    /// <summary>
+    /// Primer día del periodo, incluido.
+    /// </summary>
+    [JsonPropertyName("from")]
+    public string From { get; set; } = default!;
+
+    /// <summary>
+    /// Último día del periodo, incluido.
+    /// </summary>
+    [JsonPropertyName("to")]
+    public string To { get; set; } = default!;
+
+    /// <summary>
+    /// Partidas o pagos del periodo completo, tengan o no tipo de cambio.
+    /// </summary>
+    [JsonPropertyName("entries")]
+    public long Entries { get; set; }
+
+    /// <summary>
+    /// Total en pesos o null si falta algún tipo de cambio.
+    /// </summary>
+    [JsonPropertyName("value")]
+    public decimal? Value { get; set; }
+
+    /// <summary>
+    /// Importe que sí se pudo convertir a pesos.
+    /// </summary>
+    [JsonPropertyName("known")]
+    public decimal Known { get; set; }
+
+    /// <summary>
+    /// Partidas o pagos sin tipo de cambio válido.
+    /// </summary>
+    [JsonPropertyName("missing_fx")]
+    public long MissingFx { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;PurchaseSpendSummaryDirectInCategory&lt;/c&gt;.
+/// </summary>
+public sealed partial class PurchaseSpendSummaryDirectInCategory
+{
+    /// <summary>
+    /// Productos distintos de este grupo en el periodo elegido.
+    /// </summary>
+    [JsonPropertyName("product_count")]
+    public long ProductCount { get; set; }
+
+    /// <summary>
+    /// Proveedores distintos de este grupo en el periodo elegido.
+    /// </summary>
+    [JsonPropertyName("supplier_count")]
+    public long SupplierCount { get; set; }
+
+    /// <summary>
+    /// Importe del grupo en el periodo elegido y su cobertura en pesos.
+    /// </summary>
+    [JsonPropertyName("current")]
+    public PurchaseSpendSummaryDirectInCategoryCurrent Current { get; set; } = default!;
+
+    /// <summary>
+    /// Importe del grupo en el periodo anterior y su cobertura en pesos.
+    /// </summary>
+    [JsonPropertyName("previous")]
+    public PurchaseSpendSummaryDirectInCategoryPrevious Previous { get; set; } = default!;
+}
+
+/// <summary>
+/// Importe del grupo en el periodo elegido y su cobertura en pesos.
+/// </summary>
+public sealed partial class PurchaseSpendSummaryDirectInCategoryCurrent
+{
+    /// <summary>
+    /// Total en pesos o null si falta algún tipo de cambio.
+    /// </summary>
+    [JsonPropertyName("value")]
+    public decimal? Value { get; set; }
+
+    /// <summary>
+    /// Importe que sí se pudo convertir a pesos.
+    /// </summary>
+    [JsonPropertyName("known")]
+    public decimal Known { get; set; }
+
+    /// <summary>
+    /// Partidas o pagos sin tipo de cambio válido.
+    /// </summary>
+    [JsonPropertyName("missing_fx")]
+    public long MissingFx { get; set; }
+}
+
+/// <summary>
+/// Importe del grupo en el periodo anterior y su cobertura en pesos.
+/// </summary>
+public sealed partial class PurchaseSpendSummaryDirectInCategoryPrevious
+{
+    /// <summary>
+    /// Total en pesos o null si falta algún tipo de cambio.
+    /// </summary>
+    [JsonPropertyName("value")]
+    public decimal? Value { get; set; }
+
+    /// <summary>
+    /// Importe que sí se pudo convertir a pesos.
+    /// </summary>
+    [JsonPropertyName("known")]
+    public decimal Known { get; set; }
+
+    /// <summary>
+    /// Partidas o pagos sin tipo de cambio válido.
+    /// </summary>
+    [JsonPropertyName("missing_fx")]
+    public long MissingFx { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;PurchaseSpendSummaryEntriesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class PurchaseSpendSummaryEntriesItem
+{
+    /// <summary>
+    /// ID de la orden (pur_…) a la que corresponde este movimiento.
+    /// </summary>
+    [JsonPropertyName("order")]
+    public string Order { get; set; } = default!;
+
+    /// <summary>
+    /// Serie y folio de la orden de compra.
+    /// </summary>
+    [JsonPropertyName("number")]
+    public string Number { get; set; } = default!;
+
+    /// <summary>
+    /// Estado actual de la orden de compra.
+    /// </summary>
+    [JsonPropertyName("order_status")]
+    public string OrderStatus { get; set; } = default!;
+
+    /// <summary>
+    /// Fecha de la orden para las partidas o del pago para los desembolsos.
+    /// </summary>
+    [JsonPropertyName("day")]
+    public string Day { get; set; } = default!;
+
+    /// <summary>
+    /// line identifica una partida. payment, advance y direct distinguen un pago, un anticipo y una compra directa pagada.
+    /// <br/>
+    /// Valores: line, payment, advance, direct.
+    /// </summary>
+    [JsonPropertyName("kind")]
+    public string Kind { get; set; } = default!;
+
+    /// <summary>
+    /// ID del almacén de la orden (whs_…).
+    /// </summary>
+    [JsonPropertyName("warehouse")]
+    public string Warehouse { get; set; } = default!;
+
+    /// <summary>
+    /// RFC y nombre del proveedor en la orden de compra.
+    /// </summary>
+    [JsonPropertyName("supplier")]
+    public PurchaseSpendSummaryEntriesItemSupplier Supplier { get; set; } = default!;
+
+    /// <summary>
+    /// Producto (prd_…) de la partida. En pagos es null.
+    /// </summary>
+    [JsonPropertyName("product")]
+    public string? Product { get; set; }
+
+    /// <summary>
+    /// Descripción.
+    /// </summary>
+    [JsonPropertyName("description")]
+    public string? Description { get; set; }
+
+    /// <summary>
+    /// Ruta actual en el catálogo, o null sin categoría o en pagos.
+    /// </summary>
+    [JsonPropertyName("category")]
+    public string? Category { get; set; }
+
+    /// <summary>
+    /// Unidades pedidas o recibidas en esta partida, o null en pagos.
+    /// </summary>
+    [JsonPropertyName("quantity")]
+    public decimal? Quantity { get; set; }
+
+    /// <summary>
+    /// Unidad del producto en el catálogo, o null si no está disponible.
+    /// </summary>
+    [JsonPropertyName("unit")]
+    public string? Unit { get; set; }
+
+    /// <summary>
+    /// Forma de pago registrada, o null para partidas y movimientos sin ese dato.
+    /// </summary>
+    [JsonPropertyName("payment_method")]
+    public string? PaymentMethod { get; set; }
+
+    /// <summary>
+    /// Moneda de la orden en la que viene original.
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string Currency { get; set; } = default!;
+
+    /// <summary>
+    /// Pesos por unidad de la moneda de la orden. Vale 1 para MXN y null si falta una conversión válida.
+    /// </summary>
+    [JsonPropertyName("exchange_rate")]
+    public decimal? ExchangeRate { get; set; }
+
+    /// <summary>
+    /// Importe de la partida o del pago en la moneda de la orden, antes de convertir.
+    /// </summary>
+    [JsonPropertyName("original")]
+    public decimal Original { get; set; }
+
+    /// <summary>
+    /// Importe de este movimiento en pesos, redondeado a centavos. Null sin tipo de cambio válido.
+    /// </summary>
+    [JsonPropertyName("amount_mxn")]
+    public decimal? AmountMxn { get; set; }
+}
+
+/// <summary>
+/// RFC y nombre del proveedor en la orden de compra.
+/// </summary>
+public sealed partial class PurchaseSpendSummaryEntriesItemSupplier
+{
+    /// <summary>
+    /// RFC (Rfc), 12 caracteres una persona moral y 13 una física.
+    /// </summary>
+    [JsonPropertyName("tax_id")]
+    public string TaxId { get; set; } = default!;
+
+    /// <summary>
+    /// Nombre.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;PurchaseSpendSummaryMonthlyItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class PurchaseSpendSummaryMonthlyItem
+{
+    /// <summary>
+    /// Mes del movimiento en formato AAAA-MM.
+    /// </summary>
+    [JsonPropertyName("month")]
+    public string Month { get; set; } = default!;
+
+    /// <summary>
+    /// Total en pesos o null si falta algún tipo de cambio.
+    /// </summary>
+    [JsonPropertyName("value")]
+    public decimal? Value { get; set; }
+
+    /// <summary>
+    /// Importe que sí se pudo convertir a pesos.
+    /// </summary>
+    [JsonPropertyName("known")]
+    public decimal Known { get; set; }
+
+    /// <summary>
+    /// Partidas o pagos sin tipo de cambio válido.
+    /// </summary>
+    [JsonPropertyName("missing_fx")]
+    public long MissingFx { get; set; }
+}
+
+/// <summary>
+/// Periodo anterior comparable y su propia cobertura en pesos.
+/// </summary>
+public sealed partial class PurchaseSpendSummaryPrevious
+{
+    /// <summary>
+    /// Primer día del periodo, incluido.
+    /// </summary>
+    [JsonPropertyName("from")]
+    public string From { get; set; } = default!;
+
+    /// <summary>
+    /// Último día del periodo, incluido.
+    /// </summary>
+    [JsonPropertyName("to")]
+    public string To { get; set; } = default!;
+
+    /// <summary>
+    /// Partidas o pagos del periodo completo, tengan o no tipo de cambio.
+    /// </summary>
+    [JsonPropertyName("entries")]
+    public long Entries { get; set; }
+
+    /// <summary>
+    /// Total en pesos o null si falta algún tipo de cambio.
+    /// </summary>
+    [JsonPropertyName("value")]
+    public decimal? Value { get; set; }
+
+    /// <summary>
+    /// Importe que sí se pudo convertir a pesos.
+    /// </summary>
+    [JsonPropertyName("known")]
+    public decimal Known { get; set; }
+
+    /// <summary>
+    /// Partidas o pagos sin tipo de cambio válido.
+    /// </summary>
+    [JsonPropertyName("missing_fx")]
+    public long MissingFx { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;PurchaseSpendSummaryProductsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class PurchaseSpendSummaryProductsItem
+{
+    /// <summary>
+    /// ID del producto del catálogo (prd_…).
+    /// </summary>
+    [JsonPropertyName("product")]
+    public string Product { get; set; } = default!;
+
+    /// <summary>
+    /// Descripción.
+    /// </summary>
+    [JsonPropertyName("description")]
+    public string Description { get; set; } = default!;
+
+    /// <summary>
+    /// Ruta actual en el catálogo, o null sin categoría o en pagos.
+    /// </summary>
+    [JsonPropertyName("category")]
+    public string? Category { get; set; }
+
+    /// <summary>
+    /// Unidades con importe en pesos en el periodo elegido.
+    /// </summary>
+    [JsonPropertyName("quantity")]
+    public decimal Quantity { get; set; }
+
+    /// <summary>
+    /// Unidades con importe en pesos en el periodo anterior.
+    /// </summary>
+    [JsonPropertyName("previous_quantity")]
+    public decimal PreviousQuantity { get; set; }
+
+    /// <summary>
+    /// Desglose del cambio de este producto en pesos, o null si falta conversión.
+    /// </summary>
+    [JsonPropertyName("change")]
+    public PurchaseSpendSummaryProductsItemChange? Change { get; set; }
+
+    /// <summary>
+    /// Unidad del producto en el catálogo, o null si no está disponible.
+    /// </summary>
+    [JsonPropertyName("unit")]
+    public string? Unit { get; set; }
+
+    /// <summary>
+    /// Órdenes distintas del periodo elegido con unidades de este producto valoradas en pesos.
+    /// </summary>
+    [JsonPropertyName("order_count")]
+    public long OrderCount { get; set; }
+
+    /// <summary>
+    /// Proveedores distintos de este grupo en el periodo elegido.
+    /// </summary>
+    [JsonPropertyName("supplier_count")]
+    public long SupplierCount { get; set; }
+
+    /// <summary>
+    /// Precio promedio por unidad en pesos. Es null sin cantidades comparables, si falta el tipo de cambio o si se agrupan distintos productos.
+    /// </summary>
+    [JsonPropertyName("unit_price")]
+    public decimal? UnitPrice { get; set; }
+
+    /// <summary>
+    /// Precio promedio por unidad en el periodo anterior con el mismo criterio.
+    /// </summary>
+    [JsonPropertyName("previous_unit_price")]
+    public decimal? PreviousUnitPrice { get; set; }
+
+    /// <summary>
+    /// Importe del grupo en el periodo elegido y su cobertura en pesos.
+    /// </summary>
+    [JsonPropertyName("current")]
+    public PurchaseSpendSummaryProductsItemCurrent Current { get; set; } = default!;
+
+    /// <summary>
+    /// Importe del grupo en el periodo anterior y su cobertura en pesos.
+    /// </summary>
+    [JsonPropertyName("previous")]
+    public PurchaseSpendSummaryProductsItemPrevious Previous { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;PurchaseSpendSummaryProductsItemChange&lt;/c&gt;.
+/// </summary>
+public sealed partial class PurchaseSpendSummaryProductsItemChange
+{
+    /// <summary>
+    /// Cambio de unidades de cada producto al precio promedio anterior, en pesos.
+    /// </summary>
+    [JsonPropertyName("quantity_effect")]
+    public decimal QuantityEffect { get; set; }
+
+    /// <summary>
+    /// Cambio del precio promedio en pesos por las unidades del periodo elegido.
+    /// </summary>
+    [JsonPropertyName("price_effect")]
+    public decimal PriceEffect { get; set; }
+
+    /// <summary>
+    /// Total de los productos que solo aparecen en el periodo elegido, en pesos.
+    /// </summary>
+    [JsonPropertyName("current_only")]
+    public decimal CurrentOnly { get; set; }
+
+    /// <summary>
+    /// Importe con signo negativo de los productos exclusivos del periodo anterior, en pesos.
+    /// </summary>
+    [JsonPropertyName("previous_only")]
+    public decimal PreviousOnly { get; set; }
+
+    /// <summary>
+    /// Importe actual menos el anterior en pesos. Es la suma de los cuatro efectos con signo.
+    /// </summary>
+    [JsonPropertyName("net")]
+    public decimal Net { get; set; }
+}
+
+/// <summary>
+/// Importe del grupo en el periodo elegido y su cobertura en pesos.
+/// </summary>
+public sealed partial class PurchaseSpendSummaryProductsItemCurrent
+{
+    /// <summary>
+    /// Total en pesos o null si falta algún tipo de cambio.
+    /// </summary>
+    [JsonPropertyName("value")]
+    public decimal? Value { get; set; }
+
+    /// <summary>
+    /// Importe que sí se pudo convertir a pesos.
+    /// </summary>
+    [JsonPropertyName("known")]
+    public decimal Known { get; set; }
+
+    /// <summary>
+    /// Partidas o pagos sin tipo de cambio válido.
+    /// </summary>
+    [JsonPropertyName("missing_fx")]
+    public long MissingFx { get; set; }
+}
+
+/// <summary>
+/// Importe del grupo en el periodo anterior y su cobertura en pesos.
+/// </summary>
+public sealed partial class PurchaseSpendSummaryProductsItemPrevious
+{
+    /// <summary>
+    /// Total en pesos o null si falta algún tipo de cambio.
+    /// </summary>
+    [JsonPropertyName("value")]
+    public decimal? Value { get; set; }
+
+    /// <summary>
+    /// Importe que sí se pudo convertir a pesos.
+    /// </summary>
+    [JsonPropertyName("known")]
+    public decimal Known { get; set; }
+
+    /// <summary>
+    /// Partidas o pagos sin tipo de cambio válido.
+    /// </summary>
+    [JsonPropertyName("missing_fx")]
+    public long MissingFx { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;PurchaseSpendSummarySuppliersItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class PurchaseSpendSummarySuppliersItem
+{
+    /// <summary>
+    /// ID de una orden (pur_…) que identifica al proveedor aunque comparta un RFC genérico. Envíelo como supplier_order.
+    /// </summary>
+    [JsonPropertyName("supplier_order")]
+    public string SupplierOrder { get; set; } = default!;
+
+    /// <summary>
+    /// RFC (Rfc), 12 caracteres una persona moral y 13 una física.
+    /// </summary>
+    [JsonPropertyName("tax_id")]
+    public string TaxId { get; set; } = default!;
+
+    /// <summary>
+    /// Nombre.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; set; }
+
+    /// <summary>
+    /// Precio promedio por unidad en pesos. Es null sin cantidades comparables, si falta el tipo de cambio o si se agrupan distintos productos.
+    /// </summary>
+    [JsonPropertyName("unit_price")]
+    public decimal? UnitPrice { get; set; }
+
+    /// <summary>
+    /// Precio promedio por unidad en el periodo anterior con el mismo criterio.
+    /// </summary>
+    [JsonPropertyName("previous_unit_price")]
+    public decimal? PreviousUnitPrice { get; set; }
+
+    /// <summary>
+    /// Importe del grupo en el periodo elegido y su cobertura en pesos.
+    /// </summary>
+    [JsonPropertyName("current")]
+    public PurchaseSpendSummarySuppliersItemCurrent Current { get; set; } = default!;
+
+    /// <summary>
+    /// Importe del grupo en el periodo anterior y su cobertura en pesos.
+    /// </summary>
+    [JsonPropertyName("previous")]
+    public PurchaseSpendSummarySuppliersItemPrevious Previous { get; set; } = default!;
+}
+
+/// <summary>
+/// Importe del grupo en el periodo elegido y su cobertura en pesos.
+/// </summary>
+public sealed partial class PurchaseSpendSummarySuppliersItemCurrent
+{
+    /// <summary>
+    /// Total en pesos o null si falta algún tipo de cambio.
+    /// </summary>
+    [JsonPropertyName("value")]
+    public decimal? Value { get; set; }
+
+    /// <summary>
+    /// Importe que sí se pudo convertir a pesos.
+    /// </summary>
+    [JsonPropertyName("known")]
+    public decimal Known { get; set; }
+
+    /// <summary>
+    /// Partidas o pagos sin tipo de cambio válido.
+    /// </summary>
+    [JsonPropertyName("missing_fx")]
+    public long MissingFx { get; set; }
+}
+
+/// <summary>
+/// Importe del grupo en el periodo anterior y su cobertura en pesos.
+/// </summary>
+public sealed partial class PurchaseSpendSummarySuppliersItemPrevious
+{
+    /// <summary>
+    /// Total en pesos o null si falta algún tipo de cambio.
+    /// </summary>
+    [JsonPropertyName("value")]
+    public decimal? Value { get; set; }
+
+    /// <summary>
+    /// Importe que sí se pudo convertir a pesos.
+    /// </summary>
+    [JsonPropertyName("known")]
+    public decimal Known { get; set; }
+
+    /// <summary>
+    /// Partidas o pagos sin tipo de cambio válido.
+    /// </summary>
+    [JsonPropertyName("missing_fx")]
+    public long MissingFx { get; set; }
+}
+
+/// <summary>
 /// Una factura «En cola»: se mandó a timbrar cuando el PAC no respondía y Fiscalisto la reintenta sola. Su id es el de la factura (GET /v1/invoices/{id}, status processing).
 /// </summary>
 public sealed partial class QueuedInvoice
@@ -76794,6 +79978,12 @@ public sealed partial class QueuedInvoice
     /// </summary>
     [JsonPropertyName("pac_failing_since")]
     public string? PacFailingSince { get; set; }
+
+    /// <summary>
+    /// Por qué sigue en cola cuando el PAC sí contestó: rechazó el reenvío mientras se revisa si un envío anterior sin respuesta se timbró, o tiene un CFDI que no se puede distinguir de este. No viene si solo espera al PAC.
+    /// </summary>
+    [JsonPropertyName("processing_reason")]
+    public string? ProcessingReason { get; set; }
 }
 
 /// <summary>
@@ -76866,6 +80056,12 @@ public sealed partial class Quote
     /// </summary>
     [JsonPropertyName("object")]
     public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Pedido de la cotización o de una versión anterior (sor_…). En las consultas devuelve null si no hay uno vigente y visible.
+    /// </summary>
+    [JsonPropertyName("sales_order")]
+    public string? SalesOrder { get; set; }
 
     /// <summary>
     /// El emisor (iss_…).
@@ -77208,7 +80404,7 @@ public sealed partial class Receivable
     public decimal AmountDue { get; set; }
 
     /// <summary>
-    /// De eso, lo que ya pasó de su vencimiento (el due_date de cada factura), en esa moneda.
+    /// Saldo con vencimiento anterior a hoy. En una PPD, la fecha acordada para esa factura tiene prioridad sobre los días de crédito.
     /// </summary>
     [JsonPropertyName("amount_overdue")]
     public decimal AmountOverdue { get; set; }
@@ -79404,7 +82600,7 @@ public sealed partial class ResicoAnnualReturnCapturedTaxAccounts
 public sealed partial class ResicoAnnualReturnCapturedTaxAccountsMovementsItem
 {
     /// <summary>
-    /// Fecha de emisión (Fecha), hora de la Ciudad de México.
+    /// Fecha de emisión (Fecha), en la hora del lugar de expedición.
     /// </summary>
     [JsonPropertyName("date")]
     public string Date { get; set; } = default!;
@@ -80338,7 +83534,7 @@ public sealed partial class Retention
     public string? InternalFolio { get; set; }
 
     /// <summary>
-    /// Fecha de emisión (Fecha), hora de la Ciudad de México.
+    /// Fecha de emisión (Fecha), en la hora del lugar de expedición.
     /// </summary>
     [JsonPropertyName("date")]
     public string? Date { get; set; }
@@ -82392,13 +85588,13 @@ public sealed partial class Role
     public string? Description { get; set; }
 
     /// <summary>
-    /// true: el rol tiene todos los permisos, incluidos los futuros.
+    /// true: el rol tiene todos los permisos, incluidos los futuros, menos nomina:medico (certificados médicos), que se da aparte.
     /// </summary>
     [JsonPropertyName("all_permissions")]
     public bool AllPermissions { get; set; }
 
     /// <summary>
-    /// Sus permisos (vacío con all_permissions).
+    /// Sus permisos. Con all_permissions, solo nomina:medico si lo tiene; si no, vacío.
     /// </summary>
     [JsonPropertyName("permissions")]
     public List<string> Permissions { get; set; } = default!;
@@ -83866,6 +87062,12 @@ public sealed partial class SalesOrder
     public string Object { get; set; } = default!;
 
     /// <summary>
+    /// Saldos por cobrar confirmados, separados por moneda. needs_review cuenta las facturas cuyo saldo requiere revisión.
+    /// </summary>
+    [JsonPropertyName("outstanding")]
+    public SalesOrderOutstanding Outstanding { get; set; } = default!;
+
+    /// <summary>
     /// El emisor (iss_…).
     /// </summary>
     [JsonPropertyName("issuer")]
@@ -84360,10 +87562,94 @@ public sealed partial class SalesOrderList
     public bool HasMore { get; set; }
 
     /// <summary>
+    /// Al elegir issuer, conteos del emisor antes de aplicar queue o paginar. Un pedido puede figurar en varias filas.
+    /// </summary>
+    [JsonPropertyName("queue_counts")]
+    public SalesOrderListQueueCounts? QueueCounts { get; set; }
+
+    /// <summary>
     /// La ruta de esta lista.
     /// </summary>
     [JsonPropertyName("url")]
     public string Url { get; set; } = default!;
+}
+
+/// <summary>
+/// Al elegir issuer, conteos del emisor antes de aplicar queue o paginar. Un pedido puede figurar en varias filas.
+/// </summary>
+public sealed partial class SalesOrderListQueueCounts
+{
+    /// <summary>
+    /// Total de pedidos con los demás filtros, sin aplicar queue.
+    /// </summary>
+    [JsonPropertyName("all")]
+    public long All { get; set; }
+
+    /// <summary>
+    /// Pedidos en borrador por confirmar.
+    /// </summary>
+    [JsonPropertyName("to_confirm")]
+    public long ToConfirm { get; set; }
+
+    /// <summary>
+    /// Pedidos con cantidades pendientes de entrega.
+    /// </summary>
+    [JsonPropertyName("to_deliver")]
+    public long ToDeliver { get; set; }
+
+    /// <summary>
+    /// Pedidos con entrega pendiente y fecha prometida vencida.
+    /// </summary>
+    [JsonPropertyName("late")]
+    public long Late { get; set; }
+
+    /// <summary>
+    /// Pedidos que permiten facturar según su política y lo ya facturado.
+    /// </summary>
+    [JsonPropertyName("to_invoice")]
+    public long ToInvoice { get; set; }
+
+    /// <summary>
+    /// Pedidos con saldo pendiente confirmado en una o más facturas.
+    /// </summary>
+    [JsonPropertyName("to_collect")]
+    public long ToCollect { get; set; }
+}
+
+/// <summary>
+/// Saldos por cobrar confirmados, separados por moneda. needs_review cuenta las facturas cuyo saldo requiere revisión.
+/// </summary>
+public sealed partial class SalesOrderOutstanding
+{
+    /// <summary>
+    /// Saldo vigente por moneda de las facturas relacionadas cuyo importe pendiente se pudo confirmar.
+    /// </summary>
+    [JsonPropertyName("balances")]
+    public List<SalesOrderOutstandingBalancesItem> Balances { get; set; } = default!;
+
+    /// <summary>
+    /// Número de facturas cuyo saldo no se pudo confirmar y que se excluyen de balances.
+    /// </summary>
+    [JsonPropertyName("needs_review")]
+    public long NeedsReview { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;SalesOrderOutstandingBalancesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class SalesOrderOutstandingBalancesItem
+{
+    /// <summary>
+    /// Moneda, clave ISO 4217 de c_Moneda (MXN, USD, EUR…). Por omisión MXN.
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string Currency { get; set; } = default!;
+
+    /// <summary>
+    /// Importe.
+    /// </summary>
+    [JsonPropertyName("amount")]
+    public decimal Amount { get; set; }
 }
 
 /// <summary>
@@ -85477,7 +88763,7 @@ public sealed partial class SatDeclarationSummaryObligationsItem
 }
 
 /// <summary>
-/// Una solicitud al SAT de las facturas emitidas o recibidas de un emisor en un periodo.
+/// Una solicitud al SAT de facturas emitidas o recibidas de un emisor, por periodo o por folio fiscal.
 /// </summary>
 public sealed partial class SatDownload
 {
@@ -85506,12 +88792,26 @@ public sealed partial class SatDownload
     public string Issuer { get; set; } = default!;
 
     /// <summary>
+    /// Qué inició la descarga. api por la API, manual por solicitud de una persona, scheduled por sincronización automática, sync_now por Sincronizar SAT, history por el historial del RFC o review por revisión de los XML faltantes.
+    /// <br/>
+    /// Valores: api, manual, scheduled, sync_now, history, review.
+    /// </summary>
+    [JsonPropertyName("origin")]
+    public string Origin { get; set; } = default!;
+
+    /// <summary>
     /// received (las que le hicieron) o issued (las que emitió).
     /// <br/>
     /// Valores: received, issued.
     /// </summary>
     [JsonPropertyName("direction")]
     public string Direction { get; set; } = default!;
+
+    /// <summary>
+    /// true si se pidió una sola factura por folio fiscal. En las solicitudes de la aplicación, uuid, from y to quedan en null en ese caso.
+    /// </summary>
+    [JsonPropertyName("by_uuid")]
+    public bool ByUuid { get; set; }
 
     /// <summary>
     /// Desde qué día (incluido).
@@ -85526,7 +88826,7 @@ public sealed partial class SatDownload
     public string? To { get; set; }
 
     /// <summary>
-    /// El tipo de comprobante pedido, o null si todos.
+    /// Tipo de comprobante solicitado por API. null si se pidieron todos o si la solicitud viene de la aplicación.
     /// <br/>
     /// Valores: I, E, P, T, N.
     /// </summary>
@@ -85534,21 +88834,21 @@ public sealed partial class SatDownload
     public string? Type { get; set; }
 
     /// <summary>
-    /// El RFC de la contraparte pedido, o null.
+    /// RFC de la contraparte solicitado por API. null si se omitió o si la solicitud viene de la aplicación.
     /// </summary>
     [JsonPropertyName("counterparty_tax_id")]
     public string? CounterpartyTaxId { get; set; }
 
     /// <summary>
-    /// El folio fiscal pedido, o null.
+    /// Folio fiscal solicitado por API. null si se omitió o si la solicitud viene de la aplicación.
     /// </summary>
     [JsonPropertyName("uuid")]
     public string? Uuid { get; set; }
 
     /// <summary>
-    /// processing (el SAT la está preparando: de minutos a horas), completed (las facturas ya están en GET /v1/sat_invoices) o failed (el motivo en error).
+    /// processing mientras el SAT la prepara, completed al terminar y failed si falla. Abra Descargas en Fiscalisto si aparece ready_in_app. stalled identifica una solicitud de la aplicación sin resultado después de cinco días. Deje de consultar ese id y revise solicitudes más recientes.
     /// <br/>
-    /// Valores: processing, completed, failed.
+    /// Valores: processing, completed, failed, stalled, ready_in_app.
     /// </summary>
     [JsonPropertyName("status")]
     public string Status { get; set; } = default!;
@@ -85560,13 +88860,19 @@ public sealed partial class SatDownload
     public long? NewInvoices { get; set; }
 
     /// <summary>
-    /// Por qué falló, como lo dijo el SAT. null si no falló.
+    /// true si la descarga terminó y faltó espacio para guardar todos los XML. false no garantiza que ya tenga todos los CFDI del periodo.
+    /// </summary>
+    [JsonPropertyName("partial")]
+    public bool Partial { get; set; }
+
+    /// <summary>
+    /// Motivo de la falla de una solicitud por API. null si no falló o si la solicitud viene de la aplicación.
     /// </summary>
     [JsonPropertyName("error")]
     public string? Error { get; set; }
 
     /// <summary>
-    /// De quién es la falla de error, para decidir sin leer el texto. sat_unavailable: el servicio del SAT no está disponible o no respondió (es del SAT; se vuelve a pedir solo). sat_refused: el SAT respondió que no, con su motivo en el mensaje. account: le toca a su cliente (e.firma vencida, sin autorización, su plan). internal: ni lo uno ni lo otro; se vuelve a intentar. null si no falló.
+    /// Causa de la falla, incluso en la aplicación. sat_unavailable si el SAT no respondió, sat_refused si rechazó la solicitud, account si requiere atención de su parte o internal si falló Fiscalisto. null si no hay causa registrada.
     /// <br/>
     /// Valores: sat_unavailable, sat_refused, account, internal.
     /// </summary>
@@ -86246,6 +89552,320 @@ public sealed partial class SatInvoicePaidOtherwise
     /// </summary>
     [JsonPropertyName("by_rule")]
     public bool ByRule { get; set; }
+}
+
+/// <summary>
+/// Un pago aplicado a una factura según un complemento de pago.
+/// </summary>
+public sealed partial class SatInvoicePayment
+{
+    /// <summary>
+    /// Identificador del objeto, con su prefijo (iss_, inv_, ret_, cus_, prd_, emp_, bat_, brn_, whs_, stm_, adj_, evt_, whe_).
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// Factura a la que se aplicó el pago (sat_…).
+    /// </summary>
+    [JsonPropertyName("invoice")]
+    public string Invoice { get; set; } = default!;
+
+    /// <summary>
+    /// Complemento de pago (sat_…). Use este id para consultar o descargar el comprobante.
+    /// </summary>
+    [JsonPropertyName("receipt")]
+    public string Receipt { get; set; } = default!;
+
+    /// <summary>
+    /// Folio fiscal del complemento de pago.
+    /// </summary>
+    [JsonPropertyName("uuid")]
+    public string Uuid { get; set; } = default!;
+
+    /// <summary>
+    /// Serie (Serie), hasta 25 caracteres. Cada serie lleva sus propios folios.
+    /// </summary>
+    [JsonPropertyName("series")]
+    public string? Series { get; set; }
+
+    /// <summary>
+    /// Folio (Folio). Fiscalisto asigna el siguiente de la serie; mande uno solo si debe ser ese.
+    /// </summary>
+    [JsonPropertyName("folio")]
+    public string? Folio { get; set; }
+
+    /// <summary>
+    /// FechaPago tal como aparece en el XML.
+    /// </summary>
+    [JsonPropertyName("paid_at")]
+    public string PaidAt { get; set; } = default!;
+
+    /// <summary>
+    /// Forma de pago (FormaPago), clave de c_FormaPago: 01 efectivo, 03 transferencia, 04 tarjeta de crédito, 28 débito, 99 por definir… Obligatoria con PUE; con PPD es 99.
+    /// </summary>
+    [JsonPropertyName("payment_form")]
+    public string? PaymentForm { get; set; }
+
+    /// <summary>
+    /// Número de parcialidad del documento relacionado (NumParcialidad), o null si no está disponible.
+    /// </summary>
+    [JsonPropertyName("installment")]
+    public decimal? Installment { get; set; }
+
+    /// <summary>
+    /// Moneda del documento relacionado. Si falta en el vínculo del pago, se usa la moneda de la factura. Los saldos y el importe aplicado están en esa moneda.
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string? Currency { get; set; }
+
+    /// <summary>
+    /// Saldo anterior de la factura (ImpSaldoAnt).
+    /// </summary>
+    [JsonPropertyName("previous_balance")]
+    public decimal? PreviousBalance { get; set; }
+
+    /// <summary>
+    /// Importe aplicado a esta factura. El mismo complemento puede cubrir otras facturas.
+    /// </summary>
+    [JsonPropertyName("amount_paid")]
+    public decimal? AmountPaid { get; set; }
+
+    /// <summary>
+    /// Saldo que indicaba el complemento después de esta parcialidad. Puede haber cambiado desde entonces.
+    /// </summary>
+    [JsonPropertyName("balance_after")]
+    public decimal? BalanceAfter { get; set; }
+
+    /// <summary>
+    /// Moneda en que se recibió el pago.
+    /// </summary>
+    [JsonPropertyName("payment_currency")]
+    public string? PaymentCurrency { get; set; }
+
+    /// <summary>
+    /// EquivalenciaDR del XML en unidades de la moneda de la factura por unidad de la moneda del pago.
+    /// </summary>
+    [JsonPropertyName("equivalence")]
+    public decimal? Equivalence { get; set; }
+
+    /// <summary>
+    /// Estado del complemento. Un complemento cancelado se conserva como antecedente. null indica que aún se desconoce el estado.
+    /// <br/>
+    /// Valores: active, canceled.
+    /// </summary>
+    [JsonPropertyName("sat_status")]
+    public string? SatStatus { get; set; }
+
+    /// <summary>
+    /// La cancelación del complemento sigue en trámite.
+    /// </summary>
+    [JsonPropertyName("cancellation_pending")]
+    public bool CancellationPending { get; set; }
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class SatInvoicePaymentList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<SatInvoicePayment> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
+}
+
+/// <summary>
+/// Resumen de los CFDI de un emisor. El resultado general abarca todas las coincidencias, aunque limit deje grupos fuera.
+/// </summary>
+public sealed partial class SatInvoiceSummary
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// CFDI recibidos (received) o emitidos (issued) por el emisor.
+    /// <br/>
+    /// Valores: received, issued.
+    /// </summary>
+    [JsonPropertyName("direction")]
+    public string Direction { get; set; } = default!;
+
+    /// <summary>
+    /// La medida que se calculó para todos los CFDI y para cada grupo.
+    /// <br/>
+    /// Valores: total, subtotal, iva, iva_withheld, isr_withheld, outstanding_balance, count.
+    /// </summary>
+    [JsonPropertyName("metric")]
+    public string Metric { get; set; } = default!;
+
+    /// <summary>
+    /// Cómo se agruparon los CFDI. Con none solo se devuelve el resultado general.
+    /// <br/>
+    /// Valores: month, year, counterparty, category, type, payment_form, none.
+    /// </summary>
+    [JsonPropertyName("group_by")]
+    public string GroupBy { get; set; } = default!;
+
+    /// <summary>
+    /// MXN para los importes y null para count.
+    /// </summary>
+    [JsonPropertyName("currency")]
+    public string? Currency { get; set; }
+
+    /// <summary>
+    /// Cantidad de CFDI, incluidos los que no se pudieron convertir a pesos.
+    /// </summary>
+    [JsonPropertyName("invoice_count")]
+    public long InvoiceCount { get; set; }
+
+    /// <summary>
+    /// Resultado en pesos. Es null si no hay CFDI o si falta el tipo de cambio de algún importe distinto de cero. Con count es invoice_count, incluso si es cero.
+    /// </summary>
+    [JsonPropertyName("value")]
+    public decimal? Value { get; set; }
+
+    /// <summary>
+    /// Suma de los importes que se pudieron expresar en pesos. Es cero si se omitieron todos y null si no hay CFDI. Con count es invoice_count.
+    /// </summary>
+    [JsonPropertyName("known_value")]
+    public decimal? KnownValue { get; set; }
+
+    /// <summary>
+    /// Número de CFDI que se omitieron porque faltaba un tipo de cambio válido para un importe distinto de cero. Con count siempre es cero.
+    /// </summary>
+    [JsonPropertyName("missing_exchange_rate_count")]
+    public long MissingExchangeRateCount { get; set; }
+
+    /// <summary>
+    /// Id de un CFDI omitido por falta de tipo de cambio (sat_…) para consultarlo en GET /v1/sat_invoices/{id}. Es null si no se omitió ninguno.
+    /// </summary>
+    [JsonPropertyName("example_missing_exchange_rate_invoice")]
+    public string? ExampleMissingExchangeRateInvoice { get; set; }
+
+    /// <summary>
+    /// Cantidad de grupos antes de aplicar limit. Con group_by=none es cero.
+    /// </summary>
+    [JsonPropertyName("group_count")]
+    public long GroupCount { get; set; }
+
+    /// <summary>
+    /// true si hay más grupos de los que permite limit.
+    /// </summary>
+    [JsonPropertyName("truncated")]
+    public bool Truncated { get; set; }
+
+    /// <summary>
+    /// Los meses o años más recientes en orden cronológico. Los demás grupos van de mayor a menor known_value y los empates se ordenan por key. Con group_by=none la lista queda vacía.
+    /// </summary>
+    [JsonPropertyName("groups")]
+    public List<SatInvoiceSummaryGroupsItem> Groups { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;SatInvoiceSummaryGroupsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class SatInvoiceSummaryGroupsItem
+{
+    /// <summary>
+    /// Mes (AAAA-MM), año (AAAA), categoría, tipo de CFDI o forma de pago (? si falta). Con counterparty es una clave opaca que distingue incluso a clientes con el mismo RFC genérico.
+    /// </summary>
+    [JsonPropertyName("key")]
+    public string Key { get; set; } = default!;
+
+    /// <summary>
+    /// Nombre del proveedor o cliente con counterparty. En los demás grupos es null.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string? Name { get; set; }
+
+    /// <summary>
+    /// RFC del proveedor o cliente con counterparty. En los demás grupos es null.
+    /// </summary>
+    [JsonPropertyName("tax_id")]
+    public string? TaxId { get; set; }
+
+    /// <summary>
+    /// Cantidad de CFDI, incluidos los que no se pudieron convertir a pesos.
+    /// </summary>
+    [JsonPropertyName("invoice_count")]
+    public long InvoiceCount { get; set; }
+
+    /// <summary>
+    /// Resultado en pesos. Es null si no hay CFDI o si falta el tipo de cambio de algún importe distinto de cero. Con count es invoice_count, incluso si es cero.
+    /// </summary>
+    [JsonPropertyName("value")]
+    public decimal? Value { get; set; }
+
+    /// <summary>
+    /// Suma de los importes que se pudieron expresar en pesos. Es cero si se omitieron todos y null si no hay CFDI. Con count es invoice_count.
+    /// </summary>
+    [JsonPropertyName("known_value")]
+    public decimal? KnownValue { get; set; }
+
+    /// <summary>
+    /// Número de CFDI que se omitieron porque faltaba un tipo de cambio válido para un importe distinto de cero. Con count siempre es cero.
+    /// </summary>
+    [JsonPropertyName("missing_exchange_rate_count")]
+    public long MissingExchangeRateCount { get; set; }
+
+    /// <summary>
+    /// Id de un CFDI omitido por falta de tipo de cambio (sat_…) para consultarlo en GET /v1/sat_invoices/{id}. Es null si no se omitió ninguno.
+    /// </summary>
+    [JsonPropertyName("example_missing_exchange_rate_invoice")]
+    public string? ExampleMissingExchangeRateInvoice { get; set; }
 }
 
 /// <summary>
@@ -94742,6 +98362,20 @@ public sealed partial class SupplierInvoice
     public string Object { get; set; } = default!;
 
     /// <summary>
+    /// En las consultas, blocked indica un impedimento, findings un aviso o una diferencia abierta y ready que no hay hallazgos. No sustituye a la aprobación.
+    /// <br/>
+    /// Valores: blocked, findings, ready.
+    /// </summary>
+    [JsonPropertyName("validation")]
+    public string? Validation { get; set; }
+
+    /// <summary>
+    /// Comprobaciones con aviso o error y cómo resolverlas cuando hay una indicación.
+    /// </summary>
+    [JsonPropertyName("findings")]
+    public List<SupplierInvoiceFindingsItem>? Findings { get; set; }
+
+    /// <summary>
     /// El emisor de su cuenta (iss_…) que la recibió.
     /// </summary>
     [JsonPropertyName("issuer")]
@@ -95081,6 +98715,38 @@ public sealed partial class SupplierInvoiceDifferencesLinesItem
 }
 
 /// <summary>
+/// &lt;c&gt;SupplierInvoiceFindingsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class SupplierInvoiceFindingsItem
+{
+    /// <summary>
+    /// fail indica una falla y warn un aviso que requiere revisión.
+    /// <br/>
+    /// Valores: fail, warn.
+    /// </summary>
+    [JsonPropertyName("level")]
+    public string Level { get; set; } = default!;
+
+    /// <summary>
+    /// Identificador de la revisión del portal que produjo el hallazgo.
+    /// </summary>
+    [JsonPropertyName("code")]
+    public string Code { get; set; } = default!;
+
+    /// <summary>
+    /// Qué observó el portal al revisar esta factura.
+    /// </summary>
+    [JsonPropertyName("message")]
+    public string Message { get; set; } = default!;
+
+    /// <summary>
+    /// Cómo atender el hallazgo, o null si no hay una indicación específica.
+    /// </summary>
+    [JsonPropertyName("fix")]
+    public string? Fix { get; set; }
+}
+
+/// <summary>
 /// Una página de la lista.
 /// </summary>
 public sealed partial class SupplierInvoiceList
@@ -95096,6 +98762,92 @@ public sealed partial class SupplierInvoiceList
     /// </summary>
     [JsonPropertyName("data")]
     public List<SupplierInvoice> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
+}
+
+/// <summary>
+/// Un mensaje de la conversación que comparten la empresa y el proveedor sobre una factura.
+/// </summary>
+public sealed partial class SupplierInvoiceMessage
+{
+    /// <summary>
+    /// Identificador del objeto, con su prefijo (iss_, inv_, ret_, cus_, prd_, emp_, bat_, brn_, whs_, stm_, adj_, evt_, whe_).
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// El emisor (iss_…).
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// ID de la factura del portal (spi_…) a la que pertenece el mensaje.
+    /// </summary>
+    [JsonPropertyName("supplier_invoice")]
+    public string SupplierInvoice { get; set; } = default!;
+
+    /// <summary>
+    /// buyer si escribió la empresa compradora y supplier si respondió el proveedor.
+    /// <br/>
+    /// Valores: buyer, supplier.
+    /// </summary>
+    [JsonPropertyName("sender")]
+    public string Sender { get; set; } = default!;
+
+    /// <summary>
+    /// Texto del mensaje compartido con el proveedor.
+    /// </summary>
+    [JsonPropertyName("text")]
+    public string Text { get; set; } = default!;
+
+    /// <summary>
+    /// Cuándo se creó, ISO 8601 con la hora de la Ciudad de México (-06:00).
+    /// </summary>
+    [JsonPropertyName("created_at")]
+    public string? CreatedAt { get; set; }
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class SupplierInvoiceMessageList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<SupplierInvoiceMessage> Data { get; set; } = default!;
 
     /// <summary>
     /// true si hay más: pida la siguiente con starting_after igual al id del último.
@@ -98102,7 +101854,7 @@ public sealed partial class UnlinkSettlementInvoiceParams
 public sealed partial class UpdateAccountParams
 {
     /// <summary>
-    /// La versión de la API de la cuenta: la que reciben sus solicitudes sin Fiscalisto-Version y sus webhooks sin api_version propio. Pruebe antes la nueva con el encabezado.
+    /// La versión de la API de la cuenta: la que reciben sus solicitudes sin Fiscalisto-Version y sus webhooks sin api_version propio. Pruebe antes la nueva con el encabezado. Si hay otro cambio en curso, espere el plazo de Retry-After antes de reintentar.
     /// </summary>
     [JsonPropertyName("api_version")]
     public required string ApiVersion { get; set; }
@@ -102020,7 +105772,7 @@ public sealed partial class UpdateInvoiceParams
     public bool? ContinueSequence { get; set; }
 
     /// <summary>
-    /// Fecha de emisión (Fecha) si no es ahora, AAAA-MM-DDTHH:MM:SS hora de la Ciudad de México: hasta 72 horas antes.
+    /// Fecha de emisión (Fecha) si no es ahora, AAAA-MM-DDTHH:MM:SS en la hora del lugar de expedición: la del código postal de la sucursal (branch) o, sin ella, la del emisor. Hasta 72 horas antes. Para facturar en el momento, omítala.
     /// </summary>
     [JsonPropertyName("date")]
     public string? Date { get; set; }
@@ -104794,7 +108546,7 @@ public sealed partial class UpdateInvoiceParamsNotariosOperation
     public required long InstrumentNumber { get; set; }
 
     /// <summary>
-    /// Fecha de emisión (Fecha), hora de la Ciudad de México.
+    /// Fecha de emisión (Fecha), en la hora del lugar de expedición.
     /// </summary>
     [JsonPropertyName("date")]
     public required string Date { get; set; }
@@ -105904,7 +109656,7 @@ public sealed partial class UpdateMemberParams
     public string? Role { get; set; }
 
     /// <summary>
-    /// true: todos los permisos, incluidos los que se agreguen después (además de los del rol).
+    /// true: todos los permisos, incluidos los que se agreguen después (además de los del rol), menos nomina:medico (certificados médicos), que se da aparte.
     /// </summary>
     [JsonPropertyName("all_permissions")]
     public bool? AllPermissions { get; set; }
@@ -108180,7 +111932,7 @@ public sealed partial class UpdateRecurringInvoiceParamsInvoice
     public bool? ContinueSequence { get; set; }
 
     /// <summary>
-    /// Fecha de emisión (Fecha) si no es ahora, AAAA-MM-DDTHH:MM:SS hora de la Ciudad de México: hasta 72 horas antes.
+    /// Fecha de emisión (Fecha) si no es ahora, AAAA-MM-DDTHH:MM:SS en la hora del lugar de expedición: la del código postal de la sucursal (branch) o, sin ella, la del emisor. Hasta 72 horas antes. Para facturar en el momento, omítala.
     /// </summary>
     [JsonPropertyName("date")]
     public string? Date { get; set; }
@@ -108980,7 +112732,7 @@ public sealed partial class UpdateRoleParams
     public string? Description { get; set; }
 
     /// <summary>
-    /// true: todos los permisos, incluidos los que se agreguen después.
+    /// true: todos los permisos, incluidos los que se agreguen después, menos nomina:medico (certificados médicos), que se nombra en permissions.
     /// </summary>
     [JsonPropertyName("all_permissions")]
     public bool? AllPermissions { get; set; }

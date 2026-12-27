@@ -1007,6 +1007,20 @@ public sealed class AccountResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<Account> UpdateAsync(UpdateAccountParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<Account>("POST", "/v1/account", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Consultar el uso y los límites de la API
+    /// </summary>
+    /// <remarks>
+    /// Muestra cuántas solicitudes y operaciones quedan en la cuenta. Los límites diarios siguen el modo de la llave. La ventana móvil siempre cuenta producción. Use una llave con lectura de Cuenta y sin límite de emisores. Quien la creó debe ser miembro activo, poder ver el plan y tener acceso a todos los RFC y sucursales. Si un asistente abrió la cuenta, primero complete el registro. En producción, esta consulta también cuenta para la cuota de solicitudes.
+    /// <br/>
+    /// <c>GET /v1/usage</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cuenta/get-api-usage"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<ApiUsage> UsageAsync(RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<ApiUsage>("GET", "/v1/usage", null, null, options, false, cancellationToken);
 }
 
 /// <summary>
@@ -2263,6 +2277,26 @@ public sealed class CollectionRemindersResource
         => _client.RequestAsync<CollectionReminderList>("GET", "/v1/collection_reminders", null, @params, options, false, cancellationToken);
 
     /// <summary>
+    /// Consultar el historial de recordatorios de cobro
+    /// </summary>
+    /// <remarks>
+    /// Avisos registrados, avisos omitidos e intentos fallidos, del día más reciente al más antiguo. El registro no confirma envío, entrega ni lectura. Consulte email_status para ver el seguimiento del correo principal. En WhatsApp, usted manda el mensaje. La consulta no envía avisos ni cambia su estado.
+    /// <br/>
+    /// <c>GET /v1/collection_reminders/history</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cuentas-por-cobrar/list-collection-reminder-history"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Page<CollectionReminderHistoryEntry>> HistoryAsync(ListCollectionReminderHistoryParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAsync<CollectionReminderHistoryEntry>("/v1/collection_reminders/history", @params, null, options, cancellationToken);
+
+    /// <summary>
+    /// Consultar el historial de recordatorios de cobro: todos, página por página, con await foreach.
+    /// </summary>
+    public IAsyncEnumerable<CollectionReminderHistoryEntry> HistoryAutoPagingAsync(ListCollectionReminderHistoryParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAllAsync<CollectionReminderHistoryEntry>("/v1/collection_reminders/history", @params, options, cancellationToken);
+
+    /// <summary>
     /// Mandar un recordatorio por WhatsApp
     /// </summary>
     /// <remarks>
@@ -2948,7 +2982,7 @@ public sealed class CreditNotesResource
     /// Timbrar una nota de crédito
     /// </summary>
     /// <remarks>
-    /// Un egreso (tipo E) relacionado 01 (o 03, devolución) a una factura, con su IVA y retenciones. Mande amount (antes de impuestos, repartido entre toda la factura), total (con impuestos) o items (las unidades o el descuento de ciertos conceptos). Nunca acredita más de lo que queda de la factura ni de cada concepto.
+    /// Un egreso (tipo E) relacionado 01 (o 03, devolución) a una factura, con su IVA y retenciones. Mande amount (antes de impuestos, repartido entre toda la factura), total (con impuestos) o items (las unidades o el descuento de ciertos conceptos). Nunca acredita más de lo que queda de la factura ni de cada concepto. Los importes de amount, total e items[].amount se redondean a la moneda de la factura. Las diferencias de 0.000001 o más se informan en warnings.
     /// <br/>
     /// <c>POST /v1/credit_notes</c>
     /// <br/>
@@ -2962,7 +2996,7 @@ public sealed class CreditNotesResource
     /// Revisar una nota de crédito sin timbrar
     /// </summary>
     /// <remarks>
-    /// El mismo cuerpo y las mismas revisiones que POST /v1/credit_notes, sin timbrar: los conceptos, los impuestos y el total de la nota, y el XML sin sellar. No pide Idempotency-Key y sirve con una llave de solo lectura.
+    /// El mismo cuerpo y las mismas revisiones que POST /v1/credit_notes, sin timbrar: los conceptos, los impuestos y el total de la nota, y el XML sin sellar. No pide Idempotency-Key y sirve con una llave de solo lectura. Los importes de amount, total e items[].amount se redondean a la moneda de la factura. Las diferencias de 0.000001 o más se informan en warnings.
     /// <br/>
     /// <c>POST /v1/credit_notes/preview</c>
     /// <br/>
@@ -5102,7 +5136,7 @@ public sealed class EmployeeDocumentsResource
     /// Subir un archivo al expediente
     /// </summary>
     /// <remarks>
-    /// Guarda un archivo del empleado, como su identificación, o un documento que ya se firmó en papel. Uno en papel queda con el estado paper, nunca como firmado en Fiscalisto.
+    /// Guarda un archivo del empleado, como su identificación, o un documento que ya se firmó en papel. Uno en papel queda con el estado paper, nunca como firmado en Fiscalisto. Los certificados médicos (medico) se suben en la app: ninguna llave los abre, guarda ni quita.
     /// <br/>
     /// <c>POST /v1/employee_documents/upload</c>
     /// <br/>
@@ -5214,7 +5248,7 @@ public sealed class EmployeeDocumentsResource
     /// Descargar un documento
     /// </summary>
     /// <remarks>
-    /// El PDF con las firmas y la huella del texto, el mismo que descarga el empleado. De un archivo subido, ese archivo.
+    /// El PDF con las firmas y la huella del texto, el mismo que descarga el empleado. De un archivo subido, ese archivo, menos los certificados médicos: ninguna llave los abre.
     /// <br/>
     /// <c>GET /v1/employee_documents/{id}/file</c>
     /// <br/>
@@ -6452,7 +6486,7 @@ public sealed class TaxIdsResource
     /// Validar los datos fiscales de un cliente
     /// </summary>
     /// <remarks>
-    /// Antes de timbrar: si el RFC, el nombre, el régimen, el código postal y el uso van a pasar. Sin cif_id revisa lo que se puede revisar sin el SAT (formato, régimen para ese tipo de persona, código postal en el catálogo, uso para el régimen, nombre sin «S.A. de C.V.») y las listas del SAT. Con el idCIF de la constancia lee el registro del SAT y compara nombre, código postal y régimen, como hará el PAC. No usa timbres.
+    /// Valida RFC, nombre, régimen, código postal, uso del CFDI y listas del SAT sin usar timbres. Con cif_id compara también nombre, código postal y régimen con la constancia del cliente. En producción, esa consulta usa 1 timbre por cada grupo de hasta 10 intentos al mes. Si se usa una respuesta guardada o Fiscalisto la bloquea por el límite horario, no consume una consulta de constancia. Un intento que llega al SAT cuenta aunque el SAT no responda.
     /// <br/>
     /// <c>POST /v1/tax_ids/validate</c>
     /// <br/>
@@ -9652,7 +9686,7 @@ public sealed class PurchaseOrdersResource
     /// Crear una orden de compra
     /// </summary>
     /// <remarks>
-    /// Una orden en borrador (status draft) para un proveedor (por su RFC), con lo que se le pide: cada producto de su catálogo con cantidad y precio antes de impuestos. Sin iva_rate ni IEPS, cada línea toma los de su producto; sin retenciones, las del proveedor. Si pasa del monto de las reglas de Configurar compras, o un precio sube más de lo permitido, necesita aprobación antes de enviarse (approval). En un emisor de la API, enciende Órdenes de compra si estaban apagadas; en una empresa se encienden en Compras › Configurar compras (si no, 400 inventory_refused). No la envía: POST /v1/purchase_orders/{id}/send.
+    /// Una orden en borrador (status draft) para un proveedor (por su RFC), con lo que se le pide: cada producto de su catálogo con cantidad y precio antes de impuestos. Sin iva_rate ni IEPS, cada línea toma los de su producto; sin retenciones, las del proveedor. Si pasa del monto de las reglas de Configurar compras, o un precio sube más de lo permitido, necesita aprobación antes de enviarse (approval). En un emisor de la API, enciende Órdenes de compra si estaban apagadas; en una empresa se encienden en Compras › Configurar compras (si no, 400 inventory_refused). No la envía: POST /v1/purchase_orders/{id}/send. Cuenta para el límite diario de órdenes de compra. Consulte purchase_orders_live o purchase_orders_test en GET /v1/usage.
     /// <br/>
     /// <c>POST /v1/purchase_orders</c>
     /// <br/>
@@ -9666,7 +9700,7 @@ public sealed class PurchaseOrdersResource
     /// Listar órdenes de compra
     /// </summary>
     /// <remarks>
-    /// Las órdenes del emisor, las más recientes primero.
+    /// Las órdenes del emisor, las más recientes primero. Los importes se omiten cuando la persona que creó la llave no puede ver costos.
     /// <br/>
     /// <c>GET /v1/purchase_orders</c>
     /// <br/>
@@ -9681,6 +9715,20 @@ public sealed class PurchaseOrdersResource
     /// </summary>
     public IAsyncEnumerable<PurchaseOrder> ListAutoPagingAsync(ListPurchaseOrdersParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.ListAllAsync<PurchaseOrder>("/v1/purchase_orders", @params, options, cancellationToken);
+
+    /// <summary>
+    /// Consultar compras, recepciones y pagos
+    /// </summary>
+    /// <remarks>
+    /// Consulte lo pedido o recibido en órdenes enviadas durante el periodo, en pesos sin impuestos y a precios de la orden. Para pagos registrados use paid. Cada movimiento conserva su orden y su moneda. Necesita ver compras y costos.
+    /// <br/>
+    /// <c>GET /v1/purchase_orders/spend_summary</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/ordenes-de-compra/get-purchase-spend-summary"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<PurchaseSpendSummary> SpendSummaryAsync(GetPurchaseSpendSummaryParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<PurchaseSpendSummary>("GET", "/v1/purchase_orders/spend_summary", null, @params, options, false, cancellationToken);
 
     /// <summary>
     /// Ver una orden de compra
@@ -11158,7 +11206,7 @@ public sealed class SatListsResource
     /// Revisar un RFC en las listas del SAT
     /// </summary>
     /// <remarks>
-    /// Si el RFC aparece en la lista 69-B (operaciones simuladas), 69-B Bis o del art. 69 (no localizados, créditos firmes, exigibles, cancelados, sentencias, CSD sin efectos). Las listas se actualizan cada día con los archivos del SAT. No usa timbres.
+    /// Busca el RFC en las listas de los artículos 69 (incluye no localizados, adeudos y CSD sin efectos), 69-B (operaciones simuladas) y 69-B Bis (pérdidas fiscales). Se actualizan a diario. En producción, esta consulta y la revisión por lote comparten el consumo de 1 timbre por cada grupo de hasta 10 RFC revisados al mes. En pruebas no usa timbres.
     /// <br/>
     /// <c>GET /v1/sat_lists/{tax_id}</c>
     /// <br/>
@@ -11172,7 +11220,7 @@ public sealed class SatListsResource
     /// Revisar varios RFC en las listas del SAT
     /// </summary>
     /// <remarks>
-    /// Hasta 1,000 RFC en una solicitud, en el mismo orden en que los mandó (sin repetidos). No usa timbres.
+    /// Revisa hasta 1,000 RFC en la misma solicitud y los devuelve en el orden recibido, sin duplicados. En producción, cada RFC distinto del lote cuenta una vez hacia el consumo de 1 timbre por cada grupo de hasta 10 RFC revisados al mes. El contador se comparte con la consulta individual. En pruebas no usa timbres.
     /// <br/>
     /// <c>POST /v1/sat_lists/check</c>
     /// <br/>
@@ -11632,7 +11680,7 @@ public sealed class SatDownloadsResource
     /// Listar descargas del SAT
     /// </summary>
     /// <remarks>
-    /// Las descargas pedidas al SAT, las más recientes primero, con su estado.
+    /// Las solicitudes más recientes primero. Por omisión solo muestra las de la API. Una llave restringida necesita lectura de sat_downloads. En un RFC de su empresa, quien creó la llave debe trabajar con ese RFC y tener sat:ver.
     /// <br/>
     /// <c>GET /v1/sat_downloads</c>
     /// <br/>
@@ -11649,10 +11697,24 @@ public sealed class SatDownloadsResource
         => _client.ListAllAsync<SatDownload>("/v1/sat_downloads", @params, options, cancellationToken);
 
     /// <summary>
+    /// Consultar qué XML faltan del SAT
+    /// </summary>
+    /// <remarks>
+    /// Solo para un emisor propio (type own) en producción. Muestra los CFDI y las retenciones vigentes que el SAT ya listó y cuyo XML falta, además de los días pendientes de revisión. Respeta los permisos de quien creó la llave. No consulta al SAT ni inicia descargas.
+    /// <br/>
+    /// <c>GET /v1/sat_downloads/missing</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/descargas-del-sat/get-missing-sat-documents"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<MissingSatDocuments> MissingAsync(GetMissingSatDocumentsParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<MissingSatDocuments>("GET", "/v1/sat_downloads/missing", null, @params, options, false, cancellationToken);
+
+    /// <summary>
     /// Ver una descarga del SAT
     /// </summary>
     /// <remarks>
-    /// Una descarga del SAT: su periodo, su estado y cuántos CFDI trajo. Al terminar llega sat_download.completed.
+    /// Consulte el periodo, estado y número de facturas nuevas con el id de la lista, también para descargas de la aplicación. Solo las solicitudes por API generan los eventos sat_download.completed y sat_download.failed.
     /// <br/>
     /// <c>GET /v1/sat_downloads/{id}</c>
     /// <br/>
@@ -11717,6 +11779,48 @@ public sealed class SatInvoicesResource
         => _client.ListAllAsync<SatInvoice>("/v1/sat_invoices", @params, options, cancellationToken);
 
     /// <summary>
+    /// Resumir facturas del SAT
+    /// </summary>
+    /// <remarks>
+    /// Suma importes en pesos o cuenta los CFDI guardados de un emisor sin recorrer las páginas de la lista, pedir otra descarga ni consultar a la IA. La llave necesita lectura de sat_downloads. En un RFC de su empresa, quien la creó necesita recibidas:ver o emitidas:ver según la dirección. El resultado general incluye todas las coincidencias aunque se limite el desglose.
+    /// <br/>
+    /// <c>GET /v1/sat_invoices/summary</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/descargas-del-sat/get-sat-invoice-summary"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<SatInvoiceSummary> SummaryAsync(GetSatInvoiceSummaryParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<SatInvoiceSummary>("GET", "/v1/sat_invoices/summary", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Comparar gastos de un emisor
+    /// </summary>
+    /// <remarks>
+    /// El mismo cálculo de Resumen de gastos, en pesos y sin impuestos. Resta las notas de crédito y separa los movimientos de fondos. Cada periodo indica si faltan tipos de cambio.
+    /// <br/>
+    /// <c>GET /v1/sat_invoices/expense_summary</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/descargas-del-sat/get-expense-summary"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<ExpenseSummary> ExpenseSummaryAsync(GetExpenseSummaryParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<ExpenseSummary>("GET", "/v1/sat_invoices/expense_summary", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Consultar gastos para revisar
+    /// </summary>
+    /// <remarks>
+    /// Los avisos de Resumen de gastos › Para revisar de un emisor, con los montos que configuró la empresa. Incluye abiertos y revisados. Consultarlos no cambia su estado.
+    /// <br/>
+    /// <c>GET /v1/sat_invoices/expense_review</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/descargas-del-sat/get-expense-review"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<ExpenseReview> ExpenseReviewAsync(GetExpenseReviewParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<ExpenseReview>("GET", "/v1/sat_invoices/expense_review", null, @params, options, false, cancellationToken);
+
+    /// <summary>
     /// Ver una factura del SAT
     /// </summary>
     /// <remarks>
@@ -11743,6 +11847,26 @@ public sealed class SatInvoicesResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<SatInvoice> UpdateAsync(string id, UpdateSatInvoiceParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<SatInvoice>("POST", $"/v1/sat_invoices/{Uri.EscapeDataString(id)}", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Consultar las parcialidades de una factura
+    /// </summary>
+    /// <remarks>
+    /// Un renglón por pago aplicado a esta factura emitida o recibida (sat_…), del más antiguo al más reciente. Incluye los complementos importados y los cancelados. No incluye notas de crédito ni pagos sin complemento.
+    /// <br/>
+    /// <c>GET /v1/sat_invoices/{id}/payments</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/descargas-del-sat/list-sat-invoice-payments"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Page<SatInvoicePayment>> PaymentsAsync(string id, ListSatInvoicePaymentsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAsync<SatInvoicePayment>($"/v1/sat_invoices/{Uri.EscapeDataString(id)}/payments", @params, null, options, cancellationToken);
+
+    /// <summary>
+    /// Consultar las parcialidades de una factura: todos, página por página, con await foreach.
+    /// </summary>
+    public IAsyncEnumerable<SatInvoicePayment> PaymentsAutoPagingAsync(string id, ListSatInvoicePaymentsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAllAsync<SatInvoicePayment>($"/v1/sat_invoices/{Uri.EscapeDataString(id)}/payments", @params, options, cancellationToken);
 
     /// <summary>
     /// Marcar como pagada una factura recibida
@@ -12000,7 +12124,7 @@ public sealed class ApprovalRequestsResource
     /// Aprobar
     /// </summary>
     /// <remarks>
-    /// Como «Aprobar y timbrar» o «Aprobar y cancelar» en la app. Con pasos de aprobación, aprueba el paso que espera y pasa al siguiente; el último timbra la factura (como la persona que la pidió) o manda la cancelación al SAT. La llave solo aprueba un paso que no nombra a nadie: uno con personas contesta 403 approval_not_allowed y lo aprueban ellas en la app. Si timbrar pide confirmar un aviso (posible duplicado, cliente en la lista 69-B), contesta 409 approval_needs_confirmation con warnings: repítala con sus claves en acknowledged. Si el PAC no contesta, 202: quedó aprobada y se timbra sola.
+    /// Como «Aprobar y timbrar» o «Aprobar y cancelar» en la app. Con pasos de aprobación, aprueba el paso que espera y pasa al siguiente; el último timbra la factura (como la persona que la pidió) o manda la cancelación al SAT. La llave solo aprueba un paso que no nombra a nadie: uno con personas contesta 403 approval_not_allowed y lo aprueban ellas en la app. Si timbrar pide confirmar un aviso (posible duplicado, cliente en la lista 69-B), contesta 409 approval_needs_confirmation con warnings: repítala con sus claves en acknowledged. Si el PAC no contesta, 202: quedó aprobada y se timbra sola. Si ya se está timbrando, o un envío anterior sin respuesta aún se revisa, 409 request_in_progress: repítala cuando diga Retry-After.
     /// <br/>
     /// <c>POST /v1/approval_requests/{id}/approve</c>
     /// <br/>
@@ -12209,6 +12333,26 @@ public sealed class SupplierInvoicesResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<SupplierInvoice> ReopenAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<SupplierInvoice>("POST", $"/v1/supplier_invoices/{Uri.EscapeDataString(id)}/reopen", null, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Leer la conversación de una factura
+    /// </summary>
+    /// <remarks>
+    /// Mensajes de la empresa y las respuestas del proveedor en esta factura, del más reciente al más antiguo. Se excluyen las notas internas.
+    /// <br/>
+    /// <c>GET /v1/supplier_invoices/{id}/messages</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/portal-de-proveedores/list-supplier-invoice-messages"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Page<SupplierInvoiceMessage>> ListMessagesAsync(string id, ListSupplierInvoiceMessagesParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAsync<SupplierInvoiceMessage>($"/v1/supplier_invoices/{Uri.EscapeDataString(id)}/messages", @params, null, options, cancellationToken);
+
+    /// <summary>
+    /// Leer la conversación de una factura: todos, página por página, con await foreach.
+    /// </summary>
+    public IAsyncEnumerable<SupplierInvoiceMessage> ListMessagesAutoPagingAsync(string id, ListSupplierInvoiceMessagesParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAllAsync<SupplierInvoiceMessage>($"/v1/supplier_invoices/{Uri.EscapeDataString(id)}/messages", @params, options, cancellationToken);
 
     /// <summary>
     /// Escribirle al proveedor sobre una factura
@@ -13261,6 +13405,34 @@ public sealed class AccountingResource
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
     public Task<TaxDeadlines> DeadlinesAsync(GetTaxDeadlinesParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
         => _client.RequestAsync<TaxDeadlines>("GET", "/v1/accounting/deadlines", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Consultar la estimación de impuestos del mes
+    /// </summary>
+    /// <remarks>
+    /// Consulta Impuestos para un emisor y un mes, con los CFDI cobrados y pagados y la cobertura del SAT. Revise partial y el estado del ISR antes de usar las cifras. La consulta no presenta declaraciones ni cambia la contabilidad.
+    /// <br/>
+    /// <c>GET /v1/accounting/monthly_tax_summary</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/get-monthly-tax-summary"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<MonthlyTaxSummary> MonthlyTaxSummaryAsync(GetMonthlyTaxSummaryParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<MonthlyTaxSummary>("GET", "/v1/accounting/monthly_tax_summary", null, @params, options, false, cancellationToken);
+
+    /// <summary>
+    /// Consultar el avance del cierre mensual
+    /// </summary>
+    /// <remarks>
+    /// Muestra los pasos del mes, el último mes cerrado y los días cubiertos por las descargas del SAT para un solo emisor. La consulta no marca pasos, cierra la contabilidad ni solicita descargas.
+    /// <br/>
+    /// <c>GET /v1/accounting/close_steps</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/contabilidad/get-close-steps"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<CloseSteps> CloseStepsAsync(GetCloseStepsParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<CloseSteps>("GET", "/v1/accounting/close_steps", null, @params, options, false, cancellationToken);
 
     /// <summary>
     /// Marcar un paso del cierre o una obligación
@@ -15376,7 +15548,7 @@ public sealed class RecurringInvoicesResource
     /// Timbrar ahora la que toca
     /// </summary>
     /// <remarks>
-    /// Timbra el periodo que ya toca (next_invoice_on es hoy o antes) sin esperar su hora. Si no toca aún, 409 recurring_not_due. Si la hora llega mientras tanto, no se timbra dos veces: es el mismo periodo.
+    /// Timbra el periodo que ya toca (next_invoice_on es hoy o antes) sin esperar su hora. Si no toca aún, 409 recurring_not_due. Si la hora llega mientras tanto, no se timbra dos veces: es el mismo periodo. Si ya se está timbrando, o un envío anterior sin respuesta aún se revisa, 409 request_in_progress: repítala cuando diga Retry-After.
     /// <br/>
     /// <c>POST /v1/recurring_invoices/{id}/run</c>
     /// <br/>
@@ -15664,7 +15836,7 @@ public sealed class QuotesResource
     /// Facturar una cotización
     /// </summary>
     /// <remarks>
-    /// Timbra la factura con los conceptos de la cotización y los datos fiscales del cliente, y la deja facturada (invoice). Si no estaba aceptada, la marca aceptada. Una en otra moneda va al tipo de cambio de hoy. Sin los datos fiscales del cliente, 400 quote_customer_missing; rechazada o vencida, 400 quote_not_invoiceable. Si ya se facturó, contesta esa factura.
+    /// Timbra la factura con los conceptos de la cotización y los datos fiscales del cliente, y la deja facturada (invoice). Si no estaba aceptada, la marca aceptada. Una en otra moneda va al tipo de cambio de hoy. Sin los datos fiscales del cliente, 400 quote_customer_missing; rechazada o vencida, 400 quote_not_invoiceable. Si ya se facturó, contesta esa factura; si esa se rechazó o se descartó sin timbrarse, la timbra de nuevo.
     /// <br/>
     /// <c>POST /v1/quotes/{id}/invoice</c>
     /// <br/>
@@ -15816,7 +15988,7 @@ public sealed class SalesOrdersResource
     /// Crear un pedido
     /// </summary>
     /// <remarks>
-    /// Lo que su cliente le pidió, con los conceptos y las condiciones de pago de una factura (se revisan con las mismas reglas, así que cada factura que sale de él timbra). customer es un cliente de su catálogo o uno con sus datos fiscales (se agrega a sus clientes). Con quote (quo_…) lo hace de una cotización. Queda en draft, o confirmado con confirm: true (llega sales_order.confirmed y se aparta lo pedido en el almacén).
+    /// Indique customer o una cotización en quote (quo_…). Para convertir una cotización necesita cotizaciones:ver y lectura de quotes. Si aún no está aceptada, necesita también cotizaciones:editar y escritura de quotes. Se usa la versión vigente y se revisa su sucursal. Envíe primero una revisión en borrador si el cliente ya tenía una versión anterior. Para confirmar con confirm: true necesita pedidos:editar. Sin ese permiso, omita confirm para guardar un borrador.
     /// <br/>
     /// <c>POST /v1/sales_orders</c>
     /// <br/>
@@ -16142,7 +16314,7 @@ public sealed class WebhookEndpointsResource
     /// Crear un webhook
     /// </summary>
     /// <remarks>
-    /// La respuesta trae el secreto de firma (secret) una sola vez.
+    /// La respuesta trae el secreto de firma (secret) una sola vez. Las suscripciones a purchase_order.* exigen permiso para leer órdenes y costos de todos los RFC y sucursales. Si falta, «*» omite esos eventos y pedirlos por nombre devuelve 403.
     /// <br/>
     /// <c>POST /v1/webhook_endpoints</c>
     /// <br/>
@@ -16290,7 +16462,7 @@ public sealed class EventsResource
     /// Listar eventos
     /// </summary>
     /// <remarks>
-    /// Los de los últimos 30 días, los más recientes primero. Para leer hacia adelante sin perder ninguno (lo que llegó después del último que procesó), mande ending_before con ese evento y repita con el primero de data mientras has_more sea true.
+    /// Los de los últimos 30 días, los más recientes primero. Para leer hacia adelante sin perder ninguno (lo que llegó después del último que procesó), mande ending_before con ese evento y repita con el primero de data mientras has_more sea true. Los eventos purchase_order.* incluyen importes y solo se muestran con lectura de órdenes y acceso a los costos de todas las sucursales del RFC.
     /// <br/>
     /// <c>GET /v1/events</c>
     /// <br/>
