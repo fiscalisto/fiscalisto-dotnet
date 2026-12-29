@@ -3303,6 +3303,12 @@ public sealed partial class ApiUsage
     public ApiUsageLiveServices LiveServices { get; set; } = default!;
 
     /// <summary>
+    /// Saldo de órdenes y pedidos compartido entre todos los canales. null en pruebas o cuando no aplica el saldo.
+    /// </summary>
+    [JsonPropertyName("order_balance")]
+    public ApiUsageOrderBalance? OrderBalance { get; set; }
+
+    /// <summary>
     /// Límites de operaciones por día de Ciudad de México.
     /// </summary>
     [JsonPropertyName("daily")]
@@ -3497,6 +3503,90 @@ public sealed partial class ApiUsageLiveServicesItemsItem
     /// </summary>
     [JsonPropertyName("included")]
     public long Included { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;ApiUsageOrderBalance&lt;/c&gt;.
+/// </summary>
+public sealed partial class ApiUsageOrderBalance
+{
+    /// <summary>
+    /// Mes de consumo en Ciudad de México (AAAA-MM).
+    /// </summary>
+    [JsonPropertyName("month")]
+    public string Month { get; set; } = default!;
+
+    /// <summary>
+    /// Primer día del siguiente mes, cuando se renuevan las operaciones incluidas.
+    /// </summary>
+    [JsonPropertyName("resets_on")]
+    public string ResetsOn { get; set; } = default!;
+
+    /// <summary>
+    /// Operaciones incluidas este mes entre órdenes de compra y pedidos de venta.
+    /// </summary>
+    [JsonPropertyName("included")]
+    public long Included { get; set; }
+
+    /// <summary>
+    /// Operaciones usadas o reservadas este mes, incluidas las de prepago.
+    /// </summary>
+    [JsonPropertyName("used")]
+    public long Used { get; set; }
+
+    /// <summary>
+    /// Operaciones del mes aún disponibles, sin contar el prepago.
+    /// </summary>
+    [JsonPropertyName("remaining")]
+    public long Remaining { get; set; }
+
+    /// <summary>
+    /// Operaciones prepagadas disponibles. No caducan y se usan al agotar las del mes.
+    /// </summary>
+    [JsonPropertyName("prepaid")]
+    public long Prepaid { get; set; }
+
+    /// <summary>
+    /// Porcentaje de aviso alcanzado sobre las operaciones incluidas (0, 80 o 100).
+    /// </summary>
+    [JsonPropertyName("threshold")]
+    public long Threshold { get; set; }
+
+    /// <summary>
+    /// Altas de esta cuenta y sus emisores por canal. Pueden tardar en aparecer. Para consultar el saldo use remaining y prepaid.
+    /// </summary>
+    [JsonPropertyName("channels")]
+    public List<ApiUsageOrderBalanceChannelsItem> Channels { get; set; } = default!;
+
+    /// <summary>
+    /// Indica si la cuenta admite recargas. Solo un administrador autorizado puede comprar.
+    /// </summary>
+    [JsonPropertyName("can_buy")]
+    public bool CanBuy { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;ApiUsageOrderBalanceChannelsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class ApiUsageOrderBalanceChannelsItem
+{
+    /// <summary>
+    /// Canal donde se guardó el documento, como api, mcp, dashboard, portal, connector o schedule.
+    /// </summary>
+    [JsonPropertyName("channel")]
+    public string Channel { get; set; } = default!;
+
+    /// <summary>
+    /// Órdenes de compra nuevas registradas por este canal en el mes.
+    /// </summary>
+    [JsonPropertyName("purchases")]
+    public long Purchases { get; set; }
+
+    /// <summary>
+    /// Pedidos de venta nuevos registrados por este canal en el mes.
+    /// </summary>
+    [JsonPropertyName("sales")]
+    public long Sales { get; set; }
 }
 
 /// <summary>
@@ -6945,6 +7035,312 @@ public sealed partial class AutomaticJournalEntryOriginalLinesItem
     /// </summary>
     [JsonPropertyName("reason")]
     public string? Reason { get; set; }
+}
+
+/// <summary>
+/// Estimación de consumo de automatizaciones para el mes en curso.
+/// </summary>
+public sealed partial class AutomationUsage
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true si la llave es de producción.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// Simulación mensual de automatizaciones. Solo para quien administra el plan de la empresa titular en producción. null si no aplica o no está disponible.
+    /// </summary>
+    [JsonPropertyName("simulation")]
+    public AutomationUsageSimulation? Simulation { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;AutomationUsageSimulation&lt;/c&gt;.
+/// </summary>
+public sealed partial class AutomationUsageSimulation
+{
+    /// <summary>
+    /// La simulación no descuenta saldo ni genera cobros.
+    /// </summary>
+    [JsonPropertyName("mode")]
+    public string Mode { get; set; } = default!;
+
+    /// <summary>
+    /// Mes de consumo en Ciudad de México (AAAA-MM).
+    /// </summary>
+    [JsonPropertyName("month")]
+    public string Month { get; set; } = default!;
+
+    /// <summary>
+    /// Plan de la empresa titular.
+    /// </summary>
+    [JsonPropertyName("plan")]
+    public string Plan { get; set; } = default!;
+
+    /// <summary>
+    /// Unidades de prepago disponibles por servicio activo, sin reservas.
+    /// </summary>
+    [JsonPropertyName("prepaid")]
+    public AutomationUsageSimulationPrepaid? Prepaid { get; set; }
+
+    /// <summary>
+    /// Cupo disponible, reservas y recarga proyectada en centavos antes de IVA.
+    /// </summary>
+    [JsonPropertyName("capacity")]
+    public List<AutomationUsageSimulationCapacityItem>? Capacity { get; set; }
+
+    /// <summary>
+    /// Topes mensuales de ventas de prepago por plataforma o tienda.
+    /// </summary>
+    [JsonPropertyName("limits")]
+    public List<AutomationUsageSimulationLimitsItem>? Limits { get; set; }
+
+    /// <summary>
+    /// Últimas 20 recargas con las unidades retiradas por devoluciones o disputas.
+    /// </summary>
+    [JsonPropertyName("purchases")]
+    public List<AutomationUsageSimulationPurchasesItem>? Purchases { get; set; }
+
+    /// <summary>
+    /// Estimación de ventas automatizadas.
+    /// </summary>
+    [JsonPropertyName("sales")]
+    public AutomationUsageSimulationSales Sales { get; set; } = default!;
+
+    /// <summary>
+    /// Lecturas de documentos con IA. null si no hay una medición confiable.
+    /// </summary>
+    [JsonPropertyName("readings")]
+    public AutomationUsageSimulationReadings? Readings { get; set; }
+
+    /// <summary>
+    /// Preguntas de IA del plan. El campo used muestra el consumo registrado.
+    /// </summary>
+    [JsonPropertyName("questions")]
+    public AutomationUsageSimulationQuestions Questions { get; set; } = default!;
+
+    /// <summary>
+    /// Destinatarios estimados de correos opcionales.
+    /// </summary>
+    [JsonPropertyName("mail")]
+    public long Mail { get; set; }
+
+    /// <summary>
+    /// Ventas automatizadas por integración.
+    /// </summary>
+    [JsonPropertyName("integrations")]
+    public List<AutomationUsageSimulationIntegrationsItem> Integrations { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;AutomationUsageSimulationCapacityItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class AutomationUsageSimulationCapacityItem
+{
+    /// <summary>
+    /// Servicio de ventas o lecturas.
+    /// </summary>
+    [JsonPropertyName("service")]
+    public string Service { get; set; } = default!;
+
+    /// <summary>
+    /// Unidades disponibles del plan sin reservas.
+    /// </summary>
+    [JsonPropertyName("remaining")]
+    public long Remaining { get; set; }
+
+    /// <summary>
+    /// Total de unidades en reserva.
+    /// </summary>
+    [JsonPropertyName("held")]
+    public long Held { get; set; }
+
+    /// <summary>
+    /// Recarga estimada al cierre en centavos de MXN antes de IVA.
+    /// </summary>
+    [JsonPropertyName("forecast_cents")]
+    public long ForecastCents { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;AutomationUsageSimulationIntegrationsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class AutomationUsageSimulationIntegrationsItem
+{
+    /// <summary>
+    /// Nombre de la integración.
+    /// </summary>
+    [JsonPropertyName("name")]
+    public string Name { get; set; } = default!;
+
+    /// <summary>
+    /// Ventas automatizadas de la integración.
+    /// </summary>
+    [JsonPropertyName("count")]
+    public long Count { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;AutomationUsageSimulationLimitsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class AutomationUsageSimulationLimitsItem
+{
+    /// <summary>
+    /// Plataforma o clave opaca de tienda.
+    /// </summary>
+    [JsonPropertyName("integration")]
+    public string Integration { get; set; } = default!;
+
+    /// <summary>
+    /// Máximo de ventas adicionales al mes.
+    /// </summary>
+    [JsonPropertyName("units")]
+    public long Units { get; set; }
+}
+
+/// <summary>
+/// Unidades de prepago disponibles por servicio activo, sin reservas.
+/// </summary>
+public sealed partial class AutomationUsageSimulationPrepaid
+{
+    /// <summary>
+    /// Ventas adicionales disponibles.
+    /// </summary>
+    [JsonPropertyName("sales")]
+    public long? Sales { get; set; }
+
+    /// <summary>
+    /// Lecturas adicionales disponibles.
+    /// </summary>
+    [JsonPropertyName("readings")]
+    public long? Readings { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;AutomationUsageSimulationPurchasesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class AutomationUsageSimulationPurchasesItem
+{
+    /// <summary>
+    /// Servicio de ventas o lecturas.
+    /// </summary>
+    [JsonPropertyName("service")]
+    public string Service { get; set; } = default!;
+
+    /// <summary>
+    /// Fecha de compra en UTC.
+    /// </summary>
+    [JsonPropertyName("date")]
+    public string Date { get; set; } = default!;
+
+    /// <summary>
+    /// Unidades adquiridas en la recarga.
+    /// </summary>
+    [JsonPropertyName("quantity")]
+    public long Quantity { get; set; }
+
+    /// <summary>
+    /// Unidades retiradas por devolución o disputa.
+    /// </summary>
+    [JsonPropertyName("reversed")]
+    public long Reversed { get; set; }
+}
+
+/// <summary>
+/// Preguntas de IA del plan. El campo used muestra el consumo registrado.
+/// </summary>
+public sealed partial class AutomationUsageSimulationQuestions
+{
+    /// <summary>
+    /// Unidades observadas en el mes.
+    /// </summary>
+    [JsonPropertyName("used")]
+    public long Used { get; set; }
+
+    /// <summary>
+    /// Cupo mensual de referencia para este plan.
+    /// </summary>
+    [JsonPropertyName("included")]
+    public long Included { get; set; }
+
+    /// <summary>
+    /// Estimación de unidades al cierre del mes.
+    /// </summary>
+    [JsonPropertyName("projected")]
+    public long Projected { get; set; }
+
+    /// <summary>
+    /// Nivel alcanzado del cupo de referencia (0, 50, 80 o 100 %).
+    /// </summary>
+    [JsonPropertyName("threshold")]
+    public long Threshold { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;AutomationUsageSimulationReadings&lt;/c&gt;.
+/// </summary>
+public sealed partial class AutomationUsageSimulationReadings
+{
+    /// <summary>
+    /// Unidades observadas en el mes.
+    /// </summary>
+    [JsonPropertyName("used")]
+    public long Used { get; set; }
+
+    /// <summary>
+    /// Cupo mensual de referencia para este plan.
+    /// </summary>
+    [JsonPropertyName("included")]
+    public long Included { get; set; }
+
+    /// <summary>
+    /// Estimación de unidades al cierre del mes.
+    /// </summary>
+    [JsonPropertyName("projected")]
+    public long Projected { get; set; }
+
+    /// <summary>
+    /// Nivel alcanzado del cupo de referencia (0, 50, 80 o 100 %).
+    /// </summary>
+    [JsonPropertyName("threshold")]
+    public long Threshold { get; set; }
+}
+
+/// <summary>
+/// Estimación de ventas automatizadas.
+/// </summary>
+public sealed partial class AutomationUsageSimulationSales
+{
+    /// <summary>
+    /// Unidades observadas en el mes.
+    /// </summary>
+    [JsonPropertyName("used")]
+    public long Used { get; set; }
+
+    /// <summary>
+    /// Cupo mensual de referencia para este plan.
+    /// </summary>
+    [JsonPropertyName("included")]
+    public long Included { get; set; }
+
+    /// <summary>
+    /// Estimación de unidades al cierre del mes.
+    /// </summary>
+    [JsonPropertyName("projected")]
+    public long Projected { get; set; }
+
+    /// <summary>
+    /// Nivel alcanzado del cupo de referencia (0, 50, 80 o 100 %).
+    /// </summary>
+    [JsonPropertyName("threshold")]
+    public long Threshold { get; set; }
 }
 
 /// <summary>
@@ -28855,7 +29251,7 @@ public sealed partial class CreateSalesOrderParams
     public bool? Confirm { get; set; }
 
     /// <summary>
-    /// Sus propios datos: hasta 50 llaves de 40 caracteres con valores de texto de hasta 500. No van al CFDI; vuelven en el objeto y en los webhooks.
+    /// Al activar ventas automatizadas, envíe store_platform, store_shop y store_order_id al crear el pedido para identificar la misma venta de tienda.
     /// </summary>
     [JsonPropertyName("metadata")]
     public Dictionary<string, string>? Metadata { get; set; }
@@ -29396,7 +29792,7 @@ public sealed partial class CreateSandboxParams
 }
 
 /// <summary>
-/// Los campos de «Pedirle al SAT las facturas de un emisor».
+/// Los campos de «Pedirle al SAT las facturas o retenciones de un emisor».
 /// </summary>
 public sealed partial class CreateSatDownloadParams
 {
@@ -29407,7 +29803,15 @@ public sealed partial class CreateSatDownloadParams
     public string? Issuer { get; set; }
 
     /// <summary>
-    /// received (las facturas que le hicieron al emisor, por omisión) o issued (las que emitió, aunque no haya sido con Fiscalisto).
+    /// invoices (facturas, notas de crédito, complementos de pago, traslados y nómina, por omisión) o retentions (constancias de retenciones, que quedan en GET /v1/sat_retentions).
+    /// <br/>
+    /// Valores: invoices, retentions.
+    /// </summary>
+    [JsonPropertyName("document")]
+    public string? Document { get; set; }
+
+    /// <summary>
+    /// received (los comprobantes que le hicieron al emisor, por omisión) o issued (los que emitió, aunque no haya sido con Fiscalisto).
     /// <br/>
     /// Valores: received, issued.
     /// </summary>
@@ -29427,7 +29831,7 @@ public sealed partial class CreateSatDownloadParams
     public required string To { get; set; }
 
     /// <summary>
-    /// Solo un tipo de comprobante: I, E, P, T o N. Por omisión, todos.
+    /// Solo un tipo de comprobante: I, E, P, T o N. Por omisión, todos. No se usa con document retentions.
     /// <br/>
     /// Valores: I, E, P, T, N.
     /// </summary>
@@ -29441,7 +29845,7 @@ public sealed partial class CreateSatDownloadParams
     public string? CounterpartyTaxId { get; set; }
 
     /// <summary>
-    /// Una sola factura, por su folio fiscal (UUID).
+    /// Un solo comprobante, por su folio fiscal (UUID). Va sin type ni counterparty_tax_id.
     /// </summary>
     [JsonPropertyName("uuid")]
     public string? Uuid { get; set; }
@@ -43292,6 +43696,24 @@ public sealed partial class GetSatDeclarationCalendarParams
 
     /// <summary>
     /// El ejercicio, como 2026. Por omisión, el actual.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long? Year { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Ver los ingresos de una persona moral según el SAT».
+/// </summary>
+public sealed partial class GetSatIncomeParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// El ejercicio, como 2025. Por omisión, el actual.
     /// </summary>
     [JsonPropertyName("year")]
     public long? Year { get; set; }
@@ -88763,7 +89185,7 @@ public sealed partial class SatDeclarationSummaryObligationsItem
 }
 
 /// <summary>
-/// Una solicitud al SAT de facturas emitidas o recibidas de un emisor, por periodo o por folio fiscal.
+/// Una solicitud al SAT de facturas o constancias de retenciones, emitidas o recibidas por un emisor, por periodo o por folio fiscal.
 /// </summary>
 public sealed partial class SatDownload
 {
@@ -88786,7 +89208,7 @@ public sealed partial class SatDownload
     public string Object { get; set; } = default!;
 
     /// <summary>
-    /// El emisor cuyas facturas se piden.
+    /// El emisor cuyos comprobantes se piden.
     /// </summary>
     [JsonPropertyName("issuer")]
     public string Issuer { get; set; } = default!;
@@ -88800,7 +89222,15 @@ public sealed partial class SatDownload
     public string Origin { get; set; } = default!;
 
     /// <summary>
-    /// received (las que le hicieron) o issued (las que emitió).
+    /// invoices (facturas y demás CFDI, en GET /v1/sat_invoices) o retentions (constancias de retenciones, en GET /v1/sat_retentions).
+    /// <br/>
+    /// Valores: invoices, retentions.
+    /// </summary>
+    [JsonPropertyName("document")]
+    public string Document { get; set; } = default!;
+
+    /// <summary>
+    /// received (los comprobantes que le hicieron) o issued (los que emitió).
     /// <br/>
     /// Valores: received, issued.
     /// </summary>
@@ -88808,7 +89238,7 @@ public sealed partial class SatDownload
     public string Direction { get; set; } = default!;
 
     /// <summary>
-    /// true si se pidió una sola factura por folio fiscal. En las solicitudes de la aplicación, uuid, from y to quedan en null en ese caso.
+    /// true si se pidió un solo comprobante por folio fiscal. En las solicitudes de la aplicación, uuid, from y to quedan en null en ese caso.
     /// </summary>
     [JsonPropertyName("by_uuid")]
     public bool ByUuid { get; set; }
@@ -88826,7 +89256,7 @@ public sealed partial class SatDownload
     public string? To { get; set; }
 
     /// <summary>
-    /// Tipo de comprobante solicitado por API. null si se pidieron todos o si la solicitud viene de la aplicación.
+    /// Tipo de comprobante solicitado por API. null si se pidieron todos, si se pidieron retenciones o si la solicitud viene de la aplicación.
     /// <br/>
     /// Valores: I, E, P, T, N.
     /// </summary>
@@ -88854,7 +89284,7 @@ public sealed partial class SatDownload
     public string Status { get; set; } = default!;
 
     /// <summary>
-    /// Cuántas facturas nuevas trajo (las que ya tenía no cuentan). null mientras no termine.
+    /// Cuántas facturas nuevas trajo, o constancias si document es retentions (las que ya tenía no cuentan). null mientras no termine.
     /// </summary>
     [JsonPropertyName("new_invoices")]
     public long? NewInvoices { get; set; }
@@ -89186,6 +89616,98 @@ public sealed partial class SatFindingList
     /// </summary>
     [JsonPropertyName("url")]
     public string Url { get; set; } = default!;
+}
+
+/// <summary>
+/// Los ingresos de una persona moral en un ejercicio, mes por mes, como los suma el SAT de sus CFDI emitidos (visor de ingresos).
+/// </summary>
+public sealed partial class SatIncome
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// El ejercicio.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long Year { get; set; }
+
+    /// <summary>
+    /// available si el SAT dio las cifras de ese ejercicio, no_figures si contestó sin ellas (hoy solo ofrece este visor al régimen 601) o not_read si aún no se consulta (POST /v1/sat_declarations/refresh). Solo available trae meses.
+    /// <br/>
+    /// Valores: available, no_figures, not_read.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+
+    /// <summary>
+    /// Hasta qué día tiene procesados el SAT los CFDI (AAAA-MM-DD), o null si no lo dice.
+    /// </summary>
+    [JsonPropertyName("updated_on")]
+    public string? UpdatedOn { get; set; }
+
+    /// <summary>
+    /// Cuándo dio el SAT esas cifras por última vez o, sin ellas, cuándo se le consultó. null si aún no se consulta.
+    /// </summary>
+    [JsonPropertyName("read_at")]
+    public string? ReadAt { get; set; }
+
+    /// <summary>
+    /// Los meses que publica el SAT, según la fecha de emisión. Un mes que no viene no equivale a cero: el SAT no dio su cifra.
+    /// </summary>
+    [JsonPropertyName("months")]
+    public List<SatIncomeMonthsItem> Months { get; set; } = default!;
+}
+
+/// <summary>
+/// &lt;c&gt;SatIncomeMonthsItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class SatIncomeMonthsItem
+{
+    /// <summary>
+    /// El mes (1 a 12).
+    /// </summary>
+    [JsonPropertyName("month")]
+    public long Month { get; set; }
+
+    /// <summary>
+    /// El subtotal de sus CFDI de ingreso vigentes, en pesos, antes de descuentos e impuestos, como lo muestra el SAT.
+    /// </summary>
+    [JsonPropertyName("subtotal")]
+    public decimal Subtotal { get; set; }
+
+    /// <summary>
+    /// Los descuentos de esos CFDI, en pesos. El subtotal no los resta.
+    /// </summary>
+    [JsonPropertyName("discount")]
+    public decimal Discount { get; set; }
+
+    /// <summary>
+    /// Cuántos CFDI vigentes cuenta el SAT.
+    /// </summary>
+    [JsonPropertyName("active")]
+    public long Active { get; set; }
+
+    /// <summary>
+    /// Cuántos CFDI cancelados cuenta el SAT.
+    /// </summary>
+    [JsonPropertyName("canceled")]
+    public long Canceled { get; set; }
 }
 
 /// <summary>
