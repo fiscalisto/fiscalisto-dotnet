@@ -43884,6 +43884,24 @@ public sealed partial class GetSatInvoiceSummaryParams
 }
 
 /// <summary>
+/// Los campos de «Ver la nómina de un patrón según el SAT».
+/// </summary>
+public sealed partial class GetSatPayrollParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Puede omitirse si la llave o la cuenta tienen uno solo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// El ejercicio, como 2025. Por omisión, el actual.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long? Year { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Revisar como el SAT».
 /// </summary>
 public sealed partial class GetSatRiskCheckParams
@@ -90750,6 +90768,242 @@ public sealed partial class SatMailboxMessageList
     /// </summary>
     [JsonPropertyName("url")]
     public string Url { get; set; } = default!;
+}
+
+/// <summary>
+/// La nómina que un emisor pagó en un ejercicio, mes por mes, como la suma el SAT de sus recibos, con el ISR retenido y el enterado (visor de nómina del patrón).
+/// </summary>
+public sealed partial class SatPayroll
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// El ejercicio.
+    /// </summary>
+    [JsonPropertyName("year")]
+    public long Year { get; set; }
+
+    /// <summary>
+    /// available si el SAT dio las cifras de ese ejercicio, no_figures si contestó que no tiene nómina de ese RFC o not_read si aún no se lee (POST /v1/sat_declarations/refresh) o el SAT no lo publica todavía.
+    /// <br/>
+    /// Valores: available, no_figures, not_read.
+    /// </summary>
+    [JsonPropertyName("status")]
+    public string Status { get; set; } = default!;
+
+    /// <summary>
+    /// Hasta qué día tiene procesados el SAT los recibos (AAAA-MM-DD), o null si no lo dice.
+    /// </summary>
+    [JsonPropertyName("updated_on")]
+    public string? UpdatedOn { get; set; }
+
+    /// <summary>
+    /// Cuándo se leyó ese ejercicio en el SAT, o null si aún no se lee.
+    /// </summary>
+    [JsonPropertyName("read_at")]
+    public string? ReadAt { get; set; }
+
+    /// <summary>
+    /// Lo del ejercicio, sueldos y asimilados juntos, como lo da el SAT. null si no hay cifras.
+    /// </summary>
+    [JsonPropertyName("totals")]
+    public SatPayrollTotals? Totals { get; set; }
+
+    /// <summary>
+    /// Los sueldos y salarios de cada mes.
+    /// </summary>
+    [JsonPropertyName("salaries")]
+    public List<SatPayrollSalariesItem> Salaries { get; set; } = default!;
+
+    /// <summary>
+    /// Los asimilados a salarios de cada mes.
+    /// </summary>
+    [JsonPropertyName("assimilated_salaries")]
+    public List<SatPayrollAssimilatedSalariesItem> AssimilatedSalaries { get; set; } = default!;
+
+    /// <summary>
+    /// Cuántos recibos de nómina del ejercicio cuenta el SAT. null si no lo dio.
+    /// </summary>
+    [JsonPropertyName("receipts")]
+    public SatPayrollReceipts? Receipts { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;SatPayrollAssimilatedSalariesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class SatPayrollAssimilatedSalariesItem
+{
+    /// <summary>
+    /// El mes (1 a 12).
+    /// </summary>
+    [JsonPropertyName("month")]
+    public long Month { get; set; }
+
+    /// <summary>
+    /// Lo pagado en los recibos, en pesos.
+    /// </summary>
+    [JsonPropertyName("paid")]
+    public decimal? Paid { get; set; }
+
+    /// <summary>
+    /// El ISR retenido según los recibos, en pesos.
+    /// </summary>
+    [JsonPropertyName("isr_withheld")]
+    public decimal? IsrWithheld { get; set; }
+
+    /// <summary>
+    /// El ISR enterado en sus declaraciones, en pesos. null si el SAT no muestra ninguno.
+    /// </summary>
+    [JsonPropertyName("isr_remitted")]
+    public decimal? IsrRemitted { get; set; }
+
+    /// <summary>
+    /// El ISR retenido menos el enterado, en pesos: positivo si retuvo más de lo que enteró. null si el SAT no lo da.
+    /// </summary>
+    [JsonPropertyName("isr_difference")]
+    public decimal? IsrDifference { get; set; }
+
+    /// <summary>
+    /// Cuántos trabajadores cuenta el SAT.
+    /// </summary>
+    [JsonPropertyName("employees")]
+    public long? Employees { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;SatPayrollReceipts&lt;/c&gt;.
+/// </summary>
+public sealed partial class SatPayrollReceipts
+{
+    /// <summary>
+    /// Los vigentes.
+    /// </summary>
+    [JsonPropertyName("active")]
+    public long Active { get; set; }
+
+    /// <summary>
+    /// Los cancelados.
+    /// </summary>
+    [JsonPropertyName("canceled")]
+    public long Canceled { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;SatPayrollSalariesItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class SatPayrollSalariesItem
+{
+    /// <summary>
+    /// El mes (1 a 12).
+    /// </summary>
+    [JsonPropertyName("month")]
+    public long Month { get; set; }
+
+    /// <summary>
+    /// Lo pagado en los recibos, en pesos.
+    /// </summary>
+    [JsonPropertyName("paid")]
+    public decimal? Paid { get; set; }
+
+    /// <summary>
+    /// El ISR retenido según los recibos, en pesos.
+    /// </summary>
+    [JsonPropertyName("isr_withheld")]
+    public decimal? IsrWithheld { get; set; }
+
+    /// <summary>
+    /// El ISR enterado en sus declaraciones, en pesos. null si el SAT no muestra ninguno.
+    /// </summary>
+    [JsonPropertyName("isr_remitted")]
+    public decimal? IsrRemitted { get; set; }
+
+    /// <summary>
+    /// El ISR retenido menos el enterado, en pesos: positivo si retuvo más de lo que enteró. null si el SAT no lo da.
+    /// </summary>
+    [JsonPropertyName("isr_difference")]
+    public decimal? IsrDifference { get; set; }
+
+    /// <summary>
+    /// Cuántos trabajadores cuenta el SAT.
+    /// </summary>
+    [JsonPropertyName("employees")]
+    public long? Employees { get; set; }
+
+    /// <summary>
+    /// La nómina exenta, en pesos.
+    /// </summary>
+    [JsonPropertyName("exempt")]
+    public decimal? Exempt { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;SatPayrollTotals&lt;/c&gt;.
+/// </summary>
+public sealed partial class SatPayrollTotals
+{
+    /// <summary>
+    /// Lo pagado en los recibos, en pesos.
+    /// </summary>
+    [JsonPropertyName("paid")]
+    public decimal? Paid { get; set; }
+
+    /// <summary>
+    /// El ISR retenido según los recibos, en pesos.
+    /// </summary>
+    [JsonPropertyName("isr_withheld")]
+    public decimal? IsrWithheld { get; set; }
+
+    /// <summary>
+    /// El ISR enterado en sus declaraciones, en pesos. null si el SAT no muestra ninguno.
+    /// </summary>
+    [JsonPropertyName("isr_remitted")]
+    public decimal? IsrRemitted { get; set; }
+
+    /// <summary>
+    /// El ISR retenido menos el enterado, en pesos: positivo si retuvo más de lo que enteró. null si el SAT no lo da.
+    /// </summary>
+    [JsonPropertyName("isr_difference")]
+    public decimal? IsrDifference { get; set; }
+
+    /// <summary>
+    /// Cuántos trabajadores cuenta el SAT.
+    /// </summary>
+    [JsonPropertyName("employees")]
+    public long? Employees { get; set; }
+
+    /// <summary>
+    /// La nómina exenta, en pesos.
+    /// </summary>
+    [JsonPropertyName("exempt")]
+    public decimal? Exempt { get; set; }
+
+    /// <summary>
+    /// El subsidio al empleo causado, en pesos.
+    /// </summary>
+    [JsonPropertyName("subsidy_caused")]
+    public decimal? SubsidyCaused { get; set; }
+
+    /// <summary>
+    /// El subsidio al empleo entregado, en pesos.
+    /// </summary>
+    [JsonPropertyName("subsidy_paid")]
+    public decimal? SubsidyPaid { get; set; }
 }
 
 /// <summary>

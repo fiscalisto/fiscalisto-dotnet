@@ -12717,6 +12717,20 @@ public sealed class SatDeclarationsResource
         => _client.RequestAsync<SatIncome>("GET", "/v1/sat_declarations/income", null, @params, options, false, cancellationToken);
 
     /// <summary>
+    /// Ver la nómina de un patrón según el SAT
+    /// </summary>
+    /// <remarks>
+    /// Lo que el SAT suma de los recibos de nómina que el emisor timbró como patrón, mes por mes, de su visor de nómina: lo pagado, los trabajadores y el ISR retenido en los recibos junto al que enteró en sus declaraciones. Sueldos y asimilados van por separado. Solo las cifras del SAT, sin compararlas con los recibos guardados. Se lee con la e.firma en una consulta (POST /v1/sat_declarations/refresh), del ejercicio anterior y del actual, a lo más una vez cada 5 días; no usa timbres. En un RFC de su propia empresa se lee solo si Fiscalisto tiene recibos de nómina que emitió en esos años.
+    /// <br/>
+    /// <c>GET /v1/sat_declarations/payroll</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/declaraciones-del-sat/get-sat-payroll"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<SatPayroll> PayrollAsync(GetSatPayrollParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<SatPayroll>("GET", "/v1/sat_declarations/payroll", null, @params, options, false, cancellationToken);
+
+    /// <summary>
     /// Ver una declaración del SAT
     /// </summary>
     /// <remarks>
@@ -16490,7 +16504,7 @@ public sealed class EventsResource
     /// Listar eventos
     /// </summary>
     /// <remarks>
-    /// Los de los últimos 30 días, los más recientes primero. Para leer hacia adelante sin perder ninguno (lo que llegó después del último que procesó), mande ending_before con ese evento y repita con el primero de data mientras has_more sea true. Los eventos purchase_order.* incluyen importes y solo se muestran con lectura de órdenes y acceso a los costos de todas las sucursales del RFC.
+    /// Los de los últimos 30 días, los más recientes primero. Para leer hacia adelante sin perder ninguno (lo que llegó después del último que procesó), mande ending_before con ese evento y repita con el primero de data mientras has_more sea true. Los eventos purchase_order.* incluyen importes y solo se muestran con lectura de órdenes y acceso a los costos de todas las sucursales del RFC. Una llave limitada a algunos emisores ve solo los de sus emisores.
     /// <br/>
     /// <c>GET /v1/events</c>
     /// <br/>
