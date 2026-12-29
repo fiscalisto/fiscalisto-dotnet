@@ -531,7 +531,7 @@ public static class ErrorCode
     /// <summary>Solo se marca como pagada una factura de ingreso recibida y vigente: una PPD que siga por pagar, o una PUE para anotar de dónde salió el dinero. El mensaje dice por qué esta no.</summary>
     public const string SatInvoiceNotMarkable = "sat_invoice_not_markable";
 
-    /// <summary>Las declaraciones de ese emisor se consultaron en el SAT hace menos de 10 minutos (cada consulta entra al SAT con su e.firma). Retry-After dice cuántos segundos faltan; lo que ya trajo está en GET /v1/sat_declarations.</summary>
+    /// <summary>Lo que pidió de ese emisor se consultó en el SAT hace menos de 10 minutos, o su consulta anterior de CFDI cancelados sigue en proceso. No se usó ningún timbre. Retry-After dice en cuántos segundos reintentar; lo que ya trajo se lee sin timbres.</summary>
     public const string SatRefreshTooSoon = "sat_refresh_too_soon";
 
     /// <summary>El SAT rechazó la solicitud de descarga. El mensaje trae su motivo, por ejemplo que ya se pidió el mismo periodo con los mismos filtros demasiadas veces (el SAT pone un límite de por vida).</summary>

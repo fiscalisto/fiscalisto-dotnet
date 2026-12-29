@@ -680,6 +680,11 @@ public sealed partial class FiscalistoClient
     /// <summary>Descargas del SAT.</summary>
     public SatInvoicesResource SatInvoices => _satInvoices ??= new SatInvoicesResource(this);
 
+    private SatCancellationsResource? _satCancellations;
+
+    /// <summary>Descargas del SAT.</summary>
+    public SatCancellationsResource SatCancellations => _satCancellations ??= new SatCancellationsResource(this);
+
     private SatRetentionsResource? _satRetentions;
 
     /// <summary>Descargas del SAT.</summary>
@@ -729,6 +734,11 @@ public sealed partial class FiscalistoClient
 
     /// <summary>Declaraciones del SAT.</summary>
     public SatDeclarationsResource SatDeclarations => _satDeclarations ??= new SatDeclarationsResource(this);
+
+    private SatViewersResource? _satViewers;
+
+    /// <summary>Declaraciones del SAT.</summary>
+    public SatViewersResource SatViewers => _satViewers ??= new SatViewersResource(this);
 
     private SatRefreshesResource? _satRefreshes;
 
@@ -11982,6 +11992,50 @@ public sealed class SatInvoicesResource
 }
 
 /// <summary>
+/// Descargas del SAT: <c>fiscalisto.SatCancellations</c>.
+/// </summary>
+public sealed class SatCancellationsResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal SatCancellationsResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Consultar los CFDI cancelados de un emisor en el SAT
+    /// </summary>
+    /// <remarks>
+    /// Le pide al SAT, con la e.firma guardada del emisor, la lista de los CFDI cancelados que emitió y la de los que recibió; llegan a GET /v1/sat_cancellations, y las facturas guardadas que aparecen ahí quedan como canceladas. En producción usa 1 timbre por las dos listas. Contesta 202 en cuanto la acepta (status processing). El SAT suele tardar de minutos a horas, y hasta 72: sat_refresh.completed o sat_refresh.failed dicen cómo terminó, y GET /v1/sat_refreshes/{id} también. Su timbre se aparta al aceptarla (sin timbres contesta 402 de inmediato), se usa cuando llegan las dos listas y regresa si falla alguna. Hay una consulta a la vez por emisor: mientras sigue en proceso, o antes de 10 minutos de la anterior, contesta sat_refresh_too_soon sin usar timbres. En pruebas no se le pregunta al SAT: deja un CFDI recibido cancelado de ejemplo al instante.
+    /// <br/>
+    /// <c>POST /v1/sat_cancellations/refresh</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/descargas-del-sat/refresh-sat-cancellations"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<SatRefresh> RefreshAsync(RefreshSatCancellationsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<SatRefresh>("POST", "/v1/sat_cancellations/refresh", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Listar CFDI cancelados en el SAT
+    /// </summary>
+    /// <remarks>
+    /// Los CFDI que el emisor recibió o emitió y que el SAT reporta como cancelados, del detectado más recientemente al más antiguo, también los que no tienen XML en Fiscalisto. Fiscalisto le pide esa lista al SAT una vez por semana con la e.firma guardada, sin timbres; para tenerla al día, pídala con POST /v1/sat_cancellations/refresh. Abarca los CFDI emitidos desde el ejercicio más antiguo que aún se puede cancelar. Leerla no usa timbres.
+    /// <br/>
+    /// <c>GET /v1/sat_cancellations</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/descargas-del-sat/list-sat-cancellations"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<Page<SatCancellation>> ListAsync(ListSatCancellationsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAsync<SatCancellation>("/v1/sat_cancellations", @params, null, options, cancellationToken);
+
+    /// <summary>
+    /// Listar CFDI cancelados en el SAT: todos, página por página, con await foreach.
+    /// </summary>
+    public IAsyncEnumerable<SatCancellation> ListAutoPagingAsync(ListSatCancellationsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAllAsync<SatCancellation>("/v1/sat_cancellations", @params, options, cancellationToken);
+}
+
+/// <summary>
 /// Descargas del SAT: <c>fiscalisto.SatRetentions</c>.
 /// </summary>
 public sealed class SatRetentionsResource
@@ -12644,7 +12698,7 @@ public sealed class SatDeclarationsResource
     /// Consultar las declaraciones de un emisor en el SAT
     /// </summary>
     /// <remarks>
-    /// Entra al SAT con la e.firma guardada del emisor y trae las declaraciones que presentó: provisionales o definitivas (desde 2022), la anual de persona moral (desde 2019) y las del servicio anterior Declaraciones y pagos, con su PDF, su acuse y sus cifras. La primera consulta trae todos los años que el SAT conserva; las siguientes, este año y el anterior. Solo consulta: nunca presenta ni firma nada. En producción usa 1 timbre por consulta y se puede hacer una vez cada 10 minutos por emisor. Contesta 202 en cuanto la acepta (status processing) y consulta al SAT en segundo plano: sat_refresh.completed o sat_refresh.failed dicen cómo terminó, y GET /v1/sat_refreshes/{id} también. Su timbre se aparta al aceptarla (sin timbres contesta 402 de inmediato), se usa cuando el SAT contesta y regresa si no contesta. Si al terminar queda algo por bajar (result.pending), sigue solo en la siguiente hora sin otro timbre. En pruebas no se le pregunta al SAT: trae declaraciones de ejemplo al instante (la consulta ya viene completed y también llega sat_refresh.completed).
+    /// Entra al SAT con la e.firma guardada del emisor y trae las declaraciones que presentó: provisionales o definitivas (desde 2022), la anual de persona moral (desde 2019) y las del servicio anterior Declaraciones y pagos, con su PDF, su acuse y sus cifras. La primera consulta trae todos los años que el SAT conserva; las siguientes, este año y el anterior. Solo consulta: nunca presenta ni firma nada. Los visores del SAT (ingresos, nómina y precarga de la anual) se piden aparte, con POST /v1/sat_viewers/refresh. En producción usa 1 timbre por consulta y se puede hacer una vez cada 10 minutos por emisor. Contesta 202 en cuanto la acepta (status processing) y consulta al SAT en segundo plano: sat_refresh.completed o sat_refresh.failed dicen cómo terminó, y GET /v1/sat_refreshes/{id} también. Su timbre se aparta al aceptarla (sin timbres contesta 402 de inmediato), se usa cuando el SAT contesta y regresa si no contesta. Si al terminar queda algo por bajar (result.pending), sigue solo en la siguiente hora sin otro timbre. En pruebas no se le pregunta al SAT: trae declaraciones de ejemplo al instante (la consulta ya viene completed y también llega sat_refresh.completed).
     /// <br/>
     /// <c>POST /v1/sat_declarations/refresh</c>
     /// <br/>
@@ -12692,7 +12746,7 @@ public sealed class SatDeclarationsResource
     /// Ver la precarga de la anual de una persona física
     /// </summary>
     /// <remarks>
-    /// Lo que el SAT precargará en la declaración anual de un emisor persona física, de sus visores: los sueldos o asimilados y el ISR que le retuvieron, por patrón, y las deducciones personales que toma de sus facturas, con las que podrían deducirse y no toma, y por qué. Se lee con la e.firma en cada consulta (POST /v1/sat_declarations/refresh), del ejercicio anterior y del actual; no usa timbres. Un emisor persona moral recibe parameter_invalid.
+    /// Lo que el SAT precargará en la declaración anual de un emisor persona física, de sus visores: los sueldos o asimilados y el ISR que le retuvieron, por patrón, y las deducciones personales que toma de sus facturas, con las que podrían deducirse y no toma, y por qué. Trae lo que leyó la última consulta de visores (POST /v1/sat_viewers/refresh), del ejercicio anterior y del actual; leerlo no usa timbres. Un emisor persona moral recibe parameter_invalid.
     /// <br/>
     /// <c>GET /v1/sat_declarations/annual_preload</c>
     /// <br/>
@@ -12706,7 +12760,7 @@ public sealed class SatDeclarationsResource
     /// Ver los ingresos de una persona moral según el SAT
     /// </summary>
     /// <remarks>
-    /// Lo que el SAT suma de los CFDI de ingreso que el emisor emitió, mes por mes, de su visor de ingresos: subtotal, descuentos y cuántos están vigentes y cancelados. Solo las cifras del SAT, sin compararlas con las facturas guardadas. Se lee con la e.firma en una consulta (POST /v1/sat_declarations/refresh), a lo más una vez cada 5 días; no usa timbres. Hoy el SAT lo ofrece al régimen general de personas morales (601): status dice si hay cifras. Un emisor persona física recibe parameter_invalid.
+    /// Lo que el SAT suma de los CFDI de ingreso que el emisor emitió, mes por mes, de su visor de ingresos: subtotal, descuentos y cuántos están vigentes y cancelados. Solo las cifras del SAT, sin compararlas con las facturas guardadas. Trae lo que leyó la última consulta de visores (POST /v1/sat_viewers/refresh); leerlo no usa timbres. Hoy el SAT lo ofrece al régimen general de personas morales (601): status dice si hay cifras. Un emisor persona física recibe parameter_invalid.
     /// <br/>
     /// <c>GET /v1/sat_declarations/income</c>
     /// <br/>
@@ -12720,7 +12774,7 @@ public sealed class SatDeclarationsResource
     /// Ver la nómina de un patrón según el SAT
     /// </summary>
     /// <remarks>
-    /// Lo que el SAT suma de los recibos de nómina que el emisor timbró como patrón, mes por mes, de su visor de nómina: lo pagado, los trabajadores y el ISR retenido en los recibos junto al que enteró en sus declaraciones. Sueldos y asimilados van por separado. Solo las cifras del SAT, sin compararlas con los recibos guardados. Se lee con la e.firma en una consulta (POST /v1/sat_declarations/refresh), del ejercicio anterior y del actual, a lo más una vez cada 5 días; no usa timbres. En un RFC de su propia empresa se lee solo si Fiscalisto tiene recibos de nómina que emitió en esos años.
+    /// Lo que el SAT suma de los recibos de nómina que el emisor timbró como patrón, mes por mes, de su visor de nómina: lo pagado, los trabajadores y el ISR retenido en los recibos junto al que enteró en sus declaraciones. Sueldos y asimilados van por separado. Solo las cifras del SAT, sin compararlas con los recibos guardados. Trae lo que leyó la última consulta de visores (POST /v1/sat_viewers/refresh), del ejercicio anterior y del actual; leerlo no usa timbres.
     /// <br/>
     /// <c>GET /v1/sat_declarations/payroll</c>
     /// <br/>
@@ -12802,6 +12856,30 @@ public sealed class SatDeclarationsResource
 }
 
 /// <summary>
+/// Declaraciones del SAT: <c>fiscalisto.SatViewers</c>.
+/// </summary>
+public sealed class SatViewersResource
+{
+    private readonly FiscalistoClient _client;
+
+    internal SatViewersResource(FiscalistoClient client) => _client = client;
+
+    /// <summary>
+    /// Consultar los visores de un emisor en el SAT
+    /// </summary>
+    /// <remarks>
+    /// Entra al SAT con la e.firma guardada del emisor y lee sus visores: en una persona moral, el de ingresos y el de nómina del patrón; en una persona física, los de deducciones personales, nómina del trabajador y nómina del patrón. result.viewers dice cuáles trajeron cifras, y cada uno se lee sin timbres: income en GET /v1/sat_declarations/income, payroll en GET /v1/sat_declarations/payroll y annual_preload en GET /v1/sat_declarations/annual_preload. En producción usa 1 timbre por todos y se lee una vez al día por emisor: si la pide otra vez el mismo día (hora de la Ciudad de México), contesta la misma consulta sin usar otro timbre ni avisar de nuevo. Contesta 202 en cuanto la acepta (status processing) y termina en unos minutos: sat_refresh.completed o sat_refresh.failed dicen cómo, y GET /v1/sat_refreshes/{id} también. Su timbre se aparta al aceptarla (sin timbres contesta 402 de inmediato) y regresa si algún visor no contesta o si ninguno tiene cifras de ese RFC. Cuando el SAT no contesta puede pedirla otra vez a los 10 minutos; antes responde sat_refresh_too_soon. En pruebas no se le pregunta al SAT: trae cifras de ejemplo al instante.
+    /// <br/>
+    /// <c>POST /v1/sat_viewers/refresh</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/declaraciones-del-sat/refresh-sat-viewers"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<SatRefresh> RefreshAsync(RefreshSatViewersParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<SatRefresh>("POST", "/v1/sat_viewers/refresh", @params, null, options, true, cancellationToken);
+}
+
+/// <summary>
 /// Declaraciones del SAT: <c>fiscalisto.SatRefreshes</c>.
 /// </summary>
 public sealed class SatRefreshesResource
@@ -12814,7 +12892,7 @@ public sealed class SatRefreshesResource
     /// Listar consultas al SAT
     /// </summary>
     /// <remarks>
-    /// Las consultas al SAT que pidió (declaraciones, opinión de cumplimiento, constancia y buzón), de la más reciente a la más antigua, con cómo van. No usa timbres.
+    /// Las consultas al SAT que pidió (declaraciones, opinión de cumplimiento, constancia, buzón, CFDI cancelados y visores), de la más reciente a la más antigua, con cómo van. No usa timbres.
     /// <br/>
     /// <c>GET /v1/sat_refreshes</c>
     /// <br/>

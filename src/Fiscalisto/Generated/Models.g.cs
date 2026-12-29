@@ -62263,6 +62263,86 @@ public sealed partial class ListSandboxesParams
 }
 
 /// <summary>
+/// Los campos de «Listar CFDI cancelados en el SAT».
+/// </summary>
+public sealed partial class ListSatCancellationsParams
+{
+    /// <summary>
+    /// Cuántos por página, de 1 a 100. Por omisión 10.
+    /// </summary>
+    [JsonPropertyName("limit")]
+    public long? Limit { get; set; }
+
+    /// <summary>
+    /// El id del último de la página anterior, para la siguiente.
+    /// </summary>
+    [JsonPropertyName("starting_after")]
+    public string? StartingAfter { get; set; }
+
+    /// <summary>
+    /// Solo los de este emisor (iss_…). Sin él, los de todos los emisores que la llave puede usar, emisor por emisor (cada objeto dice el suyo en issuer); con más de 25, mándelo.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// received (por omisión) o issued.
+    /// <br/>
+    /// Valores: received, issued.
+    /// </summary>
+    [JsonPropertyName("direction")]
+    public string? Direction { get; set; }
+
+    /// <summary>
+    /// Solo los que Fiscalisto detectó (detected_at) desde, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("detected_at[gte]")]
+    public string? DetectedAtGte { get; set; }
+
+    /// <summary>
+    /// Solo los que Fiscalisto detectó (detected_at) después de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("detected_at[gt]")]
+    public string? DetectedAtGt { get; set; }
+
+    /// <summary>
+    /// Solo los que Fiscalisto detectó (detected_at) hasta, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("detected_at[lte]")]
+    public string? DetectedAtLte { get; set; }
+
+    /// <summary>
+    /// Solo los que Fiscalisto detectó (detected_at) antes de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("detected_at[lt]")]
+    public string? DetectedAtLt { get; set; }
+
+    /// <summary>
+    /// Solo los cancelados en el SAT (canceled_at) desde, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("canceled_at[gte]")]
+    public string? CanceledAtGte { get; set; }
+
+    /// <summary>
+    /// Solo los cancelados en el SAT (canceled_at) después de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("canceled_at[gt]")]
+    public string? CanceledAtGt { get; set; }
+
+    /// <summary>
+    /// Solo los cancelados en el SAT (canceled_at) hasta, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("canceled_at[lte]")]
+    public string? CanceledAtLte { get; set; }
+
+    /// <summary>
+    /// Solo los cancelados en el SAT (canceled_at) antes de, sin incluirlo. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
+    /// </summary>
+    [JsonPropertyName("canceled_at[lt]")]
+    public string? CanceledAtLt { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Listar declaraciones del SAT».
 /// </summary>
 public sealed partial class ListSatDeclarationsParams
@@ -62850,7 +62930,7 @@ public sealed partial class ListSatRefreshesParams
     /// <summary>
     /// Solo las de un documento.
     /// <br/>
-    /// Valores: declarations, compliance_opinion, tax_status_certificate, sat_mailbox.
+    /// Valores: declarations, compliance_opinion, tax_status_certificate, sat_mailbox, cancellations, viewers.
     /// </summary>
     [JsonPropertyName("document")]
     public string? Document { get; set; }
@@ -81413,9 +81493,33 @@ public sealed partial class ReferClimateTraumaticEventParams
 }
 
 /// <summary>
+/// Los campos de «Consultar los CFDI cancelados de un emisor en el SAT».
+/// </summary>
+public sealed partial class RefreshSatCancellationsParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Por omisión, su único emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Consultar las declaraciones de un emisor en el SAT».
 /// </summary>
 public sealed partial class RefreshSatDeclarationsParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Por omisión, su único emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Consultar los visores de un emisor en el SAT».
+/// </summary>
+public sealed partial class RefreshSatViewersParams
 {
     /// <summary>
     /// El emisor (iss_…). Por omisión, su único emisor.
@@ -88308,7 +88412,7 @@ public sealed partial class SatAnnualPreloadPayroll
 public sealed partial class SatAnnualPreloadPayrollConceptsItem
 {
     /// <summary>
-    /// La clave del SAT: PIRA1 ingresos por asimilados, PISR1 ISR retenido, y las de sueldos y salarios.
+    /// La clave del SAT: PIRA1 ingresos por asimilados, PISR1 ISR retenido, y las de sueldos y salarios. Vacía si el SAT no la muestra: guíese por `title`.
     /// </summary>
     [JsonPropertyName("code")]
     public string Code { get; set; } = default!;
@@ -88576,6 +88680,166 @@ public sealed partial class SatAnnualPreloadPersonalDeductionsTakenItem
     /// </summary>
     [JsonPropertyName("total")]
     public decimal Total { get; set; }
+}
+
+/// <summary>
+/// Un CFDI del emisor que el SAT reporta como cancelado, tenga o no su XML en Fiscalisto.
+/// </summary>
+public sealed partial class SatCancellation
+{
+    /// <summary>
+    /// Identificador del objeto, con su prefijo (iss_, inv_, ret_, cus_, prd_, emp_, bat_, brn_, whs_, stm_, adj_, evt_, whe_).
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// El emisor de su cuenta (iss_…) que emitió o recibió este CFDI.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public StringOr<Issuer> Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// El folio fiscal (UUID del timbre).
+    /// </summary>
+    [JsonPropertyName("uuid")]
+    public string Uuid { get; set; } = default!;
+
+    /// <summary>
+    /// received (se lo hicieron al emisor) o issued (lo emitió).
+    /// <br/>
+    /// Valores: received, issued.
+    /// </summary>
+    [JsonPropertyName("direction")]
+    public string Direction { get; set; } = default!;
+
+    /// <summary>
+    /// Tipo de comprobante: I (ingreso), E (egreso), P (pago), T (traslado) o N (nómina). null si el SAT no lo dice.
+    /// <br/>
+    /// Valores: I, E, P, T, N.
+    /// </summary>
+    [JsonPropertyName("type")]
+    public string? Type { get; set; }
+
+    /// <summary>
+    /// La fecha de emisión, como la da el SAT.
+    /// </summary>
+    [JsonPropertyName("date")]
+    public string? Date { get; set; }
+
+    /// <summary>
+    /// Quien lo emitió.
+    /// </summary>
+    [JsonPropertyName("issued_by")]
+    public SatCancellationIssuedBy IssuedBy { get; set; } = default!;
+
+    /// <summary>
+    /// A quien se lo emitieron.
+    /// </summary>
+    [JsonPropertyName("issued_to")]
+    public SatCancellationIssuedTo IssuedTo { get; set; } = default!;
+
+    /// <summary>
+    /// El total, en la moneda del CFDI.
+    /// </summary>
+    [JsonPropertyName("total")]
+    public decimal? Total { get; set; }
+
+    /// <summary>
+    /// La fecha de cancelación, como la da el SAT. null si no la dice.
+    /// </summary>
+    [JsonPropertyName("canceled_at")]
+    public string? CanceledAt { get; set; }
+
+    /// <summary>
+    /// Cuándo lo vio Fiscalisto en la lista del SAT.
+    /// </summary>
+    [JsonPropertyName("detected_at")]
+    public string? DetectedAt { get; set; }
+
+    /// <summary>
+    /// La factura (sat_…) si Fiscalisto tiene su XML; null si no lo tiene.
+    /// </summary>
+    [JsonPropertyName("sat_invoice")]
+    public StringOr<SatInvoice>? SatInvoice { get; set; }
+}
+
+/// <summary>
+/// Quien lo emitió.
+/// </summary>
+public sealed partial class SatCancellationIssuedBy
+{
+    /// <summary>
+    /// RFC (Rfc), 12 caracteres una persona moral y 13 una física.
+    /// </summary>
+    [JsonPropertyName("tax_id")]
+    public string? TaxId { get; set; }
+
+    /// <summary>
+    /// Nombre o razón social tal como está en la constancia de situación fiscal, sin el régimen de capital (sin «S.A. de C.V.»).
+    /// </summary>
+    [JsonPropertyName("legal_name")]
+    public string? LegalName { get; set; }
+}
+
+/// <summary>
+/// A quien se lo emitieron.
+/// </summary>
+public sealed partial class SatCancellationIssuedTo
+{
+    /// <summary>
+    /// RFC (Rfc), 12 caracteres una persona moral y 13 una física.
+    /// </summary>
+    [JsonPropertyName("tax_id")]
+    public string? TaxId { get; set; }
+
+    /// <summary>
+    /// Nombre o razón social tal como está en la constancia de situación fiscal, sin el régimen de capital (sin «S.A. de C.V.»).
+    /// </summary>
+    [JsonPropertyName("legal_name")]
+    public string? LegalName { get; set; }
+}
+
+/// <summary>
+/// Una página de la lista.
+/// </summary>
+public sealed partial class SatCancellationList
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// Los objetos de esta página.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public List<SatCancellation> Data { get; set; } = default!;
+
+    /// <summary>
+    /// true si hay más: pida la siguiente con starting_after igual al id del último.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+
+    /// <summary>
+    /// La ruta de esta lista.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
 }
 
 /// <summary>
@@ -89696,7 +89960,7 @@ public sealed partial class SatIncome
     public long Year { get; set; }
 
     /// <summary>
-    /// available si el SAT dio las cifras de ese ejercicio, no_figures si contestó sin ellas (hoy solo ofrece este visor al régimen 601) o not_read si aún no se consulta (POST /v1/sat_declarations/refresh). Solo available trae meses.
+    /// available si el SAT dio las cifras de ese ejercicio, no_figures si contestó sin ellas (hoy solo ofrece este visor al régimen 601) o not_read si aún no se consulta (POST /v1/sat_viewers/refresh). Solo available trae meses.
     /// <br/>
     /// Valores: available, no_figures, not_read.
     /// </summary>
@@ -90800,7 +91064,7 @@ public sealed partial class SatPayroll
     public long Year { get; set; }
 
     /// <summary>
-    /// available si el SAT dio las cifras de ese ejercicio, no_figures si contestó que no tiene nómina de ese RFC o not_read si aún no se lee (POST /v1/sat_declarations/refresh) o el SAT no lo publica todavía.
+    /// available si el SAT dio las cifras de ese ejercicio, no_figures si contestó que no tiene nómina de ese RFC o not_read si aún no se lee (POST /v1/sat_viewers/refresh) o el SAT no lo publica todavía.
     /// <br/>
     /// Valores: available, no_figures, not_read.
     /// </summary>
@@ -91007,7 +91271,7 @@ public sealed partial class SatPayrollTotals
 }
 
 /// <summary>
-/// Una consulta al SAT de las declaraciones o de un documento del emisor (opinión de cumplimiento, constancia o buzón): se contesta al aceptarla (status processing) y termina sola; sat_refresh.completed o sat_refresh.failed dicen cómo.
+/// Una consulta al SAT de las declaraciones o de otro dato del emisor (opinión de cumplimiento, constancia, buzón, CFDI cancelados o visores): se contesta al aceptarla (status processing) y termina sola; sat_refresh.completed o sat_refresh.failed dicen cómo.
 /// </summary>
 public sealed partial class SatRefresh
 {
@@ -91036,9 +91300,9 @@ public sealed partial class SatRefresh
     public string Issuer { get; set; } = default!;
 
     /// <summary>
-    /// Qué se consultó: declarations, compliance_opinion, tax_status_certificate o sat_mailbox.
+    /// Qué se consultó: declarations, compliance_opinion, tax_status_certificate, sat_mailbox, cancellations (los CFDI cancelados) o viewers (los visores del SAT).
     /// <br/>
-    /// Valores: declarations, compliance_opinion, tax_status_certificate, sat_mailbox.
+    /// Valores: declarations, compliance_opinion, tax_status_certificate, sat_mailbox, cancellations, viewers.
     /// </summary>
     [JsonPropertyName("document")]
     public string Document { get; set; } = default!;
