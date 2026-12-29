@@ -95,6 +95,36 @@ public sealed partial class Account
     /// </summary>
     [JsonPropertyName("limits")]
     public AccountLimits Limits { get; set; } = default!;
+
+    /// <summary>
+    /// Solo con una llave de pruebas: qué le falta a la cuenta para facturar en producción. null con una llave de producción, con una limitada a algunos emisores o de un entorno de prueba, o si no se pudo consultar en ese momento.
+    /// </summary>
+    [JsonPropertyName("go_live")]
+    public AccountGoLive? GoLive { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;AccountGoLive&lt;/c&gt;.
+/// </summary>
+public sealed partial class AccountGoLive
+{
+    /// <summary>
+    /// true si la cuenta ya puede timbrar facturas reales.
+    /// </summary>
+    [JsonPropertyName("ready")]
+    public bool Ready { get; set; }
+
+    /// <summary>
+    /// Lo que falta, en orden: issuer (un emisor de producción), certificate (su CSD, o uno vigente), efirma (firmar el contrato con el PAC), tax_profile (su razón social o su código postal), key (una llave fk_live_ que pueda escribir en invoices) y timbres. Es del emisor más avanzado de la cuenta.
+    /// </summary>
+    [JsonPropertyName("missing")]
+    public List<string> Missing { get; set; } = default!;
+
+    /// <summary>
+    /// La página del panel donde se completa.
+    /// </summary>
+    [JsonPropertyName("url")]
+    public string Url { get; set; } = default!;
 }
 
 /// <summary>
