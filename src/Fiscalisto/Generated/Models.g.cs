@@ -45978,6 +45978,86 @@ public sealed partial class ImportSupplierPricesParamsRowsItem
 }
 
 /// <summary>
+/// La opinión de cumplimiento de obligaciones en materia de seguridad social más reciente del emisor, como la dio el IMSS.
+/// </summary>
+public sealed partial class ImssComplianceOpinion
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// true en producción (llaves fk_live_), false en pruebas (fk_test_). Lo de pruebas no vale ante el SAT.
+    /// </summary>
+    [JsonPropertyName("livemode")]
+    public bool Livemode { get; set; }
+
+    /// <summary>
+    /// El emisor.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string Issuer { get; set; } = default!;
+
+    /// <summary>
+    /// positive, negative (el IMSS registra créditos fiscales firmes a su cargo) o no_opinion (el IMSS no encontró en sus controles la información del RFC; es lo normal sin registro patronal); null si no se ha consultado.
+    /// <br/>
+    /// Valores: positive, negative, no_opinion.
+    /// </summary>
+    [JsonPropertyName("result")]
+    public string? Result { get; set; }
+
+    /// <summary>
+    /// Su folio, o null.
+    /// </summary>
+    [JsonPropertyName("folio")]
+    public string? Folio { get; set; }
+
+    /// <summary>
+    /// Cuándo la emitió el IMSS, o null.
+    /// </summary>
+    [JsonPropertyName("issued_at")]
+    public string? IssuedAt { get; set; }
+
+    /// <summary>
+    /// Hasta cuándo vale, o null. El IMSS la emite con vigencia solo del día en que se pide.
+    /// </summary>
+    [JsonPropertyName("valid_until")]
+    public string? ValidUntil { get; set; }
+
+    /// <summary>
+    /// true si sigue vigente en este momento.
+    /// </summary>
+    [JsonPropertyName("valid")]
+    public bool Valid { get; set; }
+
+    /// <summary>
+    /// Los trabajadores activos que el IMSS dice que tiene, o null si no lo dice.
+    /// </summary>
+    [JsonPropertyName("active_workers")]
+    public long? ActiveWorkers { get; set; }
+
+    /// <summary>
+    /// true si su PDF está en GET /v1/issuers/{id}/imss_compliance_opinion/pdf.
+    /// </summary>
+    [JsonPropertyName("pdf")]
+    public bool Pdf { get; set; }
+
+    /// <summary>
+    /// Cuándo se consultó por última vez, o null.
+    /// </summary>
+    [JsonPropertyName("checked_at")]
+    public string? CheckedAt { get; set; }
+
+    /// <summary>
+    /// Por qué falló la última consulta, o null. La última opinión se conserva.
+    /// </summary>
+    [JsonPropertyName("last_error")]
+    public string? LastError { get; set; }
+}
+
+/// <summary>
 /// Los archivos para presentar movimientos en IDSE o importarlos en SUA.
 /// </summary>
 public sealed partial class ImssFiles
@@ -62930,7 +63010,7 @@ public sealed partial class ListSatRefreshesParams
     /// <summary>
     /// Solo las de un documento.
     /// <br/>
-    /// Valores: declarations, compliance_opinion, tax_status_certificate, sat_mailbox, cancellations, viewers.
+    /// Valores: declarations, compliance_opinion, tax_status_certificate, sat_mailbox, cancellations, viewers, imss_compliance_opinion.
     /// </summary>
     [JsonPropertyName("document")]
     public string? Document { get; set; }
@@ -81493,6 +81573,18 @@ public sealed partial class ReferClimateTraumaticEventParams
 }
 
 /// <summary>
+/// Los campos de «Pedir la opinión de cumplimiento al IMSS».
+/// </summary>
+public sealed partial class RefreshImssComplianceOpinionParams
+{
+    /// <summary>
+    /// true: usted confirma que el titular de la e.firma autorizó consultar al IMSS con ella. Obligatorio en cada consulta.
+    /// </summary>
+    [JsonPropertyName("owner_authorized")]
+    public required bool OwnerAuthorized { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Consultar los CFDI cancelados de un emisor en el SAT».
 /// </summary>
 public sealed partial class RefreshSatCancellationsParams
@@ -91300,9 +91392,9 @@ public sealed partial class SatRefresh
     public string Issuer { get; set; } = default!;
 
     /// <summary>
-    /// Qué se consultó: declarations, compliance_opinion, tax_status_certificate, sat_mailbox, cancellations (los CFDI cancelados) o viewers (los visores del SAT).
+    /// Qué se consultó: declarations, compliance_opinion, tax_status_certificate, sat_mailbox, cancellations (los CFDI cancelados), viewers (los visores del SAT) o imss_compliance_opinion (la opinión de cumplimiento del IMSS).
     /// <br/>
-    /// Valores: declarations, compliance_opinion, tax_status_certificate, sat_mailbox, cancellations, viewers.
+    /// Valores: declarations, compliance_opinion, tax_status_certificate, sat_mailbox, cancellations, viewers, imss_compliance_opinion.
     /// </summary>
     [JsonPropertyName("document")]
     public string Document { get; set; } = default!;

@@ -1509,6 +1509,48 @@ public sealed class IssuersResource
         => _client.RequestBytesAsync("GET", $"/v1/issuers/{Uri.EscapeDataString(id)}/compliance_opinion/pdf", null, null, options, false, cancellationToken);
 
     /// <summary>
+    /// Ver la opinión de cumplimiento del IMSS
+    /// </summary>
+    /// <remarks>
+    /// La última opinión que trajo del Buzón IMSS: positiva, negativa o sin opinión, con su vigencia y los trabajadores activos. result es null hasta la primera consulta. No usa timbres.
+    /// <br/>
+    /// <c>GET /v1/issuers/{id}/imss_compliance_opinion</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/get-imss-compliance-opinion"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<ImssComplianceOpinion> ImssComplianceOpinionAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<ImssComplianceOpinion>("GET", $"/v1/issuers/{Uri.EscapeDataString(id)}/imss_compliance_opinion", null, null, options, false, cancellationToken);
+
+    /// <summary>
+    /// Pedir la opinión de cumplimiento al IMSS
+    /// </summary>
+    /// <remarks>
+    /// La pide en el Buzón IMSS con la e.firma guardada del emisor (POST /v1/issuers/{id}/efirma con keep_for_downloads: true); llega a GET /v1/issuers/{id}/imss_compliance_opinion. Mande owner_authorized: true para confirmar que el titular de la e.firma lo autorizó. Si el RFC es de una empresa de Fiscalisto, un administrador debe haberlo autorizado además en Cumplimiento SAT. Cada consulta deja una opinión nueva en el historial del IMSS, vigente solo ese día. 1 timbre en producción, una vez cada 10 minutos. Contesta 202 en cuanto la acepta (status processing) y consulta en segundo plano: sat_refresh.completed o sat_refresh.failed dicen cómo terminó, y GET /v1/sat_refreshes/{id} también. Su timbre se aparta al aceptarla (sin timbres contesta 402 de inmediato), se usa cuando el IMSS entrega la opinión, cualquiera que sea su sentido, y regresa si no la entrega. En pruebas da una positiva de ejemplo al instante, sin e.firma.
+    /// <br/>
+    /// <c>POST /v1/issuers/{id}/imss_compliance_opinion/refresh</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/refresh-imss-compliance-opinion"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<SatRefresh> RefreshImssComplianceOpinionAsync(string id, RefreshImssComplianceOpinionParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<SatRefresh>("POST", $"/v1/issuers/{Uri.EscapeDataString(id)}/imss_compliance_opinion/refresh", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Descargar el PDF de la opinión de cumplimiento del IMSS
+    /// </summary>
+    /// <remarks>
+    /// El PDF de la última opinión, como lo da el IMSS. No usa timbres.
+    /// <br/>
+    /// <c>GET /v1/issuers/{id}/imss_compliance_opinion/pdf</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/get-imss-compliance-opinion-pdf"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<byte[]> ImssComplianceOpinionPdfAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestBytesAsync("GET", $"/v1/issuers/{Uri.EscapeDataString(id)}/imss_compliance_opinion/pdf", null, null, options, false, cancellationToken);
+
+    /// <summary>
     /// Ver la constancia de situación fiscal
     /// </summary>
     /// <remarks>
@@ -12892,7 +12934,7 @@ public sealed class SatRefreshesResource
     /// Listar consultas al SAT
     /// </summary>
     /// <remarks>
-    /// Las consultas al SAT que pidió (declaraciones, opinión de cumplimiento, constancia, buzón, CFDI cancelados y visores), de la más reciente a la más antigua, con cómo van. No usa timbres.
+    /// Las consultas al SAT que pidió (declaraciones, opinión de cumplimiento, constancia, buzón, CFDI cancelados, visores y opinión del IMSS), de la más reciente a la más antigua, con cómo van. No usa timbres.
     /// <br/>
     /// <c>GET /v1/sat_refreshes</c>
     /// <br/>
