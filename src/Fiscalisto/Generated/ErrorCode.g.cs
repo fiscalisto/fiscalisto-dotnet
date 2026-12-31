@@ -240,6 +240,9 @@ public static class ErrorCode
     /// <summary>El emisor no tiene una conexión configurada con el IDSE. Conéctelo primero con POST /v1/issuers/{id}/idse.</summary>
     public const string IdseNotConnected = "idse_not_connected";
 
+    /// <summary>Un intento anterior con esta Idempotency-Key envió parte de los movimientos al IDSE antes de interrumpirse (409). Los timbres de los movimientos no enviados se devolvieron; revise los envíos ya creados en GET /v1/idse_submissions y envíe los pendientes con una nueva Idempotency-Key.</summary>
+    public const string IdsePartialSubmission = "idse_partial_submission";
+
     /// <summary>La conexión con el IDSE tiene send_enabled: false (solo lectura). Actívelo con POST /v1/issuers/{id}/idse para enviar movimientos.</summary>
     public const string IdseSendDisabled = "idse_send_disabled";
 
@@ -531,7 +534,7 @@ public static class ErrorCode
     /// <summary>No se pudo crear el entorno de prueba: falta su nombre o la cuenta ya tiene 25 (borre uno que ya no use).</summary>
     public const string SandboxInvalid = "sandbox_invalid";
 
-    /// <summary>Solo se marca como pagada una factura de ingreso recibida y vigente: una PPD que siga por pagar, o una PUE para anotar de dónde salió el dinero. El mensaje dice por qué esta no.</summary>
+    /// <summary>Solo se marca una factura de ingreso vigente: una PPD, emitida o recibida, que siga abierta, o una PUE recibida para anotar de dónde salió el dinero. Como incobrable, solo una PPD emitida. El mensaje dice por qué esta no.</summary>
     public const string SatInvoiceNotMarkable = "sat_invoice_not_markable";
 
     /// <summary>Lo que pidió de ese emisor se consultó en el SAT (o en el IMSS) hace menos de 10 minutos, o su consulta anterior de CFDI cancelados o de la opinión del IMSS sigue en proceso. No se usó ningún timbre. Retry-After dice en cuántos segundos reintentar; lo que ya trajo se lee sin timbres.</summary>

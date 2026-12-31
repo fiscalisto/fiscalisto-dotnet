@@ -60874,6 +60874,12 @@ public sealed partial class ListPosGiftCardsParams
     public long? Limit { get; set; }
 
     /// <summary>
+    /// El id del último de la página anterior, para la siguiente.
+    /// </summary>
+    [JsonPropertyName("starting_after")]
+    public string? StartingAfter { get; set; }
+
+    /// <summary>
     /// Creados desde, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
     /// </summary>
     [JsonPropertyName("created[gte]")]
@@ -60930,6 +60936,12 @@ public sealed partial class ListPosKdsOrdersParams
     public long? Limit { get; set; }
 
     /// <summary>
+    /// El id del último de la página anterior, para la siguiente.
+    /// </summary>
+    [JsonPropertyName("starting_after")]
+    public string? StartingAfter { get; set; }
+
+    /// <summary>
     /// Creados desde, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
     /// </summary>
     [JsonPropertyName("created[gte]")]
@@ -60978,6 +60990,12 @@ public sealed partial class ListPosLoyaltyAccountsParams
     public long? Limit { get; set; }
 
     /// <summary>
+    /// El id del último de la página anterior, para la siguiente.
+    /// </summary>
+    [JsonPropertyName("starting_after")]
+    public string? StartingAfter { get; set; }
+
+    /// <summary>
     /// Creados desde, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
     /// </summary>
     [JsonPropertyName("created[gte]")]
@@ -61020,6 +61038,12 @@ public sealed partial class ListPosRegistersParams
     public long? Limit { get; set; }
 
     /// <summary>
+    /// El id del último de la página anterior, para la siguiente.
+    /// </summary>
+    [JsonPropertyName("starting_after")]
+    public string? StartingAfter { get; set; }
+
+    /// <summary>
     /// Creados desde, incluido. Una fecha ISO 8601: un día (2026-10-01) es ese día en hora de la Ciudad de México; con hora (2026-10-01T09:00:00-06:00), ese segundo.
     /// </summary>
     [JsonPropertyName("created[gte]")]
@@ -61056,10 +61080,16 @@ public sealed partial class ListPosSessionsParams
     public string? Issuer { get; set; }
 
     /// <summary>
-    /// Cuántos turnos devolver, de 1 a 100. Por omisión 25.
+    /// Cuántos registros devolver, de 1 a 100. Por omisión 25.
     /// </summary>
     [JsonPropertyName("limit")]
     public long? Limit { get; set; }
+
+    /// <summary>
+    /// El id del último de la página anterior, para la siguiente.
+    /// </summary>
+    [JsonPropertyName("starting_after")]
+    public string? StartingAfter { get; set; }
 }
 
 /// <summary>
@@ -61622,6 +61652,12 @@ public sealed partial class ListReceivablesParams
     /// </summary>
     [JsonPropertyName("customer")]
     public string? Customer { get; set; }
+
+    /// <summary>
+    /// Deje fuera las PPD marcadas como pagadas sin complemento o incobrables (mark_paid y mark_uncollectible de /v1/sat_invoices, o Sacar de por cobrar en la app). Sin él, cuentan: el SAT las sigue viendo sin pagar.
+    /// </summary>
+    [JsonPropertyName("exclude_set_aside")]
+    public bool? ExcludeSetAside { get; set; }
 }
 
 /// <summary>
@@ -62860,6 +62896,12 @@ public sealed partial class ListSatInvoicesParams
     /// </summary>
     [JsonPropertyName("date[lt]")]
     public string? DateLt { get; set; }
+
+    /// <summary>
+    /// Solo las PPD abiertas: sin pagar o pagadas en parte. No trae las marcadas con mark_paid o mark_uncollectible.
+    /// </summary>
+    [JsonPropertyName("only_outstanding")]
+    public bool? OnlyOutstanding { get; set; }
 
     /// <summary>
     /// Solo las de este centro de costo (ccn_…), o none para las que no tienen.
@@ -64967,12 +65009,12 @@ public sealed partial class MarkPurchaseReceiptInvoicedParams
 }
 
 /// <summary>
-/// Los campos de «Marcar como pagada una factura recibida».
+/// Los campos de «Marcar como pagada una factura PPD».
 /// </summary>
 public sealed partial class MarkSatInvoicePaidParams
 {
     /// <summary>
-    /// El día en que se pagó (AAAA-MM-DD, no después de hoy). En una PPD, si no se indica, queda sin fecha; en una PUE, la fecha de la factura.
+    /// El día en que se pagó (AAAA-MM-DD, no después de hoy). En una PPD, si no se indica, queda sin fecha; en una PUE, la fecha de la factura. Una emitida con fecha cuenta como cobrada ese día donde Fiscalisto suma lo cobrado.
     /// </summary>
     [JsonPropertyName("paid_on")]
     public string? PaidOn { get; set; }
@@ -64986,13 +65028,25 @@ public sealed partial class MarkSatInvoicePaidParams
     public string? PaymentForm { get; set; }
 
     /// <summary>
-    /// De dónde salió el dinero: petty_cash (caja chica), reimbursement (lo pagó una persona y se le reembolsó), bank u other. Obligatorio en una PUE.
+    /// De dónde salió el dinero: petty_cash (caja chica), reimbursement (lo pagó una persona y se le reembolsó), bank u other. Solo recibidas; obligatorio en una PUE.
     /// <br/>
     /// Valores: petty_cash, reimbursement, bank, other.
     /// </summary>
     [JsonPropertyName("money_source")]
     public string? MoneySource { get; set; }
 
+    /// <summary>
+    /// Una nota, hasta 500 caracteres.
+    /// </summary>
+    [JsonPropertyName("note")]
+    public string? Note { get; set; }
+}
+
+/// <summary>
+/// Los campos de «Marcar como incobrable una factura emitida».
+/// </summary>
+public sealed partial class MarkSatInvoiceUncollectibleParams
+{
     /// <summary>
     /// Una nota, hasta 500 caracteres.
     /// </summary>
@@ -90270,10 +90324,16 @@ public sealed partial class SatInvoice
     public SatInvoiceCancellation? Cancellation { get; set; }
 
     /// <summary>
-    /// Solo recibidas, marcadas con mark_paid, en la app o por una regla: without_complement true en una PPD pagada sin complemento de pago (el SAT la sigue viendo sin pagar); false en una PUE, donde solo se anotó de dónde salió el dinero.
+    /// Marcadas con mark_paid, en la app o por una regla: without_complement true en una PPD, emitida o recibida, pagada sin complemento de pago (el SAT la sigue viendo sin pagar); false en una PUE recibida, donde solo se anotó de dónde salió el dinero. Null en las demás.
     /// </summary>
     [JsonPropertyName("paid_otherwise")]
     public SatInvoicePaidOtherwise? PaidOtherwise { get; set; }
+
+    /// <summary>
+    /// true: una PPD marcada como incobrable, con mark_uncollectible o en la app. No cuenta en Por cobrar, pero el SAT la sigue viendo sin pagar.
+    /// </summary>
+    [JsonPropertyName("uncollectible")]
+    public bool Uncollectible { get; set; }
 
     /// <summary>
     /// Solo en una PUE recibida pagada en efectivo cuando la empresa pide confirmar estos pagos (Ajustes › Pagos de facturas recibidas › Efectivo (PUE)): pending hasta que alguien anote de dónde salió el dinero (mark_paid con money_source), confirmed después. Null en las demás. Sus impuestos no cambian.
@@ -90460,7 +90520,7 @@ public sealed partial class SatInvoiceList
 public sealed partial class SatInvoicePaidOtherwise
 {
     /// <summary>
-    /// true: una PPD pagada sin complemento, fuera de Por pagar. false: una PUE, ya pagada, con su origen del dinero.
+    /// true: una PPD pagada sin complemento, fuera de Por cobrar o de Por pagar. false: una PUE, ya pagada, con su origen del dinero.
     /// </summary>
     [JsonPropertyName("without_complement")]
     public bool WithoutComplement { get; set; }

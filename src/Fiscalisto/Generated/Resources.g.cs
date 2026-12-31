@@ -11935,10 +11935,10 @@ public sealed class SatInvoicesResource
         => _client.ListAllAsync<SatInvoicePayment>($"/v1/sat_invoices/{Uri.EscapeDataString(id)}/payments", @params, options, cancellationToken);
 
     /// <summary>
-    /// Marcar como pagada una factura recibida
+    /// Marcar como pagada una factura PPD
     /// </summary>
     /// <remarks>
-    /// Una factura PPD recibida que la empresa pagó (en efectivo, de caja chica, con un reembolso…) y cuyo proveedor no emitió el complemento de pago: sale de Por pagar como pagada sin complemento, con cuándo, cómo y de dónde se pagó. El SAT la sigue viendo sin pagar: hasta que llegue el complemento, el IVA no se acredita, ni el gasto se deduce si es de los que se deducen al pagarse. En una PUE recibida, que ya está pagada, solo anota de dónde salió el dinero (money_source). Lo marcado se ve en paid_otherwise.
+    /// Una factura PPD que ya se pagó y nunca tuvo complemento de pago. Emitida: la que su cliente le pagó hace años sin que usted emitiera el complemento; sale de Por cobrar. Recibida: la que la empresa pagó (en efectivo, de caja chica, con un reembolso…) y cuyo proveedor no lo emitió; sale de Por pagar. Queda como pagada sin complemento, con cuándo y cómo se pagó. El SAT la sigue viendo sin pagar: hasta que haya complemento, el IVA de una recibida no se acredita, ni el gasto se deduce si es de los que se deducen al pagarse. En una PUE recibida, que ya está pagada, solo anota de dónde salió el dinero (money_source). Lo marcado se ve en paid_otherwise.
     /// <br/>
     /// <c>POST /v1/sat_invoices/{id}/mark_paid</c>
     /// <br/>
@@ -11949,10 +11949,24 @@ public sealed class SatInvoicesResource
         => _client.RequestAsync<SatInvoice>("POST", $"/v1/sat_invoices/{Uri.EscapeDataString(id)}/mark_paid", @params, null, options, true, cancellationToken);
 
     /// <summary>
-    /// Quitar la marca de pagada
+    /// Marcar como incobrable una factura emitida
     /// </summary>
     /// <remarks>
-    /// Deshace mark_paid (o lo que marcó una regla de Pagos de facturas recibidas): una PPD vuelve a Por pagar y una PUE pierde su origen del dinero. Una regla ya no la vuelve a marcar.
+    /// Una factura PPD emitida que el cliente no va a pagar: sale de Por cobrar, de Inicio y de la cobranza automática, y uncollectible queda en true. El SAT la sigue viendo sin pagar y la marca no la hace deducible. Si después llega su complemento de pago, queda pagada.
+    /// <br/>
+    /// <c>POST /v1/sat_invoices/{id}/mark_uncollectible</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/descargas-del-sat/mark-sat-invoice-uncollectible"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<SatInvoice> MarkUncollectibleAsync(string id, MarkSatInvoiceUncollectibleParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<SatInvoice>("POST", $"/v1/sat_invoices/{Uri.EscapeDataString(id)}/mark_uncollectible", @params, null, options, true, cancellationToken);
+
+    /// <summary>
+    /// Quitar la marca de pagada o incobrable
+    /// </summary>
+    /// <remarks>
+    /// Deshace mark_paid y mark_uncollectible (o lo que marcó una regla de Pagos de facturas recibidas): una PPD vuelve a Por cobrar o a Por pagar y una PUE pierde su origen del dinero. Una regla ya no la vuelve a marcar.
     /// <br/>
     /// <c>POST /v1/sat_invoices/{id}/mark_unpaid</c>
     /// <br/>
@@ -13157,8 +13171,14 @@ public sealed class PosResource
     /// <see href="https://fiscalisto.com/docs/api/referencia/punto-de-venta/list-pos-registers"/>
     /// </remarks>
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
-    public Task<PosRegisterList> ListRegistersAsync(ListPosRegistersParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
-        => _client.RequestAsync<PosRegisterList>("GET", "/v1/pos/registers", null, @params, options, false, cancellationToken);
+    public Task<Page<PosRegister>> ListRegistersAsync(ListPosRegistersParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAsync<PosRegister>("/v1/pos/registers", @params, null, options, cancellationToken);
+
+    /// <summary>
+    /// Listar cajas de Punto de venta: todos, página por página, con await foreach.
+    /// </summary>
+    public IAsyncEnumerable<PosRegister> ListRegistersAutoPagingAsync(ListPosRegistersParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAllAsync<PosRegister>("/v1/pos/registers", @params, options, cancellationToken);
 
     /// <summary>
     /// Crear una caja
@@ -13199,8 +13219,14 @@ public sealed class PosResource
     /// <see href="https://fiscalisto.com/docs/api/referencia/punto-de-venta/list-pos-sessions"/>
     /// </remarks>
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
-    public Task<PosSessionList> ListSessionsAsync(ListPosSessionsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
-        => _client.RequestAsync<PosSessionList>("GET", "/v1/pos/sessions", null, @params, options, false, cancellationToken);
+    public Task<Page<PosSession>> ListSessionsAsync(ListPosSessionsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAsync<PosSession>("/v1/pos/sessions", @params, null, options, cancellationToken);
+
+    /// <summary>
+    /// Listar turnos y cortes de caja: todos, página por página, con await foreach.
+    /// </summary>
+    public IAsyncEnumerable<PosSession> ListSessionsAutoPagingAsync(ListPosSessionsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAllAsync<PosSession>("/v1/pos/sessions", @params, options, cancellationToken);
 
     /// <summary>
     /// Abrir un turno de caja
@@ -13297,8 +13323,14 @@ public sealed class PosResource
     /// <see href="https://fiscalisto.com/docs/api/referencia/punto-de-venta/list-pos-kds-orders"/>
     /// </remarks>
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
-    public Task<PosKdsOrderList> ListKdsOrdersAsync(ListPosKdsOrdersParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
-        => _client.RequestAsync<PosKdsOrderList>("GET", "/v1/pos/kds", null, @params, options, false, cancellationToken);
+    public Task<Page<PosKdsOrder>> ListKdsOrdersAsync(ListPosKdsOrdersParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAsync<PosKdsOrder>("/v1/pos/kds", @params, null, options, cancellationToken);
+
+    /// <summary>
+    /// Listar comandas activas en cocina y barra (KDS): todos, página por página, con await foreach.
+    /// </summary>
+    public IAsyncEnumerable<PosKdsOrder> ListKdsOrdersAutoPagingAsync(ListPosKdsOrdersParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAllAsync<PosKdsOrder>("/v1/pos/kds", @params, options, cancellationToken);
 
     /// <summary>
     /// Enviar comanda a la pantalla de cocina o barra (KDS)
@@ -13339,8 +13371,14 @@ public sealed class PosResource
     /// <see href="https://fiscalisto.com/docs/api/referencia/punto-de-venta/list-pos-gift-cards"/>
     /// </remarks>
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
-    public Task<PosGiftCardList> ListGiftCardsAsync(ListPosGiftCardsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
-        => _client.RequestAsync<PosGiftCardList>("GET", "/v1/pos/gift_cards", null, @params, options, false, cancellationToken);
+    public Task<Page<PosGiftCard>> ListGiftCardsAsync(ListPosGiftCardsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAsync<PosGiftCard>("/v1/pos/gift_cards", @params, null, options, cancellationToken);
+
+    /// <summary>
+    /// Listar tarjetas de regalo y monederos: todos, página por página, con await foreach.
+    /// </summary>
+    public IAsyncEnumerable<PosGiftCard> ListGiftCardsAutoPagingAsync(ListPosGiftCardsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAllAsync<PosGiftCard>("/v1/pos/gift_cards", @params, options, cancellationToken);
 
     /// <summary>
     /// Emitir una tarjeta de regalo recargable
@@ -13381,8 +13419,14 @@ public sealed class PosResource
     /// <see href="https://fiscalisto.com/docs/api/referencia/punto-de-venta/list-pos-loyalty-accounts"/>
     /// </remarks>
     /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
-    public Task<PosLoyaltyAccountList> ListLoyaltyAccountsAsync(ListPosLoyaltyAccountsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
-        => _client.RequestAsync<PosLoyaltyAccountList>("GET", "/v1/pos/loyalty", null, @params, options, false, cancellationToken);
+    public Task<Page<PosLoyaltyAccount>> ListLoyaltyAccountsAsync(ListPosLoyaltyAccountsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAsync<PosLoyaltyAccount>("/v1/pos/loyalty", @params, null, options, cancellationToken);
+
+    /// <summary>
+    /// Listar cuentas de puntos de lealtad: todos, página por página, con await foreach.
+    /// </summary>
+    public IAsyncEnumerable<PosLoyaltyAccount> ListLoyaltyAccountsAutoPagingAsync(ListPosLoyaltyAccountsParams? @params = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.ListAllAsync<PosLoyaltyAccount>("/v1/pos/loyalty", @params, options, cancellationToken);
 
     /// <summary>
     /// Inscribir un cliente al programa de lealtad
