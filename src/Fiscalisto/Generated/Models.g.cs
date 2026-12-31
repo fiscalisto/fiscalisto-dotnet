@@ -8857,7 +8857,7 @@ public sealed partial class CancellationRequest
     public string? RequestedAt { get; set; }
 
     /// <summary>
-    /// El último día para responder (AAAA-MM-DD), 3 días hábiles después de requested_at: sin respuesta, el SAT la da por aceptada. null si ya no está pendiente.
+    /// El último día para responder (AAAA-MM-DD), 3 días hábiles después de requested_at: sin respuesta, el SAT la da por aceptada, salvo hidrocarburos y petrolíferos. null si ya no está pendiente.
     /// </summary>
     [JsonPropertyName("answer_by")]
     public string? AnswerBy { get; set; }
@@ -9295,7 +9295,7 @@ public sealed partial class CashFlowAnnualReturn
     public decimal Deductions { get; set; }
 
     /// <summary>
-    /// 622: la parte de las deducciones de los ingresos exentos, que no se resta (reglas 3.8.1 y 3.8.2 de la RMF).
+    /// 622: la parte de las deducciones de los ingresos exentos, que no se resta (reglas 3.7.1 y 3.7.2 de la RMF 2027).
     /// </summary>
     [JsonPropertyName("exempt_income_deductions")]
     public decimal ExemptIncomeDeductions { get; set; }
@@ -13579,7 +13579,7 @@ public sealed partial class CompanyFile
     public bool WrittenResolutions { get; set; }
 
     /// <summary>
-    /// Cómo identifica a sus beneficiarios controladores (regla 2.8.1.21); null: el modelo de Fiscalisto.
+    /// Cómo identifica a sus beneficiarios controladores (regla 2.8.1.20); null: el modelo de Fiscalisto.
     /// </summary>
     [JsonPropertyName("procedure")]
     public string? Procedure { get; set; }
@@ -13597,13 +13597,13 @@ public sealed partial class CompanyFile
     public List<CompanyFileShareholdersItem> Shareholders { get; set; } = default!;
 
     /// <summary>
-    /// Sus beneficiarios controladores hoy (CFF 32-B Quáter y regla 2.8.1.20).
+    /// Sus beneficiarios controladores hoy (CFF 32-B Quáter y regla 2.8.1.19).
     /// </summary>
     [JsonPropertyName("beneficial_owners")]
     public List<CompanyFileBeneficialOwnersItem> BeneficialOwners { get; set; } = default!;
 
     /// <summary>
-    /// Quién la administra, cuyos datos también pide la regla 2.8.1.22.
+    /// Quién la administra, cuyos datos también pide la regla 2.8.1.21.
     /// </summary>
     [JsonPropertyName("administrators")]
     public List<CompanyFileAdministratorsItem> Administrators { get; set; } = default!;
@@ -13675,7 +13675,7 @@ public sealed partial class CompanyFileAdministratorsItem
     public List<string> Roles { get; set; } = default!;
 
     /// <summary>
-    /// Los datos que pide la regla 2.8.1.22 y todavía no tiene.
+    /// Los datos que pide la regla 2.8.1.21 y todavía no tiene.
     /// </summary>
     [JsonPropertyName("missing")]
     public List<CompanyFileAdministratorsItemMissingItem> Missing { get; set; } = default!;
@@ -13699,7 +13699,7 @@ public sealed partial class CompanyFileAdministratorsItemMissingItem
     public string Name { get; set; } = default!;
 
     /// <summary>
-    /// La fracción de la regla 2.8.1.22 de la RMF que lo pide.
+    /// La fracción de la regla 2.8.1.21 de la RMF 2027 que lo pide.
     /// </summary>
     [JsonPropertyName("law")]
     public string Law { get; set; } = default!;
@@ -13765,7 +13765,7 @@ public sealed partial class CompanyFileBeneficialOwnersItem
     public List<List<string>> Chains { get; set; } = default!;
 
     /// <summary>
-    /// Los datos que pide la regla 2.8.1.22 y todavía no tiene.
+    /// Los datos que pide la regla 2.8.1.21 y todavía no tiene.
     /// </summary>
     [JsonPropertyName("missing")]
     public List<CompanyFileBeneficialOwnersItemMissingItem> Missing { get; set; } = default!;
@@ -13789,7 +13789,7 @@ public sealed partial class CompanyFileBeneficialOwnersItemMissingItem
     public string Name { get; set; } = default!;
 
     /// <summary>
-    /// La fracción de la regla 2.8.1.22 de la RMF que lo pide.
+    /// La fracción de la regla 2.8.1.21 de la RMF 2027 que lo pide.
     /// </summary>
     [JsonPropertyName("law")]
     public string Law { get; set; } = default!;
@@ -13901,7 +13901,7 @@ public sealed partial class CompanyFileEntitiesItem
     public string Name { get; set; } = default!;
 
     /// <summary>
-    /// Los datos que pide la regla 2.8.1.22 y todavía no tiene.
+    /// Los datos que pide la regla 2.8.1.21 y todavía no tiene.
     /// </summary>
     [JsonPropertyName("missing")]
     public List<CompanyFileEntitiesItemMissingItem> Missing { get; set; } = default!;
@@ -13925,7 +13925,7 @@ public sealed partial class CompanyFileEntitiesItemMissingItem
     public string Name { get; set; } = default!;
 
     /// <summary>
-    /// La fracción de la regla 2.8.1.22 de la RMF que lo pide.
+    /// La fracción de la regla 2.8.1.21 de la RMF 2027 que lo pide.
     /// </summary>
     [JsonPropertyName("law")]
     public string Law { get; set; } = default!;
@@ -46493,6 +46493,18 @@ public sealed partial class IncomeTaxSettings
     public string? DeductionsLimit { get; set; }
 
     /// <summary>
+    /// En 2027, el mes en que presentó su declaración anual de 2026 con ingresos de hasta 50 millones de pesos, o null.
+    /// </summary>
+    [JsonPropertyName("small_annual_return_month")]
+    public long? SmallAnnualReturnMonth { get; set; }
+
+    /// <summary>
+    /// RESICO desde 2027: declara su ISR por trimestre.
+    /// </summary>
+    [JsonPropertyName("quarterly_payments")]
+    public bool QuarterlyPayments { get; set; }
+
+    /// <summary>
     /// Si acredita el IEPS que le trasladan; null: se presume.
     /// </summary>
     [JsonPropertyName("ieps_creditable")]
@@ -47715,7 +47727,7 @@ public sealed partial class IndividualAnnualReturnCaptureForeignIncomeItem
 public sealed partial class IndividualAnnualReturnCaptureInterest
 {
     /// <summary>
-    /// Intereses nominales.
+    /// Intereses nominales, con su parte exenta. No incluya las constancias totalmente exentas que Fiscalisto ya leyó: se suman aparte para el tope de 20,000 de la regla 3.17.11.
     /// </summary>
     [JsonPropertyName("nominal")]
     public decimal? Nominal { get; set; }
@@ -48221,7 +48233,7 @@ public sealed partial class IndividualAnnualReturnCaptureResico
     public long? ExitMonth { get; set; }
 
     /// <summary>
-    /// Al salir de RESICO a mitad de año: true deja definitivos los pagos de los meses en RESICO y la anual cubre desde exit_month (regla 3.13.5, fr. I, solo si el ejercicio anterior tributó en RESICO); false recalcula todo el año desde enero acreditando lo pagado en RESICO (fr. II). Por omisión: hasta 2026, true solo si Impuestos › ISR del año anterior dice RESICO; desde 2027, true (artículo 113-E, tercer párrafo).
+    /// Al salir de RESICO a mitad de año: true deja definitivos los pagos de los meses en RESICO y la anual cubre desde exit_month; false recalcula todo el año desde enero acreditando lo pagado en RESICO. Desde 2027 la ley los deja definitivos (artículo 113-E, tercer párrafo): por omisión, true, y con false el borrador lo advierte. Hasta 2026, true es solo para quien tributó en RESICO el ejercicio anterior (regla 3.13.5, fr. I) y es lo que se usa por omisión si Impuestos › ISR de ese año dice RESICO; si no, false (fr. II).
     /// </summary>
     [JsonPropertyName("prior_months_final")]
     public bool? PriorMonthsFinal { get; set; }
@@ -48775,7 +48787,7 @@ public sealed partial class IndividualAnnualReturnResico
     public long? ExitMonth { get; set; }
 
     /// <summary>
-    /// Al salir de RESICO: true si los pagos de los meses en RESICO quedan definitivos (regla 3.13.5, fr. I; ley desde 2027); false si se recalcula el año completo acreditando lo pagado (fr. II).
+    /// Al salir de RESICO: true si los pagos de los meses en RESICO quedan definitivos (desde 2027, por ley: artículo 113-E, tercer párrafo; hasta 2026, regla 3.13.5, fr. I); false si se recalcula el año completo acreditando lo pagado (hasta 2026, fr. II).
     /// </summary>
     [JsonPropertyName("prior_months_final")]
     public bool PriorMonthsFinal { get; set; }
@@ -57327,7 +57339,7 @@ public sealed partial class LedgerBankAccountList
 }
 
 /// <summary>
-/// Una persona, empresa o fideicomiso del expediente, con los datos de la regla 2.8.1.22 de la RMF.
+/// Una persona, empresa o fideicomiso del expediente, con los datos de la regla 2.8.1.21 de la RMF 2027.
 /// </summary>
 public sealed partial class LegalParty
 {
@@ -83038,7 +83050,7 @@ public sealed partial class ResicoAnnualReturn
     public decimal Deductions { get; set; }
 
     /// <summary>
-    /// El inventario que traía del régimen general y se deduce conforme se vende (transitorio 2022, fracción V, y regla 3.13.35 de la RMF 2026).
+    /// El inventario que traía del régimen general y se deduce conforme se vende (transitorio 2022, fracción V, y regla 3.13.34 de la RMF 2027).
     /// </summary>
     [JsonPropertyName("general_regime_inventory")]
     public ResicoAnnualReturnGeneralRegimeInventory GeneralRegimeInventory { get; set; } = default!;
@@ -83379,7 +83391,7 @@ public sealed partial class ResicoAnnualReturnCapturedTaxAccountsPendingDividend
 }
 
 /// <summary>
-/// El inventario que traía del régimen general y se deduce conforme se vende (transitorio 2022, fracción V, y regla 3.13.35 de la RMF 2026).
+/// El inventario que traía del régimen general y se deduce conforme se vende (transitorio 2022, fracción V, y regla 3.13.34 de la RMF 2027).
 /// </summary>
 public sealed partial class ResicoAnnualReturnGeneralRegimeInventory
 {
@@ -92024,7 +92036,7 @@ public sealed partial class SatReviewNoticesItem
     public string EffectiveOn { get; set; } = default!;
 
     /// <summary>
-    /// Los días hábiles que da, con la prórroga si la pidió; null si la ley no da plazo.
+    /// Los días hábiles que da, con la prórroga si la pidió; null si la ley no da plazo o lo da en días naturales (entonces vea due_on y law).
     /// </summary>
     [JsonPropertyName("business_days")]
     public long? BusinessDays { get; set; }
@@ -93764,7 +93776,7 @@ public sealed partial class SaveIndividualAnnualReturnParamsForeignIncomeItem
 public sealed partial class SaveIndividualAnnualReturnParamsInterest
 {
     /// <summary>
-    /// Intereses nominales.
+    /// Intereses nominales, con su parte exenta. No incluya las constancias totalmente exentas que Fiscalisto ya leyó: se suman aparte para el tope de 20,000 de la regla 3.17.11.
     /// </summary>
     [JsonPropertyName("nominal")]
     public decimal? Nominal { get; set; }
@@ -94270,7 +94282,7 @@ public sealed partial class SaveIndividualAnnualReturnParamsResico
     public long? ExitMonth { get; set; }
 
     /// <summary>
-    /// Al salir de RESICO a mitad de año: true deja definitivos los pagos de los meses en RESICO y la anual cubre desde exit_month (regla 3.13.5, fr. I, solo si el ejercicio anterior tributó en RESICO); false recalcula todo el año desde enero acreditando lo pagado en RESICO (fr. II). Por omisión: hasta 2026, true solo si Impuestos › ISR del año anterior dice RESICO; desde 2027, true (artículo 113-E, tercer párrafo).
+    /// Al salir de RESICO a mitad de año: true deja definitivos los pagos de los meses en RESICO y la anual cubre desde exit_month; false recalcula todo el año desde enero acreditando lo pagado en RESICO. Desde 2027 la ley los deja definitivos (artículo 113-E, tercer párrafo): por omisión, true, y con false el borrador lo advierte. Hasta 2026, true es solo para quien tributó en RESICO el ejercicio anterior (regla 3.13.5, fr. I) y es lo que se usa por omisión si Impuestos › ISR de ese año dice RESICO; si no, false (fr. II).
     /// </summary>
     [JsonPropertyName("prior_months_final")]
     public bool? PriorMonthsFinal { get; set; }
@@ -94672,7 +94684,7 @@ public sealed partial class SaveResicoAnnualReturnParams
     public List<SaveResicoAnnualReturnParamsLossesItem>? Losses { get; set; }
 
     /// <summary>
-    /// El inventario del régimen general que tenía pendiente de deducir al empezar el año (transitorio 2022, fracción V, y regla 3.13.35 de la RMF 2026). Si no lo manda, se queda el guardado.
+    /// El inventario del régimen general que tenía pendiente de deducir al empezar el año (transitorio 2022, fracción V, y regla 3.13.34 de la RMF 2027). Si no lo manda, se queda el guardado.
     /// </summary>
     [JsonPropertyName("pending_inventory")]
     public decimal? PendingInventory { get; set; }
@@ -100752,7 +100764,7 @@ public sealed partial class TaxDeadlines
 public sealed partial class TaxDeadlinesDeadlinesItem
 {
     /// <summary>
-    /// mensual, diot, balanza, cobros_efectivo, anual, informativa, partes_relacionadas, constancias_retenciones…
+    /// mensual, isr_trimestral (RESICO por trimestre), diot, balanza, cobros_efectivo, anual, informativa, partes_relacionadas, constancias_retenciones…
     /// </summary>
     [JsonPropertyName("obligation")]
     public string Obligation { get; set; } = default!;
@@ -104626,7 +104638,7 @@ public sealed partial class UpdateCompanyFileParams
     public List<UpdateCompanyFileParamsShareClassesItem>? ShareClasses { get; set; }
 
     /// <summary>
-    /// Dónde se guardan los títulos (regla 2.8.1.22, fracción XVII).
+    /// Dónde se guardan los títulos (regla 2.8.1.21, fracción XVII).
     /// </summary>
     [JsonPropertyName("share_custody")]
     public string? ShareCustody { get; set; }
@@ -104644,7 +104656,7 @@ public sealed partial class UpdateCompanyFileParams
     public bool? WrittenResolutions { get; set; }
 
     /// <summary>
-    /// Cómo identifica la empresa a sus beneficiarios controladores (regla 2.8.1.21); null: el modelo de Fiscalisto.
+    /// Cómo identifica la empresa a sus beneficiarios controladores (regla 2.8.1.20); null: el modelo de Fiscalisto.
     /// </summary>
     [JsonPropertyName("procedure")]
     public string? Procedure { get; set; }
@@ -106538,12 +106550,24 @@ public sealed partial class UpdateIncomeTaxSettingsParams
     public decimal? BorderRegionPercent { get; set; }
 
     /// <summary>
-    /// corporation, desde 2027, si su última declaración anual tuvo ingresos de más de 50 millones de pesos: up_to_limit si sus deducciones autorizadas fueron hasta 96.67% de ellos, over_limit si fueron más.
+    /// corporation, desde 2027, si su última declaración anual tuvo ingresos de más de 50 millones de pesos: up_to_limit si sus deducciones autorizadas fueron hasta 96.67% de ellos, over_limit si fueron más. Al presentar la anual de 2026 con más de 50 millones, mande el de esa anual: el borrador también puede recalcular los meses anteriores. Si fue de hasta 50 millones, no lo cambie y use small_annual_return_month.
     /// <br/>
     /// Valores: up_to_limit, over_limit.
     /// </summary>
     [JsonPropertyName("deductions_limit")]
     public string? DeductionsLimit { get; set; }
+
+    /// <summary>
+    /// corporation con deductions_limit, solo en 2027: el mes (1 a 12) en que presentó su declaración anual de 2026 con ingresos de hasta 50 millones de pesos. Desde el pago de ese mes ya no se aplican el factor al coeficiente ni el tope a las pérdidas (regla 3.9.3 de la Resolución Miscelánea Fiscal 2027). null lo quita.
+    /// </summary>
+    [JsonPropertyName("small_annual_return_month")]
+    public long? SmallAnnualReturnMonth { get; set; }
+
+    /// <summary>
+    /// resico o resico_corporation, desde 2027: true si declara su ISR por trimestre, a más tardar el 17 de abril, julio, octubre y enero (reglas 3.13.35 y 3.13.36 de la Resolución Miscelánea Fiscal 2027). El IVA y las retenciones siguen siendo mensuales. No aplica con agricultural_only: al pasar de la exención, paga cada mes (regla 3.13.11). En rental, use rental.quarterly.
+    /// </summary>
+    [JsonPropertyName("quarterly_payments")]
+    public bool? QuarterlyPayments { get; set; }
 
     /// <summary>
     /// true: acredita el IEPS que le trasladan, así que no es gasto (artículo 28, fracción XV). Sin decirlo, se presume si cobró IEPS en el año.
