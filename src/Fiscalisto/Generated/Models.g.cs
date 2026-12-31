@@ -8590,6 +8590,86 @@ public sealed partial class BulkPurchaseOrdersParams
 }
 
 /// <summary>
+/// Los campos de «Marcar varias facturas como pagadas o incobrables».
+/// </summary>
+public sealed partial class BulkSatInvoicesParams
+{
+    /// <summary>
+    /// El emisor (iss_…). Obligatorio si su cuenta tiene varios.
+    /// </summary>
+    [JsonPropertyName("issuer")]
+    public string? Issuer { get; set; }
+
+    /// <summary>
+    /// issued: facturas emitidas (Por cobrar). received: recibidas (Por pagar).
+    /// <br/>
+    /// Valores: issued, received.
+    /// </summary>
+    [JsonPropertyName("direction")]
+    public required string Direction { get; set; }
+
+    /// <summary>
+    /// mark_paid: ya se pagaron, sin complemento. mark_uncollectible: no se las van a pagar (solo emitidas). mark_unpaid: quita cualquiera de las dos marcas (solo con ids).
+    /// <br/>
+    /// Valores: mark_paid, mark_uncollectible, mark_unpaid.
+    /// </summary>
+    [JsonPropertyName("action")]
+    public required string Action { get; set; }
+
+    /// <summary>
+    /// Las facturas (sat_…), hasta 1,000 y de un mismo emisor. Va sin date_lte ni counterparty_tax_id.
+    /// </summary>
+    [JsonPropertyName("ids")]
+    public List<string>? Ids { get; set; }
+
+    /// <summary>
+    /// En vez de ids: todas las PPD abiertas con fecha de ese día o anterior (AAAA-MM-DD).
+    /// </summary>
+    [JsonPropertyName("date_lte")]
+    public string? DateLte { get; set; }
+
+    /// <summary>
+    /// Con date_lte: solo las de este cliente o proveedor, por su RFC.
+    /// </summary>
+    [JsonPropertyName("counterparty_tax_id")]
+    public string? CounterpartyTaxId { get; set; }
+
+    /// <summary>
+    /// true: responde lo que cambiaría, sin cambiar nada.
+    /// </summary>
+    [JsonPropertyName("dry_run")]
+    public bool? DryRun { get; set; }
+
+    /// <summary>
+    /// mark_paid: el día en que se pagaron (AAAA-MM-DD, no después de hoy), el mismo para todas. Las emitidas cuentan como cobradas ese día donde Fiscalisto suma lo cobrado. Sin él, quedan sin fecha.
+    /// </summary>
+    [JsonPropertyName("paid_on")]
+    public string? PaidOn { get; set; }
+
+    /// <summary>
+    /// mark_paid: con qué se pagaron, clave c_FormaPago (03 transferencia…).
+    /// <br/>
+    /// Valores: 12, 13, 14, 15, 17, 23, 24, 25, 26, 27, 28, 29, 30, 31, 01, 02, 03, 04, 05, 06, 08.
+    /// </summary>
+    [JsonPropertyName("payment_form")]
+    public string? PaymentForm { get; set; }
+
+    /// <summary>
+    /// mark_paid, solo recibidas: de dónde salió el dinero: petty_cash, reimbursement, bank u other.
+    /// <br/>
+    /// Valores: petty_cash, reimbursement, bank, other.
+    /// </summary>
+    [JsonPropertyName("money_source")]
+    public string? MoneySource { get; set; }
+
+    /// <summary>
+    /// mark_paid y mark_uncollectible: una nota para todas, hasta 500 caracteres.
+    /// </summary>
+    [JsonPropertyName("note")]
+    public string? Note { get; set; }
+}
+
+/// <summary>
 /// Los campos de «Calibrar el resultado de una persona».
 /// </summary>
 public sealed partial class CalibrateReviewParams
@@ -90390,6 +90470,96 @@ public sealed partial class SatInvoice
     /// </summary>
     [JsonPropertyName("downloaded_at")]
     public string? DownloadedAt { get; set; }
+}
+
+/// <summary>
+/// Lo que pasó con cada factura al marcar varias.
+/// </summary>
+public sealed partial class SatInvoiceBulkResult
+{
+    /// <summary>
+    /// Qué tipo de objeto es («invoice», «customer»…).
+    /// </summary>
+    [JsonPropertyName("object")]
+    public string Object { get; set; } = default!;
+
+    /// <summary>
+    /// La acción.
+    /// <br/>
+    /// Valores: mark_paid, mark_uncollectible, mark_unpaid.
+    /// </summary>
+    [JsonPropertyName("action")]
+    public string Action { get; set; } = default!;
+
+    /// <summary>
+    /// De qué lado son las facturas.
+    /// <br/>
+    /// Valores: issued, received.
+    /// </summary>
+    [JsonPropertyName("direction")]
+    public string Direction { get; set; } = default!;
+
+    /// <summary>
+    /// true: es lo que cambiaría; no se cambió nada.
+    /// </summary>
+    [JsonPropertyName("dry_run")]
+    public bool DryRun { get; set; }
+
+    /// <summary>
+    /// Cuántas facturas cambió esta llamada (o cambiaría).
+    /// </summary>
+    [JsonPropertyName("done")]
+    public long Done { get; set; }
+
+    /// <summary>
+    /// Lo que se debe de esas facturas, en pesos.
+    /// </summary>
+    [JsonPropertyName("amount_due")]
+    public decimal AmountDue { get; set; }
+
+    /// <summary>
+    /// Cuántas de esas facturas están en otra moneda sin tipo de cambio: no suman en amount_due.
+    /// </summary>
+    [JsonPropertyName("missing_exchange_rate_count")]
+    public long MissingExchangeRateCount { get; set; }
+
+    /// <summary>
+    /// Las facturas que cambió (sat_…). Guárdelas: con mark_unpaid se deshace.
+    /// </summary>
+    [JsonPropertyName("ids")]
+    public List<string> Ids { get; set; } = default!;
+
+    /// <summary>
+    /// Las de ids que se quedaron como estaban, cada una con su motivo.
+    /// </summary>
+    [JsonPropertyName("skipped")]
+    public List<SatInvoiceBulkResultSkippedItem> Skipped { get; set; } = default!;
+
+    /// <summary>
+    /// true: con date_lte quedan más facturas; repita la misma llamada.
+    /// </summary>
+    [JsonPropertyName("has_more")]
+    public bool HasMore { get; set; }
+}
+
+/// <summary>
+/// &lt;c&gt;SatInvoiceBulkResultSkippedItem&lt;/c&gt;.
+/// </summary>
+public sealed partial class SatInvoiceBulkResultSkippedItem
+{
+    /// <summary>
+    /// La factura (sat_…).
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string Id { get; set; } = default!;
+
+    /// <summary>
+    /// already_marked: ya tenía esa marca. marked_otherwise: tiene la otra marca, quítesela antes con mark_unpaid. not_marked: no tenía marca que quitar. other_direction: es del otro lado. not_income: no es de ingreso. not_ppd: es PUE. canceled: está cancelada en el SAT. paid: ya la pagó su complemento. not_open: ya no estaba abierta.
+    /// <br/>
+    /// Valores: already_marked, marked_otherwise, not_marked, other_direction, not_income, not_ppd, canceled, paid, not_open.
+    /// </summary>
+    [JsonPropertyName("reason")]
+    public string Reason { get; set; } = default!;
 }
 
 /// <summary>

@@ -11977,6 +11977,20 @@ public sealed class SatInvoicesResource
         => _client.RequestAsync<SatInvoice>("POST", $"/v1/sat_invoices/{Uri.EscapeDataString(id)}/mark_unpaid", null, null, options, true, cancellationToken);
 
     /// <summary>
+    /// Marcar varias facturas como pagadas o incobrables
+    /// </summary>
+    /// <remarks>
+    /// Lo mismo que mark_paid, mark_uncollectible y mark_unpaid, en hasta 1,000 facturas PPD por llamada: las de ids, o todas las abiertas hasta date_lte, de la más antigua a la más reciente. Con dry_run: true responde cuáles serían y cuánto suman, sin cambiar nada. Las de ids que no se pueden marcar quedan como estaban y vuelven en skipped con su motivo. Si has_more es true, repita la misma llamada hasta que sea false.
+    /// <br/>
+    /// <c>POST /v1/sat_invoices/bulk</c>
+    /// <br/>
+    /// <see href="https://fiscalisto.com/docs/api/referencia/descargas-del-sat/bulk-sat-invoices"/>
+    /// </remarks>
+    /// <exception cref="FiscalistoException">La API contestó con un error o no contestó.</exception>
+    public Task<SatInvoiceBulkResult> BulkAsync(BulkSatInvoicesParams @params, RequestOptions? options = null, CancellationToken cancellationToken = default)
+        => _client.RequestAsync<SatInvoiceBulkResult>("POST", "/v1/sat_invoices/bulk", @params, null, options, true, cancellationToken);
+
+    /// <summary>
     /// Marcar como revisados los hallazgos de una factura
     /// </summary>
     /// <remarks>
